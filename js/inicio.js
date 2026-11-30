@@ -212,8 +212,7 @@ function renderBoasVindas() {
       <p>Um app para desenhar a sua horta, descobrir quanto sol cada canteiro recebe, escolher o que plantar e quando — mês a mês.</p>
       <div class="bv-escolhas">
         <button class="principal grande" data-bv="comecar">🌱 Criar minha horta</button>
-      </div>
-      <p class="nota">São 4 perguntas rápidas: nome, lugar, tamanho e quem vai comer.</p>`;
+      </div>`;
   } else if (passo === 'nome') {
     corpo = `<h2>Como vamos chamar a sua horta?</h2>
       <input class="bv-campo" data-bv-campo="nome" value="${escapar(novo.nome)}" placeholder="Ex.: Horta de casa">`;
