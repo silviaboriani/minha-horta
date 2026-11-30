@@ -84,9 +84,9 @@ function htmlMinhasHortas() {
     const comp = h.tipo === 'compartilhada' || h.estado?.nuvemId ? ' <span title="Horta compartilhada">👥</span>' : '';
     const abrir = h.tipo === 'aberta' ? ''   // a aberta é a de fundo verde
       : `<button class="pequeno" data-horta="abrir" data-tipo="${h.tipo}" data-id="${id}">Abrir</button>`;
-    const editar = h.tipo === 'compartilhada' ? '' :
+    const editar = h.tipo === 'compartilhada' ? `<button class="pequeno perigo" data-horta="apagar" data-tipo="compartilhada" data-id="${id}" title="Apagar">🗑</button>` :
       `<button class="pequeno" data-horta="renomear" data-id="${id}" title="Renomear">✏️</button>
-       <button class="pequeno perigo" data-horta="apagar" data-id="${id}" title="Apagar">🗑</button>`;
+       <button class="pequeno perigo" data-horta="apagar" data-tipo="${h.tipo}" data-id="${id}" title="Apagar">🗑</button>`;
     return `<li class="${h.tipo === 'aberta' ? 'atual' : ''}"${h.tipo === 'aberta' ? ' aria-current="true" title="Horta aberta"' : ''}><span><b>${escapar(h.nome || 'Sem nome')}</b>${comp}${sub ? `<br><span class="nota">${sub}</span>` : ''}</span>${abrir}${editar}</li>`;
   }).join('')}</ul>`;
 }
@@ -111,17 +111,31 @@ async function renomearHorta(id) {
   atualizarArquivo();
 }
 
-// Apaga uma horta guardada, ou a aberta (aí abre a guardada mais recente, ou começa uma nova)
-async function apagarHorta(id) {
-  const p = id ? lerProjetos().find(x => x.id === id) : { nome: estado.nome, estado };
+// O que "Apagar" diz para cada caso (puro): horta só daqui, compartilhada em que sou a dona, ou em que fui convidada
+function textoApagar(papel) {
+  if (papel === 'dona') return 'Ela deixa de ser compartilhada: as outras pessoas perdem o acesso (a cópia de cada aparelho continua lá). E ela é apagada deste computador.';
+  if (papel === 'convidada') return 'Você sai desta horta e ela é apagada deste computador. Para as outras pessoas, ela continua igual.';
+  return 'Ela será apagada deste computador de vez (não dá para desfazer).';
+}
+
+// Apaga uma horta guardada, a aberta (aí abre a guardada mais recente, ou começa uma nova),
+// ou uma compartilhada comigo que só está na nuvem (tipo 'compartilhada').
+// Compartilhada: a dona para de compartilhar; quem foi convidada sai dela. Assim ela não volta para a lista.
+async function apagarHorta(id, tipo) {
+  const soNuvem = tipo === 'compartilhada';
+  const p = soNuvem ? { nome: (nuvem.outras || []).find(o => o.id === id)?.nome, estado: { nuvemId: id } }
+    : id ? lerProjetos().find(x => x.id === id) : { nome: estado.nome, estado };
   if (!p) return;
-  const texto = (p.estado.nuvemId
-    ? 'Ela sai só deste computador: para as outras pessoas, continua compartilhada.'
-    : 'Ela será apagada deste computador de vez (não dá para desfazer).') +
-    `</p><p><button data-baixar-horta="${escapar(id)}">⬇ Baixar uma cópia antes</button>`;
-  if (!(await perguntar({ titulo: `Apagar “${p.nome}”?`, texto, ok: 'Apagar', perigo: true }))) return;
+  const nuvemId = p.estado.nuvemId;
+  const papel = nuvemId ? await papelNaHorta(nuvemId) : null;
+  if (papel === undefined) return;   // precisa entrar com Google (já avisou)
+  const texto = textoApagar(papel) + (soNuvem ? '' : `</p><p><button data-baixar-horta="${escapar(id)}">⬇ Baixar uma cópia antes</button>`);
+  if (!(await perguntar({ titulo: `Apagar “${p.nome || 'Horta'}”?`, texto, ok: 'Apagar', perigo: true }))) return;
   if (!id && estado.nuvemId && nuvem.timer) { clearTimeout(nuvem.timer); nuvem.timer = null; await enviarParaNuvem(); }   // o que ainda não foi para a nuvem
-  if (id) {
+  if (papel && !(await largarHortaDaNuvem(nuvemId, papel))) return;
+  if (soNuvem) {
+    avisar(`“${p.nome}” apagada.`);
+  } else if (id) {
     gravarProjetos(lerProjetos().filter(x => x.id !== id));
     avisar(`“${p.nome}” apagada.`);
   } else {
@@ -366,7 +380,7 @@ function montarBoasVindas() {
     const { horta: a, id, tipo } = b.dataset;
     if (a === 'abrir') tipo === 'compartilhada' ? abrirCompartilhada(id) : abrirProjetoGuardado(id);
     if (a === 'renomear') renomearHorta(id);
-    if (a === 'apagar') apagarHorta(id);
+    if (a === 'apagar') apagarHorta(id, tipo);
   });
   atualizarArquivo();
 }

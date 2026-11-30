@@ -397,6 +397,39 @@
     return (!b.docs[id].emails.includes(EU.email) && !estado.nuvemId && !nuvem.id && estado.zonas.length > 0) || 'não saiu';
   });
 
+  await teste('Apagar uma horta compartilhada comigo (convidada): sai dela e ela não volta para Minhas hortas', async () => {
+    const b = await comecar();
+    const id = b.criarDeOutraPessoa('Horta da Ana', migrar(criarExemploHorta()));
+    await listarOutras();
+    const antes = $('minhasHortas').textContent.includes('Horta da Ana');
+    await apagarHorta(id, 'compartilhada');
+    await listarOutras();
+    const depois = $('minhasHortas').textContent.includes('Horta da Ana');
+    return (antes && !depois && !b.docs[id].emails.includes(EU.email) && b.docs[id].emails.includes('ana@exemplo.com')) || JSON.stringify({ antes, depois, emails: b.docs[id].emails });
+  });
+  await teste('Apagar a compartilhada aberta (convidada): sai dela, e a da Ana continua', async () => {
+    const b = await comecar();
+    const id = b.criarDeOutraPessoa('Horta da Ana', migrar(criarExemploHorta()));
+    await abrirCompartilhada(id); await espera(20);
+    await apagarHorta('');
+    await listarOutras();
+    return (estado.nuvemId !== id && !b.docs[id].emails.includes(EU.email) && !$('minhasHortas').textContent.includes('Horta da Ana')) || `aberta ${estado.nuvemId}, emails ${b.docs[id].emails}`;
+  });
+  await teste('Apagar a compartilhada aberta (dona): para de compartilhar (some da nuvem)', async () => {
+    const b = await compartilhada();
+    const id = estado.nuvemId;
+    await apagarHorta('');
+    return (!b.docs[id] && estado.nuvemId !== id) || 'continuou na nuvem';
+  });
+  await teste('Apagar uma compartilhada sem ter entrado com Google: avisa e não apaga', async () => {
+    const b = await comecar();
+    const id = b.criarDeOutraPessoa('Horta da Ana', migrar(criarExemploHorta()));
+    await abrirCompartilhada(id); await espera(20);
+    nuvem.usuario = null; avisos.length = 0;
+    await apagarHorta('');
+    return (estado.nuvemId === id && /entre com Google/.test(avisos.join(' '))) || `aberta ${estado.nuvemId}, avisos ${avisos}`;
+  });
+
   await teste('a dona para de compartilhar: some da nuvem, continua aqui', async () => {
     const b = await compartilhada();
     const id = estado.nuvemId;

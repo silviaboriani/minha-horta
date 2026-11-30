@@ -368,6 +368,35 @@ async function pararDeCompartilhar() {
   catch (e) { avisar(textoErroNuvem(e)); }
 }
 
+// Meu papel numa horta compartilhada: 'dona', 'convidada', null (não está mais na nuvem para mim)
+// ou undefined (sem entrar com Google, ou sem conexão: aí avisa)
+async function papelNaHorta(id) {
+  if (!backendNuvem || !nuvem.usuario) {
+    avisar('Para apagar uma horta compartilhada, entre com Google antes (menu ☰ → Compartilhar). Sem isso, ela volta a aparecer.');
+    return undefined;
+  }
+  try {
+    const d = await backendNuvem.ler(id);
+    return d ? (d.dono === nuvem.usuario.uid ? 'dona' : 'convidada') : null;
+  } catch (e) {
+    if (e.code === 'permission-denied' || e.code === 'not-found') return null;
+    avisar(textoErroNuvem(e)); return undefined;
+  }
+}
+// Apagando uma horta compartilhada: a dona apaga a da nuvem; quem foi convidada tira o próprio e-mail.
+// (As mesmas gravações de "Parar de compartilhar" e "Sair desta horta": as regras do Firestore já aceitam.)
+async function largarHortaDaNuvem(id, papel) {
+  try {
+    if (papel === 'dona') await backendNuvem.apagar(id);
+    else await backendNuvem.transacao(id, d => ({ emails: d.emails.filter(x => x !== nuvem.usuario.email), versao: d.versao + 1 }));
+  } catch (e) {
+    if (e.code !== 'permission-denied' && e.code !== 'not-found') { avisar(textoErroNuvem(e)); return false; }   // já estava fora
+  }
+  gravarNuvemLocal(d => { delete d.hortas[id]; });
+  nuvem.outras = (nuvem.outras || []).filter(o => o.id !== id);
+  return true;
+}
+
 // A horta deste aparelho deixa de ser ligada à nuvem (continua aqui como horta normal)
 function desligarDestaHorta() {
   const id = nuvem.id;
