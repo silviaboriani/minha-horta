@@ -18,21 +18,29 @@ Cada seção passa por estes passos:
 
 ## Seções
 
-### 1. Começo — [ ] fechada
+### 1. Começo — [ ] fechada (construída em 30/11; falta você experimentar)
 Tela inicial, entrar com Google, ver e trocar de horta.
-- [ ] Repensar "Primeiros passos" (não está claro qual é o primeiro passo).
-- [ ] Boas-vindas com um caminho curto ("só me mostre o app") e, talvez, um passo para escolher tipos de planta.
-- [ ] Ver suas hortas: o app fala em "projeto" e em "horta" para a mesma coisa; o menu mostra "Minha Horta" mesmo quando a horta tem outro nome.
-- Achados do passo 1 (teste de quem nunca viu + revisão, 30/11), esperando sim / não / depois:
-  - [ ] Horta nova sem canteiros some ao criar outra ou abrir o exemplo (o app promete guardar).
-  - [ ] "Restaurar exemplo" troca a horta sem guardar antes (só Ctrl+Z traz de volta).
-  - [ ] Hortas guardadas: no máximo 10; a mais antiga some sem aviso.
-  - [ ] Lista "Minhas hortas" num lugar só (hoje: "Projetos guardados" no fim do menu + "Compartilhadas com você" noutro painel), com a atual marcada.
-  - [ ] Sem como cancelar a tela de horta nova depois de "Novo projeto".
-  - [ ] Primeiro passo confuso: a mensagem, o aviso do norte e os Primeiros passos dizem coisas diferentes.
-  - [ ] Horta compartilhada não explica se precisa entrar, quando, e o que acontece com as hortas deste computador.
-  - [ ] Nomes parecidos e confusos: "projeto"/"horta", "Novo projeto"/"Começar do zero"/"Começar uma horta nova"; nome padrão "Minha Horta" igual ao do app.
-  - [ ] Textos: "Toque…" no computador, "1 áreas", "a horta da planilha", "exporte antes" ao apagar uma horta que não está aberta, "Lugar" pulado aparece como feito, "podem ficar até fora".
+Como ficou (plano aprovado em 30/11):
+- Só "horta" (sem "projeto"); sem horta de exemplo (o tutorial mostra o app), sem "Começar do zero".
+- Menu ☰: Minhas hortas (+ Nova horta) → Quem come → Compartilhar → Cópia em arquivo. O alto do menu mostra o nome da horta aberta.
+- Minhas hortas: todas num lugar só (as deste computador e as compartilhadas comigo 👥), a aberta marcada; Abrir, Renomear, Apagar (pergunta e oferece baixar uma cópia). Sem limite de 10; nenhuma horta some; sem espaço, avisa.
+- "Abrir uma cópia" entra como horta a mais (solta da nuvem), não troca a aberta.
+- + Nova horta: vai direto ao nome (começa vazio, obrigatório), com Cancelar/Esc; "Lugar" pulado fica amarelo.
+- Primeiros passos: lugar → **norte (antes de desenhar, com "pular por agora")** → canteiros → árvores → plano → diário. A mensagem "Horta criada!" diz o mesmo próximo passo e leva até ele.
+- Compartilhar explica que não precisa entrar para usar.
+Feito:
+- [x] Horta nova sem canteiros não some mais; sem limite de 10; aviso quando o navegador fica sem espaço.
+- [x] Sem "Restaurar exemplo" e sem horta de exemplo.
+- [x] Lista "Minhas hortas" num lugar só, com a aberta marcada.
+- [x] Cancelar na horta nova.
+- [x] Um guia só para o primeiro passo; norte antes do desenho.
+- [x] Compartilhar explicado.
+- [x] Nomes e textos ("horta", nome vazio no começo, "1 área", "Clique" no computador, "podem ficar também fora dele").
+- [x] Revisão independente: horta desenhada depois de um convite que falhou não some; Enter em "Baixar uma cópia antes" não apaga;
+      cópia de horta compartilhada não aparece duas vezes; convite de uma horta já guardada abre a daqui (com o que faltava enviar).
+Para decidir:
+- [ ] Aparelho novo, já com conta Google: as boas-vindas só têm "Criar minha horta"; para abrir uma horta compartilhada sem link de convite, é preciso criar uma antes. Pôr um "Já uso: entrar com Google" nas boas-vindas?
+- [ ] Repensar "Primeiros passos" em si (aparência, onde fica) — junto com o tutorial (seção 9)?
 
 ### 2. Detalhes da horta — [ ] fechada
 Lugar, onde fica o norte (sol), medidas, quem come (perfil).
@@ -101,3 +109,4 @@ Só depois das seções 1 a 7 no computador.
 
 ## Caixa de entrada
 Ideias e problemas que aparecerem no caminho e ainda não têm seção.
+- "Toque" no computador fora do Começo: dicas do painel de plantas (index.html), calendário, diário e ficha da planta (ver na seção de cada um).

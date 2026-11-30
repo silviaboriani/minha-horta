@@ -2,7 +2,7 @@
 
 // =====================================================================
 //  Minha Horta — Começo: boas-vindas para quem está começando,
-//  "Primeiros passos" e projetos guardados.
+//  "Primeiros passos" e "Minhas hortas" (todas as hortas deste aparelho).
 //  (estadoVazio é usado por app.js na primeira vez que o app abre)
 // =====================================================================
 
@@ -24,7 +24,8 @@ function estadoVazio({ nome = 'Minha Horta', largura = 10, comprimento = 10, loc
 }
 
 // ---------------------------------------------------------------------
-//  Projetos guardados (ficam neste navegador)
+//  Minhas hortas: a aberta fica em horta.mapa.v1; as outras, guardadas em
+//  horta.projetos.v1 (sem limite; nenhuma é jogada fora).
 // ---------------------------------------------------------------------
 
 function lerProjetos() {
@@ -33,40 +34,107 @@ function lerProjetos() {
 function gravarProjetos(lista) {
   try { localStorage.setItem(CHAVE_PROJETOS, JSON.stringify(lista)); return true; } catch (_) { return false; }
 }
-function guardarProjetoAtual() {
-  const lista = lerProjetos();
-  lista.unshift({ id: 'p' + Date.now().toString(36), nome: estado.nome || 'Minha Horta', data: hojeISO(), areas: estado.zonas.length, estado });
-  return gravarProjetos(lista.slice(0, 10));
+// A horta em branco de antes das boas-vindas (não é de ninguém). Se a pessoa já desenhou ou anotou algo nela, passa a valer.
+const emBranco = e => !!e.provisoria && !e.zonas.length && !e.objetos?.length && !e.diario.length;
+
+// Guarda uma horta (a aberta, normalmente) na lista, antes de abrir outra. Devolve false (e avisa) se não couber no navegador.
+function guardarProjetoAtual(e = estado) {
+  if (emBranco(e)) return true;
+  delete e.provisoria;
+  // a mesma horta compartilhada não fica duas vezes na lista
+  const lista = lerProjetos().filter(p => !(e.nuvemId && p.estado?.nuvemId === e.nuvemId));
+  lista.unshift({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nome: e.nome || 'Minha Horta', data: hojeISO(), areas: e.zonas.length, estado: e });
+  if (gravarProjetos(lista)) return true;
+  avisar('Não há mais espaço neste navegador para guardar outra horta. Baixe uma cópia (menu ☰ → Cópia em arquivo) e apague uma horta que não usa mais.');
+  return false;
 }
 
-function htmlProjetos() {
-  const lista = lerProjetos();
-  if (!lista.length) return '';
-  return `<div class="rotulo" style="margin-top:12px">Projetos guardados</div>
-    <ul class="lista-projetos">${lista.map(p => `<li>
-      <span><b>${escapar(p.nome)}</b><br><span class="nota">guardado em ${dataBR(p.data)} · ${p.areas} áreas</span></span>
-      <button class="pequeno" data-projeto="abrir" data-id="${p.id}">Abrir</button>
-      <button class="pequeno perigo" data-projeto="apagar" data-id="${p.id}" title="Apagar este projeto guardado">×</button>
-    </li>`).join('')}</ul>`;
+// Todas as hortas, para a lista "Minhas hortas" (pura): a aberta, as guardadas e as compartilhadas comigo que ainda não estão aqui
+function listaDeHortas(atual, guardadas, outras = []) {
+  const aqui = new Set([atual.nuvemId, ...guardadas.map(p => p.estado?.nuvemId)].filter(Boolean));
+  return [
+    { tipo: 'aberta', id: '', nome: atual.nome, estado: atual },
+    ...guardadas.map(p => ({ tipo: 'guardada', id: p.id, nome: p.nome, data: p.data, estado: p.estado })),
+    ...outras.filter(o => !aqui.has(o.id)).map(o => ({ tipo: 'compartilhada', id: o.id, nome: o.nome, dono: o.donoEmail })),
+  ];
+}
+// "Piraquara, PR · 8 × 10 m · 3 áreas"
+function resumoHorta(e) {
+  const m = n => fmt(n * (e.tamanhoCelulaCm || 20) / 100, 1);
+  return [e.local?.definido !== false && e.local?.nome, `${m(e.cols)} × ${m(e.rows)} m`, `${e.zonas.length} ${plural(e.zonas.length, 'área', 'áreas')}`]
+    .filter(Boolean).join(' · ');
 }
 
-async function abrirProjetoGuardado(id) {
-  const lista = lerProjetos();
-  const p = lista.find(x => x.id === id);
-  if (!p) return;
-  if (!(await perguntar({ titulo: `Abrir “${p.nome}”?`, texto: 'A horta atual será guardada na lista de projetos antes, para não perder nada.', ok: 'Abrir' }))) return;
-  guardarProjetoAtual();
-  gravarProjetos(lerProjetos().filter(x => x.id !== id));
-  trocarDeProjeto(migrar(p.estado));
-  avisar(`“${p.nome}” aberto.`);
+function htmlMinhasHortas() {
+  const outras = typeof nuvem !== 'undefined' && nuvem.usuario ? nuvem.outras || [] : [];
+  return `<ul class="lista-projetos minhas-hortas">${listaDeHortas(estado, lerProjetos(), outras).map(h => {
+    const id = escapar(h.id);
+    const sub = h.tipo === 'compartilhada' ? `compartilhada por ${escapar(h.dono || '')}`
+      : escapar(resumoHorta(h.estado)) + (h.tipo === 'guardada' ? ` · aberta pela última vez em ${dataBR(h.data)}` : '');
+    const comp = h.tipo === 'compartilhada' || h.estado?.nuvemId ? ' <span title="Horta compartilhada">👥</span>' : '';
+    const abrir = h.tipo === 'aberta' ? '<span class="aberta">aberta</span>'
+      : `<button class="pequeno" data-horta="abrir" data-tipo="${h.tipo}" data-id="${id}">Abrir</button>`;
+    const editar = h.tipo === 'compartilhada' ? '' :
+      `<button class="pequeno" data-horta="renomear" data-id="${id}" title="Renomear">✏️</button>
+       <button class="pequeno perigo" data-horta="apagar" data-id="${id}" title="Apagar">🗑</button>`;
+    return `<li class="${h.tipo === 'aberta' ? 'atual' : ''}"><span><b>${escapar(h.nome || 'Sem nome')}</b>${comp}<br><span class="nota">${sub}</span></span>${abrir}${editar}</li>`;
+  }).join('')}</ul>`;
 }
 
-async function apagarProjetoGuardado(id) {
+function abrirProjetoGuardado(id) {
   const p = lerProjetos().find(x => x.id === id);
   if (!p) return;
-  if (!(await perguntar({ titulo: `Apagar “${p.nome}”?`, texto: 'Este projeto guardado será apagado de vez (não dá para desfazer). Se quiser, exporte o arquivo antes.', ok: 'Apagar de vez', perigo: true }))) return;
+  if (!guardarProjetoAtual()) return;
   gravarProjetos(lerProjetos().filter(x => x.id !== id));
+  $('modalInicio').classList.add('oculto');
+  trocarDeProjeto(migrar(p.estado));
+  avisar(`“${p.nome}” aberta. A que estava aberta continua em Minhas hortas.`);
+}
+
+async function renomearHorta(id) {
+  const p = id ? lerProjetos().find(x => x.id === id) : { nome: estado.nome };
+  if (!p) return;
+  const nome = (await perguntar({ titulo: 'Novo nome da horta', campo: { valor: p.nome, placeholder: 'Ex.: Horta de casa' }, ok: 'Renomear' }))?.trim();
+  if (!nome) return;
+  if (!id) { estado.nome = nome; mudou(); }
+  else gravarProjetos(lerProjetos().map(x => (x.id === id ? { ...x, nome, estado: { ...x.estado, nome } } : x)));
   atualizarArquivo();
+}
+
+// Apaga uma horta guardada, ou a aberta (aí abre a guardada mais recente, ou começa uma nova)
+async function apagarHorta(id) {
+  const p = id ? lerProjetos().find(x => x.id === id) : { nome: estado.nome, estado };
+  if (!p) return;
+  const texto = (p.estado.nuvemId
+    ? 'Ela sai só deste computador: para as outras pessoas, continua compartilhada.'
+    : 'Ela será apagada deste computador de vez (não dá para desfazer).') +
+    `</p><p><button data-baixar-horta="${escapar(id)}">⬇ Baixar uma cópia antes</button>`;
+  if (!(await perguntar({ titulo: `Apagar “${p.nome}”?`, texto, ok: 'Apagar', perigo: true }))) return;
+  if (!id && estado.nuvemId && nuvem.timer) { clearTimeout(nuvem.timer); nuvem.timer = null; await enviarParaNuvem(); }   // o que ainda não foi para a nuvem
+  if (id) {
+    gravarProjetos(lerProjetos().filter(x => x.id !== id));
+    avisar(`“${p.nome}” apagada.`);
+  } else {
+    const [proxima, ...resto] = lerProjetos();
+    if (proxima) {
+      gravarProjetos(resto);
+      trocarDeProjeto(migrar(proxima.estado));
+      avisar(`“${p.nome}” apagada. Agora está aberta “${proxima.nome}”.`);
+    } else {
+      trocarDeProjeto(migrar({ ...estadoVazio(), provisoria: true }));
+      abrirBoasVindas();
+    }
+  }
+  atualizarArquivo();
+}
+
+// Abre uma cópia baixada antes: entra como uma horta a mais (a aberta fica guardada)
+function abrirCopia(e) {
+  delete e.provisoria;
+  delete e.nuvemId;   // a cópia de uma horta compartilhada vira uma horta só deste computador (não mistura com a da nuvem)
+  if (!guardarProjetoAtual()) return;
+  trocarDeProjeto(migrar(e));
+  avisar(`“${estado.nome}” aberta a partir da cópia. A que estava aberta continua em Minhas hortas.`);
 }
 
 function trocarDeProjeto(novo) {
@@ -85,9 +153,11 @@ function trocarDeProjeto(novo) {
   nuvemTrocouDeProjeto();   // outra horta: liga (ou desliga) a horta compartilhada
 }
 
+// Lista "Minhas hortas" e o nome no alto do menu
 function atualizarArquivo() {
-  const box = $('projetosGuardados');
-  if (box) box.innerHTML = htmlProjetos();
+  const box = $('minhasHortas');
+  if (box) box.innerHTML = htmlMinhasHortas();
+  if ($('menuNome')) $('menuNome').textContent = estado.nome || 'Minha Horta';
 }
 
 // ---------------------------------------------------------------------
@@ -110,8 +180,10 @@ function semCidadesRepetidas(lista) {
 }
 
 const novo = { passo: 0 };
+// Sem horta ainda: começa na tela de boas-vindas. Com "+ Nova horta": vai direto às perguntas, com Cancelar.
 function abrirBoasVindas() {
-  Object.assign(novo, { passo: 0, nome: 'Minha Horta', largura: 8, comprimento: 10, local: null, busca: '', resultados: [], buscando: false, pessoas: 2, objetivo: 'fresco' });
+  const cancelar = !emBranco(estado);
+  Object.assign(novo, { passo: cancelar ? 1 : 0, cancelar, pulouLugar: false, nome: '', largura: 8, comprimento: 10, local: null, busca: '', resultados: [], buscando: false, pessoas: 2, objetivo: 'fresco' });
   $('modalInicio').classList.remove('oculto');
   renderBoasVindas();
 }
@@ -119,22 +191,22 @@ function abrirBoasVindas() {
 function renderBoasVindas() {
   const passo = PASSOS_BV[novo.passo].id, ultimo = novo.passo === PASSOS_BV.length - 1;
   const barra = novo.passo ? `<div class="passos-barra">${PASSOS_BV.slice(1).map((p, i) =>
-    `<span class="${i + 1 === novo.passo ? 'atual' : i + 1 < novo.passo ? 'feito' : ''}">${i + 1}. ${p.nome}</span>`).join('')}</div>` : '';
+    `<span class="${i + 1 === novo.passo ? 'atual' : p.id === 'lugar' && novo.pulouLugar && !novo.local ? 'pulado' : i + 1 < novo.passo ? 'feito' : ''}">${i + 1}. ${p.nome}</span>`).join('')}</div>` : '';
   // passos que pedem uma resposta (ou "Pular por enquanto")
   const falta = passo === 'lugar' && !novo.local;
+  const semNome = passo === 'nome' && !novo.nome.trim();
   let corpo = '';
   if (passo === 'inicio') {
     corpo = `<div class="bv-logo">🌱</div>
       <h2>Boas-vindas à Minha Horta</h2>
       <p>Um app para desenhar a sua horta, descobrir quanto sol cada canteiro recebe, escolher o que plantar e quando — mês a mês.</p>
       <div class="bv-escolhas">
-        <button class="principal grande" data-bv="comecar">🌱 Começar uma horta nova</button>
-        <button class="grande" data-bv="exemplo">👀 Ver um exemplo pronto</button>
+        <button class="principal grande" data-bv="comecar">🌱 Criar minha horta</button>
       </div>
-      ${lerProjetos().length ? '<p class="nota">Você tem projetos guardados — abra pelo menu ☰, no canto de cima.</p>' : ''}`;
+      <p class="nota">São 4 perguntas rápidas: nome, lugar, tamanho e quem vai comer.</p>`;
   } else if (passo === 'nome') {
     corpo = `<h2>Como vamos chamar a sua horta?</h2>
-      <input class="bv-campo" data-bv-campo="nome" value="${escapar(novo.nome)}" placeholder="Ex.: Horta do quintal">`;
+      <input class="bv-campo" data-bv-campo="nome" value="${escapar(novo.nome)}" placeholder="Ex.: Horta de casa">`;
   } else if (passo === 'lugar') {
     const l = novo.local;
     corpo = `<h2>Onde fica a horta?</h2>
@@ -155,7 +227,7 @@ function renderBoasVindas() {
   } else if (passo === 'tamanho') {
     corpo = `<h2>Qual o tamanho do terreno todo?</h2>
       <p class="bv-destaque">📐 É o <b>espaço todo</b> onde a horta vai ficar — <b>não</b> o tamanho de um canteiro.
-        Os canteiros, caminhos e muros você desenha depois, dentro dele. Árvores e construções podem ficar até fora.</p>
+        Os canteiros, caminhos e muros você desenha depois, dentro dele. Árvores e construções podem ficar também fora dele (ex.: a árvore do vizinho).</p>
       <p class="nota">Dá para mudar depois. Cada quadradinho do mapa vale 20 cm.</p>
       <div class="bv-linha grande-txt">
         <label>Largura <input class="bv-campo curto" data-bv-campo="largura" value="${fmt(novo.largura, 1)}"> m</label>
@@ -165,13 +237,14 @@ function renderBoasVindas() {
       <div class="bv-ok">= ${fmt(novo.largura * novo.comprimento, 1)} m²</div>`;
   } else if (passo === 'perfil') {
     corpo = `<h2>Quem vai comer da horta?</h2>
-      <p class="nota">Com isso o app sugere quantas plantas de cada tipo — e não quantas cabem. Dá para mudar depois no menu ☰ → Perfil da horta.</p>
+      <p class="nota">Com isso o app sugere quantas plantas de cada tipo — e não quantas cabem. Dá para mudar depois no menu ☰ → Quem come.</p>
       <div class="perfil-horta form">${htmlCamposPerfil({ pessoas: novo.pessoas, objetivo: novo.objetivo }, 'bv')}</div>`;
   }
+  const voltar = novo.passo > 1 || !novo.cancelar ? '<button data-bv="voltar">‹ Voltar</button>' : '';
   const navegacao = novo.passo ? `<div class="bv-nav">
-      <button data-bv="voltar">‹ Voltar</button>
+      ${voltar}${novo.cancelar ? '<button data-bv="cancelar" class="link">Cancelar</button>' : ''}
       ${falta ? '<button data-bv="pular" class="link">Pular por enquanto</button>' : ''}
-      <button class="principal" data-bv="${ultimo ? 'criar' : 'avancar'}" ${falta ? 'disabled' : ''}>${ultimo ? '✓ Criar minha horta' : 'Continuar ›'}</button>
+      <button class="principal" data-bv="${ultimo ? 'criar' : 'avancar'}" ${falta || semNome ? 'disabled' : ''}>${ultimo ? '✓ Criar minha horta' : 'Continuar ›'}</button>
     </div>` : '';
   $('inicioCaixa').innerHTML = barra + corpo + navegacao;
   const campo = $('inicioCaixa').querySelector('.bv-campo');
@@ -198,13 +271,16 @@ function hortaDasRespostas(r) {
 }
 
 function criarHortaNova() {
-  if (estado.zonas.length || estado.diario.length) guardarProjetoAtual();
+  if (!guardarProjetoAtual()) return;
   const e = hortaDasRespostas(novo);
   $('modalInicio').classList.add('oculto');
   trocarDeProjeto(migrar(e));
-  alternarDesenho(true);
-  avisar('Horta criada! Comece desenhando os canteiros: arraste no terreno.');
+  // a mensagem diz o mesmo próximo passo que os Primeiros passos, e já leva até ele
+  const p = passosIniciais().find(x => !x.feito);
+  avisar(`Horta criada! Próximo passo: ${p.texto.replace(/^\S+\s/, '')}.`);
+  irParaPasso(p.ir);
 }
+function cancelarBoasVindas() { if (novo.cancelar && !$('modalInicio').classList.contains('oculto')) $('modalInicio').classList.add('oculto'); }
 
 function montarBoasVindas() {
   const caixa = $('inicioCaixa');
@@ -216,7 +292,11 @@ function montarBoasVindas() {
     const k = ev.target.dataset.bvCampo;
     if (!k) return;
     const v = ev.target.value;
-    if (k === 'nome' || k === 'busca') novo[k] = v;
+    if (k === 'nome' || k === 'busca') {
+      const vazioAntes = !novo.nome.trim();
+      novo[k] = v;
+      if (k === 'nome' && vazioAntes !== !novo.nome.trim()) caixa.querySelector('[data-bv="avancar"]').disabled = !novo.nome.trim();
+    }
     else {
       const n = Number(v.replace(',', '.'));
       if (!Number.isFinite(n)) return;
@@ -242,17 +322,9 @@ function montarBoasVindas() {
     if (!b || b.disabled) return;
     const a = b.dataset.bv;
     if (a === 'comecar') { novo.passo = 1; renderBoasVindas(); }
-    else if (a === 'exemplo') {
-      if (estado.zonas.length || estado.diario.length) guardarProjetoAtual();
-      $('modalInicio').classList.add('oculto');
-      const ex = migrar(criarExemploHorta());
-      ex.local = { nome: 'Piraquara, PR', lat: -25.44, lon: -49.06, definido: true };
-      ex.nome = 'Horta de exemplo';
-      trocarDeProjeto(ex);
-      avisar('Este é um exemplo. Para começar a sua, use “Novo projeto” no menu ☰.');
-    }
+    else if (a === 'cancelar') cancelarBoasVindas();
     else if (a === 'voltar') { novo.passo = Math.max(0, novo.passo - 1); renderBoasVindas(); }
-    else if (a === 'avancar' || a === 'pular') { novo.passo++; renderBoasVindas(); }
+    else if (a === 'avancar' || a === 'pular') { if (a === 'pular') novo.pulouLugar = true; novo.passo++; renderBoasVindas(); }
     else if (a === 'buscar') buscarCidade();
     else if (a === 'escolher') {
       const r = novo.resultados[Number(b.dataset.i)];
@@ -270,16 +342,22 @@ function montarBoasVindas() {
     else if (a === 'criar') criarHortaNova();
   });
 
-  // Painel Arquivo: novo projeto e projetos guardados
-  $('btnNovoProjeto').onclick = async () => {
-    if (!(await perguntar({ titulo: 'Começar um projeto novo?', texto: 'A horta atual fica guardada em “Projetos guardados” (dá para abrir de novo quando quiser). Depois você responde algumas perguntas para criar a nova.', ok: 'Começar projeto novo' }))) return;
-    abrirBoasVindas();
-  };
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cancelarBoasVindas(); });
+  // Menu ☰: "+ Nova horta" e a lista "Minhas hortas" (a aberta fica guardada sozinha ao criar ou abrir outra)
+  $('btnNovaHorta').onclick = abrirBoasVindas;
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-projeto]');
+    const baixarCopia = ev.target.closest('[data-baixar-horta]');
+    if (baixarCopia) {
+      const id = baixarCopia.dataset.baixarHorta;
+      baixarHorta(id ? lerProjetos().find(x => x.id === id)?.estado : estado);
+      return;
+    }
+    const b = ev.target.closest('[data-horta]');
     if (!b) return;
-    if (b.dataset.projeto === 'abrir') abrirProjetoGuardado(b.dataset.id);
-    if (b.dataset.projeto === 'apagar') apagarProjetoGuardado(b.dataset.id);
+    const { horta: a, id, tipo } = b.dataset;
+    if (a === 'abrir') tipo === 'compartilhada' ? abrirCompartilhada(id) : abrirProjetoGuardado(id);
+    if (a === 'renomear') renomearHorta(id);
+    if (a === 'apagar') apagarHorta(id);
   });
   atualizarArquivo();
 }
@@ -292,13 +370,17 @@ function passosIniciais() {
   const plantaveis = estado.zonas.filter(z => TIPOS_PLANTAVEIS.includes(z.tipo));
   return [
     { id: 'local', feito: estado.local.definido !== false, texto: '📍 Diga onde fica a horta', ir: 'sol' },
+    // o norte vem antes do desenho: ele decide qual lado da horta fica em cima no mapa
+    { id: 'norte', feito: estado.norteDefinido || !!estado.inicio?.semNorte, texto: '🧭 Mostre onde fica o norte', ir: 'norte', pular: ['semNorte', 'pular por agora'] },
     { id: 'canteiros', feito: plantaveis.length > 0, texto: '✏️ Desenhe os canteiros', ir: 'desenho' },
-    { id: 'norte', feito: estado.norteDefinido, texto: '🧭 Mostre onde fica o norte', ir: 'norte' },
-    { id: 'sombra', feito: estado.objetos.length > 0 || estado.inicio?.semArvores, texto: '🌳 Marque árvores e construções que fazem sombra', ir: 'desenho', semArvores: true },
+    { id: 'sombra', feito: estado.objetos.length > 0 || estado.inicio?.semArvores, texto: '🌳 Marque árvores e construções que fazem sombra', ir: 'desenho', pular: ['semArvores', 'não tenho'] },
     { id: 'plano', feito: plantaveis.some(z => (z.plantas || []).length), texto: '🌱 Planeje os canteiros (ou use ✨ Sugerir plano)', ir: 'plano' },
     { id: 'diario', feito: estado.diario.length > 0, texto: '📔 Faça o primeiro registro no diário', ir: 'diario' },
   ];
 }
+
+// "não tenho" (árvores) / "pular por agora" (norte)
+const botaoPular = p => (p.pular ? ` <button class="link" data-passo="pular" data-flag="${p.pular[0]}">${p.pular[1]}</button>` : '');
 
 function htmlPrimeirosPassos() {
   const passos = passosIniciais();
@@ -315,7 +397,7 @@ function htmlPrimeirosPassos() {
     <div class="barra-passos"><span style="width:${Math.round(feitos / passos.length * 100)}%"></span></div>
     <ul>${passos.map(p => `<li class="${p.feito ? 'feito' : ''} ${p === proximo ? 'proximo' : ''}">
       <span>${p.feito ? '✅' : p === proximo ? '👉' : '⬜'}</span>
-      <span>${p.texto}${p === proximo && p.semArvores ? ' <button class="link" data-passo="semArvores">não tenho</button>' : ''}</span>
+      <span>${p.texto}${p === proximo ? botaoPular(p) : ''}</span>
       ${!p.feito ? `<button class="pequeno" data-passo="ir" data-ir="${p.ir}">Ir</button>` : ''}
     </li>`).join('')}</ul>
   </section>`;
@@ -326,7 +408,7 @@ function htmlProximoPasso() {
   if (!estado.inicio?.passos) return '';
   const passos = passosIniciais(), proximo = passos.find(p => !p.feito);
   if (!proximo) return '';
-  return `<div class="proximo-passo">👉 <span><b>Próximo passo</b> (${passos.filter(p => p.feito).length} de ${passos.length}): ${proximo.texto}${proximo.semArvores ? ' <button class="link" data-passo="semArvores">não tenho</button>' : ''}</span>
+  return `<div class="proximo-passo">👉 <span><b>Próximo passo</b> (${passos.filter(p => p.feito).length} de ${passos.length}): ${proximo.texto}${botaoPular(proximo)}</span>
     <button class="pequeno" data-passo="ir" data-ir="${proximo.ir}">Ir</button></div>`;
 }
 
@@ -345,21 +427,26 @@ function montarPrimeirosPassos() {
       if (modo !== 'mapa') { trocarModo('mapa'); ajustar(); }
       zonaAtiva = null; atualizarPaineis(); desenhar();
     }
-    if (a === 'semArvores') { estado.inicio = { ...(estado.inicio || {}), semArvores: true }; salvar(); renderCalendario(); }
-    if (a === 'ir') {
-      const ir = b.dataset.ir;
-      if (ir === 'desenho') { alternarDesenho(true); return; }
-      if (ir === 'norte') { alternarDesenho(true); irParaNorte(); return; }
-      if (ir === 'plano') {
-        // fica no canteiro já selecionado, se der para plantar nele
-        const atual = zonaPorId(zonaAtiva);
-        const z = atual && TIPOS_PLANTAVEIS.includes(atual.tipo) ? atual : estado.zonas.find(x => TIPOS_PLANTAVEIS.includes(x.tipo));
-        if (z) { zonaAtiva = z.id; atualizarPaineis(); desenhar(); avisar('Escolha plantas para este canteiro no painel à direita — ou use ✨ Sugerir plano.'); }
-        return;
-      }
-      const antes = modo;
-      trocarModo(ir);
-      if (antes !== modo) ajustar();
+    if (a === 'pular') {
+      estado.inicio = { ...(estado.inicio || {}), [b.dataset.flag]: true }; salvar(); atualizarPaineis();
+      if (b.dataset.flag === 'semNorte') avisar('Tudo bem. As horas de sol ficam aproximadas até você mostrar o norte (dá para fazer depois, no desenho).');
     }
+    if (a === 'ir') irParaPasso(b.dataset.ir);
   });
+}
+
+// Leva até o lugar de um dos Primeiros passos
+function irParaPasso(ir) {
+  if (ir === 'desenho') { alternarDesenho(true); return; }
+  if (ir === 'norte') { if (modo !== 'mapa') trocarModo('mapa'); alternarDesenho(true); irParaNorte(); return; }
+  if (ir === 'plano') {
+    // fica no canteiro já selecionado, se der para plantar nele
+    const atual = zonaPorId(zonaAtiva);
+    const z = atual && TIPOS_PLANTAVEIS.includes(atual.tipo) ? atual : estado.zonas.find(x => TIPOS_PLANTAVEIS.includes(x.tipo));
+    if (z) { zonaAtiva = z.id; atualizarPaineis(); desenhar(); avisar('Escolha plantas para este canteiro no painel à direita — ou use ✨ Sugerir plano.'); }
+    return;
+  }
+  const antes = modo;
+  trocarModo(ir);
+  if (antes !== modo) ajustar();
 }

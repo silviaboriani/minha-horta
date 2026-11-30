@@ -375,13 +375,13 @@
     return (JSON.stringify(args) === '["h99","abc"]' && limpou) || `args ${JSON.stringify(args)}, limpou ${limpou}`;
   });
 
-  await teste('horta compartilhada com você: aparece na lista e abre (a de antes vai para os projetos)', async () => {
+  await teste('horta compartilhada com você: aparece em Minhas hortas e abre (a de antes fica guardada)', async () => {
     const b = await comecar();
     const outra = migrar(criarExemploHorta()); outra.nome = 'Horta da Ana'; outra.zonas[0].nome = 'Canteiro da Ana';
     const id = b.criarDeOutraPessoa('Horta da Ana', outra);
     await listarOutras();
     renderNuvem();
-    if (!$('nuvemCaixa').textContent.includes('Horta da Ana')) return 'não aparece na lista';
+    if (!$('minhasHortas').textContent.includes('Horta da Ana')) return 'não aparece em Minhas hortas';
     await abrirCompartilhada(id);
     await espera(20);
     return (estado.nuvemId === id && nuvem.id === id && !!zona('Canteiro da Ana') && guardados === 1) || `id ${estado.nuvemId}, guardados ${guardados}`;
@@ -421,15 +421,6 @@
     await b.entrar(); await compartilharHorta(); await espera(20);
     const rodape = $('stNuvem').textContent.startsWith('☁️');
     return (compartilhar && entrar && rodape) || JSON.stringify({ compartilhar, entrar, rodape });
-  });
-
-  await teste('"Começar do zero" e "Restaurar exemplo" continuam ligados à horta compartilhada', async () => {
-    await compartilhada();
-    const id = estado.nuvemId;
-    $('btnZerar').click(); await espera(20);
-    const zero = estado.nuvemId === id;
-    $('btnExemplo').click(); await espera(20);
-    return (zero && estado.nuvemId === id) || `zero ${zero}, exemplo ${estado.nuvemId}`;
   });
 
   await teste('trocar de projeto desliga a horta compartilhada', async () => {

@@ -48,7 +48,8 @@ const FERRAMENTAS = [
 
 // ---------- Estado ----------
 const estadoSalvo = carregar();          // null na primeira vez: aí aparecem as boas-vindas
-let estado = migrar(estadoSalvo || estadoVazio());
+// sem horta ainda: uma em branco ("provisória") fica por trás das boas-vindas e não vai para Minhas hortas
+let estado = migrar(estadoSalvo || { ...estadoVazio(), provisoria: true });
 let historico = [];
 let futuro = [];
 const vista = { zoom: 14, ox: 50, oy: 40 };
@@ -762,7 +763,7 @@ canvas.addEventListener('pointermove', ev => {
   } else if (ponteiro.modo === 'dicaMover') {
     if (!ponteiro.avisou && Math.abs(p.c - ponteiro.ini.c) + Math.abs(p.r - ponteiro.ini.r) >= 2) {
       ponteiro.avisou = true;
-      avisar('Para mover canteiros, toque em “✏️ Editar desenho” (no alto do painel da esquerda).');
+      avisar(`Para mover canteiros, ${TXT.clique.toLowerCase()} em “✏️ Editar desenho” (no alto do painel da esquerda).`);
     }
     return;
   }
@@ -896,7 +897,7 @@ function irParaNorte() {
 function atualizarBotaoDesenho() {
   $('btnEditarDesenho').innerHTML = editandoDesenho ? '✓ Terminar desenho' : '✏️ Editar desenho';
   $('notaDesenho').textContent = editandoDesenho
-    ? 'Desenhe canteiros, caminhos e muros, ponha árvores e construções (também fora do terreno) e mostre onde fica o norte. Ao acabar, toque em “✓ Terminar desenho”.'
+    ? `Desenhe canteiros, caminhos e muros, ponha árvores e construções (também fora do terreno) e mostre onde fica o norte. Ao acabar, ${TXT.clique.toLowerCase()} em “✓ Terminar desenho”.`
     : '';
 }
 
@@ -1141,7 +1142,7 @@ function atualizarListaZonas() {
   const ul = $('listaZonas');
   ul.innerHTML = '';
   if (!estado.zonas.length && !estado.objetos.length) {
-    ul.insertAdjacentHTML('beforeend', '<li class="vazio-lista">Nenhuma área ainda. Toque em <b>✏️ Editar desenho</b> e arraste no terreno.</li>');
+    ul.insertAdjacentHTML('beforeend', `<li class="vazio-lista">Nenhuma área ainda. ${editandoDesenho ? 'Arraste no terreno para desenhar.' : `${TXT.clique} em <b>✏️ Editar desenho</b> e arraste no terreno.`}</li>`);
   }
   const cont = contarCelulas();
   const lado = estado.tamanhoCelulaCm / 100;
@@ -1357,8 +1358,8 @@ function montarFormularios() {
 
 
 // ---------- Arquivo ----------
-function nomeArquivo(ext) {
-  const base = (estado.nome || 'horta').normalize('NFD').replace(/[̀-ͯ]/g, '')
+function nomeArquivo(ext, nome = estado.nome) {
+  const base = (nome || 'horta').normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'horta';
   return `${base}.${ext}`;
 }
@@ -1372,10 +1373,13 @@ function baixar(blob, nome) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// Cópia em arquivo de uma horta (a aberta ou uma guardada)
+function baixarHorta(e) {
+  if (e) baixar(new Blob([JSON.stringify(e, null, 1)], { type: 'application/json' }), nomeArquivo('json', e.nome));
+}
+
 function montarArquivo() {
-  $('btnExportar').onclick = () => {
-    baixar(new Blob([JSON.stringify(estado, null, 1)], { type: 'application/json' }), nomeArquivo('json'));
-  };
+  $('btnExportar').onclick = () => baixarHorta(estado);
   $('btnImportar').onclick = () => $('arquivo').click();
   $('arquivo').onchange = async ev => {
     const f = ev.target.files[0];
@@ -1384,13 +1388,7 @@ function montarArquivo() {
     try {
       const e = JSON.parse(await f.text());
       if (!valido(e)) throw new Error('inválido');
-      registrar();
-      estado = migrar(e);
-      objetoAtivo = null;
-      zonaAtiva = estado.zonas[0]?.id ?? null;
-      mudou();
-      ajustar();
-      avisar('Horta aberta com sucesso.');
+      abrirCopia(e);
     } catch (_) {
       avisar('Esse arquivo não parece ser uma horta exportada por este app.');
     }
@@ -1407,34 +1405,6 @@ function montarArquivo() {
     g.textBaseline = 'top';
     g.fillText(estado.nome || 'Minha Horta', mx, 12);
     off.toBlob(b => baixar(b, nomeArquivo('png')));
-  };
-  $('btnExemplo').onclick = async () => {
-    if (!(await perguntar({ titulo: 'Restaurar o exemplo?', texto: 'O mapa atual será trocado pelo exemplo (a horta da planilha). Dá para desfazer com Ctrl+Z.', ok: 'Restaurar exemplo', perigo: true }))) return;
-    registrar();
-    const { local, norteGraus, norteDefinido, plantasEditadas, minhaLista, perfil, semPlano, nuvemId } = estado;
-    estado = migrar(criarExemploHorta());
-    Object.assign(estado, { local, norteGraus, norteDefinido, plantasEditadas, minhaLista, perfil, semPlano });
-    if (nuvemId) estado.nuvemId = nuvemId;
-    zonaAtiva = 6;
-    objetoAtivo = null;
-    mudou();
-    ajustar();
-  };
-  $('btnZerar').onclick = async () => {
-    if (!(await perguntar({ titulo: 'Começar do zero?', texto: 'Todas as áreas, plantas dos canteiros, árvores e sombras serão apagadas — fica um terreno vazio do mesmo tamanho. A localização, o norte, o catálogo, a sua lista e o diário continuam. Dá para desfazer com Ctrl+Z.', ok: 'Apagar e começar do zero', perigo: true }))) return;
-    registrar();
-    estado = migrar({
-      nome: estado.nome, tamanhoCelulaCm: estado.tamanhoCelulaCm,
-      cols: estado.cols, rows: estado.rows, celulas: new Array(estado.cols * estado.rows).fill(0),
-      zonas: [], proximoId: 1,
-      local: estado.local, norteGraus: estado.norteGraus, norteDefinido: estado.norteDefinido,
-      plantasEditadas: estado.plantasEditadas, minhaLista: estado.minhaLista,
-      grupos: [], proximoGrupoId: 1, diario: estado.diario,
-      perfil: estado.perfil, semPlano: estado.semPlano, ...(estado.nuvemId ? { nuvemId: estado.nuvemId } : {}),
-    });
-    zonaAtiva = null;
-    objetoAtivo = null;
-    mudou();
   };
 }
 
@@ -1490,4 +1460,4 @@ atualizarBotoesHistorico();
 new ResizeObserver(redimensionarCanvas).observe(areaMapa);
 redimensionarCanvas();
 ajustar();
-if (!estadoSalvo && !nuvem.chegouPorConvite) abrirBoasVindas();   // quem chega por link de convite vai direto para a horta
+if (emBranco(estado) && !nuvem.chegouPorConvite) abrirBoasVindas();   // quem chega por link de convite vai direto para a horta

@@ -141,8 +141,11 @@ function chegouDaNuvem(d) {
     if (nuvem.base) novo = mesclar(JSON.parse(nuvem.base), aqui, JSON.parse(d.estado));
     else {
       // sem histórico neste aparelho (ex.: arquivo aberto noutro aparelho): vale a da nuvem,
-      // e a daqui fica guardada nos projetos para não perder nada
-      if (aquiTxt !== d.estado && (estado.zonas.length || estado.diario.length)) guardarProjetoAtual();
+      // e a daqui fica guardada em Minhas hortas, solta da nuvem, para não perder nada
+      if (aquiTxt !== d.estado && (estado.zonas.length || estado.diario.length)) {
+        const daqui = JSON.parse(aquiTxt); delete daqui.nuvemId; daqui.nome = `${daqui.nome || 'Minha Horta'} (versão deste aparelho)`;
+        guardarProjetoAtual(daqui);
+      }
       novo = JSON.parse(d.estado);
     }
     novo.nuvemId = nuvem.id;
@@ -327,7 +330,7 @@ async function aceitarConvite(id, codigo) {
   }
   await abrirCompartilhada(id);
   const ios = /iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios && !appInstalado()) setTimeout(() => avisar('Dica: se você usa o app pelo ícone da tela de início, abra-o e entre com Google lá também — a horta aparece em ☰ → Horta compartilhada.'), 4000);
+  if (ios && !appInstalado()) setTimeout(() => avisar('Dica: se você usa o app pelo ícone da tela de início, abra-o e entre com Google lá também — a horta aparece em ☰ → Minhas hortas.'), 4000);
 }
 // Link de convite na barra de endereço (?horta=…&convite=…): tira da barra e começa a aceitar
 function conviteNaEntrada() {
@@ -383,19 +386,23 @@ async function listarOutras() {
   renderNuvem();
 }
 
-// Abre uma horta compartilhada comigo (a horta atual fica nos projetos guardados)
+// Abre uma horta compartilhada comigo (a horta atual fica em Minhas hortas)
 async function abrirCompartilhada(id) {
   try {
     const d = await backendNuvem.ler(id);
     if (!d) { avisar('Essa horta não está mais compartilhada.'); listarOutras(); return; }
-    if (estado.zonas.length || estado.diario.length) guardarProjetoAtual();
+    if (estado.nuvemId === id) { document.querySelector('[data-menu="fechar"]')?.click(); return; }   // já está aberta
+    // já está guardada neste computador: abre a daqui (o que ainda não foi enviado se junta com a da nuvem)
+    const daqui = lerProjetos().find(p => p.estado?.nuvemId === id);
+    if (daqui) { abrirProjetoGuardado(daqui.id); document.querySelector('[data-menu="fechar"]')?.click(); return; }
+    if (!guardarProjetoAtual()) return;
     gravarNuvemLocal(x => { x.hortas[id] = { base: d.estado, versao: d.versao }; });
     const e = migrar(JSON.parse(d.estado));
     e.nuvemId = id;
     $('modalInicio').classList.add('oculto');   // boas-vindas não ficam por cima da horta aberta
     trocarDeProjeto(e);   // liga de novo à nuvem (nuvemTrocouDeProjeto)
     document.querySelector('[data-menu="fechar"]')?.click();
-    avisar(`“${d.nome}” aberta. A horta que estava aqui ficou em Projetos guardados.`);
+    avisar(`“${d.nome}” aberta. A que estava aberta continua em Minhas hortas.`);
   } catch (e) { avisar(textoErroNuvem(e)); }
 }
 
@@ -451,7 +458,7 @@ function renderNuvem() {
   let h = '';
   if (!u) {
     h = `<p class="nota">${estado.nuvemId ? 'Esta horta é compartilhada. Entre com Google para receber e enviar as mudanças.'
-      : 'Trabalhe na mesma horta com outras pessoas, ao mesmo tempo. Cada uma entra com a própria conta Google.'}</p>
+      : 'Você não precisa entrar para usar o app. Entre com Google só para usar a mesma horta em outro aparelho ou com outras pessoas, ao mesmo tempo. Suas hortas continuam neste computador; você escolhe qual compartilhar.'}</p>
       <button data-nuvem="entrar" class="principal" ${nuvem.carregando ? 'disabled' : ''}>${nuvem.carregando ? 'Conectando…' : 'Entrar com Google'}</button>`;
   } else {
     h = `<p class="nota">Conectada como <b>${escapar(u.email)}</b> · <button class="link" data-nuvem="sair">sair</button></p>`;
@@ -467,12 +474,9 @@ function renderNuvem() {
         ${dono ? '<button data-nuvem="parar" class="perigo">Parar de compartilhar</button>'
           : `<button data-nuvem="tirar" data-email="${escapar(u.email)}">Sair desta horta</button>`}`;
     }
-    const outras = nuvem.outras.filter(o => o.id !== estado.nuvemId);
-    if (outras.length) h += `<div class="rotulo" style="margin-top:12px">Compartilhadas com você</div>
-      <ul class="lista-projetos">${outras.map(o => `<li><span><b>${escapar(o.nome)}</b><br><span class="nota">de ${escapar(o.donoEmail || '')}</span></span>
-        <button class="pequeno" data-nuvem="abrir" data-id="${escapar(o.id)}">Abrir</button></li>`).join('')}</ul>`;
   }
   box.innerHTML = h;
+  atualizarArquivo();   // as compartilhadas comigo aparecem em Minhas hortas
   mostrarStatusNuvem(nuvem.status, $('stNuvem')?.classList.contains('aviso') ? 'aviso' : '');
 }
 

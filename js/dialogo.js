@@ -44,6 +44,7 @@ function montarDialogo() {
     if (r) fecharDialogo(r === 'sim');
   });
   m.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' && ev.target.matches('button:not([data-resp])')) return;   // ex.: "Baixar uma cópia antes"
     if (ev.key === 'Enter') { ev.preventDefault(); fecharDialogo(true); }
     if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharDialogo(false); }
   });

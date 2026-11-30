@@ -586,7 +586,7 @@ function alternarPosicionar(entrada) {
     posicionando = { zona: z.id, entrada };
     if (tamPincel > 3) tamPincel = 2;
     apagandoPos = false;
-    avisar(`📍 Pinte no canteiro onde fica ${rotuloEntrada(z, entrada)}. Para apagar, toque em 🧽${TOQUE ? '' : ' (ou segure Alt)'}. “✓ Concluir” para terminar.`);
+    avisar(`📍 Pinte no canteiro onde fica ${rotuloEntrada(z, entrada)}. Para apagar, ${TXT.clique.toLowerCase()} em 🧽${TOQUE ? '' : ' (ou segure Alt)'}. “✓ Concluir” para terminar.`);
   }
   atualizarPaineis();
   desenhar();

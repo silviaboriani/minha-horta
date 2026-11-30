@@ -748,7 +748,8 @@ function atualizarPaineisSol() {
   $('okNorte').textContent = estado.norteDefinido ? '✓' : '';
   $('avisoNorte').classList.toggle('oculto', estado.norteDefinido);
   // desenhando sem o norte: chamada no painel da esquerda e o quadro do norte em destaque
-  $('btnIrNorte').classList.toggle('oculto', estado.norteDefinido || !editandoDesenho);
+  $('btnPularNorte').classList.toggle('oculto', !!estado.inicio?.semNorte);
+  $('btnIrNorte').classList.toggle('oculto', estado.norteDefinido || !editandoDesenho || !!estado.inicio?.semNorte);   // "pular por agora": não insiste
   $('btnNorteSol').classList.toggle('oculto', estado.norteDefinido);
   $('secNorte').classList.toggle('falta', !estado.norteDefinido);
   desenharBussolaPainel();

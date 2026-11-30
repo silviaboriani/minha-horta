@@ -1,0 +1,263 @@
+'use strict';
+// =====================================================================
+//  Testes do Começo (seção 1): boas-vindas, "+ Nova horta", Minhas hortas,
+//  Primeiros passos (norte antes do desenho) e o menu ☰. Unitários + integrados.
+//
+//  Como rodar: abra o app numa aba SEPARADA (http://localhost:8080/) e, no console:
+//    const s = document.createElement('script'); s.src = 'testes/inicio.test.js'; document.body.append(s);
+//  O resultado aparece no console e em window.resultadoTestes.
+//  Nada é gravado no navegador: salvar(), a lista de hortas e o localStorage ficam na memória.
+// =====================================================================
+(async () => {
+  const erros = [];
+  window.addEventListener('error', ev => erros.push(ev.message));
+  const copia = v => JSON.parse(JSON.stringify(v));
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+
+  // ---- nada de verdade: a horta, a lista de hortas, downloads e perguntas ficam na memória
+  const setOrig = Storage.prototype.setItem, removeOrig = Storage.prototype.removeItem;
+  Storage.prototype.setItem = function () {}; Storage.prototype.removeItem = function () {};
+  window.salvar = () => {};
+  let lista = [], cheio = false, baixados = [], resposta = true;
+  window.lerProjetos = () => copia(lista);
+  window.gravarProjetos = l => { if (cheio) return false; lista = copia(l); return true; };
+  window.baixar = (blob, nome) => baixados.push(nome);
+  const perguntarOrig = perguntar;
+  window.perguntar = async ({ campo }) => (campo ? resposta : resposta === true);
+  const avisos = []; window.avisar = m => avisos.push(m);
+  // como se ninguém tivesse entrado com Google (neste navegador pode haver uma conta de verdade)
+  const usuarioOrig = nuvem.usuario, outrasOrig = nuvem.outras;
+  nuvem.usuario = null; nuvem.outras = []; renderNuvem();
+
+  const resultados = [];
+  const teste = async (nome, fn) => {
+    try { const ok = await fn(); resultados.push({ nome, ok: ok === true, detalhe: ok === true ? '' : String(ok) }); }
+    catch (e) { resultados.push({ nome, ok: false, detalhe: 'erro: ' + e.message }); }
+  };
+  const fecharTudo = () => document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
+  // uma horta inventada, aberta, com a lista vazia
+  function comecar(nome = 'Horta de casa', zonas = true) {
+    fecharTudo();
+    lista = []; cheio = false; baixados = []; resposta = true; avisos.length = 0;
+    const e = migrar(zonas ? criarExemploHorta() : estadoVazio({ largura: 6, comprimento: 5 }));
+    e.nome = nome;
+    trocarDeProjeto(e);
+  }
+  const bv = sel => $('inicioCaixa').querySelector(sel);
+  const digitar = (campo, v) => { const i = bv(`[data-bv-campo="${campo}"]`); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+
+  // ---------------------------------------------------------------- unitários
+  await teste('listaDeHortas: a aberta primeiro, depois as guardadas e as compartilhadas que não estão aqui', () => {
+    const atual = { nome: 'A', nuvemId: 'n1', zonas: [] };
+    const guardadas = [{ id: 'p1', nome: 'B', estado: { nuvemId: 'n2' } }, { id: 'p2', nome: 'C', estado: {} }];
+    const outras = [{ id: 'n1', nome: 'A' }, { id: 'n2', nome: 'B' }, { id: 'n3', nome: 'D', donoEmail: 'x@y' }];
+    const r = listaDeHortas(atual, guardadas, outras).map(h => `${h.tipo}:${h.nome}`).join(',');
+    return r === 'aberta:A,guardada:B,guardada:C,compartilhada:D' || r;
+  });
+  await teste('resumoHorta: lugar, medidas e "1 área" no singular', () => {
+    const e = estadoVazio({ largura: 6, comprimento: 5, local: { nome: 'Piraquara, PR', lat: -25.4, lon: -49, definido: true } });
+    e.zonas = [{ id: 1 }];
+    const r = resumoHorta(e);
+    return r === 'Piraquara, PR · 6 × 5 m · 1 área' || r;
+  });
+
+  // ---------------------------------------------------------------- Minhas hortas
+  await teste('horta sem canteiros não some ao criar outra (fica em Minhas hortas)', () => {
+    comecar('Horta vazia', false);
+    $('btnNovaHorta').click();
+    digitar('nome', 'Horta da praia'); bv('[data-bv="avancar"]').click();
+    bv('[data-bv="pular"]').click(); bv('[data-bv="avancar"]').click(); bv('[data-bv="criar"]').click();
+    return (estado.nome === 'Horta da praia' && lista.length === 1 && lista[0].nome === 'Horta vazia') || `aberta ${estado.nome}, lista ${lista.map(p => p.nome)}`;
+  });
+  await teste('sem limite de 10: a 12ª horta guardada não apaga a mais antiga', () => {
+    comecar('H0');
+    for (let i = 1; i <= 12; i++) { guardarProjetoAtual(); estado.nome = 'H' + i; }
+    return (lista.length === 12 && lista.at(-1).nome === 'H0') || `${lista.length} guardadas, última ${lista.at(-1)?.nome}`;
+  });
+  await teste('a horta em branco de antes das boas-vindas não vai para a lista', () => {
+    comecar();
+    trocarDeProjeto(migrar({ ...estadoVazio(), provisoria: true }));
+    const ok = guardarProjetoAtual();
+    return (ok && lista.length === 0) || `ok ${ok}, lista ${lista.length}`;
+  });
+  await teste('sem espaço no navegador: avisa e não troca de horta', () => {
+    comecar('Fica');
+    lista = [{ id: 'p1', nome: 'Outra', data: hojeISO(), areas: 0, estado: migrar(estadoVazio({ nome: 'Outra' })) }];
+    cheio = true;
+    abrirProjetoGuardado('p1');
+    return (estado.nome === 'Fica' && /espaço/.test(avisos.at(-1) || '')) || `aberta ${estado.nome}, aviso "${avisos.at(-1)}"`;
+  });
+  await teste('Abrir uma guardada: troca sem perguntar e a aberta vai para a lista', () => {
+    comecar('Casa');
+    lista = [{ id: 'p1', nome: 'Praia', data: hojeISO(), areas: 0, estado: migrar(estadoVazio({ nome: 'Praia' })) }];
+    resposta = false;   // se perguntasse, a resposta seria "não"
+    atualizarArquivo();
+    $('minhasHortas').querySelector('[data-horta="abrir"][data-id="p1"]').click();
+    return (estado.nome === 'Praia' && lista.map(p => p.nome).join() === 'Casa') || `aberta ${estado.nome}, lista ${lista.map(p => p.nome)}`;
+  });
+  await teste('Minhas hortas mostra a aberta marcada; o alto do menu tem o nome dela', () => {
+    comecar('Casa');
+    lista = [{ id: 'p1', nome: 'Praia', data: hojeISO(), areas: 0, estado: migrar(estadoVazio({ nome: 'Praia' })) }];
+    atualizarArquivo();
+    const li = [...$('minhasHortas').querySelectorAll('li')];
+    return (li.length === 2 && li[0].classList.contains('atual') && /Casa/.test(li[0].textContent) && /aberta/.test(li[0].textContent) &&
+      $('menuNome').textContent === 'Casa') || `${li.map(l => l.textContent.trim().slice(0, 30))} / menu "${$('menuNome').textContent}"`;
+  });
+  await teste('Renomear: a aberta e uma guardada', async () => {
+    comecar('Casa');
+    lista = [{ id: 'p1', nome: 'Praia', data: hojeISO(), areas: 0, estado: migrar(estadoVazio({ nome: 'Praia' })) }];
+    resposta = 'Quintal'; await renomearHorta('');
+    resposta = 'Sítio'; await renomearHorta('p1');
+    return (estado.nome === 'Quintal' && lista[0].nome === 'Sítio' && lista[0].estado.nome === 'Sítio') || `${estado.nome} / ${lista[0].nome}`;
+  });
+  await teste('Apagar uma guardada pergunta antes; "não" não apaga, "sim" apaga', async () => {
+    comecar('Casa');
+    lista = [{ id: 'p1', nome: 'Praia', data: hojeISO(), areas: 0, estado: migrar(estadoVazio({ nome: 'Praia' })) }];
+    resposta = false; await apagarHorta('p1'); const ficou = lista.length;
+    resposta = true; await apagarHorta('p1');
+    return (ficou === 1 && lista.length === 0 && estado.nome === 'Casa') || `ficou ${ficou}, depois ${lista.length}`;
+  });
+  await teste('Apagar: o botão "Baixar uma cópia antes" baixa aquela horta', async () => {
+    comecar('Casa');
+    lista = [{ id: 'p1', nome: 'Praia', data: hojeISO(), areas: 0, estado: migrar(estadoVazio({ nome: 'Praia' })) }];
+    document.body.insertAdjacentHTML('beforeend', '<button id="tBaixar" data-baixar-horta="p1"></button>');
+    $('tBaixar').click(); $('tBaixar').remove();
+    return baixados.join() === 'praia.json' || baixados.join();
+  });
+  await teste('Apagar a aberta: abre a guardada mais recente', async () => {
+    comecar('Casa');
+    lista = [{ id: 'p1', nome: 'Praia', data: hojeISO(), areas: 0, estado: migrar(estadoVazio({ nome: 'Praia' })) }];
+    await apagarHorta('');
+    return (estado.nome === 'Praia' && lista.length === 0) || `aberta ${estado.nome}, lista ${lista.length}`;
+  });
+  await teste('Apagar a última: volta às boas-vindas, sem Cancelar', async () => {
+    comecar('Casa');
+    await apagarHorta('');
+    const aberto = !$('modalInicio').classList.contains('oculto');
+    const ok = aberto && estado.provisoria && !bv('[data-bv="cancelar"]') && !!bv('[data-bv="comecar"]');
+    fecharTudo();
+    return ok || `modal ${aberto}, provisória ${estado.provisoria}`;
+  });
+  await teste('Abrir uma cópia: entra como horta a mais (a aberta fica guardada)', () => {
+    comecar('Casa');
+    abrirCopia(copia(migrar(estadoVazio({ nome: 'Da cópia' }))));
+    return (estado.nome === 'Da cópia' && lista.map(p => p.nome).join() === 'Casa') || `aberta ${estado.nome}, lista ${lista.map(p => p.nome)}`;
+  });
+
+  // ---------------------------------------------------------------- + Nova horta
+  await teste('+ Nova horta: vai direto ao nome, com Cancelar; cancelar volta para a mesma horta', () => {
+    comecar('Casa');
+    $('btnNovaHorta').click();
+    const noNome = !!bv('[data-bv-campo="nome"]'), temCancelar = !!bv('[data-bv="cancelar"]');
+    bv('[data-bv="cancelar"]').click();
+    const fechou = $('modalInicio').classList.contains('oculto');
+    return (noNome && temCancelar && fechou && estado.nome === 'Casa' && lista.length === 0) || JSON.stringify({ noNome, temCancelar, fechou, nome: estado.nome });
+  });
+  await teste('Esc também cancela a horta nova', () => {
+    comecar('Casa');
+    $('btnNovaHorta').click();
+    bv('[data-bv-campo="nome"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    return $('modalInicio').classList.contains('oculto') || 'continuou aberta';
+  });
+  await teste('o nome começa vazio e "Continuar" só libera com um nome', () => {
+    comecar('Casa');
+    $('btnNovaHorta').click();
+    const vazio = bv('[data-bv-campo="nome"]').value === '', travado = bv('[data-bv="avancar"]').disabled;
+    digitar('nome', 'Horta nova');
+    const liberou = !bv('[data-bv="avancar"]').disabled;
+    fecharTudo();
+    return (vazio && travado && liberou) || JSON.stringify({ vazio, travado, liberou });
+  });
+  await teste('"Lugar" pulado não aparece como feito na barra', () => {
+    comecar('Casa');
+    $('btnNovaHorta').click();
+    digitar('nome', 'X'); bv('[data-bv="avancar"]').click(); bv('[data-bv="pular"]').click();
+    const lugar = [...$('inicioCaixa').querySelectorAll('.passos-barra span')].find(s => /Lugar/.test(s.textContent));
+    fecharTudo();
+    return (lugar.classList.contains('pulado') && !lugar.classList.contains('feito')) || lugar.className;
+  });
+  await teste('horta criada: a mensagem diz o mesmo próximo passo dos Primeiros passos e já leva até ele', () => {
+    comecar('Casa');
+    $('btnNovaHorta').click();
+    digitar('nome', 'Nova'); bv('[data-bv="avancar"]').click();
+    novo.local = { nome: 'Piraquara, PR', lat: -25.44, lon: -49.06, definido: true }; renderBoasVindas();
+    bv('[data-bv="avancar"]').click(); bv('[data-bv="avancar"]').click(); bv('[data-bv="criar"]').click();
+    const proximo = passosIniciais().find(p => !p.feito);
+    const msg = avisos.at(-1) || '';
+    return (proximo.id === 'norte' && /norte/.test(msg) && editandoDesenho) || `próximo ${proximo.id}, aviso "${msg}", desenho ${editandoDesenho}`;
+  });
+
+  // ---------------------------------------------------------------- Primeiros passos e menu
+  await teste('Primeiros passos: o norte vem antes de desenhar os canteiros', () => {
+    const ids = passosIniciais().map(p => p.id);
+    return ids.indexOf('norte') < ids.indexOf('canteiros') || ids.join();
+  });
+  await teste('"Pular por agora" do norte: o passo conta como feito e o aviso do desenho some', () => {
+    comecar('Casa', false);
+    estado.local.definido = true; estado.norteDefinido = false; estado.inicio = { passos: true };
+    alternarDesenho(true); atualizarPaineis();
+    $('btnPularNorte').click();
+    const feito = passosIniciais().find(p => p.id === 'norte').feito;
+    const ok = feito && $('btnIrNorte').classList.contains('oculto') && $('btnPularNorte').classList.contains('oculto');
+    alternarDesenho(false);
+    return ok || `feito ${feito}, botão ${!$('btnIrNorte').classList.contains('oculto')}`;
+  });
+  await teste('menu: sem "Restaurar exemplo", "Começar do zero" e "projeto"; com a explicação de entrar com Google', () => {
+    const menu = $('menuLateral').textContent;
+    return (!$('btnExemplo') && !$('btnZerar') && !/projeto/i.test(menu) && /não precisa entrar/.test(menu)) || 'texto do menu: ' + menu.slice(0, 200);
+  });
+  await teste('no computador, as dicas do começo não dizem "toque"', () => {
+    if (TOQUE) return true;
+    comecar('Casa', false);
+    alternarDesenho(true);
+    const t = $('notaDesenho').textContent + $('listaZonas')?.textContent;
+    alternarDesenho(false);
+    return !/\btoque\b/i.test(t) || t;
+  });
+
+  // ---------------------------------------------------------------- achados da revisão
+  await teste('horta em branco em que a pessoa já desenhou (ex.: convite que falhou) passa a valer e vai para a lista', () => {
+    comecar();
+    const e = migrar({ ...estadoVazio({ nome: 'Desenhada' }), provisoria: true });
+    e.zonas = [{ id: 1, nome: 'Canteiro 1', tipo: 'canteiro' }];
+    trocarDeProjeto(e);
+    const branco = emBranco(estado), ok = guardarProjetoAtual();
+    $('btnNovaHorta').click();
+    const comCancelar = !!bv('[data-bv="cancelar"]');
+    fecharTudo();
+    return (!branco && ok && lista.map(p => p.nome).join() === 'Desenhada' && comCancelar) || JSON.stringify({ branco, lista: lista.map(p => p.nome), comCancelar });
+  });
+  await teste('Enter no botão "Baixar uma cópia antes" baixa e não apaga', async () => {
+    comecar('Casa');
+    lista = [{ id: 'p1', nome: 'Praia', data: hojeISO(), areas: 0, estado: migrar(estadoVazio({ nome: 'Praia' })) }];
+    const perguntarFalso = window.perguntar;
+    window.perguntar = perguntarOrig;   // a pergunta de verdade (dialogo.js)
+    const pronto = apagarHorta('p1');
+    await espera(10);
+    const b = $('dialogoCaixa').querySelector('[data-baixar-horta]');
+    b.focus();
+    b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    b.click();   // o Enter num botão vira o clique dele
+    const aberta = !$('modalDialogo').classList.contains('oculto');
+    fecharDialogo(false); await pronto;
+    window.perguntar = perguntarFalso;
+    return (aberta && lista.length === 1 && baixados.join() === 'praia.json') || JSON.stringify({ aberta, lista: lista.length, baixados });
+  });
+  await teste('abrir a cópia de uma horta compartilhada: vira horta só deste computador', () => {
+    comecar('Casa');
+    const c = copia(migrar(estadoVazio({ nome: 'Compartilhada' }))); c.nuvemId = 'n-teste';
+    abrirCopia(c);
+    return (estado.nome === 'Compartilhada' && !estado.nuvemId) || `nuvemId ${estado.nuvemId}`;
+  });
+
+  await teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
+  fecharTudo();
+  Storage.prototype.setItem = setOrig; Storage.prototype.removeItem = removeOrig;
+  window.perguntar = perguntarOrig;
+  nuvem.usuario = usuarioOrig; nuvem.outras = outrasOrig;
+
+  const falhas = resultados.filter(r => !r.ok);
+  console.log(`inicio: ${resultados.length - falhas.length}/${resultados.length} ok`);
+  for (const f of falhas) console.warn('FALHOU:', f.nome, '—', f.detalhe);
+  window.resultadoTestes = { total: resultados.length, falhas: falhas.length, resultados };
+})();

@@ -17,7 +17,7 @@
 <body class="modo-mapa">
   <header class="topo">
     <div class="marca">
-      <button class="hamburguer" id="btnMenu" title="Menu: novo projeto, exportar, abrir, projetos guardados…" aria-label="Menu">☰</button>
+      <button class="hamburguer" id="btnMenu" title="Menu: minhas hortas, nova horta, quem come, compartilhar, cópia em arquivo" aria-label="Menu">☰</button>
       <span class="logo">🌱</span>
       <input id="nomeHorta" class="nome-horta" aria-label="Nome da horta">
     </div>
@@ -263,7 +263,9 @@
       <section data-modo="mapa" data-desenho="sim" id="secNorte">
         <h2>🧭 Onde fica o norte <span class="ok" id="okNorte"></span> <button class="info-btn" data-info title="O que é isto?" aria-label="Explicação">ⓘ</button></h2>
         <p class="info-texto">Na horta, abra o app <b>Bússola</b> com o aparelho virado para o “topo” do mapa. O ângulo que aparecer é o quanto o norte está girado.</p>
-        <p class="aviso-inline" id="avisoNorte">Ainda não definido. Gire a agulha vermelha até o norte, ou use os botões.</p>
+        <div class="aviso-inline" id="avisoNorte"><b>Antes de desenhar:</b> fique de frente para o lado da horta que vai ficar <b>em cima</b> no mapa
+          e veja na bússola do celular onde fica o norte. Depois gire a agulha vermelha até ele, ou use os botões.
+          <button class="link" id="btnPularNorte" data-passo="pular" data-flag="semNorte">Pular por agora</button></div>
         <div class="bussola-linha">
           <canvas id="bussola" title="Arraste para girar"></canvas>
           <div class="botoes-norte">
@@ -284,31 +286,34 @@
     <div class="menu-fundo" data-menu="fechar"></div>
     <aside class="menu-painel" aria-label="Menu">
       <div class="menu-topo">
-        <span class="logo">🌱</span><b>Minha Horta</b>
+        <span class="logo">🌱</span><b id="menuNome">Minha Horta</b>
         <button class="fechar-menu" data-menu="fechar" title="Fechar (Esc)">×</button>
       </div>
         <section>
-          <h2>🏡 Perfil da horta</h2>
+          <h2>🏡 Minhas hortas</h2>
+          <div id="minhasHortas"></div>
+          <div class="botoes">
+            <button id="btnNovaHorta" class="principal">＋ Nova horta</button>
+            <button id="btnMostrarPassos" data-passo="mostrar" class="oculto">👣 Mostrar primeiros passos</button>
+          </div>
+        </section>
+        <section>
+          <h2>🍽 Quem come (desta horta)</h2>
           <div id="perfilHorta" class="perfil-horta form"></div>
         </section>
         <section>
-          <h2>👥 Horta compartilhada</h2>
+          <h2>👥 Compartilhar</h2>
           <div id="nuvemCaixa" class="nuvem-caixa"></div>
         </section>
         <section>
-          <h2>Projeto e arquivo</h2>
-          <p class="nota">Tudo fica salvo neste aparelho. Exporte o arquivo para ter uma cópia ou levar a outro aparelho.</p>
+          <h2>💾 Cópia em arquivo</h2>
+          <p class="nota">Suas hortas ficam guardadas neste computador. Baixe uma cópia para guardar à parte ou levar a outro aparelho.</p>
           <div class="botoes">
-            <button id="btnNovoProjeto" class="principal">🌱 Novo projeto</button>
-            <button id="btnExportar">⬇ Exportar arquivo</button>
-            <button id="btnImportar">⬆ Abrir arquivo</button>
-            <button id="btnImagem">🖼 Salvar imagem</button>
-            <button id="btnMostrarPassos" data-passo="mostrar" class="oculto">👣 Mostrar primeiros passos</button>
-            <button id="btnExemplo">↺ Restaurar exemplo</button>
-            <button id="btnZerar" class="perigo">Começar do zero</button>
+            <button id="btnExportar">⬇ Baixar cópia desta horta</button>
+            <button id="btnImportar">⬆ Abrir uma cópia</button>
+            <button id="btnImagem">🖼 Salvar imagem do mapa</button>
           </div>
           <input type="file" id="arquivo" accept=".json,application/json" hidden>
-          <div id="projetosGuardados"></div>
         </section>
       </aside>
   </div>
