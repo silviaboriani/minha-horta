@@ -3,6 +3,13 @@
 App de planejamento de horta (Piraquara-PR), em português, HTML/CSS/JS puro, sem etapa de build.
 Publicado no GitHub Pages; a cada publicação, aumentar `VERSAO` em `sw.js`.
 
+## Ordem de trabalho
+
+- O plano fica em `A-FAZER.md`, **por seções**. Trabalhar **uma seção de cada vez**, na ordem, e só passar para a próxima com a atual fechada.
+- **Primeiro o computador**; iPad, tablet Android e celular são a seção 8.
+- Problemas ou ideias de outra seção não são feitos na hora: anotar na seção certa (ou na "Caixa de entrada") e seguir.
+- Em cada seção: olhar (teste de quem nunca viu + revisão) → lista curta para a usuária aprovar → plano curto de como deve funcionar, aprovado → construir → ela experimenta → fechar e publicar.
+
 ## Como construir
 
 - **KISS e DRY:** preferir a menor solução completa, reutilizando o que já existe quando fizer sentido.
