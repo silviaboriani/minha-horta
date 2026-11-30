@@ -182,6 +182,14 @@
     fecharTudo();
     return (lugar.classList.contains('pulado') && !lugar.classList.contains('feito')) || lugar.className;
   });
+  await teste('horta criada sem lugar: fica no mapa (não pula para a aba Sol) e a mensagem aponta os Primeiros passos', () => {
+    comecar('Casa');
+    $('btnNovaHorta').click();
+    digitar('nome', 'Sem lugar'); bv('[data-bv="avancar"]').click();
+    bv('[data-bv="pular"]').click(); bv('[data-bv="avancar"]').click(); bv('[data-bv="criar"]').click();
+    const msg = avisos.at(-1) || '';
+    return (modo === 'mapa' && /onde fica a horta/.test(msg) && /Primeiros passos/.test(msg)) || `aba ${modo}, aviso "${msg}"`;
+  });
   await teste('horta criada: a mensagem diz o mesmo próximo passo dos Primeiros passos e já leva até ele', () => {
     comecar('Casa');
     $('btnNovaHorta').click();

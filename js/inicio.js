@@ -298,10 +298,13 @@ function criarHortaNova() {
   const e = hortaDasRespostas(novo);
   $('modalInicio').classList.add('oculto');
   trocarDeProjeto(migrar(e));
-  // a mensagem diz o mesmo próximo passo que os Primeiros passos, e já leva até ele
+  // a mensagem diz o mesmo próximo passo que os Primeiros passos. A horta nova abre sempre no mapa:
+  // vai direto só para o norte (no desenho); o lugar fica no botão "Ir" dos Primeiros passos
+  // (a aba Sol, com a horta ainda vazia, parece quebrada: tudo laranja)
   const p = passosIniciais().find(x => !x.feito);
-  avisar(`Horta criada! Próximo passo: ${p.texto.replace(/^\S+\s/, '')}.`);
-  irParaPasso(p.ir);
+  const vai = p.ir === 'norte';
+  avisar(`Horta criada! Próximo passo: ${p.texto.replace(/^\S+\s/, '')}${vai ? '' : ' (em Primeiros passos, à direita)'}.`);
+  if (vai) irParaPasso(p.ir);
 }
 function cancelarBoasVindas() { if (novo.cancelar && !$('modalInicio').classList.contains('oculto')) $('modalInicio').classList.add('oculto'); }
 

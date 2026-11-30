@@ -50,6 +50,9 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 - [ ] Aba Sol e sombra repete o passo "Onde fica a horta"; as ferramentas de pintar sombra (Meia-sombra, Sombra, Apagar sombra) não têm explicação.
 - [ ] (Silvia, 30/11, [print](a-fazer/painel-desenho-cheio.png)) No desenho, "Terreno" (largura e comprimento) e "Onde fica o norte"
       ficam empilhados no painel da direita, embaixo dos dados do canteiro: fica cheio e confuso. Pensar outro lugar para eles.
+- [ ] (Silvia, 30/11, [print](a-fazer/aba-sol-horta-vazia.png)) Aba Sol e sombra com a horta ainda vazia parece quebrada: o terreno inteiro
+      fica laranja, o campo Cidade vazio e latitude/longitude de São Paulo. O passo "Diga onde fica a horta" devia abrir a busca de cidade
+      (como nas boas-vindas), não a aba Sol. Mostrar o lugar como "Cidade - UF" em todo o app.
 
 ### 3. Desenho da horta — [ ] fechada
 Canteiros, caminhos, muros, árvores, construções.
