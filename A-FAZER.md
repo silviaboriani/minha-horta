@@ -23,6 +23,16 @@ Tela inicial, entrar com Google, ver e trocar de horta.
 - [ ] Repensar "Primeiros passos" (não está claro qual é o primeiro passo).
 - [ ] Boas-vindas com um caminho curto ("só me mostre o app") e, talvez, um passo para escolher tipos de planta.
 - [ ] Ver suas hortas: o app fala em "projeto" e em "horta" para a mesma coisa; o menu mostra "Minha Horta" mesmo quando a horta tem outro nome.
+- Achados do passo 1 (teste de quem nunca viu + revisão, 30/11), esperando sim / não / depois:
+  - [ ] Horta nova sem canteiros some ao criar outra ou abrir o exemplo (o app promete guardar).
+  - [ ] "Restaurar exemplo" troca a horta sem guardar antes (só Ctrl+Z traz de volta).
+  - [ ] Hortas guardadas: no máximo 10; a mais antiga some sem aviso.
+  - [ ] Lista "Minhas hortas" num lugar só (hoje: "Projetos guardados" no fim do menu + "Compartilhadas com você" noutro painel), com a atual marcada.
+  - [ ] Sem como cancelar a tela de horta nova depois de "Novo projeto".
+  - [ ] Primeiro passo confuso: a mensagem, o aviso do norte e os Primeiros passos dizem coisas diferentes.
+  - [ ] Horta compartilhada não explica se precisa entrar, quando, e o que acontece com as hortas deste computador.
+  - [ ] Nomes parecidos e confusos: "projeto"/"horta", "Novo projeto"/"Começar do zero"/"Começar uma horta nova"; nome padrão "Minha Horta" igual ao do app.
+  - [ ] Textos: "Toque…" no computador, "1 áreas", "a horta da planilha", "exporte antes" ao apagar uma horta que não está aberta, "Lugar" pulado aparece como feito, "podem ficar até fora".
 
 ### 2. Detalhes da horta — [ ] fechada
 Lugar, onde fica o norte (sol), medidas, quem come (perfil).
