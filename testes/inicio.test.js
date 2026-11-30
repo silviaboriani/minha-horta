@@ -54,11 +54,17 @@
     const r = listaDeHortas(atual, guardadas, outras).map(h => `${h.tipo}:${h.nome}`).join(',');
     return r === 'aberta:A,guardada:B,guardada:C,compartilhada:D' || r;
   });
-  await teste('resumoHorta: lugar, medidas e "1 área" no singular', () => {
-    const e = estadoVazio({ largura: 6, comprimento: 5, local: { nome: 'Piraquara, PR', lat: -25.4, lon: -49, definido: true } });
-    e.zonas = [{ id: 1 }];
-    const r = resumoHorta(e);
-    return r === 'Piraquara, PR · 6 × 5 m · 1 área' || r;
+  await teste('cidadeUF: "Piraquara, Paraná" e "Piraquara, PR" ficam iguais ("Piraquara - PR")', () => {
+    const r = [cidadeUF('Piraquara, Paraná'), cidadeUF('Piraquara, PR'), cidadeUF('São José dos Pinhais, Paraná'), cidadeUF('Lisboa, Lisboa'), cidadeUF('Curitiba'), cidadeUF('Embu-Guaçu, São Paulo'), cidadeUF('Piraquara - PR')];
+    return r.join('|') === 'Piraquara - PR|Piraquara - PR|São José dos Pinhais - PR|Lisboa - Lisboa|Curitiba|Embu-Guaçu - SP|Piraquara - PR' || r.join('|');
+  });
+  await teste('Minhas hortas: nome, cidade - UF e "aberta por último: dd/mm/aa"', () => {
+    comecar('Casa');
+    const g = migrar(estadoVazio({ nome: 'Praia', local: { nome: 'Piraquara, Paraná', lat: -25.4, lon: -49, definido: true } }));
+    lista = [{ id: 'p1', nome: 'Praia', data: '2026-02-12', areas: 0, estado: g }];
+    atualizarArquivo();
+    const linhas = $('minhasHortas').querySelectorAll('li')[1].querySelector('.nota').innerHTML.split('<br>');
+    return linhas.join('|') === 'Piraquara - PR|aberta por último: 12/02/26' || linhas.join('|');
   });
 
   // ---------------------------------------------------------------- Minhas hortas

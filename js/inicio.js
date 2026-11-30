@@ -58,26 +58,36 @@ function listaDeHortas(atual, guardadas, outras = []) {
     ...outras.filter(o => !aqui.has(o.id)).map(o => ({ tipo: 'compartilhada', id: o.id, nome: o.nome, dono: o.donoEmail })),
   ];
 }
-// "Piraquara, PR · 8 × 10 m · 3 áreas"
-function resumoHorta(e) {
-  const m = n => fmt(n * (e.tamanhoCelulaCm || 20) / 100, 1);
-  return [e.local?.definido !== false && e.local?.nome, `${m(e.cols)} × ${m(e.rows)} m`, `${e.zonas.length} ${plural(e.zonas.length, 'área', 'áreas')}`]
-    .filter(Boolean).join(' · ');
+// Estados do Brasil pela sigla
+const UFS = { 'acre': 'AC', 'alagoas': 'AL', 'amapa': 'AP', 'amazonas': 'AM', 'bahia': 'BA', 'ceara': 'CE', 'distrito federal': 'DF',
+  'espirito santo': 'ES', 'goias': 'GO', 'maranhao': 'MA', 'mato grosso': 'MT', 'mato grosso do sul': 'MS', 'minas gerais': 'MG',
+  'para': 'PA', 'paraiba': 'PB', 'parana': 'PR', 'pernambuco': 'PE', 'piaui': 'PI', 'rio de janeiro': 'RJ', 'rio grande do norte': 'RN',
+  'rio grande do sul': 'RS', 'rondonia': 'RO', 'roraima': 'RR', 'santa catarina': 'SC', 'sao paulo': 'SP', 'sergipe': 'SE', 'tocantins': 'TO' };
+// "Piraquara, Paraná" e "Piraquara, PR" viram os dois "Piraquara - PR" (pura; fora do Brasil fica "Cidade - Região")
+function cidadeUF(nome) {
+  const [cidade, uf] = String(nome || '').split(/\s*,\s*|\s+[-–]\s+/);   // vírgula ou traço com espaços (Embu-Guaçu continua inteiro)
+  if (!uf) return cidade || '';
+  const chave = uf.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return `${cidade} - ${UFS[chave] || uf}`;
 }
+// "30/11/2026" → "30/11/26"
+const dataCurta = iso => dataBR(iso).replace(/\/\d{2}(\d{2})$/, '/$1');
 
 function htmlMinhasHortas() {
   const outras = typeof nuvem !== 'undefined' && nuvem.usuario ? nuvem.outras || [] : [];
   return `<ul class="lista-projetos minhas-hortas">${listaDeHortas(estado, lerProjetos(), outras).map(h => {
     const id = escapar(h.id);
-    const sub = h.tipo === 'compartilhada' ? `compartilhada por ${escapar(h.dono || '')}`
-      : escapar(resumoHorta(h.estado)) + (h.tipo === 'guardada' ? ` · aberta pela última vez em ${dataBR(h.data)}` : '');
+    // nome (👥) / cidade - UF / aberta por último
+    const linhas = h.tipo === 'compartilhada' ? [`compartilhada por ${h.dono || ''}`]
+      : [h.estado.local?.definido !== false && cidadeUF(h.estado.local?.nome), h.tipo === 'guardada' && `aberta por último: ${dataCurta(h.data)}`];
+    const sub = linhas.filter(Boolean).map(escapar).join('<br>');
     const comp = h.tipo === 'compartilhada' || h.estado?.nuvemId ? ' <span title="Horta compartilhada">👥</span>' : '';
     const abrir = h.tipo === 'aberta' ? ''   // a aberta é a de fundo verde
       : `<button class="pequeno" data-horta="abrir" data-tipo="${h.tipo}" data-id="${id}">Abrir</button>`;
     const editar = h.tipo === 'compartilhada' ? '' :
       `<button class="pequeno" data-horta="renomear" data-id="${id}" title="Renomear">✏️</button>
        <button class="pequeno perigo" data-horta="apagar" data-id="${id}" title="Apagar">🗑</button>`;
-    return `<li class="${h.tipo === 'aberta' ? 'atual' : ''}"${h.tipo === 'aberta' ? ' aria-current="true" title="Horta aberta"' : ''}><span><b>${escapar(h.nome || 'Sem nome')}</b>${comp}<br><span class="nota">${sub}</span></span>${abrir}${editar}</li>`;
+    return `<li class="${h.tipo === 'aberta' ? 'atual' : ''}"${h.tipo === 'aberta' ? ' aria-current="true" title="Horta aberta"' : ''}><span><b>${escapar(h.nome || 'Sem nome')}</b>${comp}${sub ? `<br><span class="nota">${sub}</span>` : ''}</span>${abrir}${editar}</li>`;
   }).join('')}</ul>`;
 }
 
