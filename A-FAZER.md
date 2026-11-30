@@ -48,6 +48,8 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 - [ ] Bússola mostra o norte para cima e ao mesmo tempo diz "Norte ainda não definido".
 - [ ] Medidas: não fica claro se a "Largura" é o lado de cima do mapa ou o lado do comprimento.
 - [ ] Aba Sol e sombra repete o passo "Onde fica a horta"; as ferramentas de pintar sombra (Meia-sombra, Sombra, Apagar sombra) não têm explicação.
+- [ ] (Silvia, 30/11, [print](a-fazer/painel-desenho-cheio.png)) No desenho, "Terreno" (largura e comprimento) e "Onde fica o norte"
+      ficam empilhados no painel da direita, embaixo dos dados do canteiro: fica cheio e confuso. Pensar outro lugar para eles.
 
 ### 3. Desenho da horta — [ ] fechada
 Canteiros, caminhos, muros, árvores, construções.
@@ -59,6 +61,8 @@ Canteiros, caminhos, muros, árvores, construções.
 - [ ] Desfazer também muda qual área está selecionada.
 - [ ] Números com ponto num lugar e vírgula noutro ("4.5 m²" e "4,48 m²").
 - [ ] Primeiro clique num canteiro, logo depois de voltar para a aba Horta, às vezes não faz nada.
+- [ ] (Silvia, 30/11, [print](a-fazer/painel-desenho-cheio.png)) Painel da direita no desenho, com um canteiro selecionado, cheio demais:
+      sugestões de plantas, posição e tamanho, "Mais", terreno e norte, tudo um embaixo do outro.
 
 ### 4. O que plantar — [ ] fechada
 Escolher plantas, ver sugestões, saber o próximo passo.

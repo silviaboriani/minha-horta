@@ -95,12 +95,12 @@
     $('minhasHortas').querySelector('[data-horta="abrir"][data-id="p1"]').click();
     return (estado.nome === 'Praia' && lista.map(p => p.nome).join() === 'Casa') || `aberta ${estado.nome}, lista ${lista.map(p => p.nome)}`;
   });
-  await teste('Minhas hortas mostra a aberta marcada; o alto do menu tem o nome dela', () => {
+  await teste('Minhas hortas mostra a aberta em verde, sem botão Abrir; o alto do menu tem o nome dela', () => {
     comecar('Casa');
     lista = [{ id: 'p1', nome: 'Praia', data: hojeISO(), areas: 0, estado: migrar(estadoVazio({ nome: 'Praia' })) }];
     atualizarArquivo();
     const li = [...$('minhasHortas').querySelectorAll('li')];
-    return (li.length === 2 && li[0].classList.contains('atual') && /Casa/.test(li[0].textContent) && /aberta/.test(li[0].textContent) &&
+    return (li.length === 2 && li[0].classList.contains('atual') && /Casa/.test(li[0].textContent) && !li[0].querySelector('[data-horta="abrir"]') &&
       $('menuNome').textContent === 'Casa') || `${li.map(l => l.textContent.trim().slice(0, 30))} / menu "${$('menuNome').textContent}"`;
   });
   await teste('Renomear: a aberta e uma guardada', async () => {

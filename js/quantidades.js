@@ -85,18 +85,18 @@ const ADUBOS_VERDES = ['aveia', 'feijao-de-porco'];
 // ---------------------------------------------------------------------
 //  Perfil da horta no menu ☰
 // ---------------------------------------------------------------------
-function htmlCamposPerfil(pf, prefixo) {
+// curto: só os nomes (a explicação fica ao passar o mouse); nas boas-vindas vai com a explicação
+function htmlCamposPerfil(pf, prefixo, { curto = false } = {}) {
   return `<label>Quantas pessoas comem da horta?
       <input type="number" min="1" max="30" step="1" data-${prefixo}-pessoas value="${pf.pessoas}"></label>
-    <div class="objetivos">${Object.entries(OBJETIVOS).map(([k, o]) => `<label class="objetivo ${pf.objetivo === k ? 'on' : ''}">
+    <div class="objetivos">${Object.entries(OBJETIVOS).map(([k, o]) => `<label class="objetivo ${pf.objetivo === k ? 'on' : ''}"${curto ? ` title="${escapar(o.desc)}"` : ''}>
       <input type="radio" name="${prefixo}-objetivo" value="${k}" data-${prefixo}-objetivo ${pf.objetivo === k ? 'checked' : ''}>
-      <b>${o.nome}</b><span>${o.desc}</span></label>`).join('')}</div>`;
+      <b>${o.nome}</b>${curto ? '' : `<span>${o.desc}</span>`}</label>`).join('')}</div>`;
 }
 function renderPerfil() {
   const box = $('perfilHorta');
   if (!box || box.contains(document.activeElement)) return;
-  box.innerHTML = htmlCamposPerfil(perfilDaHorta(), 'perfil') +
-    '<p class="nota">Usado para sugerir quantas plantas de cada tipo. Dá para mudar a quantidade de cada plantio depois.</p>';
+  box.innerHTML = htmlCamposPerfil(perfilDaHorta(), 'perfil', { curto: true });
 }
 function definirPerfil(mudanca) {
   registrar();

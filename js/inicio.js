@@ -72,12 +72,12 @@ function htmlMinhasHortas() {
     const sub = h.tipo === 'compartilhada' ? `compartilhada por ${escapar(h.dono || '')}`
       : escapar(resumoHorta(h.estado)) + (h.tipo === 'guardada' ? ` · aberta pela última vez em ${dataBR(h.data)}` : '');
     const comp = h.tipo === 'compartilhada' || h.estado?.nuvemId ? ' <span title="Horta compartilhada">👥</span>' : '';
-    const abrir = h.tipo === 'aberta' ? '<span class="aberta">aberta</span>'
+    const abrir = h.tipo === 'aberta' ? ''   // a aberta é a de fundo verde
       : `<button class="pequeno" data-horta="abrir" data-tipo="${h.tipo}" data-id="${id}">Abrir</button>`;
     const editar = h.tipo === 'compartilhada' ? '' :
       `<button class="pequeno" data-horta="renomear" data-id="${id}" title="Renomear">✏️</button>
        <button class="pequeno perigo" data-horta="apagar" data-id="${id}" title="Apagar">🗑</button>`;
-    return `<li class="${h.tipo === 'aberta' ? 'atual' : ''}"><span><b>${escapar(h.nome || 'Sem nome')}</b>${comp}<br><span class="nota">${sub}</span></span>${abrir}${editar}</li>`;
+    return `<li class="${h.tipo === 'aberta' ? 'atual' : ''}"${h.tipo === 'aberta' ? ' aria-current="true" title="Horta aberta"' : ''}><span><b>${escapar(h.nome || 'Sem nome')}</b>${comp}<br><span class="nota">${sub}</span></span>${abrir}${editar}</li>`;
   }).join('')}</ul>`;
 }
 
