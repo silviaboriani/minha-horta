@@ -229,6 +229,21 @@
     return !/\btoque\b/i.test(t) || t;
   });
 
+  // ---------------------------------------------------------------- aparelho novo: "Já uso o app"
+  await teste('boas-vindas: "Já uso o app: entrar com Google"; depois de entrar, as compartilhadas aparecem para abrir', () => {
+    comecar();
+    trocarDeProjeto(migrar({ ...estadoVazio(), provisoria: true }));
+    abrirBoasVindas();
+    const botao = !!bv('[data-bv="entrar"]');
+    nuvem.usuario = { email: 'eu@exemplo.com', uid: 'u1' };
+    nuvem.outras = [{ id: 'n9', nome: 'Horta da Ana', donoEmail: 'ana@exemplo.com' }];
+    atualizarArquivo();   // o que roda quando a lista chega
+    const abrir = bv('[data-horta="abrir"][data-tipo="compartilhada"][data-id="n9"]');
+    const ok = botao && !bv('[data-bv="entrar"]') && !!abrir && /Horta da Ana/.test($('inicioCaixa').textContent);
+    nuvem.usuario = null; nuvem.outras = []; fecharTudo();
+    return ok || JSON.stringify({ botao, abrir: !!abrir });
+  });
+
   // ---------------------------------------------------------------- achados da revisão
   await teste('horta em branco em que a pessoa já desenhou (ex.: convite que falhou) passa a valer e vai para a lista', () => {
     comecar();

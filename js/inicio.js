@@ -182,6 +182,8 @@ function atualizarArquivo() {
   const box = $('minhasHortas');
   if (box) box.innerHTML = htmlMinhasHortas();
   if ($('menuNome')) $('menuNome').textContent = estado.nome || 'Minha Horta';
+  // na tela de boas-vindas, a lista do "Já uso o app" acompanha o login
+  if (!$('modalInicio')?.classList.contains('oculto') && novo.passo === 0) renderBoasVindas();
 }
 
 // ---------------------------------------------------------------------
@@ -226,6 +228,7 @@ function renderBoasVindas() {
       <p>Um app para desenhar a sua horta, descobrir quanto sol cada canteiro recebe, escolher o que plantar e quando — mês a mês.</p>
       <div class="bv-escolhas">
         <button class="principal grande" data-bv="comecar">🌱 Criar minha horta</button>
+        ${htmlJaUso()}
       </div>`;
   } else if (passo === 'nome') {
     corpo = `<h2>Como vamos chamar a sua horta?</h2>
@@ -306,6 +309,18 @@ function criarHortaNova() {
   avisar(`Horta criada! Próximo passo: ${p.texto.replace(/^\S+\s/, '')}${vai ? '' : ' (em Primeiros passos, à direita)'}.`);
   if (vai) irParaPasso(p.ir);
 }
+// Boas-vindas num aparelho novo: quem já usa entra com Google e abre uma horta compartilhada, sem criar uma antes
+function htmlJaUso() {
+  const u = typeof nuvem !== 'undefined' && nuvem.usuario;
+  if (!u) return '<button class="grande" data-bv="entrar">👥 Já uso o app: entrar com Google</button>';
+  const outras = nuvem.outras || [];
+  return `<p class="nota">Conectada como <b>${escapar(u.email)}</b>.</p>` + (outras.length
+    ? `<ul class="lista-projetos minhas-hortas">${outras.map(o => `<li><span><b>${escapar(o.nome || 'Horta')}</b> 👥<br>
+        <span class="nota">compartilhada por ${escapar(o.donoEmail || '')}</span></span>
+        <button class="pequeno" data-horta="abrir" data-tipo="compartilhada" data-id="${escapar(o.id)}">Abrir</button></li>`).join('')}</ul>`
+    : '<p class="nota">Nenhuma horta compartilhada com esta conta ainda. Crie a sua, ou peça um link de convite a quem compartilhou.</p>');
+}
+
 function cancelarBoasVindas() { if (novo.cancelar && !$('modalInicio').classList.contains('oculto')) $('modalInicio').classList.add('oculto'); }
 
 function montarBoasVindas() {
@@ -348,6 +363,7 @@ function montarBoasVindas() {
     if (!b || b.disabled) return;
     const a = b.dataset.bv;
     if (a === 'comecar') { novo.passo = 1; renderBoasVindas(); }
+    else if (a === 'entrar') entrarNuvem();   // ao entrar, a lista das compartilhadas aparece aqui (atualizarArquivo)
     else if (a === 'cancelar') cancelarBoasVindas();
     else if (a === 'voltar') { novo.passo = Math.max(0, novo.passo - 1); renderBoasVindas(); }
     else if (a === 'avancar' || a === 'pular') { if (a === 'pular') novo.pulouLugar = true; novo.passo++; renderBoasVindas(); }

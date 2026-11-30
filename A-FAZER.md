@@ -93,7 +93,11 @@ Reconstruir do zero: registrar o que foi feito, registros automáticos, encontra
 ### 7. Avisos e compartilhamento — [ ] fechada
 Lembretes, horta compartilhada, cópia de segurança.
 - [ ] Lembretes / avisos (hoje: arquivo .ics para o calendário).
-- [ ] Cópia na nuvem para quem não compartilha: hoje uma horta não compartilhada só existe naquele navegador.
+- [ ] **Primeiro desta seção (decidido em 30/11): login obrigatório com Google e todas as hortas guardadas na conta**, aparecendo em
+      qualquer aparelho onde a pessoa entrar. Resolve de uma vez o aparelho novo e a cópia de segurança (hoje uma horta não compartilhada
+      só existe naquele navegador). Precisa: regras do Firebase para hortas não compartilhadas; subir as hortas deste computador no
+      primeiro login; funcionar sem internet depois do primeiro login; resolver antes o login do iPad pelo ícone (seção 8).
+      Plano próprio, aprovado antes de construir. (Por enquanto: login opcional + "Já uso o app: entrar com Google" nas boas-vindas.)
 - Limitações conhecidas da horta compartilhada: quando chega mudança de outra pessoa, o "desfazer" é zerado;
   se as duas mudarem a mesma coisa, vale a de quem enviou por último; duas abas no mesmo aparelho podem se atrapalhar.
 
