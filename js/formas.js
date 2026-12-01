@@ -301,15 +301,15 @@ function renderLinhaForma() {
       <button data-tracado="fim" class="principal">✓ Terminar</button><button data-tracado="cancelar">✕ Cancelar</button></div>` : '');
 }
 
-// ---------- Altura rápida: logo depois de desenhar um muro ou uma construção ----------
+// ---------- Altura rápida: logo depois de desenhar um muro, uma construção ou uma árvore ----------
 // Um campinho em cima do desenho para escrever a altura (e, no muro, o material), sem ir ao painel.
 let alturaRapida = null;   // { zona: id, mostrado: '1,5' } ou { objeto: id, mostrado }
 const alvoAlturaRapida = () => (alturaRapida?.zona ? zonaPorId(alturaRapida.zona) : alturaRapida?.objeto ? objetoPorId(alturaRapida.objeto) : null);
 // Canto de cima à direita do que foi desenhado, em pixels do mapa
 function cantoAlturaRapida(a) {
   if (alturaRapida.zona) { const k = caixaDaZona(a.id); return { x: vista.ox + (k.c1 + 1) * vista.zoom, y: vista.oy + k.r0 * vista.zoom }; }
-  const L = ladoM();
-  return { x: vista.ox + (a.x + a.largura) / L * vista.zoom, y: vista.oy + a.y / L * vista.zoom };
+  const L = ladoM(), [x1, y0] = a.tipo === 'arvore' ? [a.x + a.diametro / 2, a.y - a.diametro / 2] : [a.x + a.largura, a.y];
+  return { x: vista.ox + x1 / L * vista.zoom, y: vista.oy + y0 / L * vista.zoom };
 }
 function abrirAlturaRapida(alvo) {
   alturaRapida = alvo;

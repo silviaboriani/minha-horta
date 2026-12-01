@@ -587,16 +587,17 @@ function mostrarObjetoInteiro(o) {
 }
 
 // Árvore nova onde o dedo/mouse soltou (pode ser fora do terreno)
-function porArvore(m, diametro = 4) {
+function porArvore(m, diametro) {
   const antes = JSON.stringify(estado);
   const n = estado.objetos.filter(o => o.tipo === 'arvore').length + 1;
-  const o = { id: estado.proximoObjId++, tipo: 'arvore', nome: `Árvore ${n}`, x: arred(m.x), y: arred(m.y), diametro, altura: 6, folhas: 'perene', grupo: grupoAutoDe('arvore') };
+  const o = { id: estado.proximoObjId++, tipo: 'arvore', nome: `Árvore ${n}`, x: arred(m.x), y: arred(m.y), diametro: diametro || 4, altura: 6, folhas: 'perene', grupo: grupoAutoDe('arvore') };
   estado.objetos.push(o);
   registrar(antes);
   selecionarObjeto(o.id);
   mudou();
   mostrarObjetoInteiro(o);
-  avisar('Árvore adicionada. Ajuste a altura no painel à esquerda. Dica: clicando e arrastando, a copa já sai do tamanho certo.');
+  abrirAlturaRapida({ objeto: o.id });   // como no muro e na construção: escreve a altura logo ao soltar
+  if (!diametro) avisar('Árvore adicionada. Dica: clicando e arrastando, a copa já sai do tamanho certo.');
 }
 
 function solPointerDown(ev, p) {
@@ -643,7 +644,7 @@ function solPointerMove(p) {
 }
 
 function solSoltar(pt) {
-  if (pt.modo === 'novaArvore') { porArvore(pt.m, copaDoArraste(pt.m, pt.fim) || 4); return; }
+  if (pt.modo === 'novaArvore') { porArvore(pt.m, copaDoArraste(pt.m, pt.fim)); return; }
   if (pt.modo === 'girarNorte') { if (pt.antes !== JSON.stringify(estado)) { registrar(pt.antes); mudou(); } return; }
   if (pt.modo === 'arrastarObj' || pt.modo === 'pintarSombra') {
     if (pt.moveu || pt.alterou) { registrar(pt.antes); mudou(); }
