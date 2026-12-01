@@ -86,6 +86,18 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 
 ### 3. Desenho da horta — [ ] fechada
 Canteiros, caminhos, muros, árvores, construções.
+
+**Plano aprovado (30/11): painel da direita = as plantas, sempre; painel da esquerda = o desenho.**
+- A) Desenhando, a área selecionada mostra à esquerda (embaixo das ferramentas): nome, tipo, cor, grupo, tamanho e posição, ⧉ Duplicar e 🗑 Apagar
+  à mostra; sem "✓ Salvar". À direita continuam as plantas. Árvore/construção selecionada (aba Sol): ajustes também à esquerda.
+  Apagar: pergunta só se a área tem plantas; uma palavra ("Apagar"); Delete também na aba Sol; desfazer mantém a mesma área selecionada.
+- B) Selecionar com alças de tamanho; "Linha" → "Ponto a ponto"; muro para no canteiro (e o muro pela metade); pincel "Pintando com: [área ▾]";
+  borracha com "Tamanho da borracha" e chão vazio; caminho com cor mais visível.
+- C) "👁 Só canteiros" no canto do mapa (abas Horta e Sol): esconde árvores, construções, muros e caminhos (o sol continua contando com eles).
+- D) Canteiro só em grupos de canteiros; "Grupos vazios" claros; muro com comprimento; "Criar vários" começa cabendo; "Preencher caminhos" pergunta.
+- E) Textos (norte, dicas, "Só [nome]", vírgula, nomes curtos), zoom que mostra a árvore nova, bússola fora de cima da árvore; investigar contornos laranja/bege.
+- Partes: 1) A; 2) B+C; 3) D+E; revisão independente; você experimenta.
+
 - [ ] (Silvia, 30/11) Poder esconder e mostrar no mapa árvores, construções e muros — tudo o que não é canteiro.
 - [ ] Depois de pôr uma árvore ou construção, os ajustes dela ficam lá embaixo no painel da direita; tocar nela de novo não traz os ajustes.
 - [ ] A árvore nova (6 m, copa de 4 m) aparece cortada na borda do mapa.

@@ -182,26 +182,28 @@ function registrar(antes) {
 function desfazer() {
   if (!historico.length) return;
   futuro.push(JSON.stringify(estado));
-  trocarMantendoGuia(JSON.parse(historico.pop()));
+  trocarMantendoGuia(JSON.parse(historico.pop()), '↶ Desfeito.');
 }
 function refazer() {
   if (!futuro.length) return;
   historico.push(JSON.stringify(estado));
-  trocarMantendoGuia(JSON.parse(futuro.pop()));
+  trocarMantendoGuia(JSON.parse(futuro.pop()), '↷ Refeito.');
 }
 // O andamento do desenho guiado não entra no desfazer (senão Ctrl+Z traria de volta um guia já terminado)
-function trocarMantendoGuia(novoEstado) {
+function trocarMantendoGuia(novoEstado, msg) {
   const guia = estado.inicio?.guia;
   novoEstado.inicio = { ...(novoEstado.inicio || {}) };
   if (guia) novoEstado.inicio.guia = guia; else delete novoEstado.inicio.guia;
   estado = novoEstado;
   depoisDeTrocarEstado();
+  avisar(msg);   // a mensagem anterior ("apagada…") não fica valendo
 }
 function depoisDeTrocarEstado() {
   tracado = null;   // a linha pela metade era da horta de antes
   descartarAlturaRapida();
   if (!objetoPorId(objetoAtivo)) objetoAtivo = null;
-  if (!zonaPorId(zonaAtiva)) zonaAtiva = objetoAtivo ? null : estado.zonas[0]?.id ?? null;
+  if (!zonaPorId(zonaAtiva)) zonaAtiva = objetoAtivo ? null : zonaPorId(zonaAntesDeApagar) ? zonaAntesDeApagar : estado.zonas[0]?.id ?? null;
+  zonaAntesDeApagar = null;
   mudou();
 }
 function atualizarBotoesHistorico() {
@@ -884,7 +886,7 @@ document.addEventListener('keydown', ev => {
   if (tecla === 'escape' && posicionando) { posicionando = null; atualizarPaineis(); desenhar(); return; }
   if (tecla === 'escape' && ponteiro) { ponteiro = null; desenhar(); return; }
   if (tecla === 'escape' && zonasExtras.size) { limparSelecaoExtra(); atualizarPaineis(); desenhar(); return; }
-  if ((tecla === 'delete' || tecla === 'backspace') && modo === 'mapa' && editandoDesenho && objetoAtivo) { ev.preventDefault(); excluirObjeto(); return; }
+  if ((tecla === 'delete' || tecla === 'backspace') && ((modo === 'mapa' && editandoDesenho) || modo === 'sol') && objetoAtivo) { ev.preventDefault(); excluirObjeto(); return; }
   if ((tecla === 'delete' || tecla === 'backspace') && modo === 'mapa' && zonaAtiva) { ev.preventDefault(); deletarZona(); return; }
   if (modo === 'mapa' && (tecla === 'arrowleft' || tecla === 'arrowright')) { escolherMes(mesSol + (tecla === 'arrowleft' ? -1 : 1)); return; }
   const f = ferramentasAtuais().find(f => f.tecla && f.tecla.toLowerCase() === tecla);
@@ -1010,8 +1012,25 @@ const ordemNome = (a, b) => a.nome.localeCompare(b.nome, 'pt', { numeric: true, 
 const grupoPorId = id => estado.grupos.find(g => g.id === id);
 
 // Apaga a área selecionada (dá para desfazer com Ctrl+Z)
+// Áreas com plantas: pergunta antes de apagar (sem plantas, apaga direto: Ctrl+Z traz de volta)
+const temPlantas = id => (zonaPorId(id)?.plantas || []).length > 0;
+async function confirmarApagar(ids) {
+  const comPlantas = ids.filter(temPlantas).map(id => zonaPorId(id).nome);
+  if (!comPlantas.length) return true;
+  return perguntar({ titulo: ids.length > 1 ? `Apagar as ${ids.length} áreas?` : `Apagar “${comPlantas[0]}”?`,
+    texto: `${comPlantas.length > 1 ? 'Estas áreas têm' : (ids.length > 1 ? `“${escapar(comPlantas[0])}” tem` : 'Ela tem')} plantas no plano${comPlantas.length > 1 ? `: ${comPlantas.map(escapar).join(', ')}` : ''}. Dá para desfazer com Ctrl+Z.`,
+    ok: 'Apagar', perigo: true });
+}
+let zonaAntesDeApagar = null;   // depois de desfazer um "apagar", ela volta selecionada
+// Sem plantas, apaga na hora; com plantas, só depois de a pessoa confirmar (aí devolve a promessa)
 function deletarZona() {
+  const sel = zonasSelecionadas(), ids = sel.length > 1 ? sel : [zonaAtiva].filter(Boolean);
+  if (ids.some(temPlantas)) return confirmarApagar(ids).then(ok => { if (ok) apagarZonasAgora(); });
+  apagarZonasAgora();
+}
+function apagarZonasAgora() {
   const sel = zonasSelecionadas();
+  zonaAntesDeApagar = sel.length > 1 ? sel[0] : zonaAtiva;
   if (sel.length > 1) {
     registrar();
     const fora = new Set(sel);
@@ -1019,7 +1038,7 @@ function deletarZona() {
     estado.zonas = estado.zonas.filter(x => !fora.has(x.id));
     zonaAtiva = null; limparSelecaoExtra();
     mudou();
-    avisar(`${sel.length} áreas deletadas. Ctrl+Z (ou ↶ Desfazer) traz de volta.`);
+    avisar(`${sel.length} áreas apagadas. Ctrl+Z (ou ↶ Desfazer) traz de volta.`);
     return;
   }
   const z = zonaPorId(zonaAtiva);
@@ -1029,7 +1048,7 @@ function deletarZona() {
   estado.zonas = estado.zonas.filter(x => x !== z);
   zonaAtiva = null;
   mudou();
-  avisar(`“${z.nome}” foi deletada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`);
+  avisar(`“${z.nome}” apagada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`);
 }
 
 // Pergunta o nome e cria uma categoria; devolve o id (ou null)
@@ -1102,7 +1121,7 @@ function itemObjeto(o) {
     `<button class="lixo" title="Excluir">🗑</button>`;
   li.title = `${TXT_AFETA[afeta]} Clique para editar no desenho; arraste para outro grupo.`;
   li.onclick = ev => {
-    if (ev.target.closest('.lixo')) { objetoAtivo = o.id; excluirObjeto(); avisar(`“${o.nome}” excluída. Ctrl+Z (ou ↶ Desfazer) traz de volta.`); return; }
+    if (ev.target.closest('.lixo')) { objetoAtivo = o.id; excluirObjeto(); avisar(`“${o.nome}” apagada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`); return; }
     if (modo !== 'mapa') trocarModo('mapa');
     if (!editandoDesenho) alternarDesenho(true);
     selecionarObjeto(o.id);
@@ -1202,6 +1221,9 @@ function atualizarFormZona() {
   const z = zonaPorId(zonaAtiva);
   $('secZona').classList.toggle('oculto', !z);
   const sel = zonasSelecionadas();
+  // painel da esquerda, no desenho: nome, tipo, cor, grupo, tamanho, duplicar e apagar
+  $('secAreaDesenho').classList.toggle('oculto', !(editandoDesenho && (z || sel.length > 1)));
+  $('zDetalhes').classList.toggle('oculto', sel.length > 1);
   $('zMulti').classList.toggle('oculto', sel.length < 2);
   $('formZona').classList.toggle('multi', sel.length > 1);
   if (sel.length > 1) {
@@ -1213,7 +1235,7 @@ function atualizarFormZona() {
         <option value="0">Sem grupo</option>
         ${estado.grupos.map(g => `<option value="${g.id}">${escapar(g.nome)}</option>`).join('')}
         <option value="__nova">＋ Novo grupo…</option></select></label>
-      <div class="grade2"><button data-multi="limpar">Só esta</button><button class="perigo" data-multi="deletar">🗑 Deletar as ${sel.length}</button></div>`;
+      <div class="grade2"><button data-multi="limpar">Só “${escapar(z?.nome || '')}”</button><button class="perigo" data-multi="deletar">🗑 Apagar as ${sel.length}</button></div>`;
   }
   renderAnoZona(z);
   atualizarMedidasExatas();
@@ -1223,10 +1245,8 @@ function atualizarFormZona() {
   // Trocou de área: tira o foco do campo antigo e atualiza todos os campos
   // (senão um campo que ficou com foco continua mostrando a área anterior)
   if (formZonaId !== z.id || formDesenho !== editandoDesenho) {
-    if ($('secZona').contains(document.activeElement)) document.activeElement.blur();
+    if ($('secZona').contains(document.activeElement) || $('secAreaDesenho').contains(document.activeElement)) document.activeElement.blur();
     formZonaId = z.id; formDesenho = editandoDesenho;
-    // detalhes (nome, tipo, cor…) ficam recolhidos nos canteiros; abertos em caminhos, muros etc. e ao desenhar
-    $('zDetalhes').open = !TIPOS_PLANTAVEIS.includes(z.tipo) || editandoDesenho;
   }
   const ativo = document.activeElement;
   if (ativo !== $('zNome')) $('zNome').value = z.nome;
@@ -1242,13 +1262,10 @@ function atualizarFormZona() {
   if (ativo !== $('zMaterial')) $('zMaterial').value = z.material || 'solido';
   $('zAlturaLinha').classList.toggle('oculto', !fazSombra(z));
   const md = medidasDaZona(z.id);
-  // desenhando: a edição (nome, tipo…) vem logo abaixo do topo; planejando: lá embaixo
-  const depois = editandoDesenho ? $('zPlantio') : $('zMais');
-  if ($('zDetalhes').nextElementSibling !== depois) $('formZona').insertBefore($('zDetalhes'), depois);
   renderTituloZona(z, md);
   $('zLimpar').classList.toggle('oculto', !TIPOS_PLANTAVEIS.includes(z.tipo) || !(z.plantas || []).length);
   $('zMedidas').innerHTML = md.quadrados
-    ? `Área: <b>${fmt(md.area)} m²</b> (${md.quadrados} quadrados)<br>Tamanho: <b>${fmt(md.largura)} m × ${fmt(md.altura)} m</b>`
+    ? `Área: <b>${fmt(md.area, 1)} m²</b> (${md.quadrados} quadrados)<br>Tamanho: <b>${fmt(md.largura, 1)} m × ${fmt(md.altura, 1)} m</b>`
     : 'Ainda não foi desenhada no mapa. Use o <b>Retângulo</b> ou o <b>Pincel</b>.';
 }
 
@@ -1256,7 +1273,7 @@ function atualizarFormZona() {
 function renderTituloZona(z, md = medidasDaZona(z.id)) {
   $('zTitulo').innerHTML = `<span>${escapar(TIPOS[z.tipo]?.icone || '')} <b>${escapar(z.nome || 'Sem nome')}</b>` +
     `${md.quadrados ? ` · ${fmt(md.area, 1)} m²` : ''}</span>` +
-    ($('zDetalhes').open ? '' : '<button class="editar" data-editar-area title="Mudar nome, tipo, cor e grupo">✏️ editar</button>');
+    (editandoDesenho ? '' : '<button class="editar" data-editar-area title="Mudar nome, tipo, cor, grupo e tamanho (no desenho)">✏️ editar</button>');
 }
 
 function atualizarTerreno() {
@@ -1328,18 +1345,15 @@ function montarFormularios() {
 
   ligarCampo($('nomeHorta'), v => { estado.nome = v; });
   ligarCampo($('zNome'), v => { const z = zonaPorId(zonaAtiva); if (z) z.nome = v; });
-  // Edição da área: "✏️ editar" (no topo) abre lá embaixo; "Salvar" fecha (o que se digita já fica salvo)
+  // "✏️ editar" (no topo do painel das plantas): abre o desenho com a área selecionada; os dados dela ficam à esquerda
   $('zTitulo').addEventListener('click', ev => {
     if (!ev.target.closest('[data-editar-area]')) return;
-    $('zDetalhes').open = true;
-    tituloDaZonaAtiva();
+    const id = zonaAtiva;
+    alternarDesenho(true);
+    zonaAtiva = id; atualizarPaineis(); desenhar();
     $('zNome').focus({ preventScroll: true });
-    $('zDetalhes').scrollIntoView({ block: 'start' });   // sem animação: no iPad briga com o teclado abrindo
+    $('secAreaDesenho').scrollIntoView({ block: 'nearest' });
   });
-  $('zSalvar').onclick = () => { document.activeElement?.blur(); $('zDetalhes').open = false; tituloDaZonaAtiva(); };
-  // aberta/fechada pelo próprio título "Nome, tipo, cor e grupo": só o "✏️ editar" do topo muda
-  const tituloDaZonaAtiva = () => { const z = zonaPorId(zonaAtiva); if (z) renderTituloZona(z); };
-  $('zDetalhes').addEventListener('toggle', tituloDaZonaAtiva);
   ligarCampo($('zCor'), v => { const z = zonaPorId(zonaAtiva); if (z) z.cor = v; });
   ligarCampo($('zMaterial'), v => { const z = zonaPorId(zonaAtiva); if (z) z.material = v; });
   ligarCampo($('zAltura'), v => {

@@ -1243,3 +1243,7 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 .lugar-atual.falta { color: #8a5a00; }
 .bussola-cel input { width: 70px; display: inline-block; margin: 0 4px; }
 #secTerreno small { color: var(--suave); font-weight: normal; }
+
+/* Painel da esquerda no desenho: a área selecionada (nome, tipo, cor, grupo, tamanho, duplicar, apagar) */
+#secAreaDesenho .z-detalhes { margin-top: 0; }
+#secAreaDesenho .z-acoes { margin-top: 8px; }

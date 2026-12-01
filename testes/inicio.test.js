@@ -442,6 +442,26 @@
     return (estado.nome === 'Compartilhada' && !estado.nuvemId) || `nuvemId ${estado.nuvemId}`;
   });
 
+  // ---------------------------------------------------------------- apagar áreas (seção 3)
+  await teste('apagar: área com plantas pergunta; sem plantas apaga direto; Ctrl+Z volta com ela selecionada e diz "Desfeito"', async () => {
+    comecar('Casa');
+    let perguntou = false; resposta = true;
+    const perguntarTeste = window.perguntar;
+    window.perguntar = async o => { perguntou = true; return perguntarTeste(o); };
+    try {
+      const c1 = estado.zonas.find(z => TIPOS_PLANTAVEIS.includes(z.tipo) && (z.plantas || []).length);
+      zonaAtiva = c1.id; await deletarZona();
+      const comPlantas = perguntou && !zonaPorId(c1.id);
+      desfazer();
+      const voltou = zonaAtiva === c1.id && /Desfeito/.test(avisos.at(-1) || '');
+      perguntou = false;
+      const muro = estado.zonas.find(z => !TIPOS_PLANTAVEIS.includes(z.tipo));
+      zonaAtiva = muro.id; await deletarZona();
+      const semPergunta = !perguntou && !zonaPorId(muro.id) && /apagada/.test(avisos.at(-1) || '');
+      return (comPlantas && voltou && semPergunta) || JSON.stringify({ comPlantas, voltou, semPergunta, aviso: avisos.at(-1) });
+    } finally { window.perguntar = perguntarTeste; }
+  });
+
   await teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
   fecharTudo();
   Storage.prototype.setItem = setOrig; Storage.prototype.removeItem = removeOrig;

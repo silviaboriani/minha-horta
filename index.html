@@ -91,6 +91,55 @@
         <div class="linha-forma oculto" id="linhaForma"></div>
       </section>
 
+      <section data-modo="mapa" data-desenho="sim" id="secAreaDesenho" class="form oculto">
+        <h2>Área selecionada</h2>
+        <div id="zMulti" class="z-multi oculto"></div>
+        <div id="zDetalhes" class="z-detalhes">
+          <label>Nome <input id="zNome"></label>
+          <div class="grade2">
+            <label>Tipo <select id="zTipo"></select></label>
+            <label>Cor <input type="color" id="zCor"></label>
+          </div>
+          <label>Grupo <select id="zGrupo"></select></label>
+          <label id="zMaterialLinha">Material
+            <select id="zMaterial">
+              <option value="solido">Sólido (tijolo, madeira…): faz sombra</option>
+              <option value="tela">Tela, grade ou alambrado: não faz sombra</option>
+            </select>
+          </label>
+          <label id="zAlturaLinha">Altura (m) <small>(para a sombra)</small>
+            <input id="zAltura" inputmode="decimal">
+          </label>
+          <div class="medidas" id="zMedidas"></div>
+          <div id="zMedidasExatas"></div>
+          <div class="grade2 z-acoes">
+            <button id="zDuplicar" title="Ctrl+D">⧉ Duplicar</button>
+            <button id="zExcluir" class="perigo">🗑 Apagar</button>
+          </div>
+        </div>
+      </section>
+
+      <section data-modo="mapa sol" data-desenho="sim" id="formObjeto" class="form oculto">
+        <h2 id="oTitulo">Objeto selecionado</h2>
+        <p id="oEfeito" class="efeito-sombra"></p>
+        <label>Nome <input id="oNome"></label>
+        <div class="grade2">
+          <label>Altura (m) <input id="oAltura" inputmode="decimal"></label>
+          <label data-so="arvore">Largura da copa (m) <input id="oDiametro" inputmode="decimal"></label>
+        </div>
+        <label data-so="arvore">Folhas
+          <select id="oFolhas">
+            <option value="perene">Perene (folhas o ano todo)</option>
+            <option value="caduca">Caduca (perde as folhas no inverno)</option>
+          </select>
+        </label>
+        <div class="grade2" data-so="construcao">
+          <label>Largura (m) <input id="oLargura" inputmode="decimal"></label>
+          <label>Profundidade (m) <input id="oProfundidade" inputmode="decimal"></label>
+        </div>
+        <button id="oExcluir" class="perigo">🗑 Apagar</button>
+      </section>
+
       <section id="secFormas" data-modo="mapa" data-desenho="sim" class="form">
         <button id="btnFileira" title="Vários canteiros iguais, em fileira">▦ Criar vários canteiros…</button>
         <button id="btnCaminhos" title="Todo o espaço vazio do terreno vira caminho">👣 Preencher caminhos no espaço vazio</button>
@@ -152,26 +201,6 @@
       <!-- ======== Modo Sol e sombra ======== -->
 
 
-      <section data-modo="mapa sol" data-desenho="sim" id="formObjeto" class="form oculto">
-        <h2 id="oTitulo">Objeto selecionado</h2>
-        <p id="oEfeito" class="efeito-sombra"></p>
-        <label>Nome <input id="oNome"></label>
-        <div class="grade2">
-          <label>Altura (m) <input id="oAltura" inputmode="decimal"></label>
-          <label data-so="arvore">Largura da copa (m) <input id="oDiametro" inputmode="decimal"></label>
-        </div>
-        <label data-so="arvore">Folhas
-          <select id="oFolhas">
-            <option value="perene">Perene (folhas o ano todo)</option>
-            <option value="caduca">Caduca (perde as folhas no inverno)</option>
-          </select>
-        </label>
-        <div class="grade2" data-so="construcao">
-          <label>Largura (m) <input id="oLargura" inputmode="decimal"></label>
-          <label>Profundidade (m) <input id="oProfundidade" inputmode="decimal"></label>
-        </div>
-        <button id="oExcluir" class="perigo">Excluir</button>
-      </section>
 
       <section data-modo="sol" id="secLugar">
         <h2>1 · Onde fica a horta <span class="ok" id="okLocal"></span></h2>
@@ -231,7 +260,6 @@
       <!-- ======== Modo Mapa ======== -->
       <section id="secZona" data-modo="mapa">
         <h2>Área selecionada</h2>
-        <div id="zMulti" class="z-multi oculto"></div>
         <p id="semZona" class="vazio">Toque numa área do mapa ou da lista à esquerda.</p>
         <div id="formZona" class="form">
           <div id="zTopo" class="z-topo">
@@ -239,33 +267,10 @@
             <div id="zResumoArea"></div>
           </div>
           <div id="zPlantio"></div>
-          <div id="zMedidasExatas"></div>
-          <details id="zDetalhes" class="z-detalhes">
-          <summary>✏️ Nome, tipo, cor e grupo</summary>
-          <label>Nome <input id="zNome"></label>
-          <div class="grade2">
-            <label>Tipo <select id="zTipo"></select></label>
-            <label>Cor <input type="color" id="zCor"></label>
-          </div>
-          <label>Grupo <select id="zGrupo"></select></label>
-          <label id="zMaterialLinha">Material
-            <select id="zMaterial">
-              <option value="solido">Sólido (tijolo, madeira…): faz sombra</option>
-              <option value="tela">Tela, grade ou alambrado: não faz sombra</option>
-            </select>
-          </label>
-          <label id="zAlturaLinha">Altura (m) <small>(para a sombra)</small>
-            <input id="zAltura" inputmode="decimal">
-          </label>
-          <div class="medidas" id="zMedidas"></div>
-          <button id="zSalvar" class="principal z-salvar">✓ Salvar</button>
-          </details>
           <details id="zMais" class="z-mais">
             <summary>⋯ Mais</summary>
             <div id="zAno"></div>
             <button id="zLimpar" class="btn-limpar" data-abrir-limpar="zona">🧹 Limpar este canteiro…</button>
-            <button id="zDuplicar" data-desenho="sim" title="Ctrl+D">⧉ Duplicar (sem as plantas)</button>
-            <button id="zExcluir" class="perigo">🗑 Deletar esta área <small>(Del)</small></button>
           </details>
         </div>
       </section>

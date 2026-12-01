@@ -65,27 +65,28 @@
     return ok || 'o topo rolou junto';
   });
 
-  teste('edição (nome, tipo, cor, grupo) fica embaixo e fechada; ✏️ editar abre; Salvar fecha e guarda', () => {
+  // painel da direita = as plantas; painel da esquerda = o desenho
+  teste('fora do desenho: à direita só as plantas (sem nome/tipo/cor nem "Salvar"); "✏️ editar" abre o desenho com a área à esquerda', () => {
     abrir();
-    const ordem = [...$('formZona').children].map(el => el.id);
-    if (ordem.indexOf('zDetalhes') < ordem.indexOf('zPlantio')) return 'edição ainda está em cima';
-    if ($('zDetalhes').open) return 'começou aberta';
+    const vis = el => !!el && !!el.offsetParent;
+    const direitaLimpa = !$('secZona').querySelector('#zNome, #zTipo, #zSalvar, #zExcluir, #zDuplicar') && !vis($('secAreaDesenho'));
     document.querySelector('[data-editar-area]').click();
-    if (!$('zDetalhes').open) return 'editar não abriu';
+    const abriu = editandoDesenho && vis($('secAreaDesenho')) && vis($('zNome')) && vis($('zDuplicar')) && vis($('zExcluir'));
     $('zNome').value = 'Alfaces'; $('zNome').dispatchEvent(new Event('input', { bubbles: true }));
-    if (document.querySelector('[data-editar-area]')) return '"✏️ editar" continua com a edição aberta';
-    $('zSalvar').click();
-    return (!$('zDetalhes').open && zonaPorId(zonaAtiva).nome === 'Alfaces' && $('zTitulo').textContent.includes('Alfaces')
-      && !!document.querySelector('[data-editar-area]')) || 'Salvar não fechou/guardou, ou o "✏️ editar" não voltou';
+    const nome = zonaPorId(zonaAtiva).nome === 'Alfaces' && $('zTitulo').textContent.includes('Alfaces');
+    const plantasContinuam = vis($('zPlantio'));
+    alternarDesenho(false);
+    return (direitaLimpa && abriu && nome && plantasContinuam) || JSON.stringify({ direitaLimpa, abriu, nome, plantasContinuam });
   });
 
-  teste('desenhando: a edição vem logo abaixo do topo (e volta para baixo depois)', () => {
+  teste('desenhando: os dados da área ficam à esquerda; ao sair do desenho, somem', () => {
     abrir();
+    const vis = el => !!el && !!el.offsetParent;
     alternarDesenho(true); atualizarPaineis();
-    const emCima = $('zTopo').nextElementSibling === $('zDetalhes') && $('zDetalhes').open;
+    const esquerda = vis($('secAreaDesenho')) && $('secAreaDesenho').closest('.painel.esquerda') !== null;
     alternarDesenho(false); atualizarPaineis();
-    const embaixo = $('zDetalhes').nextElementSibling === $('zMais');
-    return (emCima && embaixo) || `em cima ao desenhar: ${emCima}, embaixo depois: ${embaixo}`;
+    const some = !vis($('secAreaDesenho'));
+    return (esquerda && some) || `à esquerda no desenho: ${esquerda}, some depois: ${some}`;
   });
 
   teste('sem botão "Adicionar planta": companheiras, busca e sugestões sempre à mostra', () => {
@@ -101,11 +102,11 @@
     return (!marcadoAoAbrir && (!caixa || !caixa.checked)) || 'começou marcado';
   });
 
-  teste('caminhos, muros etc. continuam com a edição aberta (não têm plantas)', () => {
+  teste('caminhos, muros etc.: sem a faixa das plantas à direita', () => {
     abrir();
     const muro = estado.zonas.find(z => !TIPOS_PLANTAVEIS.includes(z.tipo));
     zonaAtiva = muro.id; atualizarPaineis();
-    return ($('zDetalhes').open && $('zResumoArea').innerHTML === '') || 'edição fechada ou faixa sobrando';
+    return $('zResumoArea').innerHTML === '' || 'faixa sobrando';
   });
 
   teste('depois de pôr uma planta, as que combinam e as sugestões continuam à mostra', () => {
