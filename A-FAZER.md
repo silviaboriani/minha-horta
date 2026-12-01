@@ -42,7 +42,7 @@ Para decidir:
 - [ ] Aparelho novo, já com conta Google: as boas-vindas só têm "Criar minha horta"; para abrir uma horta compartilhada sem link de convite, é preciso criar uma antes. Pôr um "Já uso: entrar com Google" nas boas-vindas?
 - [ ] Repensar "Primeiros passos" em si (aparência, onde fica) — junto com o tutorial (seção 9)?
 
-### 2. Detalhes da horta — [ ] fechada (construída em 30/11; falta você experimentar)
+### 2. Detalhes da horta — [x] fechada (30/11, publicada na v17)
 Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 
 **Plano aprovado (30/11, ideia da Silvia): começo guiado + abas com papéis claros.** Os itens abaixo entram nele.
