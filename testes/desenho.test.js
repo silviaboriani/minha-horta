@@ -61,14 +61,14 @@
     igual([dentroDoPoligono(2, 2, [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 4 }, { x: 0, y: 4 }]), dentroDoPoligono(5, 2, [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 4 }, { x: 0, y: 4 }])], [true, false]));
 
   // ---------------------------------------------------------------- ferramentas
-  teste('ferramentas do desenho: as categorias; árvore e construção ficam na aba Sol e sombra', () => {
+  teste('ferramentas do desenho: as categorias, árvore e construção (também na aba Sol e sombra)', () => {
     vazio();
     const nomes = [...document.querySelectorAll('#ferramentas button')].map(b => b.querySelector('span:nth-child(2)').textContent);
     const esperados = ['Selecionar', ...Object.values(TIPOS).map(t => t.nome)];
     trocarModo('sol');
     const noSol = [...document.querySelectorAll('#ferramentas button')].map(b => b.dataset.f);
     trocarModo('mapa'); alternarDesenho(true);
-    return (esperados.every(n => nomes.includes(n)) && !nomes.includes('Árvore') && noSol.includes('arvore') && noSol.includes('construcao') && noSol[0] === 'selecionar') ||
+    return (esperados.every(n => nomes.includes(n)) && nomes.includes('Árvore') && nomes.includes('Construção') && noSol.includes('arvore') && noSol.includes('construcao') && noSol[0] === 'selecionar') ||
       'desenho: ' + nomes.join(', ') + ' / sol: ' + noSol.join(', ');
   });
   teste('escolher uma categoria mostra os três jeitos de desenhar; Selecionar esconde', () => {
@@ -642,11 +642,47 @@
     const depois = medidasDaZona(z.id).largura;
     return depois > antes || `largura ${antes} → ${depois}`;
   });
-  teste('muro por cima de um canteiro: para no canteiro (fica nos quadrados livres)', () => {
+  teste('muro por cima de um canteiro: para no canteiro (não continua do outro lado), nos dois sentidos', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(5.5, 5.5, 15.5, 15.5);
     categoria('muro'); jeito('ret'); arrastar(10.5, 2.5, 10.5, 25.5); fecharAlturaRapida();
     const m = estado.zonas.find(z => z.tipo === 'muro');
-    return (!!m && celula(10, 3) === m.id && celula(10, 10) !== m.id && celula(10, 20) === m.id) || (m ? 'muro por cima do canteiro' : 'recusado');
+    const desce = !!m && celula(10, 3) === m.id && celula(10, 10) !== m.id && celula(10, 20) === 0;
+    categoria('muro'); jeito('linha'); clicar(12.5, 25.5); clicar(12.5, 2.5); tecla('Enter'); fecharAlturaRapida();
+    const m2 = estado.zonas.find(z => z.tipo === 'muro' && z !== m);
+    const sobe = !!m2 && celula(12, 20) === m2.id && celula(12, 3) === 0;
+    const puro = trechoLivre([0, 1, 2, 3, 4], i => i !== 2, 4, 10).join() === '3,4';
+    return (desce && sobe && puro) || JSON.stringify({ desce, sobe, puro });
+  });
+  teste('muro: o painel mostra o comprimento (m), não m²', () => {
+    vazio(); categoria('muro'); jeito('ret'); arrastar(2.5, 2.5, 22.5, 2.5); fecharAlturaRapida();
+    return (/Comprimento: 4,2 m/.test($('zMedidas').textContent) && !/m²/.test($('zTitulo').textContent)) || $('zMedidas').textContent + ' / ' + $('zTitulo').textContent;
+  });
+  teste('desfazer não mexe no que está escondido (👁); "Mostrar tudo" mostra tudo', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 8.5, 8.5); arrastar(12.5, 2.5, 18.5, 8.5);
+    const [a, b] = estado.zonas;
+    alternarOculto(a, false); alternarOculto(b, false);
+    desfazer();   // desfaz o 2º canteiro; o 1º continua escondido
+    const z = estado.zonas[0];
+    const ok1 = estado.zonas.length === 1 && z.oculto === true;
+    atualizarPaineis();
+    const aviso = document.querySelector('#listaZonas .aviso-escondidas');
+    aviso?.querySelector('button').click();
+    return (ok1 && !!aviso && !estado.zonas[0].oculto) || JSON.stringify({ ok1, aviso: !!aviso, oculto: estado.zonas[0].oculto });
+  });
+  teste('lista: número antes do nome; Esc tira a seleção no desenho', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 8.5, 8.5); arrastar(12.5, 2.5, 18.5, 8.5);
+    atualizarPaineis();
+    const nums = [...document.querySelectorAll('#listaZonas li .num')].map(s => s.textContent).join(' ');
+    tecla('Escape');
+    return (nums === '1. 2.' && zonaAtiva === null) || `números "${nums}", seleção ${zonaAtiva}`;
+  });
+  teste('construção: clique simples avisa para arrastar; clicar numa que já existe seleciona', () => {
+    vazio(); escolherFerramenta('construcao'); clicar(-7, 8);
+    const avisou = /arraste de um canto ao outro/.test($('aviso').textContent) && !estado.objetos.length;
+    escolherFerramenta('construcao'); arrastar(-10, 5, -4, 12); fecharAlturaRapida();
+    const o = estado.objetos[0]; objetoAtivo = null;
+    escolherFerramenta('construcao'); clicar(-7, 8);
+    return (avisou && estado.objetos.length === 1 && objetoAtivo === o.id) || JSON.stringify({ avisou, n: estado.objetos.length, sel: objetoAtivo });
   });
   teste('"Ponto a ponto" (não "Linha"); pincel diz com qual área pinta; borracha: "Tamanho da borracha"', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 10.5, 8.5);

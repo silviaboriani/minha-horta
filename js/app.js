@@ -37,7 +37,7 @@ const FERRAMENTAS = [
   ...Object.entries(TIPOS).map(([tipo, t]) => ({ id: 'forma', tipo, icone: t.icone, nome: t.nome, tecla: tipo === 'canteiro' ? 'F' : '', dica: '' })),
   // o que faz sombra: pode ficar fora do terreno
   { id: 'arvore', icone: '🌳', nome: 'Árvore', tecla: 'A',
-    dica: `${TXT.clique} onde fica a árvore — <b>pode ser fora do terreno</b> (ex.: a árvore do vizinho).` },
+    dica: `${TXT.clique} onde fica o tronco e arraste para abrir a copa — <b>pode ser fora do terreno</b> (ex.: a árvore do vizinho).` },
   { id: 'construcao', icone: '🏠', nome: 'Construção', tecla: 'C',
     dica: 'Arraste para desenhar uma casa, galpão ou muro alto — <b>pode ser fora do terreno</b>.' },
   { id: 'pincel', icone: '🖌️', nome: 'Pincel', tecla: 'B',
@@ -53,14 +53,18 @@ const FERRAMENTAS_SOL = [
   ...FERRAMENTAS.filter(f => f.id === 'arvore' || f.id === 'construcao'),
   ...FERRAMENTAS_SOMBRA,
 ];
-// No desenho (aba Horta) ficam os canteiros; árvores e construções só no desenho guiado da horta nova
+// No desenho (aba Horta): todas as ferramentas; no desenho guiado da horta nova, só a do passo
 const ferramentasDoDesenho = () => (guiaAtiva() ? FERRAMENTAS.filter(f => f === ferramentaDaEtapa(etapaGuia().id))
-  : FERRAMENTAS.filter(f => f.id !== 'arvore' && f.id !== 'construcao'));
+  : FERRAMENTAS);
 const ferramentaDaEtapa = id => FERRAMENTAS.find(f => (id === 'canteiros' && f.tipo === 'canteiro') || (id === 'arvores' && f.id === 'arvore') || (id === 'construcoes' && f.id === 'construcao'));
 
 // 👁 na lista: cada área, árvore ou construção pode ficar escondida no mapa (fora dos cliques; o sol continua contando com ela)
 const zonaAparece = z => !!z && !z.oculto;
 const objetoAparece = o => !!o && !o.oculto;
+function mostrarTudo() {
+  for (const x of [...estado.zonas, ...estado.objetos]) delete x.oculto;
+  salvar(); atualizarPaineis(); desenhar();
+}
 function alternarOculto(item, ehObjeto) {
   if (item.oculto) delete item.oculto; else item.oculto = true;
   if (item.oculto && ehObjeto && objetoAtivo === item.id) objetoAtivo = null;
@@ -199,8 +203,16 @@ function refazer() {
   historico.push(JSON.stringify(estado));
   trocarMantendoGuia(JSON.parse(futuro.pop()), '↷ Refeito.');
 }
+// Esconder (👁) não entra no desfazer: o estado que volta fica com o que está escondido agora (pura sobre os dados)
+function manterEscondidos(de, para) {
+  const z = new Set(de.zonas.filter(x => x.oculto).map(x => x.id)), o = new Set(de.objetos.filter(x => x.oculto).map(x => x.id));
+  for (const x of para.zonas || []) { if (z.has(x.id)) x.oculto = true; else delete x.oculto; }
+  for (const x of para.objetos || []) { if (o.has(x.id)) x.oculto = true; else delete x.oculto; }
+  return para;
+}
 // O andamento do desenho guiado não entra no desfazer (senão Ctrl+Z traria de volta um guia já terminado)
 function trocarMantendoGuia(novoEstado, msg) {
+  manterEscondidos(estado, novoEstado);
   const guia = estado.inicio?.guia;
   novoEstado.inicio = { ...(novoEstado.inicio || {}) };
   if (guia) novoEstado.inicio.guia = guia; else delete novoEstado.inicio.guia;
@@ -212,7 +224,7 @@ function depoisDeTrocarEstado() {
   tracado = null;   // a linha pela metade era da horta de antes
   descartarAlturaRapida();
   if (!objetoPorId(objetoAtivo)) objetoAtivo = null;
-  if (!zonaPorId(zonaAtiva)) zonaAtiva = objetoAtivo ? null : zonaPorId(zonaAntesDeApagar) ? zonaAntesDeApagar : estado.zonas[0]?.id ?? null;
+  if (!zonaPorId(zonaAtiva)) zonaAtiva = objetoAtivo ? null : zonaAparece(zonaPorId(zonaAntesDeApagar)) ? zonaAntesDeApagar : estado.zonas.find(zonaAparece)?.id ?? null;   // nunca uma escondida
   zonaAntesDeApagar = null;
   mudou();
 }
@@ -365,12 +377,21 @@ function desenharEm(g, W, H, escala, v, interativo) {
   const cores = {}, escondidas = new Set();
   for (const z of estado.zonas) { if (interativo && !zonaAparece(z)) escondidas.add(z.id); else cores[z.id] = z.cor; }
   if (interativo && modo === 'mapa' && editandoDesenho && escondidas.size) {
-    g.globalAlpha = 0.15;
+    g.fillStyle = 'rgba(134,142,150,.16)';
+    g.strokeStyle = '#868e96'; g.lineWidth = 1.5; g.setLineDash([4, 3]);
+    g.beginPath();
     for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
       const id = estado.celulas[idx(c, r)];
-      if (escondidas.has(id)) { g.fillStyle = zonaPorId(id).cor; g.fillRect(X(c), Y(r), X(c + 1) - X(c), Y(r + 1) - Y(r)); }
+      if (!escondidas.has(id)) continue;
+      const x0 = X(c), y0 = Y(r), x1 = X(c + 1), y1 = Y(r + 1);
+      g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      const outro = (cc, rr) => cc < 0 || rr < 0 || cc >= cols || rr >= rows || estado.celulas[idx(cc, rr)] !== id;
+      if (outro(c, r - 1)) { g.moveTo(x0, y0); g.lineTo(x1, y0); }
+      if (outro(c, r + 1)) { g.moveTo(x0, y1); g.lineTo(x1, y1); }
+      if (outro(c - 1, r)) { g.moveTo(x0, y0); g.lineTo(x0, y1); }
+      if (outro(c + 1, r)) { g.moveTo(x1, y0); g.lineTo(x1, y1); }
     }
-    g.globalAlpha = 1;
+    g.stroke(); g.setLineDash([]);
   }
   for (let r = r0; r < r1; r++) {
     for (let c = c0; c < c1; c++) {
@@ -629,8 +650,8 @@ function zoomCentro(fator) {
 }
 function ajustar() {
   const w = areaMapa.clientWidth, h = areaMapa.clientHeight;
-  // No modo Sol inclui as árvores e construções fora do terreno
-  let k = modo === 'sol' || editandoDesenho ? limitesSol() : { c0: 0, r0: 0, c1: estado.cols, r1: estado.rows };
+  // inclui as árvores e construções fora do terreno
+  let k = limitesSol();
   if (modo === 'mapa' && editandoDesenho) {
     const f = Math.max(celsPorMetro() * 1.5, (k.c1 - k.c0) * 0.08);   // folga fora do terreno, para pôr árvores e construções
     k = { c0: k.c0 - f, r0: k.r0 - f, c1: k.c1 + f, r1: k.r1 + f };
@@ -909,6 +930,7 @@ document.addEventListener('keydown', ev => {
   if (tecla === 'escape' && posicionando) { posicionando = null; atualizarPaineis(); desenhar(); return; }
   if (tecla === 'escape' && ponteiro) { ponteiro = null; desenhar(); return; }
   if (tecla === 'escape' && zonasExtras.size) { limparSelecaoExtra(); atualizarPaineis(); desenhar(); return; }
+  if (tecla === 'escape' && (zonaAtiva || objetoAtivo) && ((modo === 'mapa' && editandoDesenho) || modo === 'sol')) { zonaAtiva = null; objetoAtivo = null; atualizarPaineis(); desenhar(); return; }
   if ((tecla === 'delete' || tecla === 'backspace') && ((modo === 'mapa' && editandoDesenho) || modo === 'sol') && objetoAtivo) { ev.preventDefault(); excluirObjeto(); return; }
   if ((tecla === 'delete' || tecla === 'backspace') && modo === 'mapa' && zonaAtiva) { ev.preventDefault(); deletarZona(); return; }
   if (modo === 'mapa' && (tecla === 'arrowleft' || tecla === 'arrowright')) { escolherMes(mesSol + (tecla === 'arrowleft' ? -1 : 1)); return; }
@@ -948,7 +970,7 @@ function irParaNorte() {
 function atualizarBotaoDesenho() {
   $('btnEditarDesenho').innerHTML = editandoDesenho ? '✓ Terminar desenho' : '✏️ Editar desenho';
   $('notaDesenho').textContent = editandoDesenho
-    ? `Desenhe canteiros, caminhos e muros. Árvores, construções, o norte e as medidas do terreno ficam na aba Sol e sombra. Ao acabar, ${TXT.clique.toLowerCase()} em “✓ Terminar desenho”.`
+    ? `Desenhe canteiros, caminhos, muros, árvores e construções. O norte e as medidas do terreno ficam na aba Sol e sombra. Ao acabar, ${TXT.clique.toLowerCase()} em “✓ Terminar desenho”.`
     : '';
 }
 
@@ -1026,7 +1048,7 @@ function atualizarFerramentas() {
   canvas.style.cursor = '';
   atualizarPainelFormas();
   if (modo === 'mapa' && editandoDesenho && guiaAtiva() && etapaGuia().id === 'norte') {
-    $('dica').innerHTML = 'Arraste na bússola do canto do mapa até o lado onde fica o norte.';
+    $('dica').innerHTML = 'Arraste na bússola do meio do mapa até o lado onde fica o norte.';
     return;
   }
   const f = ferramentasAtuais().find(f => f.id === ferramenta) || ferramentasAtuais()[0];
@@ -1122,13 +1144,13 @@ function alvoDeSoltar(li, grupoId) {
 }
 const grupoValido = item => (grupoPorId(item.grupo) ? item.grupo : null);
 
-function itemZona(z, cont, lado) {
+function itemZona(z, cont, lado, num) {
   const li = document.createElement('li');
   li.classList.toggle('ativa', z.id === zonaAtiva || (editandoDesenho && zonasExtras.has(z.id)));
   li.draggable = true;
   const area = (cont[z.id] || 0) * lado * lado;
   li.innerHTML = `<span class="amostra" style="background:${escapar(z.cor)}"></span>` +
-    `<span class="nome">${escapar(z.nome)}</span>` +
+    `<span class="num">${num}.</span><span class="nome" title="${escapar(z.nome)}">${escapar(z.nome)}</span>` +
     (() => { const s = situacaoEspaco(z.id); return s ? `<span class="sit ${s.tipo}" title="Em ${MESES[mesSol].toLowerCase()}: ${s.nome}">${s.icone}</span>` : ''; })() +
     (z.tipo === 'muro' ? `<span class="area">${fmt(area / metros(1), 1)} m</span>` : `<span class="area">${fmt(area, 1)} m²</span>`) +
     `<button class="olho" title="${z.oculto ? 'Mostrar no mapa' : 'Esconder no mapa'}">${z.oculto ? '🙈' : '👁'}</button>` +
@@ -1152,23 +1174,22 @@ function itemZona(z, cont, lado) {
 }
 
 // Árvore ou construção na lista: tocar abre o desenho com ela selecionada
-function itemObjeto(o) {
+function itemObjeto(o, num) {
   const li = document.createElement('li');
   li.className = 'item-objeto';
   li.draggable = true;
   const afeta = objetoSombreiaHorta(o);
-  li.innerHTML = `<span class="amostra-ic">${o.tipo === 'arvore' ? '🌳' : '🏠'}</span><span class="nome">${escapar(o.nome)}</span>` +
+  li.innerHTML = `<span class="amostra-ic">${o.tipo === 'arvore' ? '🌳' : '🏠'}</span><span class="num">${num}.</span><span class="nome" title="${escapar(o.nome)}">${escapar(o.nome)}</span>` +
     (afeta === false ? '<span class="nao-afeta" title="A sombra não chega aos canteiros">não afeta</span>' : '') +
-    `<span class="area">${fmt(o.altura, 1)} m</span><span class="ir" title="Editar na aba Sol e sombra">✏️ ›</span>` +
+    `<span class="area">${fmt(o.altura, 1)} m</span><span class="ir" title="Editar">✏️ ›</span>` +
     `<button class="olho" title="${o.oculto ? 'Mostrar no mapa' : 'Esconder no mapa'}">${o.oculto ? '🙈' : '👁'}</button>` +
     `<button class="lixo" title="Apagar">🗑</button>`;
   li.classList.toggle('escondida', !!o.oculto);
-  li.title = `${TXT_AFETA[afeta]} Clique para editar na aba Sol e sombra; arraste para outro grupo.`;
+  li.title = `${TXT_AFETA[afeta]} Clique para editar; arraste para outro grupo.`;
   li.onclick = ev => {
     if (ev.target.closest('.olho')) { alternarOculto(o, true); return; }
     if (ev.target.closest('.lixo')) { objetoAtivo = o.id; excluirObjeto(); avisar(`“${o.nome}” apagada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`); return; }
-    if (editandoDesenho) alternarDesenho(false);
-    if (modo !== 'sol') { trocarModo('sol'); ajustar(); }   // árvores e construções se mexem na aba Sol e sombra
+    if (!(modo === 'mapa' && editandoDesenho) && modo !== 'sol') { trocarModo('sol'); ajustar(); }   // fora do desenho, árvores e construções se mexem na aba Sol e sombra
     if (o.oculto) alternarOculto(o, true);
     selecionarObjeto(o.id);
   };
@@ -1240,10 +1261,20 @@ function atualizarListaZonas() {
   }
   const cont = contarCelulas();
   const lado = estado.tamanhoCelulaCm / 100;
+  let num = 0;   // número de cada item, na ordem da lista
   const itensDe = gid => [
-    ...estado.zonas.filter(z => grupoValido(z) === gid).sort(ordemNome).map(z => () => itemZona(z, cont, lado)),
-    ...estado.objetos.filter(o => grupoValido(o) === gid).sort(ordemNome).map(o => () => itemObjeto(o)),
+    ...estado.zonas.filter(z => grupoValido(z) === gid).sort(ordemNome).map(z => () => itemZona(z, cont, lado, ++num)),
+    ...estado.objetos.filter(o => grupoValido(o) === gid).sort(ordemNome).map(o => () => itemObjeto(o, ++num)),
   ];
+  // I: há algo escondido pelo 👁? um aviso com "Mostrar tudo"
+  const nEsc = estado.zonas.filter(z => z.oculto).length + estado.objetos.filter(o => o.oculto).length;
+  if (nEsc) {
+    const li = document.createElement('li');
+    li.className = 'aviso-escondidas';
+    li.innerHTML = `🙈 ${nEsc} ${nEsc === 1 ? 'escondida' : 'escondidas'} no mapa <button class="link">Mostrar tudo</button>`;
+    li.querySelector('button').onclick = mostrarTudo;
+    ul.appendChild(li);
+  }
   // Grupos com algo, na ordem em que existem; os vazios ficam juntos numa linha só, no fim
   const vazios = [];
   for (const g of estado.grupos) {
@@ -1311,7 +1342,9 @@ function atualizarFormZona() {
   const md = medidasDaZona(z.id);
   renderTituloZona(z, md);
   $('zLimpar').classList.toggle('oculto', !TIPOS_PLANTAVEIS.includes(z.tipo) || !(z.plantas || []).length);
-  $('zMedidas').innerHTML = md.quadrados
+  $('zMedidas').innerHTML = md.quadrados && z.tipo === 'muro'
+    ? `Comprimento: <b>${fmt(md.quadrados * metros(1), 1)} m</b> (${md.quadrados} quadrados)`
+    : md.quadrados
     ? `Área: <b>${fmt(md.area, 1)} m²</b> (${md.quadrados} quadrados)<br>Tamanho: <b>${fmt(md.largura, 1)} m × ${fmt(md.altura, 1)} m</b>`
     : 'Ainda não foi desenhada no mapa. Use o <b>Retângulo</b> ou o <b>Pincel</b>.';
 }
@@ -1319,7 +1352,7 @@ function atualizarFormZona() {
 // Nome e área no topo do painel, com "✏️ editar" enquanto a edição está fechada
 function renderTituloZona(z, md = medidasDaZona(z.id)) {
   $('zTitulo').innerHTML = `<span>${escapar(TIPOS[z.tipo]?.icone || '')} <b>${escapar(z.nome || 'Sem nome')}</b>` +
-    `${md.quadrados ? ` · ${fmt(md.area, 1)} m²` : ''}</span>` +
+    `${md.quadrados ? ` · ${z.tipo === 'muro' ? `${fmt(md.quadrados * metros(1), 1)} m` : `${fmt(md.area, 1)} m²`}` : ''}</span>` +
     (editandoDesenho ? '' : '<button class="editar" data-editar-area title="Mudar nome, tipo, cor, grupo e tamanho (no desenho)">✏️ editar</button>');
 }
 

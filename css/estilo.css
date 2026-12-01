@@ -1256,3 +1256,15 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 .lista-zonas li .olho:hover { opacity: 1; }
 .lista-zonas li.escondida .nome, .lista-zonas li.escondida .amostra, .lista-zonas li.escondida .amostra-ic { opacity: .4; }
 .lista-zonas li.escondida .olho { opacity: .9; }
+
+/* número antes do nome na lista (se o nome for cortado, o número fica) */
+.lista-zonas li .num { font-size: 11px; color: var(--suave); font-variant-numeric: tabular-nums; min-width: 1.6em; text-align: right; flex: none; }
+.lista-zonas .nome { min-width: 3em; }
+/* com mouse, o 👁 e o 🗑 só aparecem ao passar por cima (sobra espaço para o nome); escondida mostra o 🙈 sempre */
+@media (hover: hover) {
+  .lista-zonas li:not(.grupo-zonas):not(:hover):not(.ativa):not(.escondida) .olho,
+  .lista-zonas li:not(.grupo-zonas):not(:hover):not(.ativa) .lixo { display: none; }
+}
+/* "🙈 3 escondidas no mapa · Mostrar tudo" */
+.lista-zonas li.aviso-escondidas { font-size: 12px; color: var(--suave); background: #f6f6f1; cursor: default; gap: 6px; }
+.lista-zonas li.aviso-escondidas .link { border: 0; background: none; color: var(--verde); text-decoration: underline; cursor: pointer; padding: 0; font-size: 12px; margin-left: auto; }

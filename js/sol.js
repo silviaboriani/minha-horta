@@ -495,9 +495,14 @@ function desenharBussolaMapa(g, W, H) {
   g.textAlign = 'center';
   g.textBaseline = 'top';
   if (centro) {
-    g.fillText('Onde fica o norte?', cx, cy - r - 30);
-    g.font = '13px system-ui, sans-serif'; g.fillStyle = '#5c5a50';
-    g.fillText(estado.norteDefinido ? 'Arraste para ajustar. Pronto? Siga na lista à esquerda.' : 'Arraste até o lado onde fica o norte', cx, cy + r + 10);
+    const comFundo = (txt, y, fonte, cor) => {
+      g.font = fonte;
+      const w = g.measureText(txt).width + 16;
+      g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(cx - w / 2, y - 4, w, 24);
+      g.fillStyle = cor; g.fillText(txt, cx, y);
+    };
+    comFundo('Onde fica o norte?', cy - r - 32, '600 15px system-ui, sans-serif', '#2b2b27');
+    comFundo(estado.norteDefinido ? 'Arraste para ajustar. Pronto? Siga na lista à esquerda.' : 'Arraste até o lado onde fica o norte', cy + r + 10, '13px system-ui, sans-serif', '#5c5a50');
   } else {
     g.fillText(estado.norteDefinido ? '☀️ = sol ao meio-dia' : 'Arraste até o norte', cx, cy + 50);
     if (estado.norteDefinido) g.fillText('arraste para girar', cx, cy + 64);
@@ -611,6 +616,7 @@ function solPointerDown(ev, p) {
       ponteiro = { sol: true, modo: 'novaArvore', m, fim: m };   // arrastando, a copa cresce a partir do centro
       return;
     case 'construcao':
+      if (pegarObjeto(p)) return;   // clicou numa construção (ou árvore) que já existe: seleciona e arrasta
       ponteiro = { sol: true, modo: 'novaConstrucao', ini: m, fim: m };
       desenhar();
       return;
@@ -650,7 +656,7 @@ function solSoltar(pt) {
     if (pt.moveu || pt.alterou) { registrar(pt.antes); mudou(); }
   } else if (pt.modo === 'novaConstrucao') {
     const k = caixaMetros(pt.ini, pt.fim);
-    if (k.largura < 0.4 || k.profundidade < 0.2) { largarFerramenta(); return; }   // clique sem arrastar: volta para Selecionar
+    if (k.largura < 0.4 || k.profundidade < 0.2) { largarFerramenta(); avisar('Para desenhar a construção, arraste de um canto ao outro.'); return; }   // clique sem arrastar
     const antes = JSON.stringify(estado);
     const n = estado.objetos.filter(o => o.tipo === 'construcao').length + 1;
     const o = { id: estado.proximoObjId++, tipo: 'construcao', nome: `Construção ${n}`, ...k, altura: 3, grupo: grupoAutoDe('construcao') };
@@ -685,6 +691,7 @@ function limitesSol() {
   const L = ladoM();
   const k = { c0: 0, r0: 0, c1: estado.cols, r1: estado.rows };
   for (const o of estado.objetos) {
+    if (o.oculto) continue;   // escondida pelo 👁: não conta para o "Ajustar à tela"
     const [x0, y0, x1, y1] = o.tipo === 'arvore'
       ? [o.x - o.diametro / 2, o.y - o.diametro / 2, o.x + o.diametro / 2, o.y + o.diametro / 2 + 0.8]
       : [o.x, o.y, o.x + o.largura, o.y + o.profundidade + 0.8];

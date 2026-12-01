@@ -113,8 +113,26 @@ const TIPOS_QUE_JUNTAM = ['caminho', 'muro', 'composteira'];
 const mesmoTipoQueJunta = (v, tipo) => v > 0 && TIPOS_QUE_JUNTAM.includes(tipo) && zonaPorId(v)?.tipo === tipo;
 // Uma forma nova pode ocupar: o vazio, caminho, ou uma área do mesmo tipo (que junta)
 const podeOcuparNova = (i, tipo) => podeOcupar(i, -1) || mesmoTipoQueJunta(estado.celulas[i], tipo);
-// O muro passa por cima do que já existe parando nas áreas (fica nos quadrados livres); o resto precisa caber inteiro
-const celsQueCabem = (cels, tipo) => (tipo === 'muro' ? cels.filter(i => podeOcuparNova(i, tipo)) : cels);
+// O muro para na primeira área que encontra (canteiro…): fica o trecho livre ligado ao ponto onde começou; o resto precisa caber inteiro
+const celsQueCabem = (cels, tipo, inicio = cels[0]) => (tipo === 'muro' ? trechoLivre(cels, i => podeOcuparNova(i, tipo), inicio, estado.cols) : cels);
+// Os quadrados livres ligados (também na diagonal) ao do começo, ou ao livre mais perto dele (pura)
+function trechoLivre(cels, cabe, inicio, cols) {
+  const livres = new Set(cels.filter(cabe));
+  if (!livres.size) return [];
+  const c0 = inicio % cols, r0 = Math.floor(inicio / cols);
+  const dist = i => Math.abs((i % cols) - c0) + Math.abs(Math.floor(i / cols) - r0);
+  const primeiro = livres.has(inicio) ? inicio : [...livres].reduce((a, b) => (dist(b) < dist(a) ? b : a));
+  const visto = new Set([primeiro]), fila = [primeiro];
+  while (fila.length) {
+    const i = fila.pop(), c = i % cols;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (c + dc < 0 || c + dc >= cols) continue;
+      const j = i + dr * cols + dc;
+      if (livres.has(j) && !visto.has(j)) { visto.add(j); fila.push(j); }
+    }
+  }
+  return cels.filter(i => visto.has(i));
+}
 const formaCabe = (cels, tipo) => (tipo === 'muro' ? cels.some(i => podeOcuparNova(i, tipo)) : cels.every(i => podeOcuparNova(i, tipo)));
 
 // Quais áreas a forma nova junta: as do mesmo tipo embaixo dela ou encostadas (lado com lado).
@@ -134,9 +152,9 @@ function areasParaJuntar(cels, tipo, celulas, cols, contagem) {
 
 // Cria a forma nova, ou junta com as do mesmo tipo embaixo dela ou encostadas.
 // Devolve { zona, juntou (quantas áreas), nada (desenhou só por cima do que já era dela), outras (as que sumiram) }.
-function criarOuJuntar(cels, tipo) {
+function criarOuJuntar(cels, tipo, inicio) {
   if (!cels.length || !formaCabe(cels, tipo)) return null;
-  cels = celsQueCabem(cels, tipo);
+  cels = celsQueCabem(cels, tipo, inicio);
   const ids = areasParaJuntar(cels, tipo, estado.celulas, estado.cols, contarCelulas());
   if (!ids.length) { const z = criarZonaCelulas(cels, tipo); return z && { zona: z, juntou: 0 }; }
   const [fica, ...outras] = ids, some = new Set(outras);
@@ -247,6 +265,8 @@ function pontoNoTracado(p) {
   ps.push(pt);
   atualizarFerramentas();
 }
+// Quadrado (índice) onde fica um ponto da linha, dentro do terreno
+const celulaDoPonto = p => idx(Math.min(estado.cols - 1, Math.max(0, Math.floor(p.x))), Math.min(estado.rows - 1, Math.max(0, Math.floor(p.y))));
 function terminarTracado() {
   if (!tracado) return;
   const ps = tracado.pontos;
@@ -254,7 +274,7 @@ function terminarTracado() {
   if (ps.length < minimo) { avisar(linhaAberta() ? 'Marque pelo menos dois pontos.' : 'Marque pelo menos três pontos para fechar a área.'); return; }
   const cels = celsDoTracado(ps);
   const antes = JSON.stringify(estado);
-  const res = criarOuJuntar(cels, tipoNovaForma), nz = res?.zona;
+  const res = criarOuJuntar(cels, tipoNovaForma, celulaDoPonto(ps[0])), nz = res?.zona;
   if (!nz) { avisar(cels.length ? 'Não dá para desenhar por cima de outra área (só por cima de caminho, do vazio ou de outro do mesmo tipo).' : 'A área ficou pequena demais.'); return; }
   tracado = null;
   limparSelecaoExtra();   // a área nova fica sozinha na seleção (não junto com o que estava selecionado)
@@ -331,8 +351,13 @@ function posicionarAlturaRapida() {
   const a = alvoAlturaRapida();
   if (!a) return;
   const p = cantoAlturaRapida(a), box = $('alturaRapida'), area = box.parentElement;
-  box.style.left = Math.max(4, Math.min(area.clientWidth - box.offsetWidth - 4, p.x + 6)) + 'px';
-  box.style.top = Math.max(4, Math.min(area.clientHeight - box.offsetHeight - 4, p.y - box.offsetHeight - 6)) + 'px';
+  let left = Math.max(4, Math.min(area.clientWidth - box.offsetWidth - 4, p.x + 6));
+  const top = Math.max(4, Math.min(area.clientHeight - box.offsetHeight - 4, p.y - box.offsetHeight - 6));
+  const b = bussolaMapa;   // por cima da bússola do canto? vai para a esquerda dela
+  if (b && left + box.offsetWidth > b.cx - b.r - 8 && left < b.cx + b.r + 8 && top + box.offsetHeight > b.cy - b.r - 8 && top < b.cy + b.r + 36)
+    left = Math.max(4, b.cx - b.r - 12 - box.offsetWidth);
+  box.style.left = left + 'px';
+  box.style.top = top + 'px';
 }
 function fecharAlturaRapida() {
   if (!alturaRapida) return;
@@ -558,9 +583,9 @@ function formaSoltar(pt) {
   }
   if (pt.modo === 'novaForma') {
     // clique sem arrastar no vazio: larga a ferramenta (volta para Selecionar) em vez de criar um quadradinho
-    if (pt.ini.c === pt.fim.c && pt.ini.r === pt.fim.r) { largarFerramenta(); return true; }
+    if (pt.ini.c === pt.fim.c && pt.ini.r === pt.fim.r) { largarFerramenta(); avisar('Para desenhar, arraste de um canto ao outro.'); return true; }
     const k = caixa(pt.ini, pt.fim);
-    const res = criarOuJuntar(celsDaNovaForma(pt.forma, k, tipoNovaForma), tipoNovaForma), nz = res?.zona;
+    const res = criarOuJuntar(celsDaNovaForma(pt.forma, k, tipoNovaForma), tipoNovaForma, idx(pt.ini.c, pt.ini.r)), nz = res?.zona;
     if (!nz) { avisar('Não dá para desenhar por cima de outra área (só por cima de caminho, do vazio ou de outro do mesmo tipo).'); return true; }
     limparSelecaoExtra();
     zonaAtiva = nz.id;
@@ -623,7 +648,7 @@ function desenharFormas(g, X, Y) {
     const k = caixa(pt.ini, pt.fim);
     const cels = celsDaNovaForma(pt.forma, k, tipoNovaForma);
     const ok = formaCabe(cels, tipoNovaForma);
-    pintaCels(ok ? celsQueCabem(cels, tipoNovaForma) : cels, ok, TIPOS[tipoNovaForma].cor);
+    pintaCels(ok ? celsQueCabem(cels, tipoNovaForma, idx(pt.ini.c, pt.ini.r)) : cels, ok, TIPOS[tipoNovaForma].cor);
     g.setLineDash([5, 4]); g.strokeStyle = ok ? '#2b8a3e' : '#c92a2a'; g.lineWidth = 2;
     g.beginPath();
     if (pt.forma === 'circulo') g.ellipse((X(k.c0) + X(k.c1 + 1)) / 2, (Y(k.r0) + Y(k.r1 + 1)) / 2, (X(k.c1 + 1) - X(k.c0)) / 2, (Y(k.r1 + 1) - Y(k.r0)) / 2, 0, 0, Math.PI * 2);
@@ -668,7 +693,7 @@ function desenharFormas(g, X, Y) {
     if (cursor && cursor.x !== undefined) ps.push(pontoDoTracado(cursor));
     const cels = celsDoTracado(ps);
     const ok = formaCabe(cels, tipoNovaForma);
-    pintaCels(ok ? celsQueCabem(cels, tipoNovaForma) : cels, ok, TIPOS[tipoNovaForma].cor);
+    pintaCels(ok ? celsQueCabem(cels, tipoNovaForma, celulaDoPonto(ps[0])) : cels, ok, TIPOS[tipoNovaForma].cor);
     const XX = x => vista.ox + x * vista.zoom, YY = y => vista.oy + y * vista.zoom;
     g.strokeStyle = ok ? '#2b8a3e' : '#c92a2a'; g.lineWidth = 2; g.setLineDash([5, 4]);
     g.beginPath(); ps.forEach((p, i) => (i ? g.lineTo(XX(p.x), YY(p.y)) : g.moveTo(XX(p.x), YY(p.y))));

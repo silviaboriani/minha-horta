@@ -9,16 +9,16 @@
 
 const ETAPAS_GUIA = [
   { id: 'canteiros', titulo: 'Desenhe os canteiros',
-    dica: () => `Escolha Retângulo, Círculo ou Linha e arraste no terreno. Caminhos e muros dá para desenhar depois, em “✏️ Editar desenho”.`,
+    dica: () => `Escolha Retângulo, Círculo ou Ponto a ponto e arraste no terreno. Caminhos e muros dá para desenhar depois, em “✏️ Editar desenho”.`,
     feito: e => e.zonas.some(z => TIPOS_PLANTAVEIS.includes(z.tipo)) },
   { id: 'arvores', titulo: 'Indique onde estão as árvores', pular: 'Não tenho árvores',
-    dica: () => `${TXT.clique} onde fica cada árvore, também as de fora do terreno que fazem sombra (ex.: a do vizinho). Os ajustes de altura e copa aparecem à direita.`,
+    dica: () => `${TXT.clique} onde fica o tronco de cada árvore e arraste para abrir a copa; ao soltar, escreva a altura. Vale também as de fora do terreno que fazem sombra (ex.: a do vizinho).`,
     feito: e => e.objetos.some(o => o.tipo === 'arvore') },
   { id: 'construcoes', titulo: 'Indique onde estão as construções', pular: 'Não tenho construções',
     dica: () => 'Arraste para desenhar a casa, um galpão ou um muro alto que faça sombra, também fora do terreno.',
     feito: e => e.objetos.some(o => o.tipo === 'construcao') },
   { id: 'norte', titulo: 'Indique onde fica o norte', pular: 'Pular por agora',
-    dica: () => 'Na horta, fique de frente para o lado de cima do mapa e veja no celular onde fica o norte. Depois arraste na bússola do canto do mapa até esse lado.',
+    dica: () => 'Na horta, fique de frente para o lado de cima do mapa e veja no celular onde fica o norte. Depois arraste na bússola do meio do mapa até esse lado.',
     feito: e => e.norteDefinido },
 ];
 
@@ -50,7 +50,7 @@ function entrarNaEtapa() {
   if (id === 'canteiros') { tipoNovaForma = 'canteiro'; escolherFerramenta('forma'); }
   else if (id === 'arvores') escolherFerramenta('arvore');
   else if (id === 'construcoes') escolherFerramenta('construcao');
-  else escolherFerramenta('selecionar');   // o norte se mostra na bússola do canto do mapa
+  else escolherFerramenta('selecionar');   // o norte se mostra na bússola do meio do mapa
   aplicarVisibilidadeModo();
   atualizarPaineis();
 }

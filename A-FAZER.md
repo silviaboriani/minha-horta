@@ -99,6 +99,14 @@ Canteiros, caminhos, muros, árvores, construções.
 - Revisão independente: cancelar "Apagar" não deixa outra área selecionada; apaga só as áreas confirmadas; "Apagar" nas dicas das lixeiras.
   Ficaram de fora (menores): cursor de redimensionar com Selecionar; Shift+clique numa alça; muro cortado por um canteiro vira uma área em pedaços;
   "Criar vários" não volta a aumentar a quantidade sozinho; uma mudança da nuvem entre apagar e Ctrl+Z não reseleciona.
+- (Silvia, 01/12) Árvore: clicar e arrastar abre a copa; ao soltar, caixinha da altura (como no muro).
+- Teste de UI/UX (01/12), aprovado (D com número antes do nome; E: o muro para no canteiro):
+  A) Ctrl+Z não mexe no que está escondido; B) área escondida no desenho = contorno cinza tracejado; C) textos (bússola do meio, "Ponto a ponto",
+  frases da bússola com fundo, dica da árvore); D) "1. Canteiro X" na lista, 👁/🗑 só ao passar o mouse; E) muro para no canteiro, comprimento em m;
+  F) Árvore e Construção também no ✏️ Editar desenho; G) clique simples explica "arraste"; H) "Ajustar à tela" mostra árvores de fora;
+  I) "🙈 N escondidas · Mostrar tudo"; J) Esc tira a seleção; K) caixinha da altura não cobre a bússola; frase do sol embaixo de árvore alta.
+  Ficaram para depois (menores): o pincel deixa pintar um pedaço solto longe do canteiro; "Criar vários" põe canteiros embaixo da copa;
+  no guia, a árvore continua selecionada no passo das construções; o Ctrl+Z diz só "Desfeito" (sem dizer o quê).
 - D) Canteiro só em grupos de canteiros; "Grupos vazios" claros; muro com comprimento; "Criar vários" começa cabendo; "Preencher caminhos" pergunta.
 - E) Textos (norte, dicas, "Só [nome]", vírgula, nomes curtos), zoom que mostra a árvore nova, bússola fora de cima da árvore; investigar contornos laranja/bege.
 - Partes: 1) A; 2) B+C; 3) D+E; revisão independente; você experimenta.
