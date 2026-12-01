@@ -58,6 +58,36 @@
     const r = [cidadeUF('Piraquara, Paraná'), cidadeUF('Piraquara, PR'), cidadeUF('São José dos Pinhais, Paraná'), cidadeUF('Lisboa, Lisboa'), cidadeUF('Curitiba'), cidadeUF('Embu-Guaçu, São Paulo'), cidadeUF('Piraquara - PR')];
     return r.join('|') === 'Piraquara - PR|Piraquara - PR|São José dos Pinhais - PR|Lisboa - Lisboa|Curitiba|Embu-Guaçu - SP|Piraquara - PR' || r.join('|');
   });
+  await teste('nomeDoLugar (BigDataCloud): "Piraquara, PR" no Brasil (o município, não a região metropolitana); fora, o nome da região; sem cidade, vazio', () => {
+    const piraquara = { city: 'Região Metropolitana de Curitiba', locality: 'Piraquara', countryCode: 'BR', principalSubdivision: 'Paraná', principalSubdivisionCode: 'BR-PR',
+      localityInfo: { administrative: [{ adminLevel: 2, name: 'Brasil' }, { adminLevel: 4, name: 'Paraná' }, { adminLevel: 8, name: 'Piraquara' }] } };
+    const r = [nomeDoLugar(piraquara),
+      nomeDoLugar({ city: '', locality: 'Lisboa', principalSubdivision: 'Lisboa', principalSubdivisionCode: 'PT-11' }), nomeDoLugar({}), nomeDoLugar(null)];
+    return r.join('|') === 'Piraquara, PR|Lisboa, Lisboa||' || r.join('|');
+  });
+  await teste('lugarDaHorta: cidade - UF, só coordenadas, ou "lugar não definido"', () => {
+    const r = [lugarDaHorta({ local: { nome: 'Piraquara, Paraná', lat: -25.4, lon: -49, definido: true } }),
+      lugarDaHorta({ local: { nome: '', lat: -25.44, lon: -49.06, definido: true } }), lugarDaHorta({ local: { nome: '', lat: -23.55, lon: -46.63, definido: false } })];
+    return r.join('|') === 'Piraquara - PR|-25,44, -49,06|lugar não definido' || r.join('|');
+  });
+  await teste('localização pelo GPS: o nome da cidade aparece sozinho (busca reversa de mentira)', async () => {
+    comecar('Casa');
+    const fetchOrig = window.fetch, geoOrig = navigator.geolocation;
+    window.fetch = async () => ({ ok: true, json: async () => ({ city: 'Piraquara', principalSubdivisionCode: 'BR-PR' }) });
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: ok => ok({ coords: { latitude: -25.44, longitude: -49.06 } }) } });
+    try {
+      $('btnNovaHorta').click();
+      digitar('nome', 'GPS'); bv('[data-bv="avancar"]').click();
+      bv('[data-bv="gps"]').click();
+      await espera(30);
+      const nome = novo.local?.nome, mostra = /Piraquara, PR/.test($('inicioCaixa').textContent);
+      return (nome === 'Piraquara, PR' && mostra) || `nome "${nome}", mostra ${mostra}`;
+    } finally {
+      window.fetch = fetchOrig;
+      Object.defineProperty(navigator, 'geolocation', { configurable: true, value: geoOrig });
+      fecharTudo();
+    }
+  });
   await teste('Minhas hortas: nome, cidade - UF e "aberta por último: dd/mm/aa"', () => {
     comecar('Casa');
     const g = migrar(estadoVazio({ nome: 'Praia', local: { nome: 'Piraquara, Paraná', lat: -25.4, lon: -49, definido: true } }));

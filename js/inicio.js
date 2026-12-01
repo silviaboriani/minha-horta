@@ -70,6 +70,37 @@ function cidadeUF(nome) {
   const chave = uf.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   return `${cidade} - ${UFS[chave] || uf}`;
 }
+// Nome do lugar a partir da resposta do BigDataCloud (pura): "Piraquara, PR" (no Brasil, a sigla do estado).
+// No Brasil, a cidade é o município (nível 8): o campo "city" às vezes traz a região metropolitana.
+function nomeDoLugar(r) {
+  const municipio = r?.countryCode === 'BR' && (r.localityInfo?.administrative || []).find(a => a.adminLevel === 8)?.name;
+  const cidade = municipio || r?.locality || r?.city || '';
+  if (!cidade) return '';
+  const codigo = String(r.principalSubdivisionCode || '');
+  const uf = codigo.startsWith('BR-') ? codigo.slice(3) : r.principalSubdivision || '';
+  return uf ? `${cidade}, ${uf}` : cidade;
+}
+// Busca reversa: das coordenadas para o nome da cidade. Sem internet ou sem resposta: '' (fica só com as coordenadas)
+async function cidadeDasCoordenadas(lat, lon) {
+  try {
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=pt`);
+    return r.ok ? nomeDoLugar(await r.json()) : '';
+  } catch (_) { return ''; }
+}
+// Lugar escolhido pelas coordenadas (GPS ou digitadas): descobre o nome da cidade e mostra
+async function nomearLugarNovo() {
+  const l = novo.local;
+  if (!l || l.nome) return;
+  const nome = await cidadeDasCoordenadas(l.lat, l.lon);
+  if (nome && novo.local === l) { l.nome = nome; if (PASSOS_BV[novo.passo].id === 'lugar') renderBoasVindas(); }
+}
+
+// Linha do lugar em Minhas hortas: "Piraquara - PR", as coordenadas (sem nome) ou "lugar não definido"
+function lugarDaHorta(e) {
+  const l = e.local;
+  if (!l || l.definido === false) return 'lugar não definido';
+  return cidadeUF(l.nome) || `${fmt(l.lat, 2)}, ${fmt(l.lon, 2)}`;
+}
 // "30/11/2026" → "30/11/26"
 const dataCurta = iso => dataBR(iso).replace(/\/\d{2}(\d{2})$/, '/$1');
 
@@ -79,7 +110,7 @@ function htmlMinhasHortas() {
     const id = escapar(h.id);
     // nome (👥) / cidade - UF / aberta por último
     const linhas = h.tipo === 'compartilhada' ? [`compartilhada por ${h.dono || ''}`]
-      : [h.estado.local?.definido !== false && cidadeUF(h.estado.local?.nome), h.tipo === 'guardada' && `aberta por último: ${dataCurta(h.data)}`];
+      : [lugarDaHorta(h.estado), h.tipo === 'guardada' && `aberta por último: ${dataCurta(h.data)}`];
     const sub = linhas.filter(Boolean).map(escapar).join('<br>');
     const comp = h.tipo === 'compartilhada' || h.estado?.nuvemId ? ' <span title="Horta compartilhada">👥</span>' : '';
     const abrir = h.tipo === 'aberta' ? ''   // a aberta é a de fundo verde
@@ -249,6 +280,7 @@ function renderBoasVindas() {
         <input class="bv-campo curto" data-bv-campo="lat" placeholder="latitude" value="${l ? l.lat : ''}">
         <input class="bv-campo curto" data-bv-campo="lon" placeholder="longitude" value="${l ? l.lon : ''}">
       </div>
+      <p class="nota">Com a localização ou as coordenadas, elas são enviadas ao bigdatacloud.net só para descobrir o nome da cidade.</p>
       ${l ? `<div class="bv-ok">✓ ${escapar(l.nome || 'Local definido')} (${fmt(l.lat, 2)}, ${fmt(l.lon, 2)}) — hemisfério ${l.lat < 0 ? 'sul' : 'norte'}</div>` : ''}`;
   } else if (passo === 'tamanho') {
     corpo = `<h2>Qual o tamanho do terreno todo?</h2>
@@ -328,6 +360,7 @@ function montarBoasVindas() {
   caixa.addEventListener('change', ev => {
     if (ev.target.matches('[data-bv-pessoas]')) novo.pessoas = Math.max(1, Math.min(30, Math.round(Number(ev.target.value) || 1)));
     if (ev.target.matches('[data-bv-objetivo]')) { novo.objetivo = ev.target.value; renderBoasVindas(); }
+    if (ev.target.matches('[data-bv-campo="lat"], [data-bv-campo="lon"]')) nomearLugarNovo();   // ao sair do campo
   });
   caixa.addEventListener('input', ev => {
     const k = ev.target.dataset.bvCampo;
@@ -347,7 +380,7 @@ function montarBoasVindas() {
         const lon = Number((caixa.querySelector('[data-bv-campo="lon"]').value || '').replace(',', '.'));
         if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 66 && Math.abs(lon) <= 180 && caixa.querySelector('[data-bv-campo="lon"]').value) {
           const tinha = !!novo.local;
-          novo.local = { nome: '', lat, lon, definido: true };
+          novo.local = { nome: '', lat, lon, definido: true };   // o nome vem da busca reversa, ao sair do campo
           if (!tinha) renderBoasVindas();
         }
       }
@@ -379,6 +412,7 @@ function montarBoasVindas() {
       navigator.geolocation.getCurrentPosition(pos => {
         novo.local = { nome: '', lat: Number(pos.coords.latitude.toFixed(3)), lon: Number(pos.coords.longitude.toFixed(3)), definido: true };
         renderBoasVindas();
+        nomearLugarNovo();
       }, () => avisar('Não foi possível obter a localização. Busque pela cidade ou digite as coordenadas.'));
     }
     else if (a === 'criar') criarHortaNova();

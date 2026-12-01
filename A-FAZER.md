@@ -53,6 +53,7 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 - [ ] (Silvia, 30/11, [print](a-fazer/aba-sol-horta-vazia.png)) Aba Sol e sombra com a horta ainda vazia parece quebrada: o terreno inteiro
       fica laranja, o campo Cidade vazio e latitude/longitude de São Paulo. O passo "Diga onde fica a horta" devia abrir a busca de cidade
       (como nas boas-vindas), não a aba Sol. Mostrar o lugar como "Cidade - UF" em todo o app.
+- [ ] "Usar minha localização" da aba Sol e sombra também descobrir o nome da cidade (como já faz nas boas-vindas, pelo bigdatacloud.net).
 
 ### 3. Desenho da horta — [ ] fechada
 Canteiros, caminhos, muros, árvores, construções.
