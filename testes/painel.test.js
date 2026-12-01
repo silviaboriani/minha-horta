@@ -214,17 +214,6 @@
     const nomes = variedadesNoFim([r('abobora-moranga'), r('abobora-cabotia'), r('alface'), r('cenoura', [{ tipo: 'ruim' }])]).map(x => x.p.id);
     return igual(nomes, ['abobora-moranga', 'alface', 'abobora-cabotia', 'cenoura']);
   });
-  teste('próximo passo "Planeje": fica no canteiro selecionado', () => {
-    abrir(); const plantaveis = estado.zonas.filter(x => TIPOS_PLANTAVEIS.includes(x.tipo));
-    plantaveis.forEach(x => { x.plantas = []; x.qtd = {}; });
-    const z = plantaveis[plantaveis.length - 1]; zonaAtiva = z.id;   // não é o primeiro canteiro
-    Object.assign(estado, { norteDefinido: true, inicio: { passos: true, semArvores: true } });
-    renderCalendario();
-    const b = $('proximoPasso').querySelector('[data-passo="ir"][data-ir="plano"]');
-    if (!b) return 'próximo passo não é o plano: ' + $('proximoPasso').textContent.trim().slice(0, 60);
-    b.click();
-    return zonaAtiva === z.id || `foi para ${zonaPorId(zonaAtiva)?.nome}`;
-  });
   teste('aceitar a quantidade sugerida não muda o espaço ocupado', () => {
     const z = abrir(); z.plantas = ['abobrinha']; z.qtd = {}; z.plantio = { abobrinha: mesSol + 1 }; invalidarSol();
     const sug = analiseHorta().porZona[z.id].plantas.find(x => x.id === 'abobrinha').sugestao;
@@ -232,15 +221,6 @@
     z.qtd = { abobrinha: sug }; invalidarSol();
     const depois = situacaoEspaco(z.id).livre;
     return (sug > 1 && Math.abs(antes - depois) < 1e-9) || `sugestão ${sug}, livre antes ${antes}, depois ${depois}`;
-  });
-  teste('canteiro selecionado: o próximo passo continua à mostra, numa linha', () => {
-    abrir(); estado.inicio = { passos: true, semArvores: false }; estado.diario = [];
-    renderCalendario();
-    const txt = $('proximoPasso').textContent;
-    const botao = !!$('proximoPasso').querySelector('[data-passo="ir"]');
-    estado.inicio.passos = false; renderCalendario();
-    const escondido = $('proximoPasso').textContent.trim();
-    return (/Próximo passo/.test(txt) && botao && !escondido) || `"${txt.trim().slice(0, 60)}" / "${escondido}"`;
   });
   teste('sem o norte: o sol do canteiro diz "aproximado", e o botão leva à bússola da aba Sol e sombra', () => {
     abrir(); estado.norteDefinido = false; atualizarPaineis();

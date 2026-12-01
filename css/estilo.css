@@ -184,6 +184,7 @@ button.pequeno { padding: 2px 8px; font-size: 12px; }
   max-width: calc(100% - 24px);
   text-align: center;
 }
+.dica:empty { display: none; }
 .aviso {
   position: absolute;
   left: 50%;
@@ -770,17 +771,8 @@ button.link { border: 0; background: none; color: var(--suave); text-decoration:
 .passos-barra .feito { background: #d3f9d8; color: #2b8a3e; }
 .passos-barra .pulado { background: #fff3bf; color: #8a6d00; }
 
-/* Primeiros passos */
-.primeiros-passos { position: relative; background: #f4fbf2; }
-.primeiros-passos .fechar { position: absolute; top: 8px; right: 8px; border: 0; background: none; font-size: 16px; color: var(--suave); }
-.primeiros-passos .qtd { font-size: 11px; background: #d3f9d8; color: #2b8a3e; border-radius: 99px; padding: 1px 8px; text-transform: none; letter-spacing: 0; }
 .barra-passos { height: 6px; background: #e4e2d8; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
 .barra-passos span { display: block; height: 100%; background: var(--verde); }
-.primeiros-passos ul { list-style: none; padding: 0; margin: 0; font-size: 13px; }
-.primeiros-passos li { display: flex; gap: 6px; align-items: center; padding: 4px 0; }
-.primeiros-passos li > span:nth-child(2) { flex: 1; }
-.primeiros-passos li.feito { color: var(--suave); text-decoration: line-through; }
-.primeiros-passos li.proximo { font-weight: 600; }
 
 /* Projetos guardados */
 .lista-projetos { list-style: none; padding: 0; margin: 4px 0 0; font-size: 13px; }
@@ -1015,12 +1007,6 @@ html.toque .info-btn { padding: 4px 8px; font-size: 16px; }
 .grade-planta input.qtd { flex: none; }
 .grade-planta .val { flex-wrap: nowrap; white-space: nowrap; }
 
-.primeiros-passos h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.primeiros-passos .fechar-passos { border: 0; background: none; padding: 2px 4px; font-size: 11.5px; color: var(--suave);
-  text-transform: none; letter-spacing: 0; font-weight: 500; white-space: nowrap; cursor: pointer; }
-.primeiros-passos .fechar-passos:hover { color: var(--perigo); background: none; }
-html.toque .primeiros-passos .fechar-passos { padding: 6px 8px; font-size: 12.5px; }
-.primeiros-passos .qtd { white-space: nowrap; }
 
 /* Várias áreas selecionadas (modo desenho) */
 .z-multi { background: #e7f5ff; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
@@ -1203,9 +1189,6 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .chip-grupo .acao { border: 0; background: none; padding: 0 3px; font-size: 13px; line-height: 1; color: var(--suave); opacity: .6; cursor: pointer; }
 .chip-grupo .acao:hover { opacity: 1; color: var(--perigo); }
 
-/* Primeiros passos numa linha, em cima do painel da área */
-.proximo-passo { display: flex; align-items: center; gap: 6px; background: #f4fbf2; border: 1px solid #d3f9d8; border-radius: 8px; padding: 6px 8px; margin: 0 0 8px; font-size: 12.5px; }
-.proximo-passo > span { flex: 1; }
 .sol-aproximado { display: block; width: 100%; margin: 4px 0 2px; padding: 3px 6px; border: 1px dashed #ffc078; background: #fff9f2; color: #a64a00; font-size: 12px; text-align: left; border-radius: 6px; }
 .sol-aproximado:hover { background: #fff4e6; }
 

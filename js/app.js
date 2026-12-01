@@ -1087,8 +1087,10 @@ function atualizarFerramentas() {
   if (!f) return;
   const z = zonaPorId(zonaAtiva);
   const vizinhos = modo === 'mapa' && !editandoDesenho && z && TIPOS_PLANTAVEIS.includes(z.tipo) && (analiseHorta().viz[z.id] || new Set()).size
-    ? ' · <span style="color:#e8590c">tracejado laranja</span>: os canteiros vizinhos, que contam para as companheiras' : '';
-  $('dica').innerHTML = (f.id === 'forma' ? dicaForma() : f.dica).replace('{zona}', z ? escapar(z.nome) : '(escolha uma área)') + vizinhos +
+    ? '<span style="color:#ffa94d">Tracejado laranja</span>: os canteiros vizinhos, que contam para as companheiras' : '';
+  // Aba Horta fora do desenho: sem dica fixa embaixo; só a explicação do tracejado laranja, quando ele aparece
+  if (modo === 'mapa' && !editandoDesenho) $('dica').innerHTML = vizinhos;
+  else $('dica').innerHTML = (f.id === 'forma' ? dicaForma() : f.dica).replace('{zona}', z ? escapar(z.nome) : '(escolha uma área)') +
     (TOQUE ? ' <span style="opacity:.6">· dois dedos: mover e zoom</span>' : ' <span style="opacity:.6">· Espaço + arrastar: mover</span>');
   // Posicionando uma planta dentro do canteiro
   if (modo === 'mapa' && typeof posicionando !== 'undefined' && posicionando) {

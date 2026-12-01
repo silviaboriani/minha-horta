@@ -282,7 +282,6 @@ function renderCalendario() {
   const semZona = !zonaPorId(zonaAtiva);
   $('painelCal').classList.toggle('oculto', !semZona);
   // O próximo passo (planejar, diário): uma linha em cima do painel da direita
-  $('proximoPasso').innerHTML = htmlProximoPasso();
   if (semZona) renderPainelCalendario();
 }
 

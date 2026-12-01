@@ -503,28 +503,8 @@ function montarBoasVindas() {
 }
 
 // ---------------------------------------------------------------------
-//  Primeiros passos
+//  "Pular por agora" do quadro do norte (aba Sol e sombra)
 // ---------------------------------------------------------------------
-
-function passosIniciais() {
-  const plantaveis = estado.zonas.filter(z => TIPOS_PLANTAVEIS.includes(z.tipo));
-  return [
-    { id: 'plano', feito: plantaveis.some(z => (z.plantas || []).length), texto: '🌱 Planeje os canteiros (ou use ✨ Sugerir plano)', ir: 'plano' },
-    { id: 'diario', feito: estado.diario.length > 0, texto: '📔 Faça o primeiro registro no diário', ir: 'diario' },
-  ];
-}
-
-// "não tenho" (árvores) / "pular por agora" (norte)
-const botaoPular = p => (p.pular ? ` <button class="link" data-passo="pular" data-flag="${p.pular[0]}">${p.pular[1]}</button>` : '');
-
-// Uma linha com o próximo passo, em cima do painel da direita (durante o desenho guiado, quem guia é ele)
-function htmlProximoPasso() {
-  if (!estado.inicio?.passos || guiaAtiva() || !estado.zonas.some(z => TIPOS_PLANTAVEIS.includes(z.tipo))) return '';
-  const passos = passosIniciais(), proximo = passos.find(p => !p.feito);
-  if (!proximo) return '';
-  return `<div class="proximo-passo">👉 <span><b>Próximo passo</b> (${passos.filter(p => p.feito).length} de ${passos.length}): ${proximo.texto}${botaoPular(proximo)}</span>
-    <button class="pequeno" data-passo="ir" data-ir="${proximo.ir}">Ir</button></div>`;
-}
 
 function montarPrimeirosPassos() {
   document.addEventListener('click', ev => {
@@ -535,23 +515,6 @@ function montarPrimeirosPassos() {
       estado.inicio = { ...(estado.inicio || {}), [b.dataset.flag]: true }; salvar(); atualizarPaineis();
       if (b.dataset.flag === 'semNorte') avisar('Tudo bem. As horas de sol ficam aproximadas até você mostrar o norte (dá para fazer depois, na aba Sol e sombra).');
     }
-    if (a === 'ir') irParaPasso(b.dataset.ir);
   });
 }
 
-// Leva até o lugar de um dos Primeiros passos
-function irParaPasso(ir) {
-  if (ir === 'lugar') { abrirLugar(); return; }
-  if (ir === 'desenho') { alternarDesenho(true); return; }
-  if (ir === 'norte') { if (modo !== 'mapa') trocarModo('mapa'); alternarDesenho(true); irParaNorte(); return; }
-  if (ir === 'plano') {
-    // fica no canteiro já selecionado, se der para plantar nele
-    const atual = zonaPorId(zonaAtiva);
-    const z = atual && TIPOS_PLANTAVEIS.includes(atual.tipo) ? atual : estado.zonas.find(x => TIPOS_PLANTAVEIS.includes(x.tipo));
-    if (z) { zonaAtiva = z.id; atualizarPaineis(); desenhar(); avisar('Escolha plantas para este canteiro no painel à direita — ou use ✨ Sugerir plano.'); }
-    return;
-  }
-  const antes = modo;
-  trocarModo(ir);
-  if (antes !== modo) ajustar();
-}

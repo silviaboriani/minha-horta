@@ -318,7 +318,7 @@
     desenhar();
     const salvou = avisos.some(m => /Norte salvo: à direita/.test(m)) && bussolaMapa.r <= 42;   // ao soltar: avisa e a bússola volta ao canto
     guia('pronto').click();
-    const fim = !estado.inicio.guia && !editandoDesenho && $('guiaDesenho').innerHTML === '' && /Planeje/.test($('proximoPasso').textContent);
+    const fim = !estado.inicio.guia && !editandoDesenho && $('guiaDesenho').innerHTML === '';
     return (arv === 'arvore' && continua && cons === 'construcao' && noNorte && salvou && estado.norteGraus === 90 && fim) ||
       JSON.stringify({ arv, continua, cons, noNorte, salvou, graus: estado.norteGraus, fim });
   });
@@ -351,9 +351,11 @@
     const continua = ferramenta === 'arvore';
     return (uma && continua) || JSON.stringify({ objetos: estado.objetos.length, ferramenta });
   });
-  await teste('norte direto na bússola do mapa: arrastar para a esquerda = norte à esquerda; aba Sol também; Ctrl+Z volta', () => {
+  await teste('bússola do canto: sem o norte não aparece; com o norte, arrastar para a esquerda = norte à esquerda; aba Sol também; Ctrl+Z volta', () => {
     comecar('Casa', false);
-    estado.norteDefinido = false; alternarDesenho(true);
+    estado.norteDefinido = false; alternarDesenho(true); desenhar();
+    if (bussolaMapa) return 'a bússola "?" ainda aparece no canto sem o norte';
+    estado.norteDefinido = true; estado.norteGraus = 0;
     naBussola(-1, 0);
     const desenho = estado.norteDefinido && estado.norteGraus === 270;
     alternarDesenho(false); trocarModo('sol'); ajustar();

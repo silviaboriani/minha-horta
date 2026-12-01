@@ -219,8 +219,15 @@
     trocarModo('mapa');
     return ok || `modo ${modo}, objeto ${objetoAtivo}`;
   });
-  teste('próximo passo depois do começo guiado: planejar e o diário', () =>
-    igual(passosIniciais().map(p => p.id), ['plano', 'diario']));
+  teste('sem "Primeiros passos" no painel da direita (o começo agora é guiado)', () =>
+    !document.getElementById('proximoPasso') && typeof passosIniciais === 'undefined' || 'ainda existe');
+  teste('aba Horta fora do desenho: sem a dica fixa embaixo (só a do tracejado laranja, quando aparece)', () => {
+    vazio(); alternarDesenho(false); zonaAtiva = null; atualizarPaineis(); atualizarFerramentas();
+    const fora = $('dica').textContent.trim();
+    alternarDesenho(true); atualizarFerramentas();
+    const dentro = $('dica').textContent.trim();
+    return (fora === '' && dentro !== '') || `fora "${fora}", desenho "${dentro}"`;
+  });
   teste('boas-vindas: o tamanho é do terreno todo, não de um canteiro', () => {
     abrirBoasVindas(); novo.tela = 'form'; renderBoasVindas();
     const txt = $('inicioCaixa').textContent;
