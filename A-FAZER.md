@@ -18,7 +18,7 @@ Cada seção passa por estes passos:
 
 ## Seções
 
-### 1. Começo — [ ] fechada (construída em 30/11; falta você experimentar)
+### 1. Começo — [x] fechada (30/11, publicada na v16)
 Tela inicial, entrar com Google, ver e trocar de horta.
 Como ficou (plano aprovado em 30/11):
 - Só "horta" (sem "projeto"); sem horta de exemplo (o tutorial mostra o app), sem "Começar do zero".
