@@ -54,6 +54,8 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
       fica laranja, o campo Cidade vazio e latitude/longitude de São Paulo. O passo "Diga onde fica a horta" devia abrir a busca de cidade
       (como nas boas-vindas), não a aba Sol. Mostrar o lugar como "Cidade - UF" em todo o app.
 - [ ] "Usar minha localização" da aba Sol e sombra também descobrir o nome da cidade (como já faz nas boas-vindas, pelo bigdatacloud.net).
+- (30/11) Já feito na seção 1: "Diga onde fica a horta" (Primeiros passos) e o lugar da horta aberta em Minhas hortas abrem a caixa "Onde fica a horta?"
+  das boas-vindas. Falta decidir o que fica na aba Sol e sombra (hoje ela repete Cidade, latitude e longitude).
 
 ### 3. Desenho da horta — [ ] fechada
 Canteiros, caminhos, muros, árvores, construções.

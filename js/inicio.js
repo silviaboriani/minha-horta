@@ -94,6 +94,30 @@ async function nomearLugarNovo() {
   const nome = await cidadeDasCoordenadas(l.lat, l.lon);
   if (nome && novo.local === l) { l.nome = nome; if (PASSOS_BV[novo.passo].id === 'lugar') renderBoasVindas(); }
 }
+// Antes de criar a horta ou salvar o lugar: espera o nome da cidade chegar (até 4 s; sem ele, ficam as coordenadas)
+const esperarNomeDoLugar = () => (novo.local && !novo.local.nome
+  ? Promise.race([nomearLugarNovo(), new Promise(r => setTimeout(r, 4000))]) : Promise.resolve());
+
+// "Onde fica a horta?" depois das boas-vindas: a mesma caixa do passo Lugar, só ela, com Cancelar e Salvar
+function abrirLugar() {
+  const l = estado.local;
+  Object.assign(novo, { passo: PASSOS_BV.findIndex(p => p.id === 'lugar'), soLugar: true, cancelar: true, pulouLugar: false,
+    local: l && l.definido !== false ? { ...l } : null, busca: '', resultados: [], buscando: false });
+  $('modalInicio').classList.remove('oculto');
+  renderBoasVindas();
+  nomearLugarNovo();   // lugar antigo só com as coordenadas: já procura o nome
+}
+async function salvarLugar() {
+  if (!novo.local) return;
+  await esperarNomeDoLugar();
+  registrar();
+  estado.local = { ...novo.local, definido: true };
+  $('modalInicio').classList.add('oculto');
+  novo.soLugar = false;
+  mudou();
+  atualizarArquivo();
+  avisar(`Lugar da horta: ${cidadeUF(estado.local.nome) || `${fmt(estado.local.lat, 2)}, ${fmt(estado.local.lon, 2)}`}.`);
+}
 
 // Linha do lugar em Minhas hortas: "Piraquara - PR", as coordenadas (sem nome) ou "lugar não definido"
 function lugarDaHorta(e) {
@@ -111,7 +135,8 @@ function htmlMinhasHortas() {
     // nome (👥) / cidade - UF / aberta por último
     const linhas = h.tipo === 'compartilhada' ? [`compartilhada por ${h.dono || ''}`]
       : [lugarDaHorta(h.estado), h.tipo === 'guardada' && `aberta por último: ${dataCurta(h.data)}`];
-    const sub = linhas.filter(Boolean).map(escapar).join('<br>');
+    let sub = linhas.filter(Boolean).map(escapar).join('<br>');
+    if (h.tipo === 'aberta') sub = `<button class="link" data-horta="lugar" title="Mudar o lugar da horta">📍 ${escapar(lugarDaHorta(h.estado))}</button>`;
     const comp = h.tipo === 'compartilhada' || h.estado?.nuvemId ? ' <span title="Horta compartilhada">👥</span>' : '';
     const abrir = h.tipo === 'aberta' ? ''   // a aberta é a de fundo verde
       : `<button class="pequeno" data-horta="abrir" data-tipo="${h.tipo}" data-id="${id}">Abrir</button>`;
@@ -240,14 +265,14 @@ const novo = { passo: 0 };
 // Sem horta ainda: começa na tela de boas-vindas. Com "+ Nova horta": vai direto às perguntas, com Cancelar.
 function abrirBoasVindas() {
   const cancelar = !emBranco(estado);
-  Object.assign(novo, { passo: cancelar ? 1 : 0, cancelar, pulouLugar: false, nome: '', largura: 8, comprimento: 10, local: null, busca: '', resultados: [], buscando: false, pessoas: 2, objetivo: 'fresco' });
+  Object.assign(novo, { passo: cancelar ? 1 : 0, cancelar, soLugar: false, criando: false, esperouNome: false, pulouLugar: false, nome: '', largura: 8, comprimento: 10, local: null, busca: '', resultados: [], buscando: false, pessoas: 2, objetivo: 'fresco' });
   $('modalInicio').classList.remove('oculto');
   renderBoasVindas();
 }
 
 function renderBoasVindas() {
   const passo = PASSOS_BV[novo.passo].id, ultimo = novo.passo === PASSOS_BV.length - 1;
-  const barra = novo.passo ? `<div class="passos-barra">${PASSOS_BV.slice(1).map((p, i) =>
+  const barra = novo.passo && !novo.soLugar ? `<div class="passos-barra">${PASSOS_BV.slice(1).map((p, i) =>
     `<span class="${i + 1 === novo.passo ? 'atual' : p.id === 'lugar' && novo.pulouLugar && !novo.local ? 'pulado' : i + 1 < novo.passo ? 'feito' : ''}">${i + 1}. ${p.nome}</span>`).join('')}</div>` : '';
   // passos que pedem uma resposta (ou "Pular por enquanto")
   const falta = passo === 'lugar' && !novo.local;
@@ -299,7 +324,10 @@ function renderBoasVindas() {
       <div class="perfil-horta form">${htmlCamposPerfil({ pessoas: novo.pessoas, objetivo: novo.objetivo }, 'bv')}</div>`;
   }
   const voltar = novo.passo > 1 || !novo.cancelar ? '<button data-bv="voltar">‹ Voltar</button>' : '';
-  const navegacao = novo.passo ? `<div class="bv-nav">
+  const navegacao = novo.soLugar ? `<div class="bv-nav">
+      <button data-bv="cancelar" class="link">Cancelar</button>
+      <button class="principal" data-bv="salvar-lugar" ${novo.local ? '' : 'disabled'}>✓ Salvar lugar</button>
+    </div>` : novo.passo ? `<div class="bv-nav">
       ${voltar}${novo.cancelar ? '<button data-bv="cancelar" class="link">Cancelar</button>' : ''}
       ${falta ? '<button data-bv="pular" class="link">Pular por enquanto</button>' : ''}
       <button class="principal" data-bv="${ultimo ? 'criar' : 'avancar'}" ${falta || semNome ? 'disabled' : ''}>${ultimo ? '✓ Criar minha horta' : 'Continuar ›'}</button>
@@ -329,6 +357,12 @@ function hortaDasRespostas(r) {
 }
 
 function criarHortaNova() {
+  if (novo.criando) return;   // clique duplo enquanto espera o nome: cria uma vez só
+  // coordenadas digitadas e "Criar" logo em seguida: o nome da cidade ainda pode estar chegando (espera uma vez)
+  if (novo.local && !novo.local.nome && !novo.esperouNome) {
+    novo.esperouNome = true; novo.criando = true;
+    return esperarNomeDoLugar().then(() => { novo.criando = false; return criarHortaNova(); });
+  }
   if (!guardarProjetoAtual()) return;
   const e = hortaDasRespostas(novo);
   $('modalInicio').classList.add('oculto');
@@ -416,6 +450,7 @@ function montarBoasVindas() {
       }, () => avisar('Não foi possível obter a localização. Busque pela cidade ou digite as coordenadas.'));
     }
     else if (a === 'criar') criarHortaNova();
+    else if (a === 'salvar-lugar') salvarLugar();
   });
 
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cancelarBoasVindas(); });
@@ -433,6 +468,7 @@ function montarBoasVindas() {
     const { horta: a, id, tipo } = b.dataset;
     if (a === 'abrir') tipo === 'compartilhada' ? abrirCompartilhada(id) : abrirProjetoGuardado(id);
     if (a === 'renomear') renomearHorta(id);
+    if (a === 'lugar') abrirLugar();
     if (a === 'apagar') apagarHorta(id, tipo);
   });
   atualizarArquivo();
@@ -445,7 +481,7 @@ function montarBoasVindas() {
 function passosIniciais() {
   const plantaveis = estado.zonas.filter(z => TIPOS_PLANTAVEIS.includes(z.tipo));
   return [
-    { id: 'local', feito: estado.local.definido !== false, texto: '📍 Diga onde fica a horta', ir: 'sol' },
+    { id: 'local', feito: estado.local.definido !== false, texto: '📍 Diga onde fica a horta', ir: 'lugar' },
     // o norte vem antes do desenho: ele decide qual lado da horta fica em cima no mapa
     { id: 'norte', feito: estado.norteDefinido || !!estado.inicio?.semNorte, texto: '🧭 Mostre onde fica o norte', ir: 'norte', pular: ['semNorte', 'pular por agora'] },
     { id: 'canteiros', feito: plantaveis.length > 0, texto: '✏️ Desenhe os canteiros', ir: 'desenho' },
@@ -513,6 +549,7 @@ function montarPrimeirosPassos() {
 
 // Leva até o lugar de um dos Primeiros passos
 function irParaPasso(ir) {
+  if (ir === 'lugar') { abrirLugar(); return; }
   if (ir === 'desenho') { alternarDesenho(true); return; }
   if (ir === 'norte') { if (modo !== 'mapa') trocarModo('mapa'); alternarDesenho(true); irParaNorte(); return; }
   if (ir === 'plano') {

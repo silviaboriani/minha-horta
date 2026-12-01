@@ -88,6 +88,49 @@
       fecharTudo();
     }
   });
+  await teste('coordenadas digitadas e "Criar" logo em seguida: espera o nome da cidade chegar', async () => {
+    comecar('Casa');
+    const fetchOrig = window.fetch;
+    window.fetch = async () => { await espera(150); return { ok: true, json: async () => ({ locality: 'Piraquara', principalSubdivisionCode: 'BR-PR' }) }; };
+    try {
+      $('btnNovaHorta').click();
+      digitar('nome', 'Digitada'); bv('[data-bv="avancar"]').click();
+      digitar('lat', '-25.44'); digitar('lon', '-49.06');
+      bv('[data-bv="avancar"]').click(); bv('[data-bv="avancar"]').click();
+      await criarHortaNova();
+      return (estado.nome === 'Digitada' && estado.local.nome === 'Piraquara, PR') || `lugar "${estado.local.nome}"`;
+    } finally { window.fetch = fetchOrig; fecharTudo(); }
+  });
+  await teste('lugar depois das boas-vindas: Primeiros passos abre a caixa "Onde fica a horta?"; Cancelar não muda nada', () => {
+    comecar('Casa', false);
+    estado.local = { nome: '', lat: -23.55, lon: -46.63, definido: false };
+    irParaPasso(passosIniciais().find(p => p.id === 'local').ir);
+    const aberta = !$('modalInicio').classList.contains('oculto'), semBarra = !$('inicioCaixa').querySelector('.passos-barra');
+    const temBusca = !!bv('[data-bv-campo="busca"]'), salvarTravado = bv('[data-bv="salvar-lugar"]').disabled;
+    bv('[data-bv="cancelar"]').click();
+    const fechou = $('modalInicio').classList.contains('oculto');
+    return (aberta && semBarra && temBusca && salvarTravado && fechou && estado.local.definido === false) || JSON.stringify({ aberta, semBarra, temBusca, salvarTravado, fechou });
+  });
+  await teste('lugar depois das boas-vindas: escolher a cidade e salvar muda o lugar (e dá para desfazer)', async () => {
+    comecar('Casa', false);
+    estado.local = { nome: '', lat: -23.55, lon: -46.63, definido: false };
+    abrirLugar();
+    novo.resultados = [{ name: 'Piraquara', admin1: 'Paraná', latitude: -25.442, longitude: -49.063, country: 'Brasil' }]; renderBoasVindas();
+    bv('[data-bv="escolher"]').click();
+    await salvarLugar();
+    const ok = estado.local.definido && estado.local.nome === 'Piraquara, Paraná' && $('modalInicio').classList.contains('oculto');
+    desfazer();
+    return (ok && estado.local.definido === false) || `lugar ${JSON.stringify(estado.local)}`;
+  });
+  await teste('Minhas hortas: o lugar da horta aberta é um botão que abre a caixa do lugar', () => {
+    comecar('Casa', false);
+    atualizarArquivo();
+    const b = $('minhasHortas').querySelector('li.atual [data-horta="lugar"]');
+    b?.click();
+    const abriu = !$('modalInicio').classList.contains('oculto') && !!bv('[data-bv="salvar-lugar"]');
+    fecharTudo();
+    return (!!b && abriu) || `botão ${!!b}, abriu ${abriu}`;
+  });
   await teste('Minhas hortas: nome, cidade - UF e "aberta por último: dd/mm/aa"', () => {
     comecar('Casa');
     const g = migrar(estadoVazio({ nome: 'Praia', local: { nome: 'Piraquara, Paraná', lat: -25.4, lon: -49, definido: true } }));
