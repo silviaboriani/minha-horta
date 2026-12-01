@@ -92,8 +92,20 @@ async function nomearLugarNovo() {
   const l = novo.local;
   if (!l || l.nome) return;
   const nome = await cidadeDasCoordenadas(l.lat, l.lon);
-  if (nome && novo.local === l) { l.nome = nome; if (PASSOS_BV[novo.passo].id === 'lugar') renderBoasVindas(); }
+  if (nome && novo.local === l) { l.nome = nome; if (PASSOS_BV[novo.passo].id === 'lugar') mostrarLugarOk(); }
 }
+// "✓ Piraquara, PR (-25,44, -49,06) — hemisfério sul"
+const textoLugarOk = l => `✓ ${escapar(l.nome || 'Local definido')} (${fmt(l.lat, 2)}, ${fmt(l.lon, 2)}) — hemisfério ${l.lat < 0 ? 'sul' : 'norte'}`;
+// Atualiza a linha ✓ e os botões sem redesenhar a caixa (redesenhar tiraria o cursor do campo que a pessoa está digitando)
+function mostrarLugarOk() {
+  const caixa = $('inicioCaixa'), linha = caixa.querySelector('.bv-lugar'), l = novo.local;
+  if (!linha) return;
+  linha.classList.toggle('oculto', !l);
+  linha.innerHTML = l ? textoLugarOk(l) : '';
+  caixa.querySelectorAll('[data-bv="avancar"], [data-bv="salvar-lugar"]').forEach(b => { b.disabled = !l; });
+  caixa.querySelector('[data-bv="pular"]')?.classList.toggle('oculto', !!l);
+}
+
 // Antes de criar a horta ou salvar o lugar: espera o nome da cidade chegar (até 4 s; sem ele, ficam as coordenadas)
 const esperarNomeDoLugar = () => (novo.local && !novo.local.nome
   ? Promise.race([nomearLugarNovo(), new Promise(r => setTimeout(r, 4000))]) : Promise.resolve());
@@ -306,7 +318,7 @@ function renderBoasVindas() {
         <input class="bv-campo curto" data-bv-campo="lon" placeholder="longitude" value="${l ? l.lon : ''}">
       </div>
       <p class="nota">Com a localização ou as coordenadas, elas são enviadas ao bigdatacloud.net só para descobrir o nome da cidade.</p>
-      ${l ? `<div class="bv-ok">✓ ${escapar(l.nome || 'Local definido')} (${fmt(l.lat, 2)}, ${fmt(l.lon, 2)}) — hemisfério ${l.lat < 0 ? 'sul' : 'norte'}</div>` : ''}`;
+      <div class="bv-ok bv-lugar ${l ? '' : 'oculto'}">${l ? textoLugarOk(l) : ''}</div>`;
   } else if (passo === 'tamanho') {
     corpo = `<h2>Qual o tamanho do terreno todo?</h2>
       <p class="bv-destaque">📐 É o <b>espaço todo</b> onde a horta vai ficar — <b>não</b> o tamanho de um canteiro.
@@ -394,7 +406,6 @@ function montarBoasVindas() {
   caixa.addEventListener('change', ev => {
     if (ev.target.matches('[data-bv-pessoas]')) novo.pessoas = Math.max(1, Math.min(30, Math.round(Number(ev.target.value) || 1)));
     if (ev.target.matches('[data-bv-objetivo]')) { novo.objetivo = ev.target.value; renderBoasVindas(); }
-    if (ev.target.matches('[data-bv-campo="lat"], [data-bv-campo="lon"]')) nomearLugarNovo();   // ao sair do campo
   });
   caixa.addEventListener('input', ev => {
     const k = ev.target.dataset.bvCampo;
@@ -413,9 +424,10 @@ function montarBoasVindas() {
         const lat = Number((caixa.querySelector('[data-bv-campo="lat"]').value || '').replace(',', '.'));
         const lon = Number((caixa.querySelector('[data-bv-campo="lon"]').value || '').replace(',', '.'));
         if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 66 && Math.abs(lon) <= 180 && caixa.querySelector('[data-bv-campo="lon"]').value) {
-          const tinha = !!novo.local;
-          novo.local = { nome: '', lat, lon, definido: true };   // o nome vem da busca reversa, ao sair do campo
-          if (!tinha) renderBoasVindas();
+          novo.local = { nome: '', lat, lon, definido: true };
+          mostrarLugarOk();
+          clearTimeout(novo.timerNome);
+          novo.timerNome = setTimeout(nomearLugarNovo, 700);   // o nome da cidade, um pouco depois de parar de digitar
         }
       }
     }

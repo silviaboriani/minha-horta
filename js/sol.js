@@ -616,6 +616,17 @@ function limitesSol() {
 //  Painéis do modo Sol
 // ---------------------------------------------------------------------
 
+// Coordenadas novas na aba Sol: descobre o nome da cidade pelo bigdatacloud.net (como nas boas-vindas).
+// Devolve o nome, ou '' (sem internet: fica só com as coordenadas).
+async function nomearLugarDaHorta() {
+  const l = estado.local, { lat, lon } = l;
+  const nome = await cidadeDasCoordenadas(lat, lon);
+  if (!nome || estado.local !== l || l.lat !== lat || l.lon !== lon) return '';
+  l.nome = nome; l.definido = true;
+  salvar(); atualizarPaineisSol(); atualizarArquivo();
+  return nome;
+}
+
 function montarSol() {
   const sel = $('sMes');
   MESES.forEach((m, i) => {
@@ -639,15 +650,19 @@ function montarSol() {
   });
   $('btnGeo').onclick = () => {
     if (!navigator.geolocation) { avisar('Este navegador não consegue informar a localização.'); return; }
-    navigator.geolocation.getCurrentPosition(pos => {
+    navigator.geolocation.getCurrentPosition(async pos => {
       registrar();
       estado.local.lat = Number(pos.coords.latitude.toFixed(3));
       estado.local.lon = Number(pos.coords.longitude.toFixed(3));
       estado.local.definido = true;
       mudou();
-      avisar('Latitude atualizada.');
-    }, () => avisar('Não foi possível obter a localização. Digite a latitude à mão.'));
+      const nome = await nomearLugarDaHorta();
+      avisar(nome ? `Lugar atualizado: ${cidadeUF(nome)}.` : 'Localização atualizada (sem o nome da cidade).');
+    }, () => avisar('Não foi possível obter a localização. Busque a cidade em Primeiros passos ou digite a latitude e a longitude.'));
   };
+  // latitude ou longitude digitada: ao sair do campo, descobre o nome da cidade
+  $('sLat').addEventListener('change', nomearLugarDaHorta);
+  $('sLon').addEventListener('change', nomearLugarDaHorta);
 
   ligarCampo($('sNorte'), v => { estado.norteGraus = Number(v); estado.norteDefinido = true; });
   document.querySelectorAll('[data-norte]').forEach(b => {
