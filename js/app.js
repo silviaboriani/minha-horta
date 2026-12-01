@@ -950,7 +950,9 @@ function montarFerramentas() {
   const box = $('ferramentas');
   box.innerHTML = '';
   // Com uma ferramenta só (planejando: Selecionar), a seção não ajuda em nada — fica escondida
-  $('secFerramentas').classList.toggle('so-uma', ferramentasAtuais().length < 2);
+  // só Selecionar (ou nada) não ajuda: a seção some. Uma ferramenta de desenho sozinha (desenho guiado) fica, com os jeitos de desenhar
+  const fsAtuais = ferramentasAtuais();
+  $('secFerramentas').classList.toggle('so-uma', !fsAtuais.length || (fsAtuais.length === 1 && fsAtuais[0].id === 'selecionar'));
   for (const f of ferramentasAtuais()) {
     const b = document.createElement('button');
     b.dataset.f = f.id;

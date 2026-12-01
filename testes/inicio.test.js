@@ -294,11 +294,12 @@
   await teste('horta criada: começa o desenho guiado nos canteiros, só com a ferramenta Canteiro; "Próximo" só depois de um canteiro', () => {
     hortaGuiada();
     const corpo = document.body.className, ferr = ferramentasVisiveis().join(), travado = guia('proximo').disabled;
+    const jeitos = visivel($('secFerramentas')) && !$('linhaForma').classList.contains('oculto') && !!$('linhaForma').querySelector('[data-forma-desenho="circulo"]');
     const escondidos = !visivel(document.querySelector('.sec-zonas')) && !visivel($('secNorte')) && !visivel($('secTerreno'));
     arrastar(3.5, 3.5, 12.5, 8.5);
     const liberou = !guia('proximo').disabled;
-    return (/guia-canteiros/.test(corpo) && ferr === 'canteiro' && travado && liberou && escondidos && editandoDesenho) ||
-      JSON.stringify({ corpo, ferr, travado, liberou, escondidos });
+    return (/guia-canteiros/.test(corpo) && ferr === 'canteiro' && jeitos && travado && liberou && escondidos && editandoDesenho) ||
+      JSON.stringify({ corpo, ferr, jeitos, travado, liberou, escondidos });
   });
   await teste('desenho guiado: árvores (a ferramenta continua depois de pôr uma), construções com "não tenho", norte e "Pronto"', () => {
     hortaGuiada();

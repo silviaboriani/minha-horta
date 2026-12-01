@@ -97,8 +97,8 @@ Canteiros, caminhos, muros, árvores, construções.
 - [ ] Primeiro clique num canteiro, logo depois de voltar para a aba Horta, às vezes não faz nada.
 - [ ] (Silvia, 30/11, [print](a-fazer/painel-desenho-cheio.png)) Painel da direita no desenho, com um canteiro selecionado, cheio demais:
       sugestões de plantas, posição e tamanho, "Mais", terreno e norte, tudo um embaixo do outro.
-- Achados do passo 1 (teste de quem nunca viu + revisão, 30/11), esperando sim / não / depois:
-  - [ ] 1. (urgente, veio na v17) Desenho guiado, passo 1: os botões Retângulo/Círculo/Linha somem (a seção de ferramentas se esconde com uma ferramenta só).
+- Achados do passo 1 (teste de quem nunca viu + revisão, 30/11), aprovados todos (sim), 30/11:
+  - [x] 1. (urgente, veio na v17) Desenho guiado, passo 1: os botões Retângulo/Círculo/Linha somem (a seção de ferramentas se esconde com uma ferramenta só).
   - [ ] 2. No desenho, o painel da direita mostra só o que é do desenho: nome, tipo, cor, grupo, tamanho, duplicar, apagar (sem sugestões de plantas);
         sem o botão "✓ Salvar" (as mudanças já valem na hora). Árvore/construção selecionada: o painel rola até os ajustes dela.
   - [ ] 3. Mudar o tamanho com "Selecionar" (hoje as alças só aparecem com a ferramenta Canteiro).
