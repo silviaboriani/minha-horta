@@ -314,7 +314,7 @@ function htmlJaUso() {
   const u = typeof nuvem !== 'undefined' && nuvem.usuario;
   if (!u) return '<button class="grande" data-bv="entrar">👥 Já uso o app: entrar com Google</button>';
   const outras = nuvem.outras || [];
-  return `<p class="nota">Conectada como <b>${escapar(u.email)}</b>.</p>` + (outras.length
+  return `<p class="nota">Conectada como <b>${escapar(u.email)}</b>. <button class="link" data-bv="entrar">Não é você? Trocar de conta</button></p>` + (outras.length
     ? `<ul class="lista-projetos minhas-hortas">${outras.map(o => `<li><span><b>${escapar(o.nome || 'Horta')}</b> 👥<br>
         <span class="nota">compartilhada por ${escapar(o.donoEmail || '')}</span></span>
         <button class="pequeno" data-horta="abrir" data-tipo="compartilhada" data-id="${escapar(o.id)}">Abrir</button></li>`).join('')}</ul>`
@@ -363,7 +363,7 @@ function montarBoasVindas() {
     if (!b || b.disabled) return;
     const a = b.dataset.bv;
     if (a === 'comecar') { novo.passo = 1; renderBoasVindas(); }
-    else if (a === 'entrar') entrarNuvem();   // ao entrar, a lista das compartilhadas aparece aqui (atualizarArquivo)
+    else if (a === 'entrar') entrarNuvem();   // entrar, ou trocar de conta (o Google sempre pergunta qual conta); a lista das compartilhadas aparece aqui
     else if (a === 'cancelar') cancelarBoasVindas();
     else if (a === 'voltar') { novo.passo = Math.max(0, novo.passo - 1); renderBoasVindas(); }
     else if (a === 'avancar' || a === 'pular') { if (a === 'pular') novo.pulouLugar = true; novo.passo++; renderBoasVindas(); }

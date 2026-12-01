@@ -230,7 +230,7 @@
   });
 
   // ---------------------------------------------------------------- aparelho novo: "Já uso o app"
-  await teste('boas-vindas: "Já uso o app: entrar com Google"; depois de entrar, as compartilhadas aparecem para abrir', () => {
+  await teste('boas-vindas: "Já uso o app: entrar com Google"; depois de entrar, as compartilhadas aparecem para abrir, com "Trocar de conta"', () => {
     comecar();
     trocarDeProjeto(migrar({ ...estadoVazio(), provisoria: true }));
     abrirBoasVindas();
@@ -239,7 +239,8 @@
     nuvem.outras = [{ id: 'n9', nome: 'Horta da Ana', donoEmail: 'ana@exemplo.com' }];
     atualizarArquivo();   // o que roda quando a lista chega
     const abrir = bv('[data-horta="abrir"][data-tipo="compartilhada"][data-id="n9"]');
-    const ok = botao && !bv('[data-bv="entrar"]') && !!abrir && /Horta da Ana/.test($('inicioCaixa').textContent);
+    const trocar = bv('[data-bv="entrar"]');
+    const ok = botao && !!trocar && /Trocar de conta/.test(trocar.textContent) && !!abrir && /Horta da Ana/.test($('inicioCaixa').textContent);
     nuvem.usuario = null; nuvem.outras = []; fecharTudo();
     return ok || JSON.stringify({ botao, abrir: !!abrir });
   });
