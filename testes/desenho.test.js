@@ -448,7 +448,7 @@
     invalidarSol();
     const [longe, perto] = estado.objetos.map(objetoSombreiaHorta);
     atualizarPaineis();
-    const naLista = [...document.querySelectorAll('#listaZonas .item-objeto')].some(li => /Longe/.test(li.textContent) && li.querySelector('.nao-afeta'));
+    const naLista = [...document.querySelectorAll('#listaZonas .item-objeto')].some(li => /Longe/.test(li.textContent) && /Não afeta a horta/.test(li.title));   // na dica ao passar o mouse
     return (semCanteiro === null && longe === false && perto === true && naLista) || `sem ${semCanteiro}, longe ${longe}, perto ${perto}, lista ${naLista}`;
   });
   teste('lista: grupos vazios numa linha só ("Vazios"), sem um cabeçalho para cada', () => {
@@ -678,6 +678,17 @@
     olhoGrupo().click();
     return (escondeu && estado.zonas.every(z => !z.oculto)) || JSON.stringify({ escondeu, ocultos: estado.zonas.map(z => !!z.oculto) });
   });
+  teste('lápis da área na lista (fora do desenho): abre o desenho com a área selecionada; número recomeça em cada grupo', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 8.5, 8.5); arrastar(12.5, 2.5, 18.5, 8.5);
+    estado.objetos.push({ id: 960, tipo: 'arvore', nome: 'Ipê', x: -3, y: 3, diametro: 3, altura: 6, folhas: 'perene', grupo: grupoAutoDe('arvore') });
+    alternarDesenho(false); zonaAtiva = null; atualizarPaineis();
+    const linhas = [...document.querySelectorAll('#listaZonas li:not(.grupo-zonas)')].filter(li => li.querySelector('.num'));
+    const numeros = linhas.map(li => li.querySelector('.num').textContent).join(' ');
+    const z = estado.zonas[0];
+    linhas.find(li => li.querySelector('.nome').textContent === z.nome).querySelector('.editar').click();
+    const ok = editandoDesenho && zonaAtiva === z.id && !$('secAreaDesenho').classList.contains('oculto');
+    return (ok && numeros === '1. 2. 1.') || JSON.stringify({ ok, numeros, desenho: editandoDesenho, sel: zonaAtiva });
+  });
   teste('lista: número antes do nome; Esc tira a seleção no desenho', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 8.5, 8.5); arrastar(12.5, 2.5, 18.5, 8.5);
     atualizarPaineis();
@@ -723,10 +734,12 @@
     const opcoes = [...$('zGrupo').options].map(o => o.textContent);
     return (!opcoes.some(o => /Árvores|Muros|Construções/.test(o)) && opcoes.some(o => /Canteiros/.test(o))) || opcoes.join(', ');
   });
-  teste('lista: muro mostra o comprimento (m), não m²; grupos vazios dizem que são grupos', () => {
+  teste('lista: só número, nome e ícones (medida na dica: muro em m, não m²); grupos vazios dizem que são grupos', () => {
     vazio(); categoria('muro'); jeito('ret'); arrastar(2.5, 2.5, 22.5, 2.5); fecharAlturaRapida(); atualizarPaineis();
-    const linhaMuro = [...document.querySelectorAll('#listaZonas li')].find(li => /^Muro/.test(li.querySelector('.nome')?.textContent || ''));
-    const area = linhaMuro?.querySelector('.area')?.textContent || '';
+    const linhaMuro = [...document.querySelectorAll('#listaZonas li:not(.grupo-zonas)')].find(li => /^Muro/.test(li.querySelector('.nome')?.textContent || ''));
+    const area = (/· ([\d,]+ m²?) /.exec(linhaMuro?.title || '') || [])[1] || '';
+    const limpa = !linhaMuro?.querySelector('.area, .amostra') && !!linhaMuro?.querySelector('.editar') && !!linhaMuro?.querySelector('.lixo');
+    if (!limpa) return 'a linha ainda tem cor ou medida (ou falta lápis/lixo)';
     const vazios = document.querySelector('#listaZonas .grupos-vazios .rot')?.textContent || '';
     return (/^4,2 m$/.test(area) && /Grupos vazios/.test(vazios)) || `área "${area}", vazios "${vazios}"`;
   });

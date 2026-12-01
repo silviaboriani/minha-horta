@@ -61,8 +61,29 @@ const ferramentaDaEtapa = id => FERRAMENTAS.find(f => (id === 'canteiros' && f.t
 // 👁 na lista: cada área, árvore ou construção pode ficar escondida no mapa (fora dos cliques; o sol continua contando com ela)
 const zonaAparece = z => !!z && !z.oculto;
 const objetoAparece = o => !!o && !o.oculto;
-const SVG_OLHO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const SVG_OLHO_RISCADO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+// Ícones da lista: cinzas, de traço simples
+const svgIcone = d => `<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SVG_OLHO = svgIcone('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+const SVG_OLHO_RISCADO = svgIcone('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>');
+const SVG_EDITAR = svgIcone('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>');
+const SVG_LIXO = svgIcone('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>');
+// quanto o canteiro está ocupado no mês: vazio, metade, cheio
+const SVG_SITUACAO = {
+  livre: svgIcone('<circle cx="12" cy="12" r="7"/>'),
+  espaco: svgIcone('<circle cx="12" cy="12" r="7"/><path d="M12 5a7 7 0 0 1 0 14z" fill="currentColor"/>'),
+  cheio: svgIcone('<circle cx="12" cy="12" r="7" fill="currentColor"/>'),
+};
+// ícone de cada grupo (pelo tipo; grupo criado pela pessoa = pasta)
+const SVG_GRUPO = {
+  canteiro: svgIcone('<path d="M12 20V10"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/><path d="M5 20h14"/>'),
+  caminho: svgIcone('<path d="M8 3c-2 4 2 6 0 9s-2 6 0 9"/><path d="M16 3c2 4-2 6 0 9s2 6 0 9"/>'),
+  muro: svgIcone('<rect x="3" y="6" width="18" height="12"/><path d="M3 12h18M9 6v6M15 12v6"/>'),
+  arvore: svgIcone('<path d="M12 21v-6"/><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"/>'),
+  construcao: svgIcone('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  composteira: svgIcone('<path d="M5 9h14l-1.5 11h-11z"/><path d="M4 9l2-4h12l2 4"/><path d="M10 13c1 1 3 1 4 0"/>'),
+  outro: svgIcone('<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'),
+  pasta: svgIcone('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+};
 const botaoOlho = (escondido, oque = '') => `<button class="olho" data-acao="olho" title="${escondido ? 'Mostrar' : 'Esconder'}${oque} no mapa" aria-label="${escondido ? 'Mostrar' : 'Esconder'}${oque} no mapa">${escondido ? SVG_OLHO_RISCADO : SVG_OLHO}</button>`;
 // Olho do grupo: esconde tudo o que está nele; se tudo já está escondido, mostra tudo
 function alternarOcultoGrupo(itens) {
@@ -1155,21 +1176,32 @@ function alvoDeSoltar(li, grupoId) {
 }
 const grupoValido = item => (grupoPorId(item.grupo) ? item.grupo : null);
 
+// Lápis da lista: abre o desenho com a área selecionada (nome, tipo, cor e tamanho ficam à esquerda)
+function editarAreaNoDesenho(z) {
+  if (modo !== 'mapa') trocarModo('mapa');
+  if (!editandoDesenho) alternarDesenho(true);
+  if (z.oculto) alternarOculto(z, false);
+  limparSelecaoExtra(); zonaAtiva = z.id; objetoAtivo = null;
+  if (ferramenta === 'borracha') escolherFerramenta('selecionar');
+  atualizarPaineis(); desenhar();
+}
 function itemZona(z, cont, lado, num) {
   const li = document.createElement('li');
   li.classList.toggle('ativa', z.id === zonaAtiva || (editandoDesenho && zonasExtras.has(z.id)));
   li.draggable = true;
   const area = (cont[z.id] || 0) * lado * lado;
-  li.innerHTML = `<span class="amostra" style="background:${escapar(z.cor)}"></span>` +
-    `<span class="num">${num}.</span><span class="nome" title="${escapar(z.nome)}">${escapar(z.nome)}</span>` +
-    (() => { const s = situacaoEspaco(z.id); return s ? `<span class="sit ${s.tipo}" title="Em ${MESES[mesSol].toLowerCase()}: ${s.nome}">${s.icone}</span>` : ''; })() +
-    (z.tipo === 'muro' ? `<span class="area">${fmt(area / metros(1), 1)} m</span>` : `<span class="area">${fmt(area, 1)} m²</span>`) +
+  const medida = z.tipo === 'muro' ? `${fmt(area / metros(1), 1)} m` : `${fmt(area, 1)} m²`;
+  const s = situacaoEspaco(z.id);
+  li.innerHTML = `<span class="num">${num}.</span><span class="nome">${escapar(z.nome)}</span>` +
+    (s ? `<span class="sit" title="Em ${MESES[mesSol].toLowerCase()}: ${s.nome}">${SVG_SITUACAO[s.tipo]}</span>` : '') +
     botaoOlho(z.oculto) +
-    `<button class="lixo" title="Apagar área${TOQUE ? '' : ' (Del)'}">🗑</button>`;
+    `<button class="editar" data-acao="editar" title="Editar o desenho da área" aria-label="Editar">${SVG_EDITAR}</button>` +
+    `<button class="lixo" title="Apagar área${TOQUE ? '' : ' (Del)'}" aria-label="Apagar">${SVG_LIXO}</button>`;
   li.classList.toggle('escondida', !!z.oculto);
-  li.title = `${TIPOS[z.tipo]?.nome || ''} — arraste para outro grupo`;
+  li.title = `${z.nome} · ${medida} — arraste para outro grupo`;
   li.onclick = ev => {
     if (ev.target.closest('.olho')) { alternarOculto(z, false); return; }
+    if (ev.target.closest('[data-acao="editar"]')) { editarAreaNoDesenho(z); return; }
     if (editandoDesenho && (ev.ctrlKey || ev.metaKey || ev.shiftKey) && !ev.target.closest('.lixo')) { alternarNaSelecao(z.id); desenhar(); return; }
     limparSelecaoExtra();
     zonaAtiva = z.id;
@@ -1190,13 +1222,12 @@ function itemObjeto(o, num) {
   li.className = 'item-objeto';
   li.draggable = true;
   const afeta = objetoSombreiaHorta(o);
-  li.innerHTML = `<span class="amostra-ic">${o.tipo === 'arvore' ? '🌳' : '🏠'}</span><span class="num">${num}.</span><span class="nome" title="${escapar(o.nome)}">${escapar(o.nome)}</span>` +
-    (afeta === false ? '<span class="nao-afeta" title="A sombra não chega aos canteiros">não afeta</span>' : '') +
-    `<span class="area">${fmt(o.altura, 1)} m</span><span class="ir" title="Editar">✏️ ›</span>` +
+  li.innerHTML = `<span class="num">${num}.</span><span class="nome">${escapar(o.nome)}</span>` +
     botaoOlho(o.oculto) +
-    `<button class="lixo" title="Apagar">🗑</button>`;
+    `<button class="editar" data-acao="editar" title="Editar" aria-label="Editar">${SVG_EDITAR}</button>` +
+    `<button class="lixo" title="Apagar" aria-label="Apagar">${SVG_LIXO}</button>`;
   li.classList.toggle('escondida', !!o.oculto);
-  li.title = `${TXT_AFETA[afeta]} Clique para editar; arraste para outro grupo.`;
+  li.title = `${o.nome} · ${fmt(o.altura, 1)} m de altura. ${TXT_AFETA[afeta]} Arraste para outro grupo.`;
   li.onclick = ev => {
     if (ev.target.closest('.olho')) { alternarOculto(o, true); return; }
     if (ev.target.closest('.lixo')) { objetoAtivo = o.id; excluirObjeto(); avisar(`“${o.nome}” apagada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`); return; }
@@ -1234,11 +1265,13 @@ function cabecalhoGrupo(g, n, membros = []) {
   const li = document.createElement('li');
   const fechado = g ? g.fechado : semGrupoFechado;
   li.className = 'grupo-zonas' + (fechado ? ' fechado' : '') + (g ? '' : ' sem-grupo');
-  li.innerHTML = `<span class="seta">${fechado ? '▸' : '▾'}</span>` +
-    `<span class="nome">${g ? `${g.icone ? g.icone + ' ' : ''}${escapar(g.nome)}` : 'Sem grupo'}</span><span class="area">${n}</span>` +
+  li.title = fechado ? 'Clique para abrir o grupo' : 'Clique para fechar o grupo';
+  li.innerHTML = `<span class="ic-grupo">${SVG_GRUPO[g?.tipoAuto] || SVG_GRUPO.pasta}</span>` +
+    `<span class="nome">${g ? escapar(g.nome) : 'Sem grupo'}</span>` +
+    (g ? `<button class="acao" data-acao="renomear" title="Renomear grupo" aria-label="Renomear grupo">${SVG_EDITAR}</button>` +
+      `<button class="acao" data-acao="apagar" title="Apagar grupo (o que está nele vai para “Sem grupo”)" aria-label="Apagar grupo">${SVG_LIXO}</button>` : '') +
     botaoOlho(membros.length && membros.every(x => x.oculto), ' tudo deste grupo') +
-    (g ? `<button class="acao" data-acao="renomear" title="Renomear grupo">✏️</button>` +
-      `<button class="acao" data-acao="apagar" title="Apagar grupo (o que está nele vai para “Sem grupo”)">🗑</button>` : '');
+    `<span class="conta">${n}</span>`;
   li.classList.toggle('escondida', membros.length > 0 && membros.every(x => x.oculto));
   li.onclick = ev => {
     if (ev.target.closest('[data-acao="olho"]')) { alternarOcultoGrupo(membros); return; }
@@ -1275,22 +1308,13 @@ function atualizarListaZonas() {
   }
   const cont = contarCelulas();
   const lado = estado.tamanhoCelulaCm / 100;
-  let num = 0;   // número de cada item, na ordem da lista
+  let num = 0;   // número de cada item, contado dentro do grupo
   const membrosDe = gid => [...estado.zonas.filter(z => grupoValido(z) === gid), ...estado.objetos.filter(o => grupoValido(o) === gid)];
-  const itensDe = gid => [
+  const itensDe = gid => (num = 0, [
     ...estado.zonas.filter(z => grupoValido(z) === gid).sort(ordemNome).map(z => () => itemZona(z, cont, lado, ++num)),
     ...estado.objetos.filter(o => grupoValido(o) === gid).sort(ordemNome).map(o => () => itemObjeto(o, ++num)),
-  ];
-  // I: há algo escondido pelo 👁? um aviso com "Mostrar tudo"
-  const nEsc = estado.zonas.filter(z => z.oculto).length + estado.objetos.filter(o => o.oculto).length;
-  if (nEsc) {
-    const li = document.createElement('li');
-    li.className = 'aviso-escondidas';
-    li.innerHTML = `${SVG_OLHO_RISCADO} ${nEsc} ${nEsc === 1 ? 'escondida' : 'escondidas'} no mapa <button class="link">Mostrar tudo</button>`;
-    li.querySelector('button').onclick = mostrarTudo;
-    ul.appendChild(li);
-  }
-  // Grupos com algo, na ordem em que existem; os vazios ficam juntos numa linha só, no fim
+  ]);
+  // Grupos com algo, na ordem em que existem
   const vazios = [];
   for (const g of estado.grupos) {
     const itens = itensDe(g.id);
@@ -1298,13 +1322,23 @@ function atualizarListaZonas() {
     ul.appendChild(cabecalhoGrupo(g, itens.length, membrosDe(g.id)));
     if (!g.fechado) itens.forEach(f => ul.appendChild(f()));
   }
-  if (vazios.length) ul.appendChild(linhaGruposVazios(vazios));
   // "Sem grupo": só aparece quando tem algo
   const sem = itensDe(null);
   if (sem.length) {
     ul.appendChild(cabecalhoGrupo(null, sem.length, membrosDe(null)));
     if (!semGrupoFechado) sem.forEach(f => ul.appendChild(f()));
   }
+  // Embaixo da lista: há algo escondido pelo olho? "Mostrar tudo"
+  const nEsc = estado.zonas.filter(z => z.oculto).length + estado.objetos.filter(o => o.oculto).length;
+  if (nEsc) {
+    const li = document.createElement('li');
+    li.className = 'aviso-escondidas';
+    li.innerHTML = `${SVG_OLHO_RISCADO}<span>${nEsc} ${nEsc === 1 ? 'escondida' : 'escondidas'} no mapa</span><button class="link">Mostrar tudo</button>`;
+    li.querySelector('button').onclick = mostrarTudo;
+    ul.appendChild(li);
+  }
+  // os grupos vazios juntos numa linha só, no fim
+  if (vazios.length) ul.appendChild(linhaGruposVazios(vazios));
 }
 
 let formZonaId = null;   // qual área o formulário está mostrando

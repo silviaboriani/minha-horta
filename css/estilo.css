@@ -1191,8 +1191,6 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 #secNorte.piscar { animation: piscarNorte 1.4s ease-out; }
 @keyframes piscarNorte { 0%, 40% { background: #fff4e6; } 100% { background: transparent; } }
 /* Lista de áreas: lixeira sempre à mostra (clarinha); nomes de grupo inteiros; grupos vazios numa linha */
-.lista-zonas li:not(.grupo-zonas) .lixo { opacity: .35; }
-.lista-zonas li:not(.grupo-zonas) .lixo:hover { opacity: 1; }
 .grupo-zonas .nome { white-space: normal; line-height: 1.25; }
 .grupo-zonas .acao { display: none; }
 .grupo-zonas:hover .acao { display: inline; }
@@ -1261,11 +1259,6 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 /* número antes do nome na lista (se o nome for cortado, o número fica) */
 .lista-zonas li .num { font-size: 11px; color: var(--suave); font-variant-numeric: tabular-nums; min-width: 1.6em; text-align: right; flex: none; }
 .lista-zonas .nome { min-width: 3em; }
-/* com mouse, o 👁 e o 🗑 só aparecem ao passar por cima (sobra espaço para o nome); escondida mostra o 🙈 sempre */
-@media (hover: hover) {
-  .lista-zonas li:not(.grupo-zonas):not(:hover):not(.ativa):not(.escondida) .olho,
-  .lista-zonas li:not(.grupo-zonas):not(:hover):not(.ativa) .lixo { display: none; }
-}
 /* "🙈 3 escondidas no mapa · Mostrar tudo" */
 .lista-zonas li.aviso-escondidas { font-size: 12px; color: var(--suave); background: #f6f6f1; cursor: default; gap: 6px; }
 .lista-zonas li.aviso-escondidas .link { border: 0; background: none; color: var(--verde); text-decoration: underline; cursor: pointer; padding: 0; font-size: 12px; margin-left: auto; }
@@ -1273,3 +1266,32 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 .lista-zonas li.grupo-zonas .olho { opacity: .45; }
 .lista-zonas li.grupo-zonas .olho:hover, .lista-zonas li.grupo-zonas.escondida .olho { opacity: .9; }
 .lista-zonas li.grupo-zonas.escondida .nome { opacity: .5; }
+
+/* ===== Lista de áreas, desenho de 01/12 (Silvia): ícones cinzas de traço simples =====
+   grupo:  [ícone] Nome ............ [olho] [quantos]      (lápis e lixo do grupo só ao passar o mouse)
+   item:   1. Nome ................. [preenchido] [lápis] [lixo]   (olho do item ao passar o mouse, ou riscado se escondido) */
+.lista-zonas li { gap: 6px; }
+.lista-zonas li .ic { display: block; }
+.lista-zonas li .olho, .lista-zonas li .editar, .lista-zonas li .lixo, .lista-zonas li .acao {
+  border: 0; background: none; padding: 2px; margin: 0; line-height: 0; cursor: pointer;
+  color: var(--suave); opacity: .7; display: inline-flex; align-items: center; flex: none;
+}
+.lista-zonas li .olho:hover, .lista-zonas li .editar:hover, .lista-zonas li .lixo:hover, .lista-zonas li .acao:hover { opacity: 1; color: #2b2b27; background: none; }
+.lista-zonas li .lixo:hover { color: #c92a2a; }
+.lista-zonas li .sit { color: var(--suave); display: inline-flex; flex: none; margin: 0; }
+.lista-zonas li.escondida .nome, .lista-zonas li.escondida .num, .lista-zonas li.escondida .sit { opacity: .45; }
+.lista-zonas li.escondida .olho { opacity: 1; }
+/* cabeçalho do grupo */
+.lista-zonas li.grupo-zonas { gap: 6px; }
+.lista-zonas li.grupo-zonas .ic-grupo { color: var(--suave); display: inline-flex; flex: none; }
+.lista-zonas li.grupo-zonas .conta { font-size: 11px; color: var(--suave); min-width: 1.4em; text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; }
+.lista-zonas li.grupo-zonas .olho { opacity: .7; }
+.lista-zonas li.grupo-zonas.escondida .nome, .lista-zonas li.grupo-zonas.escondida .ic-grupo { opacity: .5; }
+/* com mouse: o olho do item e o lápis/lixo do grupo só aparecem ao passar por cima */
+@media (hover: hover) {
+  .lista-zonas li:not(.grupo-zonas):not(:hover):not(.escondida) .olho,
+  .lista-zonas li.grupo-zonas:not(:hover) .acao { display: none; }
+}
+/* embaixo da lista: "N escondidas no mapa · Mostrar tudo" */
+.lista-zonas li.aviso-escondidas { background: none; border-top: 1px solid var(--borda); border-radius: 0; margin-top: 8px; padding: 8px 4px; color: var(--suave); }
+.lista-zonas li.aviso-escondidas:hover { background: none; }
