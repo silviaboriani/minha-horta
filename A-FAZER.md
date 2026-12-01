@@ -56,6 +56,19 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 - [x] "Usar minha localização" da aba Sol e sombra também descobre o nome da cidade (30/11, pedido da Silvia).
 - (30/11) Já feito na seção 1: "Diga onde fica a horta" (Primeiros passos) e o lugar da horta aberta em Minhas hortas abrem a caixa "Onde fica a horta?"
   das boas-vindas. Falta decidir o que fica na aba Sol e sombra (hoje ela repete Cidade, latitude e longitude).
+- Achados do passo 1 (teste de quem nunca viu + revisão, 30/11), esperando sim / não / depois:
+  - [ ] 1. Diminuir o terreno corta ou apaga canteiros sem avisar (voltar a medida não traz de volta).
+  - [ ] 2. Pular o lugar deixa a horta em São Paulo, com ✓ de "definido", e o sol é calculado para lá.
+  - [ ] 3. O campo Cidade da aba Sol aceita qualquer nome sem mudar as coordenadas (o nome e o lugar ficam diferentes).
+  - [ ] 4. A explicação da bússola do celular está invertida: quem copiar o número deixa a horta espelhada.
+  - [ ] 5. A bússola do mapa mostra o norte para cima e diz "Norte ainda não definido"; fica meio coberta pela barra dos meses.
+  - [ ] 6. Lugar, norte e medidas espalhados (aba Sol, fim do painel do desenho, menu): juntar tudo num lugar só, "Detalhes da horta".
+  - [ ] 7. Pintar sombra: a ferramenta já vem ligada (um clique pinta), não explica o que a sombra pintada é, manhã e tarde não mudam,
+        as marcas quase não aparecem e sobram restos ao apagar.
+  - [ ] 8. Aba Sol com a horta vazia: tudo laranja; "Mostrar no mapa" pinta o terreno inteiro de uma cor só.
+  - [ ] 9. Textos e formatos: lugar em 3 jeitos ("Piraquara, Paraná", "Piraquara - PR", "Piraquara, PR"), coordenadas com ponto,
+        "Pular por enquanto" × "pular por agora", a nota "agora ficam no desenho", ícones de sombra diferentes, 12,7 h × 6,3 + 6,3.
+  - [ ] 10. Quem come: não diz o que muda; o primeiro clique numa opção, depois de digitar o número, às vezes não pega.
 
 ### 3. Desenho da horta — [ ] fechada
 Canteiros, caminhos, muros, árvores, construções.
