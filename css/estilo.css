@@ -1278,3 +1278,6 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 /* embaixo da lista: "N escondidas no mapa · Mostrar tudo" */
 .lista-zonas li.aviso-escondidas { background: none; border-top: 1px solid var(--borda); border-radius: 0; margin-top: 8px; padding: 8px 4px; color: var(--suave); }
 .lista-zonas li.aviso-escondidas:hover { background: none; }
+/* ícones cinzas da situação do canteiro (legenda, tarefas) e dos grupos vazios */
+.ic-sit { display: inline-flex; vertical-align: -3px; color: var(--suave); }
+.chip-grupo .ic-grupo { display: inline-flex; vertical-align: -3px; color: var(--suave); margin-right: 3px; }

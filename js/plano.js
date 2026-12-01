@@ -257,9 +257,9 @@ const sugestoesDaZona = (an, zonaId) => new Map((an.porZona[zonaId]?.plantas || 
 // Plantas sem quantidade contam com a quantidade sugerida (veja pesQueContam).
 // Cores: cheio = verde (é o objetivo), cabe mais = amarelo, livre = azul. Vermelho só para problemas.
 const SITUACAO = {
-  livre:  { icone: '🔵', nome: 'livre' },
-  espaco: { icone: '🟡', nome: 'cabe mais' },
-  cheio:  { icone: '🟢', nome: 'cheio' },
+  livre:  { icone: '○', nome: 'livre' },
+  espaco: { icone: '◐', nome: 'cabe mais' },
+  cheio:  { icone: '●', nome: 'cheio' },
 };
 function situacaoEspaco(zonaId) {
   const z = zonaPorId(zonaId);

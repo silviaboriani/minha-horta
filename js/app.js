@@ -1249,7 +1249,7 @@ function linhaGruposVazios(grupos) {
   const li = document.createElement('li');
   li.className = 'grupos-vazios';
   li.innerHTML = '<span class="rot">Grupos vazios:</span>' + grupos.map(g =>
-    `<span class="chip-grupo" data-grupo="${g.id}" title="${TOQUE ? 'Grupo vazio' : 'Grupo vazio: arraste uma área para cá'}">${g.icone ? g.icone + ' ' : ''}${escapar(g.nome)}` +
+    `<span class="chip-grupo" data-grupo="${g.id}" title="${TOQUE ? 'Grupo vazio' : 'Grupo vazio: arraste uma área para cá'}"><span class="ic-grupo">${SVG_GRUPO[g.tipoAuto] || SVG_GRUPO.pasta}</span>${escapar(g.nome)}` +
     `<button class="acao" data-apagar-grupo="${g.id}" title="Apagar este grupo vazio" aria-label="Apagar o grupo vazio ${escapar(g.nome)}">×</button></span>`).join('');
   li.querySelectorAll('.chip-grupo').forEach(ch => alvoDeSoltar(ch, Number(ch.dataset.grupo)));
   li.onclick = ev => {
@@ -1643,6 +1643,7 @@ $('pincelArea').addEventListener('change', ev => {
 montarBoasVindas();
 montarGuia();
 montarPrimeirosPassos();
+document.querySelectorAll('[data-sit]').forEach(el => { el.innerHTML = SVG_SITUACAO[el.dataset.sit]; });   // legenda: os mesmos ícones da lista
 montarMenu();
 montarInstalar();
 montarNuvem();

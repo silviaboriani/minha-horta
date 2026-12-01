@@ -217,7 +217,7 @@ function renderPainelCalendario() {
       (porGrupo[g] = porGrupo[g] || []).push(`<li data-zona-sel="${z.id}"><span class="e">${escapar(e.p.emoji)}</span><span class="t"><b>${escapar(rotuloEntrada(z, e.entrada))}</b>${e.qtd ? ` ×${e.qtd}` : ''}${subs.join('')}</span></li>`);
     }
     if (ents.some(e => !e.p)) ativas++;
-    if (!ativas) { livres.push(`<li data-zona-sel="${z.id}" data-ir-mapa><span class="e">🔵</span><span><b>${escapar(z.nome)}</b> está livre<div class="sub">toque para ver o que plantar</div></span></li>`); continue; }
+    if (!ativas) { livres.push(`<li data-zona-sel="${z.id}" data-ir-mapa><span class="e ic-sit">${SVG_SITUACAO.livre}</span><span><b>${escapar(z.nome)}</b> está livre<div class="sub">toque para ver o que plantar</div></span></li>`); continue; }
     if (!Object.keys(porGrupo).length) { soCrescendo.push(`<span class="link-zona" data-zona-sel="${z.id}">${escapar(z.nome)}</span>`); continue; }
     const contas = [
       conta.plantar && `${STATUS.plantar.icone} ${conta.plantar}`, conta.colher && `${STATUS.colher.icone} ${conta.colher}`,
@@ -244,7 +244,7 @@ function renderPainelCalendario() {
         ${canteiros.join('') || '<p class="nota">Nada a fazer nos canteiros este mês.</p>'}
         ${soCrescendo.length ? `<p class="nota">${STATUS.crescendo.icone} Só crescendo: ${soCrescendo.join(', ')}</p>` : ''}
       </details>` : '<div class="tarefas vazio-t">🥬 Canteiros: <span class="nota">nada a fazer</span></div>'}
-      ${grupo('livres', '🔵 Áreas livres', livres, '')}
+      ${grupo('livres', `<span class="ic-sit">${SVG_SITUACAO.livre}</span> Áreas livres`, livres, '')}
       ${(() => {
         // Tudo da bandeja de mudas num grupo só
         const partes = [
