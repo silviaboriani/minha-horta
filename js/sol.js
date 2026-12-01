@@ -18,7 +18,7 @@ const TIPOS_COM_ALTURA = ['muro', 'composteira', 'outro'];
 // Sombra pintada à mão: para o que faz sombra e o app não conhece (cerca viva, toldo, prédio do outro lado da rua…)
 const FERRAMENTAS_SOMBRA = [
   { id: 'meiaSombra', icone: '🌥️', nome: 'Meia-sombra', tecla: 'M',
-    dica: 'Pinte onde algo que não está no desenho (cerca viva, toldo…) faz sombra parte do dia: ali o sol conta pela metade.' },
+    dica: 'Pinte onde algo que não está no desenho (cerca viva, toldo…) faz sombra parte do dia: ali o sol conta pela metade, de manhã e à tarde.' },
   { id: 'sombraTotal', icone: '☁️', nome: 'Sombra', tecla: 'S',
     dica: 'Pinte onde quase nunca bate sol por causa de algo que não está no desenho.' },
   { id: 'limparSombra', icone: '🧽', nome: 'Apagar sombra', tecla: 'E',
@@ -279,12 +279,14 @@ function desenharCamadaSol(g, X, Y, c0, c1, r0, r1) {
     }
     g.globalAlpha = 1;
   }
-  // Sombra pintada à mão: listras diagonais
+  // Sombra pintada à mão: um véu escuro (mais forte na sombra) e listras diagonais, para dar para ver com e sem o sol no mapa
   const p = new Path2D();
   for (let r = r0; r < r1; r++) {
     for (let c = c0; c < c1; c++) {
       const v = estado.sombra[r * cols + c];
       if (!v) continue;
+      g.fillStyle = v === 2 ? 'rgba(25,35,80,.32)' : 'rgba(25,35,80,.16)';
+      g.fillRect(X(c), Y(r), X(c + 1) - X(c), Y(r + 1) - Y(r));
       p.moveTo(X(c), Y(r + 1)); p.lineTo(X(c + 1), Y(r));
       if (v === 2) { p.moveTo(X(c), Y(r)); p.lineTo(X(c + 1), Y(r + 1)); }
     }

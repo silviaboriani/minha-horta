@@ -42,7 +42,7 @@ Para decidir:
 - [ ] Aparelho novo, já com conta Google: as boas-vindas só têm "Criar minha horta"; para abrir uma horta compartilhada sem link de convite, é preciso criar uma antes. Pôr um "Já uso: entrar com Google" nas boas-vindas?
 - [ ] Repensar "Primeiros passos" em si (aparência, onde fica) — junto com o tutorial (seção 9)?
 
-### 2. Detalhes da horta — [ ] fechada
+### 2. Detalhes da horta — [ ] fechada (construída em 30/11; falta você experimentar)
 Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 
 **Plano aprovado (30/11, ideia da Silvia): começo guiado + abas com papéis claros.** Os itens abaixo entram nele.
@@ -58,31 +58,31 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 - Hortas que já existem abrem direto no app.
 - Partes: 1) tela 1; 2) desenho guiado; 3) aba Sol e sombra com o terreno; 4) consertos que sobrarem.
 
-- [ ] Explicar como mostrar onde fica o norte (ficar de frente para o "topo do mapa" e olhar a bússola do celular).
-- [ ] Bússola mostra o norte para cima e ao mesmo tempo diz "Norte ainda não definido".
-- [ ] Medidas: não fica claro se a "Largura" é o lado de cima do mapa ou o lado do comprimento.
-- [ ] Aba Sol e sombra repete o passo "Onde fica a horta"; as ferramentas de pintar sombra (Meia-sombra, Sombra, Apagar sombra) não têm explicação.
-- [ ] (Silvia, 30/11, [print](a-fazer/painel-desenho-cheio.png)) No desenho, "Terreno" (largura e comprimento) e "Onde fica o norte"
+- [x] Explicar como mostrar onde fica o norte (ficar de frente para o "topo do mapa" e olhar a bússola do celular).
+- [x] Bússola mostra o norte para cima e ao mesmo tempo diz "Norte ainda não definido".
+- [x] Medidas: não fica claro se a "Largura" é o lado de cima do mapa ou o lado do comprimento.
+- [x] Aba Sol e sombra repete o passo "Onde fica a horta"; as ferramentas de pintar sombra (Meia-sombra, Sombra, Apagar sombra) não têm explicação.
+- [x] (Silvia, 30/11, [print](a-fazer/painel-desenho-cheio.png)) No desenho, "Terreno" (largura e comprimento) e "Onde fica o norte"
       ficam empilhados no painel da direita, embaixo dos dados do canteiro: fica cheio e confuso. Pensar outro lugar para eles.
-- [ ] (Silvia, 30/11, [print](a-fazer/aba-sol-horta-vazia.png)) Aba Sol e sombra com a horta ainda vazia parece quebrada: o terreno inteiro
+- [x] (Silvia, 30/11, [print](a-fazer/aba-sol-horta-vazia.png)) Aba Sol e sombra com a horta ainda vazia parece quebrada: o terreno inteiro
       fica laranja, o campo Cidade vazio e latitude/longitude de São Paulo. O passo "Diga onde fica a horta" devia abrir a busca de cidade
       (como nas boas-vindas), não a aba Sol. Mostrar o lugar como "Cidade - UF" em todo o app.
 - [x] "Usar minha localização" da aba Sol e sombra também descobre o nome da cidade (30/11, pedido da Silvia).
 - (30/11) Já feito na seção 1: "Diga onde fica a horta" (Primeiros passos) e o lugar da horta aberta em Minhas hortas abrem a caixa "Onde fica a horta?"
   das boas-vindas. Falta decidir o que fica na aba Sol e sombra (hoje ela repete Cidade, latitude e longitude).
 - Achados do passo 1 (teste de quem nunca viu + revisão, 30/11), todos entram no plano acima:
-  - [ ] 1. Diminuir o terreno corta ou apaga canteiros sem avisar (voltar a medida não traz de volta).
-  - [ ] 2. Pular o lugar deixa a horta em São Paulo, com ✓ de "definido", e o sol é calculado para lá.
-  - [ ] 3. O campo Cidade da aba Sol aceita qualquer nome sem mudar as coordenadas (o nome e o lugar ficam diferentes).
-  - [ ] 4. A explicação da bússola do celular está invertida: quem copiar o número deixa a horta espelhada.
-  - [ ] 5. A bússola do mapa mostra o norte para cima e diz "Norte ainda não definido"; fica meio coberta pela barra dos meses.
-  - [ ] 6. Lugar, norte e medidas espalhados (aba Sol, fim do painel do desenho, menu): juntar tudo num lugar só, "Detalhes da horta".
-  - [ ] 7. Pintar sombra: a ferramenta já vem ligada (um clique pinta), não explica o que a sombra pintada é, manhã e tarde não mudam,
+  - [x] 1. Diminuir o terreno corta ou apaga canteiros sem avisar (voltar a medida não traz de volta).
+  - [x] 2. Pular o lugar deixa a horta em São Paulo, com ✓ de "definido", e o sol é calculado para lá.
+  - [x] 3. O campo Cidade da aba Sol aceita qualquer nome sem mudar as coordenadas (o nome e o lugar ficam diferentes).
+  - [x] 4. A explicação da bússola do celular está invertida: quem copiar o número deixa a horta espelhada.
+  - [x] 5. A bússola do mapa mostra o norte para cima e diz "Norte ainda não definido"; fica meio coberta pela barra dos meses.
+  - [x] 6. Lugar, norte e medidas espalhados (aba Sol, fim do painel do desenho, menu): juntar tudo num lugar só, "Detalhes da horta".
+  - [x] 7. Pintar sombra: a ferramenta já vem ligada (um clique pinta), não explica o que a sombra pintada é, manhã e tarde não mudam,
         as marcas quase não aparecem e sobram restos ao apagar.
-  - [ ] 8. Aba Sol com a horta vazia: tudo laranja; "Mostrar no mapa" pinta o terreno inteiro de uma cor só.
-  - [ ] 9. Textos e formatos: lugar em 3 jeitos ("Piraquara, Paraná", "Piraquara - PR", "Piraquara, PR"), coordenadas com ponto,
+  - [x] 8. Aba Sol com a horta vazia: tudo laranja; "Mostrar no mapa" pinta o terreno inteiro de uma cor só.
+  - [x] 9. Textos e formatos: lugar em 3 jeitos ("Piraquara, Paraná", "Piraquara - PR", "Piraquara, PR"), coordenadas com ponto,
         "Pular por enquanto" × "pular por agora", a nota "agora ficam no desenho", ícones de sombra diferentes, 12,7 h × 6,3 + 6,3.
-  - [ ] 10. Quem come: não diz o que muda; o primeiro clique numa opção, depois de digitar o número, às vezes não pega.
+  - [x] 10. (o "não diz o que muda" ficou de fora: a Silvia pediu "Quem come" sem texto descritivo no menu) Quem come: não diz o que muda; o primeiro clique numa opção, depois de digitar o número, às vezes não pega.
 
 ### 3. Desenho da horta — [ ] fechada
 Canteiros, caminhos, muros, árvores, construções.
