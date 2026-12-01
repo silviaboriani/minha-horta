@@ -83,12 +83,13 @@
         <h2>Ferramentas</h2>
         <div class="ferramentas" id="ferramentas"></div>
         <div class="linha-pincel" id="linhaPincel">
-          <span>Tamanho do pincel</span>
+          <span id="rotuloPincel">Tamanho do pincel</span>
           <div class="seg" id="tamPincel">
             <button data-t="1">1</button><button data-t="2">2</button><button data-t="3">3</button><button data-t="5">5</button><button data-t="area" title="Um clique apaga a área inteira">Área inteira</button>
           </div>
         </div>
         <div class="linha-forma oculto" id="linhaForma"></div>
+        <div class="pincel-area oculto" id="pincelArea"></div>
       </section>
 
       <section data-modo="mapa" data-desenho="sim" id="secAreaDesenho" class="form oculto">
@@ -180,6 +181,7 @@
     <div class="area-mapa" id="areaMapa" data-modo="mapa sol">
       <div class="faixa-meses" id="faixaMeses" data-modo="mapa"></div>
       <canvas id="mapa"></canvas>
+      <button id="btnSoCanteiros" class="btn-so-canteiros">👁 Só canteiros</button>
       <div class="dica" id="dica"></div>
       <div class="altura-rapida oculto" id="alturaRapida"></div>
       <div class="aviso oculto" id="aviso"></div>

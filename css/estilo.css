@@ -1247,3 +1247,10 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 /* Painel da esquerda no desenho: a área selecionada (nome, tipo, cor, grupo, tamanho, duplicar, apagar) */
 #secAreaDesenho .z-detalhes { margin-top: 0; }
 #secAreaDesenho .z-acoes { margin-top: 8px; }
+
+/* "👁 Só canteiros", no canto de cima à esquerda do mapa */
+.btn-so-canteiros { position: absolute; left: 12px; top: 12px; z-index: 3; background: rgba(255,255,255,.92); font-size: 13px; padding: 5px 10px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+body.modo-mapa .btn-so-canteiros { top: 60px; }   /* abaixo da barra dos meses */
+.btn-so-canteiros.on { background: #ebfbee; border-color: #8ce99a; color: #2b8a3e; }
+.pincel-area { margin-top: 8px; font-size: 13px; }
+.pincel-area select { width: 100%; margin-top: 2px; }

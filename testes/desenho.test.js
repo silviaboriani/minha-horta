@@ -617,6 +617,49 @@
     return (ok && st.trim().length > 0) || `dica "${dica}", barra "${st}"`;
   });
 
+  // ---- seção 3, partes B e C
+  teste('Selecionar também mostra as alças de tamanho e muda o tamanho', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 10.5, 8.5);
+    escolherFerramenta('selecionar'); desenhar();
+    const z = zonaPorId(zonaAtiva), antes = medidasDaZona(z.id).largura;
+    const pos = posAlcas(caixaDaZona(z.id)), rect = canvas.getBoundingClientRect();
+    const ev = (tipo, x, y) => canvas.dispatchEvent(new PointerEvent(tipo, { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: rect.left + x, clientY: rect.top + y }));
+    ev('pointerdown', pos.e[0], pos.e[1]); ev('pointermove', pos.e[0] + vista.zoom * 5, pos.e[1]); ev('pointerup', pos.e[0] + vista.zoom * 5, pos.e[1]);
+    const depois = medidasDaZona(z.id).largura;
+    return depois > antes || `largura ${antes} → ${depois}`;
+  });
+  teste('muro por cima de um canteiro: para no canteiro (fica nos quadrados livres)', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(5.5, 5.5, 15.5, 15.5);
+    categoria('muro'); jeito('ret'); arrastar(10.5, 2.5, 10.5, 25.5); fecharAlturaRapida();
+    const m = estado.zonas.find(z => z.tipo === 'muro');
+    return (!!m && celula(10, 3) === m.id && celula(10, 10) !== m.id && celula(10, 20) === m.id) || (m ? 'muro por cima do canteiro' : 'recusado');
+  });
+  teste('"Ponto a ponto" (não "Linha"); pincel diz com qual área pinta; borracha: "Tamanho da borracha"', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 10.5, 8.5);
+    const nomes = [...document.querySelectorAll('[data-forma-desenho]')].map(b => b.textContent);
+    escolherFerramenta('pincel');
+    const pinta = $('pincelArea').querySelector('select')?.selectedOptions[0]?.textContent || '';
+    escolherFerramenta('borracha');
+    const rot = $('rotuloPincel').textContent;
+    return (nomes.some(n => /Ponto a ponto/.test(n)) && !nomes.some(n => /Linha/.test(n)) && /Canteiro/.test(pinta) && rot === 'Tamanho da borracha') ||
+      JSON.stringify({ nomes, pinta, rot });
+  });
+  teste('"👁 Só canteiros": esconde muros, caminhos, árvores e construções fora do desenho (e lembra); no desenho aparece tudo', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 10.5, 8.5);
+    categoria('caminho'); jeito('ret'); arrastar(12.5, 2.5, 14.5, 20.5);
+    const caminho = estado.zonas.find(z => z.tipo === 'caminho'), canteiro = estado.zonas.find(z => z.tipo === 'canteiro');
+    const setOrig = Storage.prototype.setItem; Storage.prototype.setItem = function () {};   // não grava a escolha neste navegador
+    try {
+      alternarDesenho(false);
+      alternarSoCanteiros(true);
+      const escondeu = !zonaAparece(caminho) && zonaAparece(canteiro) && $('btnSoCanteiros').classList.contains('on');
+      alternarDesenho(true);
+      const noDesenho = zonaAparece(caminho) && $('btnSoCanteiros').classList.contains('oculto');
+      alternarSoCanteiros(false);
+      return (escondeu && noDesenho) || JSON.stringify({ escondeu, noDesenho });
+    } finally { Storage.prototype.setItem = setOrig; soCanteiros = false; }
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
   alternarDesenho(false);
 

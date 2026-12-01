@@ -12,7 +12,7 @@ let tipoNovaForma = 'canteiro';
 const FORMAS_DESENHO = [
   { id: 'ret', icone: '▭', nome: 'Retângulo' },
   { id: 'circulo', icone: '◯', nome: 'Círculo' },
-  { id: 'linha', icone: '✎', nome: 'Linha' },
+  { id: 'linha', icone: '✎', nome: 'Ponto a ponto' },
 ];
 let formaDesenho = 'ret';
 // Linha sendo desenhada, ponto a ponto: { pontos: [{ x, y }] } em quadrados (x = coluna, y = linha)
@@ -113,6 +113,9 @@ const TIPOS_QUE_JUNTAM = ['caminho', 'muro', 'composteira'];
 const mesmoTipoQueJunta = (v, tipo) => v > 0 && TIPOS_QUE_JUNTAM.includes(tipo) && zonaPorId(v)?.tipo === tipo;
 // Uma forma nova pode ocupar: o vazio, caminho, ou uma área do mesmo tipo (que junta)
 const podeOcuparNova = (i, tipo) => podeOcupar(i, -1) || mesmoTipoQueJunta(estado.celulas[i], tipo);
+// O muro passa por cima do que já existe parando nas áreas (fica nos quadrados livres); o resto precisa caber inteiro
+const celsQueCabem = (cels, tipo) => (tipo === 'muro' ? cels.filter(i => podeOcuparNova(i, tipo)) : cels);
+const formaCabe = (cels, tipo) => (tipo === 'muro' ? cels.some(i => podeOcuparNova(i, tipo)) : cels.every(i => podeOcuparNova(i, tipo)));
 
 // Quais áreas a forma nova junta: as do mesmo tipo embaixo dela ou encostadas (lado com lado).
 // Pura: recebe os quadrados e a grade, devolve os ids, a maior primeiro.
@@ -132,7 +135,8 @@ function areasParaJuntar(cels, tipo, celulas, cols, contagem) {
 // Cria a forma nova, ou junta com as do mesmo tipo embaixo dela ou encostadas.
 // Devolve { zona, juntou (quantas áreas), nada (desenhou só por cima do que já era dela), outras (as que sumiram) }.
 function criarOuJuntar(cels, tipo) {
-  if (!cels.length || cels.some(i => !podeOcuparNova(i, tipo))) return null;
+  if (!cels.length || !formaCabe(cels, tipo)) return null;
+  cels = celsQueCabem(cels, tipo);
   const ids = areasParaJuntar(cels, tipo, estado.celulas, estado.cols, contarCelulas());
   if (!ids.length) { const z = criarZonaCelulas(cels, tipo); return z && { zona: z, juntou: 0 }; }
   const [fica, ...outras] = ids, some = new Set(outras);
@@ -379,7 +383,7 @@ function posAlcas(k) {
 }
 function alcaEm(p) {
   const z = zonaPorId(zonaAtiva);
-  if (!z || ferramenta !== 'forma' || zonasSelecionadas().length > 1) return null;
+  if (!z || !editandoDesenho || (ferramenta !== 'forma' && ferramenta !== 'selecionar') || zonasSelecionadas().length > 1) return null;
   const k = caixaDaZona(z.id);
   if (!ehRetangulo(k)) return null;
   const pos = posAlcas(k);
@@ -424,14 +428,16 @@ function largarFerramenta() {
 }
 function formaPointerDown(ev, p) {
   const antes = JSON.stringify(estado);
-  if (ferramenta !== 'forma') return false;
+  if (ferramenta !== 'forma' && ferramenta !== 'selecionar') return false;
 
+  // as alças de tamanho valem com a categoria e com Selecionar
   const alca = alcaEm(p);
   if (alca) {
     const k = caixaDaZona(zonaAtiva);
     ponteiro = { modo: 'redim', alca, k0: k, k, antes };
     return true;
   }
+  if (ferramenta !== 'forma') return false;
   const id = celula(p.c, p.r);
   // o ponto entra ao soltar: se um 2º dedo começar um zoom (iPad), o toque é cancelado e não vira ponto
   if (formaDesenho === 'linha' && (tracado || !(id > 0 && !ehCaminho(id)))) { ponteiro = { modo: 'pontoLinha', p }; return true; }
@@ -616,8 +622,8 @@ function desenharFormas(g, X, Y) {
   if (pt && pt.modo === 'novaForma' && (pt.forma === 'circulo' || tipoNovaForma === 'muro')) {
     const k = caixa(pt.ini, pt.fim);
     const cels = celsDaNovaForma(pt.forma, k, tipoNovaForma);
-    const ok = cels.every(i => podeOcuparNova(i, tipoNovaForma));
-    pintaCels(cels, ok, TIPOS[tipoNovaForma].cor);
+    const ok = formaCabe(cels, tipoNovaForma);
+    pintaCels(ok ? celsQueCabem(cels, tipoNovaForma) : cels, ok, TIPOS[tipoNovaForma].cor);
     g.setLineDash([5, 4]); g.strokeStyle = ok ? '#2b8a3e' : '#c92a2a'; g.lineWidth = 2;
     g.beginPath();
     if (pt.forma === 'circulo') g.ellipse((X(k.c0) + X(k.c1 + 1)) / 2, (Y(k.r0) + Y(k.r1 + 1)) / 2, (X(k.c1 + 1) - X(k.c0)) / 2, (Y(k.r1 + 1) - Y(k.r0)) / 2, 0, 0, Math.PI * 2);
@@ -661,8 +667,8 @@ function desenharFormas(g, X, Y) {
     const ps = [...tracado.pontos];
     if (cursor && cursor.x !== undefined) ps.push(pontoDoTracado(cursor));
     const cels = celsDoTracado(ps);
-    const ok = cels.every(i => podeOcuparNova(i, tipoNovaForma));
-    pintaCels(cels, ok, TIPOS[tipoNovaForma].cor);
+    const ok = formaCabe(cels, tipoNovaForma);
+    pintaCels(ok ? celsQueCabem(cels, tipoNovaForma) : cels, ok, TIPOS[tipoNovaForma].cor);
     const XX = x => vista.ox + x * vista.zoom, YY = y => vista.oy + y * vista.zoom;
     g.strokeStyle = ok ? '#2b8a3e' : '#c92a2a'; g.lineWidth = 2; g.setLineDash([5, 4]);
     g.beginPath(); ps.forEach((p, i) => (i ? g.lineTo(XX(p.x), YY(p.y)) : g.moveTo(XX(p.x), YY(p.y))));
@@ -680,7 +686,7 @@ function desenharFormas(g, X, Y) {
   }
 
   // Alças da área selecionada
-  if (ferramenta === 'forma' && z && zonasSelecionadas().length < 2 && !(pt && pt.modo === 'redim')) {
+  if ((ferramenta === 'forma' || ferramenta === 'selecionar') && z && zonasSelecionadas().length < 2 && !(pt && pt.modo === 'redim')) {
     const k = caixaDaZona(z.id);
     if (ehRetangulo(k)) {
       const pos = posAlcas(k);

@@ -525,6 +525,7 @@ function pintarSombra(c, r, v) {
 
 // Desenho (Selecionar): clicou numa árvore ou construção? seleciona e começa a arrastar
 function pegarObjeto(p) {
+  if (soCanteirosAgora()) return false;   // escondidos ("Só canteiros")
   const m = metrosDe(p);
   const o = objetoEm(m);
   if (!o) return false;
