@@ -18,7 +18,7 @@ const ETAPAS_GUIA = [
     dica: () => 'Arraste para desenhar a casa, um galpão ou um muro alto que faça sombra, também fora do terreno.',
     feito: e => e.objetos.some(o => o.tipo === 'construcao') },
   { id: 'norte', titulo: 'Indique onde fica o norte', pular: 'Pular por agora',
-    dica: () => 'Use a bússola à direita: fique de frente para o lado de cima do mapa e veja no celular onde fica o norte.',
+    dica: () => 'Na horta, fique de frente para o lado de cima do mapa e veja no celular onde fica o norte. Depois arraste a agulha vermelha da bússola, no canto do mapa, até esse lado.',
     feito: e => e.norteDefinido },
 ];
 
@@ -50,7 +50,7 @@ function entrarNaEtapa() {
   if (id === 'canteiros') { tipoNovaForma = 'canteiro'; escolherFerramenta('forma'); }
   else if (id === 'arvores') escolherFerramenta('arvore');
   else if (id === 'construcoes') escolherFerramenta('construcao');
-  else { escolherFerramenta('selecionar'); setTimeout(irParaNorte, 50); }
+  else escolherFerramenta('selecionar');   // o norte se mostra na bússola do canto do mapa
   aplicarVisibilidadeModo();
   atualizarPaineis();
 }

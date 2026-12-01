@@ -161,9 +161,9 @@
   teste('construção arrastando, fora do terreno', () => {
     vazio();
     escolherFerramenta('construcao');
-    arrastar(52, -10, 60, -4);
+    arrastar(-10, 5, -4, 12);   // à esquerda do terreno (o canto de cima à direita é da bússola)
     const o = estado.objetos.find(x => x.tipo === 'construcao');
-    return (!!o && o.y < 0 && o.largura > 1) || 'não criou';
+    return (!!o && o.x < 0 && o.largura > 1) || 'não criou';
   });
   teste('Selecionar arrasta a árvore; clicar num canteiro troca a seleção; Delete apaga a árvore', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(20.5, 20.5, 30.5, 30.5);

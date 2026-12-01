@@ -275,6 +275,14 @@
   const guia = a => $('guiaDesenho').querySelector(`[data-guia="${a}"]`);
   const visivel = el => !!el && getComputedStyle(el).display !== 'none';
   const ferramentasVisiveis = () => [...document.querySelectorAll('#ferramentas button')].filter(visivel).map(b => b.dataset.tipo || b.dataset.f);
+  // clica e arrasta na bússola do canto do mapa, na direção (dx, dy)
+  function naBussola(dx, dy) {
+    desenhar();
+    const rect = canvas.getBoundingClientRect(), b = bussolaMapa;
+    const ev = (tipo, k) => canvas.dispatchEvent(new PointerEvent(tipo, { bubbles: true, button: 0, pointerId: 3, pointerType: 'mouse',
+      clientX: rect.left + b.cx + dx * k, clientY: rect.top + b.cy + dy * k }));
+    ev('pointerdown', 10); ev('pointermove', 30); ev('pointerup', 30);
+  }
   function hortaGuiada() {
     comecar('Casa');
     $('btnNovaHorta').click();
@@ -301,8 +309,8 @@
     guia('proximo').click();
     const cons = ferramentasVisiveis().join();
     guia('pular').click();
-    const noNorte = /guia-norte/.test(document.body.className) && visivel($('secNorte'));
-    document.querySelector('[data-norte="90"]').click();
+    const noNorte = /guia-norte/.test(document.body.className) && !visivel($('secNorte'));   // o norte é na bússola do mapa
+    naBussola(1, 0);   // arrasta a agulha para a direita
     guia('pronto').click();
     const fim = !estado.inicio.guia && !editandoDesenho && $('guiaDesenho').innerHTML === '' && /Planeje/.test($('proximoPasso').textContent);
     return (arv === 'arvore' && continua && cons === 'construcao' && noNorte && estado.norteGraus === 90 && fim) ||
@@ -336,6 +344,19 @@
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
     const continua = ferramenta === 'arvore';
     return (uma && continua) || JSON.stringify({ objetos: estado.objetos.length, ferramenta });
+  });
+  await teste('norte direto na bússola do mapa: arrastar para a esquerda = norte à esquerda; aba Sol também; Ctrl+Z volta', () => {
+    comecar('Casa', false);
+    estado.norteDefinido = false; alternarDesenho(true);
+    naBussola(-1, 0);
+    const desenho = estado.norteDefinido && estado.norteGraus === 270;
+    alternarDesenho(false); trocarModo('sol'); ajustar();
+    naBussola(0, 1);
+    const sol = estado.norteGraus === 180;
+    desfazer();
+    const volta = estado.norteGraus === 270;
+    trocarModo('mapa');
+    return (desenho && sol && volta) || JSON.stringify({ desenho, sol, volta, graus: estado.norteGraus });
   });
   await teste('bússola do celular: apagar o número não muda o norte', () => {
     comecar('Casa', false);

@@ -447,8 +447,10 @@ function desenharRosa(g, cx, cy, r, comSol, norteGraus = estado.norteGraus) {
   g.restore();
 }
 
+let bussolaMapa = null;   // onde a bússola do mapa está (para clicar e arrastar a agulha)
 function desenharBussolaMapa(g, W) {
   const cx = W - 72, cy = modo === 'mapa' ? 120 : 72;   // na aba Horta, abaixo da barra dos meses
+  bussolaMapa = { cx, cy, r: 42 };
   if (estado.norteDefinido) desenharRosa(g, cx, cy, 42, true);
   else {
     // sem o norte: uma bússola em branco com "?" (não aponta para lugar nenhum)
@@ -464,8 +466,22 @@ function desenharBussolaMapa(g, W) {
   g.fillStyle = '#6f6c60';
   g.textAlign = 'center';
   g.textBaseline = 'top';
-  g.fillText(estado.norteDefinido ? '☀️ = sol ao meio-dia' : 'Norte não definido', cx, cy + 50);
+  g.fillText(estado.norteDefinido ? '☀️ = sol ao meio-dia' : 'Arraste até o norte', cx, cy + 50);
+  if (estado.norteDefinido) g.fillText('arraste para girar', cx, cy + 64);
   g.textAlign = 'left';
+}
+
+// A bússola do mapa: clicar ou arrastar dentro dela aponta o norte para onde está o ponteiro (de 5 em 5 graus)
+const naBussolaMapa = p => !!bussolaMapa && Math.hypot(p.x - bussolaMapa.cx, p.y - bussolaMapa.cy) <= bussolaMapa.r + 6;
+const anguloNaBussolaMapa = p => {
+  const a = Math.atan2(p.x - bussolaMapa.cx, -(p.y - bussolaMapa.cy)) / RAD;
+  return (Math.round(((a + 360) % 360) / 5) * 5) % 360;
+};
+function girarNorteNoMapa(p) {
+  const g = anguloNaBussolaMapa(p);
+  if (estado.norteDefinido && estado.norteGraus === g) return;
+  estado.norteGraus = g; estado.norteDefinido = true;
+  invalidarSol(); atualizarPaineisSol(); renderGuia(); desenhar();
 }
 
 // ---------------------------------------------------------------------
@@ -567,6 +583,7 @@ function solPointerDown(ev, p) {
 
 function solPointerMove(p) {
   const pt = ponteiro;
+  if (pt.modo === 'girarNorte') { girarNorteNoMapa(p); return; }
   if (pt.modo === 'arrastarObj') {
     const m = metrosDe(p);
     pt.o.x = arred(pt.ox + m.x - pt.ini.x);
@@ -582,6 +599,7 @@ function solPointerMove(p) {
 
 function solSoltar(pt) {
   if (pt.modo === 'novaArvore') { porArvore(pt.m); return; }
+  if (pt.modo === 'girarNorte') { if (pt.antes !== JSON.stringify(estado)) { registrar(pt.antes); mudou(); } return; }
   if (pt.modo === 'arrastarObj' || pt.modo === 'pintarSombra') {
     if (pt.moveu || pt.alterou) { registrar(pt.antes); mudou(); }
   } else if (pt.modo === 'novaConstrucao') {

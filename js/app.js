@@ -689,6 +689,12 @@ canvas.addEventListener('pointerdown', ev => {
     return;
   }
   if (ev.button !== 0) return;
+  // a bússola do mapa (aba Sol e no desenho): clicar ou arrastar nela aponta o norte
+  if ((modo === 'sol' || (modo === 'mapa' && editandoDesenho)) && naBussolaMapa(p)) {
+    ponteiro = { sol: true, modo: 'girarNorte', antes: JSON.stringify(estado) };
+    girarNorteNoMapa(p);
+    return;
+  }
   if (modo === 'sol') { solPointerDown(ev, p); return; }
   if (modo === 'mapa' && editandoDesenho && (ferramenta === 'arvore' || ferramenta === 'construcao')) { solPointerDown(ev, p); return; }
   if (modo === 'mapa' && editandoDesenho && formaPointerDown(ev, p)) { desenhar(); return; }
@@ -908,7 +914,7 @@ function alternarDesenho(ligar) {
 }
 // "Falta o norte": leva ao quadro do norte (painel da direita) e pisca
 function irParaNorte() {
-  if (guiaAtiva() && editandoDesenho && etapaGuia().id !== 'norte') { irParaEtapa(ETAPAS_GUIA.length - 1); return; }
+  if (guiaAtiva() && editandoDesenho) { if (etapaGuia().id !== 'norte') irParaEtapa(ETAPAS_GUIA.length - 1); return; }   // no guia, o norte é na bússola do mapa
   if (!(guiaAtiva() && editandoDesenho) && modo !== 'sol') { if (editandoDesenho) alternarDesenho(false); trocarModo('sol'); ajustar(); }
   const s = $('secNorte');
   s.scrollIntoView({ block: 'center' });

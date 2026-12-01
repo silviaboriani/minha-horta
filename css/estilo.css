@@ -1236,10 +1236,9 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 body.guiado .sec-desenho, body.guiado #secFormas, body.guiado .sec-zonas, body.guiado #secTerreno { display: none; }
 body.guia-canteiros #ferramentas button:not([data-tipo="canteiro"]), body.guia-arvores #ferramentas button:not([data-f="arvore"]),
 body.guia-construcoes #ferramentas button:not([data-f="construcao"]), body.guia-norte #secFerramentas { display: none; }
-body.guiado:not(.guia-norte) #secNorte { display: none; }
 
 /* Aba Sol e sombra: o norte também aparece no desenho, mas só no passo do norte do desenho guiado */
-body.modo-mapa:not(.guia-norte) #secNorte { display: none; }
+body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na bússola do próprio mapa */
 .lugar-atual { font-size: 14px; margin: 4px 0 8px; }
 .lugar-atual.falta { color: #8a5a00; }
 .bussola-cel input { width: 70px; display: inline-block; margin: 0 4px; }
