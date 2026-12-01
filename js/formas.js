@@ -771,9 +771,16 @@ function atualizarMedidasExatas() {
 }
 
 // ---------- Preencher caminhos ----------
-function preencherCaminhos() {
+async function preencherCaminhos() {
   const vazios = estado.celulas.reduce((s, v) => s + (v === 0 ? 1 : 0), 0);
   if (!vazios) { avisar('Não há espaço vazio para virar caminho.'); return; }
+  if (!(await perguntar({ titulo: 'Preencher com caminho?', texto: `Todo o espaço vazio do terreno (${fmt(vazios * metros(1) * metros(1), 1)} m²) vira caminho. Dá para desfazer com Ctrl+Z.`, ok: 'Preencher' }))) return;
+  preencherCaminhosAgora();
+}
+// O preenchimento em si (sem perguntar)
+function preencherCaminhosAgora() {
+  const vazios = estado.celulas.reduce((s, v) => s + (v === 0 ? 1 : 0), 0);
+  if (!vazios) return;
   registrar();
   let cam = estado.zonas.find(z => z.tipo === 'caminho');
   if (!cam) {
@@ -822,7 +829,17 @@ function renderFileira() {
     : `Ocupa ${fmt(tw)} m × ${fmt(th)} m — <b class="mal-txt">não cabe em nenhum espaço livre do terreno.</b> Diminua a quantidade ou o tamanho, ou aumente o terreno.`;
   caixaJanela.querySelector('[data-fil="criar"]').disabled = !cabe;
 }
+// Diminui a quantidade (e, se preciso, troca a direção) até a fileira caber num espaço livre
+function fileiraQueCabe() {
+  const n0 = fileira.n, d0 = fileira.direcao;
+  for (const d of [d0, d0 === 'lado' ? 'embaixo' : 'lado']) {
+    fileira.direcao = d;
+    for (let n = n0; n >= 1; n--) { fileira.n = n; if (lugarParaFileira()) return; }
+  }
+  fileira.n = n0; fileira.direcao = d0;   // nem um cabe: deixa como estava (a janela avisa)
+}
 function abrirFileira() {
+  fileiraQueCabe();
   const campo = (k, rot, extra = '') => `<label>${rot} <input data-fil-campo="${k}" inputmode="decimal" value="${fmt(fileira[k])}" ${extra}></label>`;
   $('modalGeralCaixa').innerHTML = `
     <button class="fechar" data-fil="fechar" title="Fechar">×</button>

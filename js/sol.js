@@ -543,6 +543,15 @@ function selecionarObjeto(id) {
   desenhar();
 }
 
+// Objeto novo que ficou cortado na borda do mapa: refaz o zoom para mostrar tudo (terreno + árvores e construções)
+function mostrarObjetoInteiro(o) {
+  const L = ladoM(), sx = x => vista.ox + x / L * vista.zoom, sy = y => vista.oy + y / L * vista.zoom;
+  const [x0, y0, x1, y1] = o.tipo === 'arvore' ? [o.x - o.diametro / 2, o.y - o.diametro / 2, o.x + o.diametro / 2, o.y + o.diametro / 2]
+    : [o.x, o.y, o.x + o.largura, o.y + o.profundidade];
+  const r = canvas.getBoundingClientRect();
+  if (sx(x0) < 0 || sy(y0) < 0 || sx(x1) > r.width || sy(y1) > r.height) { ajustar(); desenhar(); }
+}
+
 // Árvore nova onde o dedo/mouse soltou (pode ser fora do terreno)
 function porArvore(m) {
   const antes = JSON.stringify(estado);
@@ -552,7 +561,8 @@ function porArvore(m) {
   registrar(antes);
   selecionarObjeto(o.id);
   mudou();
-  avisar('Árvore adicionada. Ajuste a altura e a largura da copa no painel à direita.');
+  mostrarObjetoInteiro(o);
+  avisar('Árvore adicionada. Ajuste a altura e a largura da copa no painel à esquerda.');
 }
 
 function solPointerDown(ev, p) {

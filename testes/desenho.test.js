@@ -301,7 +301,7 @@
   // ---- erros da revisão geral (24/11)
   teste('"Preencher caminhos" põe o caminho no grupo Caminhos (não em "Sem grupo")', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(10.5, 10.5, 15.5, 15.5);
-    preencherCaminhos();
+    preencherCaminhosAgora();
     const cam = zonasPorTipo('caminho')[0];
     return (!!cam && cam.grupo !== null && cam.grupo === grupoAutoDe('caminho')) || `grupo ${cam?.grupo}`;
   });
@@ -334,11 +334,11 @@
 
   teste('caminho feito antes (em "Sem grupo") vai para Caminhos ao preencher de novo', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(10.5, 10.5, 15.5, 15.5);
-    preencherCaminhos();
+    preencherCaminhosAgora();
     const cam = zonasPorTipo('caminho')[0]; cam.grupo = null;
     categoria('canteiro'); jeito('ret'); arrastar(20.5, 20.5, 25.5, 25.5);
     estado.celulas = estado.celulas.map(v => (v === cam.id ? 0 : v));   // abre espaço vazio de novo
-    preencherCaminhos();
+    preencherCaminhosAgora();
     return cam.grupo === grupoAutoDe('caminho') || `grupo ${cam.grupo}`;
   });
   teste('Duplicar: a cópia fica sozinha na seleção', () => {
@@ -658,6 +658,30 @@
       alternarSoCanteiros(false);
       return (escondeu && noDesenho) || JSON.stringify({ escondeu, noDesenho });
     } finally { Storage.prototype.setItem = setOrig; soCanteiros = false; }
+  });
+
+  // ---- seção 3, partes D e E
+  teste('grupo de um canteiro: sem os grupos automáticos de outros tipos ("Árvores", "Muros e cercas")', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 10.5, 8.5); atualizarPaineis();
+    const opcoes = [...$('zGrupo').options].map(o => o.textContent);
+    return (!opcoes.some(o => /Árvores|Muros|Construções/.test(o)) && opcoes.some(o => /Canteiros/.test(o))) || opcoes.join(', ');
+  });
+  teste('lista: muro mostra o comprimento (m), não m²; grupos vazios dizem que são grupos', () => {
+    vazio(); categoria('muro'); jeito('ret'); arrastar(2.5, 2.5, 22.5, 2.5); fecharAlturaRapida(); atualizarPaineis();
+    const linhaMuro = [...document.querySelectorAll('#listaZonas li')].find(li => /^Muro/.test(li.querySelector('.nome')?.textContent || ''));
+    const area = linhaMuro?.querySelector('.area')?.textContent || '';
+    const vazios = document.querySelector('#listaZonas .grupos-vazios .rot')?.textContent || '';
+    return (/^4,2 m$/.test(area) && /Grupos vazios/.test(vazios)) || `área "${area}", vazios "${vazios}"`;
+  });
+  teste('"Criar vários canteiros" começa com uma quantidade que cabe no espaço livre', () => {
+    vazio(); estado.cols = 15; estado.rows = 20; estado.celulas = new Array(300).fill(0); estado.sombra = new Array(300).fill(0);
+    fileira.n = 12; fileira.direcao = 'lado';
+    abrirFileira();
+    const cabe = !$('modalGeralCaixa').querySelector('[data-fil="criar"]').disabled;
+    $('modalGeral').classList.add('oculto');
+    const ok = cabe && fileira.n < 12;
+    fileira.n = 4; fileira.direcao = 'lado';
+    return ok || `cabe ${cabe}, n ${fileira.n}`;
   });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));

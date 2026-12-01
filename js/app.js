@@ -555,6 +555,11 @@ function desenharRotulos(g, s, X, Y, solZonas, calendario) {
     g.rect(bx, by, bw, bh);
     g.clip();
     g.fillStyle = analise?.mal ? '#a61e1e' : 'rgba(30,30,25,.9)';
+    // nome curto que não cabe: primeiro diminui a letra (até 9 px); só depois corta com "…"
+    if (g.measureText(nomeZona).width > bw - 10) {
+      const menor = Math.max(9, Math.floor(fs * (bw - 10) / g.measureText(nomeZona).width));
+      g.font = g.font.replace(/\d+(\.\d+)?px/, menor + 'px');
+    }
     g.fillText(cortarTexto(g, nomeZona, bw - 10), bx + 6, by + 5);
 
     let plantas = TIPOS_COM_PLANTAS.includes(z.tipo)
@@ -1028,10 +1033,16 @@ function atualizarFerramentas() {
   canvas.className = 'f-' + ferramenta;
   canvas.style.cursor = '';
   atualizarPainelFormas();
+  if (modo === 'mapa' && editandoDesenho && guiaAtiva() && etapaGuia().id === 'norte') {
+    $('dica').innerHTML = 'Arraste na bússola do canto do mapa até o lado onde fica o norte.';
+    return;
+  }
   const f = ferramentasAtuais().find(f => f.id === ferramenta) || ferramentasAtuais()[0];
   if (!f) return;
   const z = zonaPorId(zonaAtiva);
-  $('dica').innerHTML = (f.id === 'forma' ? dicaForma() : f.dica).replace('{zona}', z ? escapar(z.nome) : '(escolha uma área)') +
+  const vizinhos = modo === 'mapa' && !editandoDesenho && z && TIPOS_PLANTAVEIS.includes(z.tipo) && (analiseHorta().viz[z.id] || new Set()).size
+    ? ' · <span style="color:#e8590c">tracejado laranja</span>: os canteiros vizinhos, que contam para as companheiras' : '';
+  $('dica').innerHTML = (f.id === 'forma' ? dicaForma() : f.dica).replace('{zona}', z ? escapar(z.nome) : '(escolha uma área)') + vizinhos +
     (TOQUE ? ' <span style="opacity:.6">· dois dedos: mover e zoom</span>' : ' <span style="opacity:.6">· Espaço + arrastar: mover</span>');
   // Posicionando uma planta dentro do canteiro
   if (modo === 'mapa' && typeof posicionando !== 'undefined' && posicionando) {
@@ -1126,7 +1137,7 @@ function itemZona(z, cont, lado) {
   li.innerHTML = `<span class="amostra" style="background:${escapar(z.cor)}"></span>` +
     `<span class="nome">${escapar(z.nome)}</span>` +
     (() => { const s = situacaoEspaco(z.id); return s ? `<span class="sit ${s.tipo}" title="Em ${MESES[mesSol].toLowerCase()}: ${s.nome}">${s.icone}</span>` : ''; })() +
-    `<span class="area">${fmt(area, 1)} m²</span>` +
+    (z.tipo === 'muro' ? `<span class="area">${fmt(area / metros(1), 1)} m</span>` : `<span class="area">${fmt(area, 1)} m²</span>`) +
     `<button class="lixo" title="Deletar área${TOQUE ? '' : ' (Del)'}">🗑</button>`;
   li.title = `${TIPOS[z.tipo]?.nome || ''} — arraste para outro grupo`;
   li.onclick = ev => {
@@ -1172,9 +1183,9 @@ let semGrupoFechado = false;
 function linhaGruposVazios(grupos) {
   const li = document.createElement('li');
   li.className = 'grupos-vazios';
-  li.innerHTML = '<span class="rot">Vazios:</span>' + grupos.map(g =>
+  li.innerHTML = '<span class="rot">Grupos vazios:</span>' + grupos.map(g =>
     `<span class="chip-grupo" data-grupo="${g.id}" title="${TOQUE ? 'Grupo vazio' : 'Grupo vazio: arraste uma área para cá'}">${g.icone ? g.icone + ' ' : ''}${escapar(g.nome)}` +
-    `<button class="acao" data-apagar-grupo="${g.id}" title="Apagar grupo" aria-label="Apagar grupo ${escapar(g.nome)}">×</button></span>`).join('');
+    `<button class="acao" data-apagar-grupo="${g.id}" title="Apagar este grupo vazio" aria-label="Apagar o grupo vazio ${escapar(g.nome)}">×</button></span>`).join('');
   li.querySelectorAll('.chip-grupo').forEach(ch => alvoDeSoltar(ch, Number(ch.dataset.grupo)));
   li.onclick = ev => {
     const b = ev.target.closest('[data-apagar-grupo]');
@@ -1288,7 +1299,8 @@ function atualizarFormZona() {
   if (ativo !== $('zTipo')) $('zTipo').value = z.tipo;
   if (ativo !== $('zCor')) $('zCor').value = z.cor;
   $('zGrupo').innerHTML = `<option value="">Sem grupo</option>` +
-    estado.grupos.map(g => `<option value="${g.id}">${escapar(g.nome)}</option>`).join('') +
+    estado.grupos.filter(g => !g.tipoAuto || g.tipoAuto === z.tipo || g.id === z.grupo)
+      .map(g => `<option value="${g.id}">${escapar(g.nome)}</option>`).join('') +
     `<option value="__nova">＋ Novo grupo…</option>`;
   $('zGrupo').value = grupoPorId(z.grupo) ? String(z.grupo) : '';
   renderPlantio(z);

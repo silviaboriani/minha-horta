@@ -18,7 +18,7 @@ const ETAPAS_GUIA = [
     dica: () => 'Arraste para desenhar a casa, um galpão ou um muro alto que faça sombra, também fora do terreno.',
     feito: e => e.objetos.some(o => o.tipo === 'construcao') },
   { id: 'norte', titulo: 'Indique onde fica o norte', pular: 'Pular por agora',
-    dica: () => 'Na horta, fique de frente para o lado de cima do mapa e veja no celular onde fica o norte. Depois arraste a agulha vermelha da bússola, no canto do mapa, até esse lado.',
+    dica: () => 'Na horta, fique de frente para o lado de cima do mapa e veja no celular onde fica o norte. Depois arraste na bússola do canto do mapa até esse lado.',
     feito: e => e.norteDefinido },
 ];
 
