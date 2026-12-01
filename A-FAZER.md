@@ -44,6 +44,20 @@ Para decidir:
 
 ### 2. Detalhes da horta — [ ] fechada
 Lugar, onde fica o norte (sol), medidas, quem come (perfil).
+
+**Plano aprovado (30/11, ideia da Silvia): começo guiado + abas com papéis claros.** Os itens abaixo entram nele.
+- Tela 1 "Sua horta" (um formulário só): nome (obrigatório), lugar (busca, localização ou coordenadas; dá para pular → "lugar não definido",
+  sem São Paulo escondido), tamanho com desenho de qual lado é qual, quem come com as explicações. Botão "Continuar: desenhar a horta ›".
+- Tela 2 "Desenhe a sua horta", passo a passo com check: canteiros → árvores ("não tenho") → construções ("não tenho") → norte ("pular por agora").
+  Antes: "o lado de cima do mapa é o lado da horta que você vê de frente". No fim: "Pronto: ir para a minha horta ›".
+- Aba Horta: plantas, o que fazer, calendário; "✏️ Editar desenho" continua aqui para os canteiros.
+- Aba Sol e sombra: tudo do terreno — lugar (com busca), medidas (aviso antes de cortar canteiros), norte, árvores e construções, sombra pintada
+  (ferramenta desligada até escolher, com explicação), sol por canteiro.
+- "Primeiros passos" sai (o começo guiado faz esse papel); o próximo passo que sobra (planejar, diário) fica na aba Horta.
+- "Quem come" fica no menu ☰, com a explicação do que muda.
+- Hortas que já existem abrem direto no app.
+- Partes: 1) tela 1; 2) desenho guiado; 3) aba Sol e sombra com o terreno; 4) consertos que sobrarem.
+
 - [ ] Explicar como mostrar onde fica o norte (ficar de frente para o "topo do mapa" e olhar a bússola do celular).
 - [ ] Bússola mostra o norte para cima e ao mesmo tempo diz "Norte ainda não definido".
 - [ ] Medidas: não fica claro se a "Largura" é o lado de cima do mapa ou o lado do comprimento.
@@ -56,7 +70,7 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 - [x] "Usar minha localização" da aba Sol e sombra também descobre o nome da cidade (30/11, pedido da Silvia).
 - (30/11) Já feito na seção 1: "Diga onde fica a horta" (Primeiros passos) e o lugar da horta aberta em Minhas hortas abrem a caixa "Onde fica a horta?"
   das boas-vindas. Falta decidir o que fica na aba Sol e sombra (hoje ela repete Cidade, latitude e longitude).
-- Achados do passo 1 (teste de quem nunca viu + revisão, 30/11), esperando sim / não / depois:
+- Achados do passo 1 (teste de quem nunca viu + revisão, 30/11), todos entram no plano acima:
   - [ ] 1. Diminuir o terreno corta ou apaga canteiros sem avisar (voltar a medida não traz de volta).
   - [ ] 2. Pular o lugar deixa a horta em São Paulo, com ✓ de "definido", e o sol é calculado para lá.
   - [ ] 3. O campo Cidade da aba Sol aceita qualquer nome sem mudar as coordenadas (o nome e o lugar ficam diferentes).
