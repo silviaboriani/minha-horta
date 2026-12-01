@@ -97,6 +97,23 @@ Canteiros, caminhos, muros, árvores, construções.
 - [ ] Primeiro clique num canteiro, logo depois de voltar para a aba Horta, às vezes não faz nada.
 - [ ] (Silvia, 30/11, [print](a-fazer/painel-desenho-cheio.png)) Painel da direita no desenho, com um canteiro selecionado, cheio demais:
       sugestões de plantas, posição e tamanho, "Mais", terreno e norte, tudo um embaixo do outro.
+- Achados do passo 1 (teste de quem nunca viu + revisão, 30/11), esperando sim / não / depois:
+  - [ ] 1. (urgente, veio na v17) Desenho guiado, passo 1: os botões Retângulo/Círculo/Linha somem (a seção de ferramentas se esconde com uma ferramenta só).
+  - [ ] 2. No desenho, o painel da direita mostra só o que é do desenho: nome, tipo, cor, grupo, tamanho, duplicar, apagar (sem sugestões de plantas);
+        sem o botão "✓ Salvar" (as mudanças já valem na hora). Árvore/construção selecionada: o painel rola até os ajustes dela.
+  - [ ] 3. Mudar o tamanho com "Selecionar" (hoje as alças só aparecem com a ferramenta Canteiro).
+  - [ ] 4. Apagar: pergunta só quando a área tem plantas; lixeiras mais visíveis; uma palavra só ("Apagar"); a tecla Delete também na aba Sol;
+        depois de desfazer, volta a mesma área selecionada.
+  - [ ] 5. Esconder e mostrar o que não é canteiro (árvores, construções, muros, caminhos) — pedido da Silvia.
+  - [ ] 6. Muro: desenhado por cima de um canteiro, para nele em vez de ser recusado; arrastar ao longo da borda inteira às vezes sai com metade.
+  - [ ] 7. "Linha" é ponto a ponto: chamar de "Contorno" (ou "Ponto a ponto") e explicar; "Círculo" pequeno sai torto.
+  - [ ] 8. Pincel: dizer com qual área ele pinta (e deixar escolher); Borracha: "Tamanho da borracha"; o que a borracha apaga fica como chão vazio, não buraco branco.
+  - [ ] 9. Caminho quase da cor do chão vazio: cor mais visível.
+  - [ ] 10. Grupos: um canteiro só pode ir para grupos de canteiros (não "Árvores", "Muros"); "Vazios: … ×" mais claro; muro na lista sem m².
+  - [ ] 11. "Criar vários canteiros": os valores iniciais cabem no terreno; "Preencher caminhos" pergunta antes.
+  - [ ] 12. Textos: "agulha vermelha" antes de existir agulha; dica da construção aparecendo no passo do norte; "foi deletada" depois de desfazer;
+        nomes curtos cortados ("Cant…"); números com ponto e vírgula; "Só esta" (qual?); árvore nova cortada na borda; bússola por cima da árvore.
+  - [ ] 13. Conferir: contornos laranja tracejados e preenchimento bege em alguns canteiros, sem explicação (o teste viu, depois sumiu).
 
 ### 4. O que plantar — [ ] fechada
 Escolher plantas, ver sugestões, saber o próximo passo.
