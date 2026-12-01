@@ -54,7 +54,9 @@ const FERRAMENTAS_SOL = [
   ...FERRAMENTAS_SOMBRA,
 ];
 // No desenho (aba Horta) ficam os canteiros; árvores e construções só no desenho guiado da horta nova
-const ferramentasDoDesenho = () => (guiaAtiva() ? FERRAMENTAS : FERRAMENTAS.filter(f => f.id !== 'arvore' && f.id !== 'construcao'));
+const ferramentasDoDesenho = () => (guiaAtiva() ? FERRAMENTAS.filter(f => f === ferramentaDaEtapa(etapaGuia().id))
+  : FERRAMENTAS.filter(f => f.id !== 'arvore' && f.id !== 'construcao'));
+const ferramentaDaEtapa = id => FERRAMENTAS.find(f => (id === 'canteiros' && f.tipo === 'canteiro') || (id === 'arvores' && f.id === 'arvore') || (id === 'construcoes' && f.id === 'construcao'));
 
 // ---------- Estado ----------
 const estadoSalvo = carregar();          // null na primeira vez: aí aparecem as boas-vindas
@@ -180,13 +182,19 @@ function registrar(antes) {
 function desfazer() {
   if (!historico.length) return;
   futuro.push(JSON.stringify(estado));
-  estado = JSON.parse(historico.pop());
-  depoisDeTrocarEstado();
+  trocarMantendoGuia(JSON.parse(historico.pop()));
 }
 function refazer() {
   if (!futuro.length) return;
   historico.push(JSON.stringify(estado));
-  estado = JSON.parse(futuro.pop());
+  trocarMantendoGuia(JSON.parse(futuro.pop()));
+}
+// O andamento do desenho guiado não entra no desfazer (senão Ctrl+Z traria de volta um guia já terminado)
+function trocarMantendoGuia(novoEstado) {
+  const guia = estado.inicio?.guia;
+  novoEstado.inicio = { ...(novoEstado.inicio || {}) };
+  if (guia) novoEstado.inicio.guia = guia; else delete novoEstado.inicio.guia;
+  estado = novoEstado;
   depoisDeTrocarEstado();
 }
 function depoisDeTrocarEstado() {
@@ -900,6 +908,7 @@ function alternarDesenho(ligar) {
 }
 // "Falta o norte": leva ao quadro do norte (painel da direita) e pisca
 function irParaNorte() {
+  if (guiaAtiva() && editandoDesenho && etapaGuia().id !== 'norte') { irParaEtapa(ETAPAS_GUIA.length - 1); return; }
   if (!(guiaAtiva() && editandoDesenho) && modo !== 'sol') { if (editandoDesenho) alternarDesenho(false); trocarModo('sol'); ajustar(); }
   const s = $('secNorte');
   s.scrollIntoView({ block: 'center' });

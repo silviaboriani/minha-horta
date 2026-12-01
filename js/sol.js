@@ -545,6 +545,7 @@ function solPointerDown(ev, p) {
       if (!pegarObjeto(p) && objetoAtivo) { objetoAtivo = null; atualizarPaineis(); desenhar(); }
       return;
     case 'arvore':
+      if (pegarObjeto(p)) return;   // clicou numa árvore (ou construção) que já existe: seleciona e arrasta
       ponteiro = { sol: true, modo: 'novaArvore', m };
       return;
     case 'construcao':
@@ -659,8 +660,10 @@ function montarSol() {
   $('btnMudarLugar').onclick = abrirLugar;
   // o número da bússola do celular vira a direção do norte no mapa
   $('sBussolaCel').addEventListener('change', ev => {
-    const h = Number(String(ev.target.value).replace(',', '.'));
-    if (!Number.isFinite(h)) return;
+    const txt = String(ev.target.value).trim();
+    ev.target.value = '';
+    const h = Number(txt.replace(',', '.'));
+    if (!txt || !Number.isFinite(h)) return;
     registrar();
     estado.norteGraus = norteDoCelular(h);
     estado.norteDefinido = true;

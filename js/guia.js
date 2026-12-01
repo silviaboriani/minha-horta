@@ -46,6 +46,7 @@ function comecarGuia() {
 // A ferramenta certa para a etapa (e o quadro do norte à mostra)
 function entrarNaEtapa() {
   const id = etapaGuia().id;
+  montarFerramentas();   // só o botão do passo
   if (id === 'canteiros') { tipoNovaForma = 'canteiro'; escolherFerramenta('forma'); }
   else if (id === 'arvores') escolherFerramenta('arvore');
   else if (id === 'construcoes') escolherFerramenta('construcao');
@@ -92,7 +93,7 @@ function htmlGuia() {
     <h2>Desenhe a sua horta</h2>
     <p class="nota">O lado de cima do mapa é o lado da horta que você vê de frente.</p>
     <ol>${etapas.map((et, i) => `<li class="${et.atual ? 'atual' : ''} ${et.situacao}">
-      <button class="link" data-guia="ir" data-i="${i}">${icone[et.atual && et.situacao === 'falta' ? 'atual' : et.situacao]} ${et.titulo}</button>
+      <button class="link" data-guia="ir" data-i="${i}" ${i > g.etapa ? 'disabled' : ''}>${icone[et.atual && et.situacao === 'falta' ? 'atual' : et.situacao]} ${et.titulo}</button>
       ${et.atual ? `<p class="nota">${et.dica()}</p>
         ${et.pular && et.situacao !== 'feito' ? `<button class="link" data-guia="pular">${et.pular}</button>` : ''}` : ''}
     </li>`).join('')}</ol>
@@ -113,7 +114,7 @@ function montarGuia() {
     if (!b || b.disabled) return;
     const a = b.dataset.guia, g = estado.inicio.guia;
     if (a === 'proximo') irParaEtapa(g.etapa + 1);
-    else if (a === 'ir') irParaEtapa(Number(b.dataset.i));
+    else if (a === 'ir' && Number(b.dataset.i) <= g.etapa) irParaEtapa(Number(b.dataset.i));
     else if (a === 'pular') pularEtapa();
     else if (a === 'pronto') terminarGuia();
     else if (a === 'continuar') { alternarDesenho(true); entrarNaEtapa(); }

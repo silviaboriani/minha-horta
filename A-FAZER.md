@@ -86,6 +86,7 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
 
 ### 3. Desenho da horta — [ ] fechada
 Canteiros, caminhos, muros, árvores, construções.
+- [ ] (Silvia, 30/11) Poder esconder e mostrar no mapa árvores, construções e muros — tudo o que não é canteiro.
 - [ ] Depois de pôr uma árvore ou construção, os ajustes dela ficam lá embaixo no painel da direita; tocar nela de novo não traz os ajustes.
 - [ ] A árvore nova (6 m, copa de 4 m) aparece cortada na borda do mapa.
 - [ ] Botão "✓ Salvar" depois de desenhar uma área dá a impressão de que ainda não foi salva.

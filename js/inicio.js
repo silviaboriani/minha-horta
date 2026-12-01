@@ -533,7 +533,7 @@ function montarPrimeirosPassos() {
     const a = b.dataset.passo;
     if (a === 'pular') {
       estado.inicio = { ...(estado.inicio || {}), [b.dataset.flag]: true }; salvar(); atualizarPaineis();
-      if (b.dataset.flag === 'semNorte') avisar('Tudo bem. As horas de sol ficam aproximadas até você mostrar o norte (dá para fazer depois, no desenho).');
+      if (b.dataset.flag === 'semNorte') avisar('Tudo bem. As horas de sol ficam aproximadas até você mostrar o norte (dá para fazer depois, na aba Sol e sombra).');
     }
     if (a === 'ir') irParaPasso(b.dataset.ir);
   });

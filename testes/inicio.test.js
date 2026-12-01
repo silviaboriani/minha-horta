@@ -319,6 +319,34 @@
     const antiga = !estado.inicio?.guia && $('guiaDesenho').innerHTML === '';
     return (continuar && voltou && antiga) || JSON.stringify({ continuar, voltou, antiga });
   });
+  await teste('desenho guiado (revisão): não dá para pular adiante pela lista; Ctrl+Z depois de "Pronto" não traz o guia de volta', () => {
+    hortaGuiada();
+    const adiante = [...$('guiaDesenho').querySelectorAll('[data-guia="ir"]')].slice(1).every(b => b.disabled);
+    arrastar(3.5, 3.5, 12.5, 8.5);
+    guia('proximo').click(); guia('pular').click(); guia('pular').click(); guia('pronto').click();
+    desfazer();
+    const voltou = !!estado.inicio?.guia;
+    return (adiante && !voltou && estado.zonas.length === 0) || JSON.stringify({ adiante, voltou, zonas: estado.zonas.length });   // o Ctrl+Z desfaz o canteiro, não o guia
+  });
+  await teste('desenho guiado (revisão): no passo das árvores, clicar numa árvore que já existe pega ela, não põe outra; atalhos só da ferramenta do passo', () => {
+    hortaGuiada();
+    arrastar(3.5, 3.5, 12.5, 8.5); guia('proximo').click();
+    clicar(20.5, 20.5); clicar(20.5, 20.5);
+    const uma = estado.objetos.length === 1;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+    const continua = ferramenta === 'arvore';
+    return (uma && continua) || JSON.stringify({ objetos: estado.objetos.length, ferramenta });
+  });
+  await teste('bússola do celular: apagar o número não muda o norte', () => {
+    comecar('Casa', false);
+    estado.norteDefinido = false; trocarModo('sol'); atualizarPaineis();
+    const c = $('sBussolaCel'); c.value = ''; c.dispatchEvent(new Event('change', { bubbles: true }));
+    const nada = !estado.norteDefinido;
+    c.value = '90'; c.dispatchEvent(new Event('change', { bubbles: true }));
+    const ok = nada && estado.norteDefinido && estado.norteGraus === 270 && c.value === '';
+    trocarModo('mapa');
+    return ok || JSON.stringify({ nada, norte: estado.norteGraus, campo: c.value });
+  });
   await teste('"Pular por agora" do norte (no quadro do norte): fica marcado e o aviso do desenho some', () => {
     comecar('Casa', false);
     estado.local.definido = true; estado.norteDefinido = false; estado.inicio = { passos: true };

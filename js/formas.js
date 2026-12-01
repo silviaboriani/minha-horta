@@ -419,7 +419,8 @@ const retLivre = (k, id = -1) => retDentro(k) && celsDoRet(k).every(i => podeOcu
 // Clique sem desenhar (no vazio ou fora do terreno): solta a ferramenta e a seleção, volta para Selecionar
 function largarFerramenta() {
   limparSelecaoExtra(); zonaAtiva = null; objetoAtivo = null;
-  escolherFerramenta('selecionar'); atualizarPaineis();
+  if (!(guiaAtiva() && editandoDesenho)) escolherFerramenta('selecionar');   // no desenho guiado, a ferramenta do passo continua
+  atualizarPaineis();
 }
 function formaPointerDown(ev, p) {
   const antes = JSON.stringify(estado);
