@@ -310,7 +310,10 @@
     guia('proximo').click();
     const cons = ferramentasVisiveis().join();
     guia('pular').click();
-    const noNorte = /guia-norte/.test(document.body.className) && !visivel($('secNorte'));   // o norte é na bússola do mapa
+    desenhar();
+    const W = canvas.getBoundingClientRect().width;
+    const noNorte = /guia-norte/.test(document.body.className) && !visivel($('secNorte'))   // o norte é na bússola do mapa…
+      && bussolaMapa.r > 42 && Math.abs(bussolaMapa.cx - W / 2) < 2;                         // …grande, no centro
     naBussola(1, 0);   // arrasta a agulha para a direita
     guia('pronto').click();
     const fim = !estado.inicio.guia && !editandoDesenho && $('guiaDesenho').innerHTML === '' && /Planeje/.test($('proximoPasso').textContent);
@@ -460,6 +463,17 @@
       const semPergunta = !perguntou && !zonaPorId(muro.id) && /apagada/.test(avisos.at(-1) || '');
       return (comPlantas && voltou && semPergunta) || JSON.stringify({ comPlantas, voltou, semPergunta, aviso: avisos.at(-1) });
     } finally { window.perguntar = perguntarTeste; }
+  });
+
+  await teste('apagar uma área com plantas e cancelar: nada some e a área do 🗑 fica selecionada em tudo (painel e mapa)', async () => {
+    comecar('Casa');
+    resposta = false;
+    const c1 = estado.zonas.find(z => TIPOS_PLANTAVEIS.includes(z.tipo) && (z.plantas || []).length);
+    const n = estado.zonas.length;
+    zonaAtiva = c1.id; await deletarZona();
+    const ok = estado.zonas.length === n && $('zTitulo').textContent.includes(c1.nome);
+    resposta = true;
+    return ok || `áreas ${estado.zonas.length}/${n}, painel "${$('zTitulo').textContent}"`;
   });
 
   await teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));

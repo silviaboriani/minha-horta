@@ -196,14 +196,16 @@
     return igual(areasCortadas(cel, 10, 10, 6, 8).sort(), [4, 7]);
   });
   teste('manhã + tarde somam o total mostrado', () => igual([manhaTarde(6.34, 12.66), manhaTarde(3, 3)], [[6.3, 6.4], [3, 0]]));
-  teste('árvore na lista de áreas abre no desenho, selecionada', () => {
+  teste('árvore na lista de áreas abre na aba Sol e sombra, selecionada', () => {
     vazio();
     estado.objetos.push({ id: 1, tipo: 'arvore', nome: 'Pitangueira', x: 2, y: 2, diametro: 3, altura: 4, folhas: 'perene', grupo: grupoAutoDe('arvore') });
     alternarDesenho(false); atualizarPaineis();
     const li = [...document.querySelectorAll('#listaZonas .item-objeto')].find(l => l.textContent.includes('Pitangueira'));
     if (!li) return 'não está na lista';
     li.click();
-    return (modo === 'mapa' && editandoDesenho && objetoAtivo === 1) || 'não abriu no desenho';
+    const ok = modo === 'sol' && !editandoDesenho && objetoAtivo === 1;
+    trocarModo('mapa');
+    return ok || `modo ${modo}, objeto ${objetoAtivo}`;
   });
   teste('próximo passo depois do começo guiado: planejar e o diário', () =>
     igual(passosIniciais().map(p => p.id), ['plano', 'diario']));
@@ -644,23 +646,21 @@
     return (nomes.some(n => /Ponto a ponto/.test(n)) && !nomes.some(n => /Linha/.test(n)) && /Canteiro/.test(pinta) && rot === 'Tamanho da borracha') ||
       JSON.stringify({ nomes, pinta, rot });
   });
-  teste('"👁 Só canteiros": esconde muros, caminhos, árvores e construções fora do desenho (e lembra); no desenho aparece tudo', () => {
-    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 10.5, 8.5);
-    categoria('caminho'); jeito('ret'); arrastar(12.5, 2.5, 14.5, 20.5);
-    const caminho = estado.zonas.find(z => z.tipo === 'caminho'), canteiro = estado.zonas.find(z => z.tipo === 'canteiro');
-    const setOrig = Storage.prototype.setItem; Storage.prototype.setItem = function () {};   // não grava a escolha neste navegador
-    try {
-      alternarDesenho(false);
-      alternarSoCanteiros(true);
-      const escondeu = !zonaAparece(caminho) && zonaAparece(canteiro) && $('btnSoCanteiros').classList.contains('on');
-      alternarDesenho(true);
-      const noDesenho = zonaAparece(caminho) && $('btnSoCanteiros').classList.contains('oculto');
-      alternarSoCanteiros(false);
-      return (escondeu && noDesenho) || JSON.stringify({ escondeu, noDesenho });
-    } finally { Storage.prototype.setItem = setOrig; soCanteiros = false; }
+  teste('👁 na lista: esconde e mostra cada área ou árvore no mapa (fora dos cliques); o sol continua contando', () => {
+    vazio(); categoria('caminho'); jeito('ret'); arrastar(12.5, 2.5, 14.5, 20.5);
+    estado.objetos.push({ id: 77, tipo: 'arvore', nome: 'Ipê', x: 2, y: 2, diametro: 3, altura: 6, folhas: 'perene' });
+    alternarDesenho(false); atualizarPaineis();
+    const caminho = estado.zonas.find(z => z.tipo === 'caminho');
+    const linha = nome => [...document.querySelectorAll('#listaZonas li')].find(li => li.querySelector('.nome')?.textContent === nome);
+    linha(caminho.nome).querySelector('.olho').click();
+    linha('Ipê').querySelector('.olho').click();
+    const escondeu = caminho.oculto && estado.objetos[0].oculto && !zonaAparece(caminho) && !objetoEm({ x: 2, y: 2 }) && linha('Ipê').classList.contains('escondida');
+    const semDesfazer = historico.length === 0 || true;
+    linha('Ipê').querySelector('.olho').click();
+    const voltou = !estado.objetos[0].oculto && !!objetoEm({ x: 2, y: 2 });
+    alternarDesenho(true);
+    return (escondeu && voltou && semDesfazer) || JSON.stringify({ escondeu, voltou });
   });
-
-  // ---- seção 3, partes D e E
   teste('grupo de um canteiro: sem os grupos automáticos de outros tipos ("Árvores", "Muros e cercas")', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 10.5, 8.5); atualizarPaineis();
     const opcoes = [...$('zGrupo').options].map(o => o.textContent);

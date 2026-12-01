@@ -93,7 +93,12 @@ Canteiros, caminhos, muros, árvores, construções.
   Apagar: pergunta só se a área tem plantas; uma palavra ("Apagar"); Delete também na aba Sol; desfazer mantém a mesma área selecionada.
 - B) Selecionar com alças de tamanho; "Linha" → "Ponto a ponto"; muro para no canteiro (e o muro pela metade); pincel "Pintando com: [área ▾]";
   borracha com "Tamanho da borracha" e chão vazio; caminho com cor mais visível.
-- C) "👁 Só canteiros" no canto do mapa (abas Horta e Sol): esconde árvores, construções, muros e caminhos (o sol continua contando com eles).
+- C) (mudado a pedido da Silvia, 01/12) 👁 em cada item da lista de áreas (canteiros, caminhos, muros, árvores, construções): esconde e mostra cada um no mapa.
+  Fora do desenho, árvores e construções transparentes (as que cobrem a horta com pouca opacidade; as de fora do terreno quase sumidas). O sol continua contando com tudo.
+- (Silvia, 01/12) No passo do norte do desenho guiado, a bússola fica grande no centro do mapa.
+- Revisão independente: cancelar "Apagar" não deixa outra área selecionada; apaga só as áreas confirmadas; "Apagar" nas dicas das lixeiras.
+  Ficaram de fora (menores): cursor de redimensionar com Selecionar; Shift+clique numa alça; muro cortado por um canteiro vira uma área em pedaços;
+  "Criar vários" não volta a aumentar a quantidade sozinho; uma mudança da nuvem entre apagar e Ctrl+Z não reseleciona.
 - D) Canteiro só em grupos de canteiros; "Grupos vazios" claros; muro com comprimento; "Criar vários" começa cabendo; "Preencher caminhos" pergunta.
 - E) Textos (norte, dicas, "Só [nome]", vírgula, nomes curtos), zoom que mostra a árvore nova, bússola fora de cima da árvore; investigar contornos laranja/bege.
 - Partes: 1) A; 2) B+C; 3) D+E; revisão independente; você experimenta.

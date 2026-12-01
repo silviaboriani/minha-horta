@@ -334,11 +334,21 @@ function objetoDentroDoTerreno(o) {
 }
 
 // soDentro: fora do desenho, o nome só aparece nos objetos que estão todos dentro do terreno
+// A árvore ou construção cobre (ao menos em parte) o terreno?
+function objetoTocaTerreno(o) {
+  const L = ladoM(), W = estado.cols * L, H = estado.rows * L;
+  const [x0, y0, x1, y1] = o.tipo === 'arvore' ? [o.x - o.diametro / 2, o.y - o.diametro / 2, o.x + o.diametro / 2, o.y + o.diametro / 2]
+    : [o.x, o.y, o.x + o.largura, o.y + o.profundidade];
+  return x1 > 0 && y1 > 0 && x0 < W && y0 < H;
+}
 function desenharObjetosSol(g, v, soDentro = false) {
   const L = ladoM();
   const sx = x => v.ox + x / L * v.zoom, sy = y => v.oy + y / L * v.zoom, sd = d => d / L * v.zoom;
 
   for (const o of estado.objetos) {
+    if (o.oculto) continue;   // escondido pelo 👁 da lista
+    // fora do desenho (aba Horta): transparentes para não tapar os canteiros; os de fora do terreno quase sumidos
+    g.globalAlpha = soDentro ? (objetoTocaTerreno(o) ? 0.35 : 0.12) : 1;
     const ativo = o.id === objetoAtivo, comNome = !soDentro || objetoDentroDoTerreno(o);
     g.setLineDash(ativo ? [6, 4] : []);
     g.lineWidth = ativo ? 3 : 1.5;
@@ -448,26 +458,37 @@ function desenharRosa(g, cx, cy, r, comSol, norteGraus = estado.norteGraus) {
 }
 
 let bussolaMapa = null;   // onde a bússola do mapa está (para clicar e arrastar a agulha)
-function desenharBussolaMapa(g, W) {
-  const cx = W - 72, cy = modo === 'mapa' ? 120 : 72;   // na aba Horta, abaixo da barra dos meses
-  bussolaMapa = { cx, cy, r: 42 };
-  if (estado.norteDefinido) desenharRosa(g, cx, cy, 42, true);
+// No passo do norte do desenho guiado, a bússola fica grande, no centro do mapa (o resto do mapa fica apagado)
+const bussolaNoCentro = () => modo === 'mapa' && editandoDesenho && guiaAtiva() && etapaGuia().id === 'norte';
+function desenharBussolaMapa(g, W, H) {
+  const centro = bussolaNoCentro();
+  const r = centro ? Math.max(60, Math.min(110, Math.min(W, H) * 0.2)) : 42;
+  const cx = centro ? W / 2 : W - 72, cy = centro ? H / 2 : modo === 'mapa' ? 120 : 72;   // no canto: na aba Horta, abaixo da barra dos meses
+  bussolaMapa = { cx, cy, r };
+  if (centro) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(0, 0, W, H); }   // foco na bússola
+  if (estado.norteDefinido) desenharRosa(g, cx, cy, r, true);
   else {
     // sem o norte: uma bússola em branco com "?" (não aponta para lugar nenhum)
     g.save();
-    g.beginPath(); g.arc(cx, cy, 42, 0, 2 * Math.PI);
-    g.fillStyle = 'rgba(255,255,255,.9)'; g.fill();
+    g.beginPath(); g.arc(cx, cy, r, 0, 2 * Math.PI);
+    g.fillStyle = 'rgba(255,255,255,.95)'; g.fill();
     g.setLineDash([4, 4]); g.strokeStyle = '#b0ad9f'; g.lineWidth = 1.5; g.stroke();
-    g.fillStyle = '#9a978a'; g.font = '700 26px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#9a978a'; g.font = `700 ${Math.round(r * 0.6)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('?', cx, cy + 1);
     g.restore();
   }
-  g.font = '11px system-ui, sans-serif';
-  g.fillStyle = '#6f6c60';
+  g.font = centro ? '600 15px system-ui, sans-serif' : '11px system-ui, sans-serif';
+  g.fillStyle = centro ? '#2b2b27' : '#6f6c60';
   g.textAlign = 'center';
   g.textBaseline = 'top';
-  g.fillText(estado.norteDefinido ? '☀️ = sol ao meio-dia' : 'Arraste até o norte', cx, cy + 50);
-  if (estado.norteDefinido) g.fillText('arraste para girar', cx, cy + 64);
+  if (centro) {
+    g.fillText('Onde fica o norte?', cx, cy - r - 30);
+    g.font = '13px system-ui, sans-serif'; g.fillStyle = '#5c5a50';
+    g.fillText(estado.norteDefinido ? 'Arraste para ajustar. Pronto? Siga na lista à esquerda.' : 'Arraste até o lado onde fica o norte', cx, cy + r + 10);
+  } else {
+    g.fillText(estado.norteDefinido ? '☀️ = sol ao meio-dia' : 'Arraste até o norte', cx, cy + 50);
+    if (estado.norteDefinido) g.fillText('arraste para girar', cx, cy + 64);
+  }
   g.textAlign = 'left';
 }
 
@@ -497,6 +518,7 @@ function metrosDe(p) {
 function objetoEm(m, soTronco = false) {
   for (let i = estado.objetos.length - 1; i >= 0; i--) {
     const o = estado.objetos[i];
+    if (o.oculto) continue;   // escondido pelo 👁 da lista
     if (o.tipo === 'arvore') {
       const toque = 5 / vista.zoom * ladoM();
       const r = soTronco ? Math.max(Math.min(o.diametro / 2, 0.3), 2 * toque) : Math.max(o.diametro / 2, toque);
@@ -525,7 +547,6 @@ function pintarSombra(c, r, v) {
 
 // Desenho (Selecionar): clicou numa árvore ou construção? seleciona e começa a arrastar
 function pegarObjeto(p) {
-  if (soCanteirosAgora()) return false;   // escondidos ("Só canteiros")
   const m = metrosDe(p);
   const o = objetoEm(m);
   if (!o) return false;
