@@ -196,10 +196,10 @@
     li.click();
     return (modo === 'mapa' && editandoDesenho && objetoAtivo === 1) || 'não abriu no desenho';
   });
-  teste('primeiros passos: norte leva à bússola do desenho; árvores, ao desenho', () =>
-    igual(passosIniciais().filter(p => p.id === 'norte' || p.id === 'sombra').map(p => p.ir), ['norte', 'desenho']));
+  teste('próximo passo depois do começo guiado: planejar e o diário', () =>
+    igual(passosIniciais().map(p => p.id), ['plano', 'diario']));
   teste('boas-vindas: o tamanho é do terreno todo, não de um canteiro', () => {
-    abrirBoasVindas(); novo.passo = PASSOS_BV.findIndex(p => p.id === 'tamanho'); renderBoasVindas();
+    abrirBoasVindas(); novo.tela = 'form'; renderBoasVindas();
     const txt = $('inicioCaixa').textContent;
     $('modalInicio').classList.add('oculto');
     return (/terreno todo/.test(txt) && /não o tamanho de um canteiro/.test(txt)) || 'texto sem a explicação';
@@ -213,8 +213,6 @@
     ]);
     return (r.length === 2 && r[0].latitude === -25.44) || JSON.stringify(r);
   });
-  teste('boas-vindas: nome, lugar, tamanho e quem come (o norte fica para o desenho)', () =>
-    igual(PASSOS_BV.map(p => p.id), ['inicio', 'nome', 'lugar', 'tamanho', 'perfil']));
   teste('previsão do tempo: sempre ligada, sem botão de ativar; sem lugar definido, não aparece', () => {
     vazio(); estado.local = { nome: 'X', lat: 10, lon: 10, definido: true };
     buscandoClima = true;   // o teste não busca a previsão de verdade

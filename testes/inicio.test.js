@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================
 //  Testes do Começo (seção 1): boas-vindas, "+ Nova horta", Minhas hortas,
-//  Primeiros passos (norte antes do desenho) e o menu ☰. Unitários + integrados.
+//  desenho guiado (canteiros → árvores → construções → norte) e o menu ☰. Unitários + integrados.
 //
 //  Como rodar: abra o app numa aba SEPARADA (http://localhost:8080/) e, no console:
 //    const s = document.createElement('script'); s.src = 'testes/inicio.test.js'; document.body.append(s);
@@ -101,10 +101,10 @@
       return (estado.nome === 'Digitada' && estado.local.nome === 'Piraquara, PR') || `lugar "${estado.local.nome}"`;
     } finally { window.fetch = fetchOrig; fecharTudo(); }
   });
-  await teste('lugar depois das boas-vindas: Primeiros passos abre a caixa "Onde fica a horta?"; Cancelar não muda nada', () => {
+  await teste('lugar depois das boas-vindas: a caixa "Onde fica a horta?"; Cancelar não muda nada', () => {
     comecar('Casa', false);
     estado.local = { nome: '', lat: -23.55, lon: -46.63, definido: false };
-    irParaPasso(passosIniciais().find(p => p.id === 'local').ir);
+    abrirLugar();
     const aberta = !$('modalInicio').classList.contains('oculto'), semBarra = !$('inicioCaixa').querySelector('.passos-barra');
     const temBusca = !!bv('[data-bv-campo="busca"]'), salvarTravado = bv('[data-bv="salvar-lugar"]').disabled;
     bv('[data-bv="cancelar"]').click();
@@ -268,39 +268,65 @@
     fecharTudo();
     return ok || JSON.stringify({ pessoas: novo.pessoas, objetivo: novo.objetivo });
   });
-  await teste('horta criada sem lugar: fica no mapa (não pula para a aba Sol) e a mensagem aponta os Primeiros passos', () => {
+  // eventos do ponteiro no mapa (coluna, linha)
+  const ponto = (tipo, c, r) => { const rect = canvas.getBoundingClientRect(); canvas.dispatchEvent(new PointerEvent(tipo, { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', clientX: rect.left + vista.ox + c * vista.zoom, clientY: rect.top + vista.oy + r * vista.zoom })); };
+  const arrastar = (c0, r0, c1, r1) => { ponto('pointerdown', c0, r0); ponto('pointermove', c1, r1); ponto('pointerup', c1, r1); };
+  const clicar = (c, r) => { ponto('pointerdown', c, r); ponto('pointerup', c, r); };
+  const guia = a => $('guiaDesenho').querySelector(`[data-guia="${a}"]`);
+  const visivel = el => !!el && getComputedStyle(el).display !== 'none';
+  const ferramentasVisiveis = () => [...document.querySelectorAll('#ferramentas button')].filter(visivel).map(b => b.dataset.tipo || b.dataset.f);
+  function hortaGuiada() {
     comecar('Casa');
     $('btnNovaHorta').click();
-    digitar('nome', 'Sem lugar');
+    digitar('nome', 'Guiada');
     bv('[data-bv="criar"]').click();
-    const msg = avisos.at(-1) || '';
-    return (modo === 'mapa' && /onde fica a horta/.test(msg) && /Primeiros passos/.test(msg)) || `aba ${modo}, aviso "${msg}"`;
-  });
-  await teste('horta criada: a mensagem diz o mesmo próximo passo dos Primeiros passos e já leva até ele', () => {
-    comecar('Casa');
-    $('btnNovaHorta').click();
-    digitar('nome', 'Nova');
-    novo.local = { nome: 'Piraquara, PR', lat: -25.44, lon: -49.06, definido: true }; renderBoasVindas();
-    bv('[data-bv="criar"]').click();
-    const proximo = passosIniciais().find(p => !p.feito);
-    const msg = avisos.at(-1) || '';
-    return (proximo.id === 'norte' && /norte/.test(msg) && editandoDesenho) || `próximo ${proximo.id}, aviso "${msg}", desenho ${editandoDesenho}`;
-  });
+  }
 
-  // ---------------------------------------------------------------- Primeiros passos e menu
-  await teste('Primeiros passos: o norte vem antes de desenhar os canteiros', () => {
-    const ids = passosIniciais().map(p => p.id);
-    return ids.indexOf('norte') < ids.indexOf('canteiros') || ids.join();
+  // ---------------------------------------------------------------- desenho guiado
+  await teste('horta criada: começa o desenho guiado nos canteiros, só com a ferramenta Canteiro; "Próximo" só depois de um canteiro', () => {
+    hortaGuiada();
+    const corpo = document.body.className, ferr = ferramentasVisiveis().join(), travado = guia('proximo').disabled;
+    const escondidos = !visivel(document.querySelector('.sec-zonas')) && !visivel($('secNorte')) && !visivel($('secTerreno'));
+    arrastar(3.5, 3.5, 12.5, 8.5);
+    const liberou = !guia('proximo').disabled;
+    return (/guia-canteiros/.test(corpo) && ferr === 'canteiro' && travado && liberou && escondidos && editandoDesenho) ||
+      JSON.stringify({ corpo, ferr, travado, liberou, escondidos });
   });
-  await teste('"Pular por agora" do norte: o passo conta como feito e o aviso do desenho some', () => {
+  await teste('desenho guiado: árvores (a ferramenta continua depois de pôr uma), construções com "não tenho", norte e "Pronto"', () => {
+    hortaGuiada();
+    arrastar(3.5, 3.5, 12.5, 8.5); guia('proximo').click();
+    const arv = ferramentasVisiveis().join();
+    clicar(20.5, 20.5);
+    const continua = ferramenta === 'arvore' && estado.objetos.length === 1;
+    guia('proximo').click();
+    const cons = ferramentasVisiveis().join();
+    guia('pular').click();
+    const noNorte = /guia-norte/.test(document.body.className) && visivel($('secNorte'));
+    document.querySelector('[data-norte="90"]').click();
+    guia('pronto').click();
+    const fim = !estado.inicio.guia && !editandoDesenho && $('guiaDesenho').innerHTML === '' && /Planeje/.test($('proximoPasso').textContent);
+    return (arv === 'arvore' && continua && cons === 'construcao' && noNorte && estado.norteGraus === 90 && fim) ||
+      JSON.stringify({ arv, continua, cons, noNorte, graus: estado.norteGraus, fim });
+  });
+  await teste('desenho guiado: sair do desenho no meio mostra "Continuar desenhando"; hortas antigas não têm guia', () => {
+    hortaGuiada();
+    alternarDesenho(false); atualizarPaineis();
+    const continuar = !!guia('continuar');
+    guia('continuar').click();
+    const voltou = editandoDesenho && /guia-canteiros/.test(document.body.className);
+    alternarDesenho(false);
+    comecar('Antiga');
+    const antiga = !estado.inicio?.guia && $('guiaDesenho').innerHTML === '';
+    return (continuar && voltou && antiga) || JSON.stringify({ continuar, voltou, antiga });
+  });
+  await teste('"Pular por agora" do norte (no quadro do norte): fica marcado e o aviso do desenho some', () => {
     comecar('Casa', false);
     estado.local.definido = true; estado.norteDefinido = false; estado.inicio = { passos: true };
     alternarDesenho(true); atualizarPaineis();
     $('btnPularNorte').click();
-    const feito = passosIniciais().find(p => p.id === 'norte').feito;
-    const ok = feito && $('btnIrNorte').classList.contains('oculto') && $('btnPularNorte').classList.contains('oculto');
+    const ok = estado.inicio.semNorte && $('btnIrNorte').classList.contains('oculto') && $('btnPularNorte').classList.contains('oculto');
     alternarDesenho(false);
-    return ok || `feito ${feito}, botão ${!$('btnIrNorte').classList.contains('oculto')}`;
+    return ok || `semNorte ${estado.inicio.semNorte}, botão ${!$('btnIrNorte').classList.contains('oculto')}`;
   });
   await teste('menu: sem "Restaurar exemplo", "Começar do zero" e "projeto"; com a explicação de entrar com Google', () => {
     const menu = $('menuLateral').textContent;

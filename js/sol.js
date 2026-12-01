@@ -507,7 +507,7 @@ function selecionarObjeto(id) {
   objetoAtivo = id;
   zonaAtiva = null;
   limparSelecaoExtra();
-  escolherFerramenta('selecionar');
+  if (!guiaAtiva()) escolherFerramenta('selecionar');   // no desenho guiado, a ferramenta do passo continua (dá para pôr outra)
   atualizarPaineis();
   desenhar();
 }

@@ -236,7 +236,7 @@ function renderPainelCalendario() {
 
   const tb = tarefasDeBandeja(m, an);
   const mesAtual = new Date().getMonth() === mesSol;
-  $('painelCal').innerHTML = htmlPrimeirosPassos() + htmlClima() + `
+  $('painelCal').innerHTML = htmlClima() + `
     <section>
       <h2>Tarefas de ${MESES[mesSol].toLowerCase()}</h2>
       ${canteiros.length || soCrescendo.length ? `<details class="tarefas" data-chave="canteiros" ${estaAberto('canteiros', true) ? 'open' : ''}>
@@ -281,8 +281,8 @@ function renderCalendario() {
   // Sem área selecionada: tarefas do mês. Com área: o painel da área (em app.js).
   const semZona = !zonaPorId(zonaAtiva);
   $('painelCal').classList.toggle('oculto', !semZona);
-  // Com uma área selecionada, os primeiros passos viram uma linha só, em cima do painel da área
-  $('proximoPasso').innerHTML = semZona ? '' : htmlProximoPasso();
+  // O próximo passo (planejar, diário): uma linha em cima do painel da direita
+  $('proximoPasso').innerHTML = htmlProximoPasso();
   if (semZona) renderPainelCalendario();
 }
 

@@ -393,13 +393,8 @@ function criarHortaNova() {
   const e = hortaDasRespostas(novo);
   $('modalInicio').classList.add('oculto');
   trocarDeProjeto(migrar(e));
-  // a mensagem diz o mesmo próximo passo que os Primeiros passos. A horta nova abre sempre no mapa:
-  // vai direto só para o norte (no desenho); o lugar fica no botão "Ir" dos Primeiros passos
-  // (a aba Sol, com a horta ainda vazia, parece quebrada: tudo laranja)
-  const p = passosIniciais().find(x => !x.feito);
-  const vai = p.ir === 'norte';
-  avisar(`Horta criada! Próximo passo: ${p.texto.replace(/^\S+\s/, '')}${vai ? '' : ' (em Primeiros passos, à direita)'}.`);
-  if (vai) irParaPasso(p.ir);
+  comecarGuia();   // depois de "Sua horta", o desenho passo a passo (guia.js)
+  avisar('Horta criada! Agora desenhe a sua horta, passo a passo.');
 }
 // Boas-vindas num aparelho novo: quem já usa entra com Google e abre uma horta compartilhada, sem criar uma antes
 function htmlJaUso() {
@@ -514,11 +509,6 @@ function montarBoasVindas() {
 function passosIniciais() {
   const plantaveis = estado.zonas.filter(z => TIPOS_PLANTAVEIS.includes(z.tipo));
   return [
-    { id: 'local', feito: estado.local.definido !== false, texto: '📍 Diga onde fica a horta', ir: 'lugar' },
-    // o norte vem antes do desenho: ele decide qual lado da horta fica em cima no mapa
-    { id: 'norte', feito: estado.norteDefinido || !!estado.inicio?.semNorte, texto: '🧭 Mostre onde fica o norte', ir: 'norte', pular: ['semNorte', 'pular por agora'] },
-    { id: 'canteiros', feito: plantaveis.length > 0, texto: '✏️ Desenhe os canteiros', ir: 'desenho' },
-    { id: 'sombra', feito: estado.objetos.length > 0 || estado.inicio?.semArvores, texto: '🌳 Marque árvores e construções que fazem sombra', ir: 'desenho', pular: ['semArvores', 'não tenho'] },
     { id: 'plano', feito: plantaveis.some(z => (z.plantas || []).length), texto: '🌱 Planeje os canteiros (ou use ✨ Sugerir plano)', ir: 'plano' },
     { id: 'diario', feito: estado.diario.length > 0, texto: '📔 Faça o primeiro registro no diário', ir: 'diario' },
   ];
@@ -527,30 +517,9 @@ function passosIniciais() {
 // "não tenho" (árvores) / "pular por agora" (norte)
 const botaoPular = p => (p.pular ? ` <button class="link" data-passo="pular" data-flag="${p.pular[0]}">${p.pular[1]}</button>` : '');
 
-function htmlPrimeirosPassos() {
-  const passos = passosIniciais();
-  const feitos = passos.filter(p => p.feito).length;
-  // no menu ☰, "Mostrar primeiros passos" aparece só quando estão escondidos (e faltam passos)
-  const btn = $('btnMostrarPassos');
-  if (btn) btn.classList.toggle('oculto', !!estado.inicio?.passos || feitos === passos.length);
-  if (!estado.inicio?.passos) return '';
-  if (feitos === passos.length) return '';
-  const proximo = passos.find(p => !p.feito);
-  return `<section class="primeiros-passos">
-    <h2><span>Primeiros passos <span class="qtd">${feitos} de ${passos.length}</span></span>
-      <button class="fechar-passos" data-passo="fechar" title="Esconder os primeiros passos (dá para ver de novo no menu ☰)">Esconder ×</button></h2>
-    <div class="barra-passos"><span style="width:${Math.round(feitos / passos.length * 100)}%"></span></div>
-    <ul>${passos.map(p => `<li class="${p.feito ? 'feito' : ''} ${p === proximo ? 'proximo' : ''}">
-      <span>${p.feito ? '✅' : p === proximo ? '👉' : '⬜'}</span>
-      <span>${p.texto}${p === proximo ? botaoPular(p) : ''}</span>
-      ${!p.feito ? `<button class="pequeno" data-passo="ir" data-ir="${p.ir}">Ir</button>` : ''}
-    </li>`).join('')}</ul>
-  </section>`;
-}
-
-// Uma linha com o próximo passo (quando o painel de uma área cobre a lista inteira)
+// Uma linha com o próximo passo, em cima do painel da direita (durante o desenho guiado, quem guia é ele)
 function htmlProximoPasso() {
-  if (!estado.inicio?.passos) return '';
+  if (!estado.inicio?.passos || guiaAtiva() || !estado.zonas.some(z => TIPOS_PLANTAVEIS.includes(z.tipo))) return '';
   const passos = passosIniciais(), proximo = passos.find(p => !p.feito);
   if (!proximo) return '';
   return `<div class="proximo-passo">👉 <span><b>Próximo passo</b> (${passos.filter(p => p.feito).length} de ${passos.length}): ${proximo.texto}${botaoPular(proximo)}</span>
@@ -562,16 +531,6 @@ function montarPrimeirosPassos() {
     const b = ev.target.closest('[data-passo]');
     if (!b) return;
     const a = b.dataset.passo;
-    if (a === 'fechar') {
-      estado.inicio = { ...(estado.inicio || {}), passos: false }; salvar(); renderCalendario();
-      avisar('Primeiros passos escondidos. Para ver de novo: menu ☰ → “Mostrar primeiros passos”.');
-    }
-    if (a === 'mostrar') {
-      estado.inicio = { ...(estado.inicio || {}), passos: true }; salvar();
-      document.querySelector('[data-menu="fechar"]')?.click();
-      if (modo !== 'mapa') { trocarModo('mapa'); ajustar(); }
-      zonaAtiva = null; atualizarPaineis(); desenhar();
-    }
     if (a === 'pular') {
       estado.inicio = { ...(estado.inicio || {}), [b.dataset.flag]: true }; salvar(); atualizarPaineis();
       if (b.dataset.flag === 'semNorte') avisar('Tudo bem. As horas de sol ficam aproximadas até você mostrar o norte (dá para fazer depois, no desenho).');

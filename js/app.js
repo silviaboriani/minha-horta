@@ -907,7 +907,8 @@ function ferramentasAtuais() {
 
 // Mostra só os elementos marcados com data-modo do modo atual
 function aplicarVisibilidadeModo() {
-  document.body.className = 'modo-' + modo + (modo === 'mapa' && editandoDesenho ? ' editando' : '');
+  document.body.className = 'modo-' + modo + (modo === 'mapa' && editandoDesenho ? ' editando' : '') +
+    (modo === 'mapa' && editandoDesenho && guiaAtiva() ? ` guiado guia-${etapaGuia().id}` : '');   // desenho guiado: só o passo da vez
   if (typeof aplicarPaineis === 'function' && $('abaEsq')) aplicarPaineis();   // mantém painéis recolhidos
   document.querySelectorAll('[data-modo]').forEach(el => {
     el.classList.toggle('fora-do-modo', !el.dataset.modo.split(' ').includes(modo));
@@ -1253,6 +1254,7 @@ function atualizarPaineis() {
   renderDiario();
   atualizarArquivo();
   renderPerfil();
+  renderGuia();
 }
 
 // Liga um campo de texto ao estado, com um único "desfazer" por edição
@@ -1446,6 +1448,7 @@ montarClima();
 montarLimpar();
 montarFormas();
 montarBoasVindas();
+montarGuia();
 montarPrimeirosPassos();
 montarMenu();
 montarInstalar();
