@@ -15,11 +15,12 @@ const FATOR_SOMBRA_MANUAL = [1, 0.5, 0.15]; // nada / meia-sombra / sombra pinta
 const TIPOS_COM_ALTURA = ['muro', 'composteira', 'outro'];
 
 // (árvores, construções e o norte ficam no desenho da aba Horta)
-const FERRAMENTAS_SOL = [
+// Sombra pintada à mão: para o que faz sombra e o app não conhece (cerca viva, toldo, prédio do outro lado da rua…)
+const FERRAMENTAS_SOMBRA = [
   { id: 'meiaSombra', icone: '🌥️', nome: 'Meia-sombra', tecla: 'M',
-    dica: 'Pinte onde fica na sombra parte do dia.' },
+    dica: 'Pinte onde algo que não está no desenho (cerca viva, toldo…) faz sombra parte do dia: ali o sol conta pela metade.' },
   { id: 'sombraTotal', icone: '☁️', nome: 'Sombra', tecla: 'S',
-    dica: 'Pinte onde quase nunca bate sol.' },
+    dica: 'Pinte onde quase nunca bate sol por causa de algo que não está no desenho.' },
   { id: 'limparSombra', icone: '🧽', nome: 'Apagar sombra', tecla: 'E',
     dica: 'Apague a sombra pintada à mão.' },
 ];
@@ -445,12 +446,23 @@ function desenharRosa(g, cx, cy, r, comSol, norteGraus = estado.norteGraus) {
 }
 
 function desenharBussolaMapa(g, W) {
-  desenharRosa(g, W - 72, 72, 42, true);
+  const cx = W - 72, cy = modo === 'mapa' ? 120 : 72;   // na aba Horta, abaixo da barra dos meses
+  if (estado.norteDefinido) desenharRosa(g, cx, cy, 42, true);
+  else {
+    // sem o norte: uma bússola em branco com "?" (não aponta para lugar nenhum)
+    g.save();
+    g.beginPath(); g.arc(cx, cy, 42, 0, 2 * Math.PI);
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.fill();
+    g.setLineDash([4, 4]); g.strokeStyle = '#b0ad9f'; g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = '#9a978a'; g.font = '700 26px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('?', cx, cy + 1);
+    g.restore();
+  }
   g.font = '11px system-ui, sans-serif';
   g.fillStyle = '#6f6c60';
   g.textAlign = 'center';
   g.textBaseline = 'top';
-  g.fillText(estado.norteDefinido ? '☀️ = sol ao meio-dia' : 'Norte ainda não definido', W - 72, 130);
+  g.fillText(estado.norteDefinido ? '☀️ = sol ao meio-dia' : 'Norte não definido', cx, cy + 50);
   g.textAlign = 'left';
 }
 
@@ -527,6 +539,9 @@ function porArvore(m) {
 function solPointerDown(ev, p) {
   const m = metrosDe(p);
   switch (ferramenta) {
+    case 'selecionar':   // aba Sol: clicar numa árvore ou construção mostra os ajustes dela; no vazio, tira a seleção
+      if (!pegarObjeto(p) && objetoAtivo) { objetoAtivo = null; atualizarPaineis(); desenhar(); }
+      return;
     case 'arvore':
       ponteiro = { sol: true, modo: 'novaArvore', m };
       return;
@@ -596,7 +611,7 @@ function statusSol(p) {
   if (Number.isNaN(h)) return '· muro / construção';
   const cl = classeSol(h);
   return `· ${cl.icone} ${fmt(h, 1)} h de sol em ${MESES[mesSol].toLowerCase()} ` +
-    `(manhã ${fmt(s.manha[i], 1)} h, tarde ${fmt(s.tarde[i], 1)} h) — ${cl.nome}`;
+    `(manhã ${manhaTarde(s.manha[i], h).map(v => fmt(v, 1)).join(' h, tarde ')} h) — ${cl.nome}`;
 }
 
 function limitesSol() {
@@ -616,16 +631,16 @@ function limitesSol() {
 //  Painéis do modo Sol
 // ---------------------------------------------------------------------
 
-// Coordenadas novas na aba Sol: descobre o nome da cidade pelo bigdatacloud.net (como nas boas-vindas).
-// Devolve o nome, ou '' (sem internet: fica só com as coordenadas).
-async function nomearLugarDaHorta() {
-  const l = estado.local, { lat, lon } = l;
-  const nome = await cidadeDasCoordenadas(lat, lon);
-  if (!nome || estado.local !== l || l.lat !== lat || l.lon !== lon) return '';
-  l.nome = nome; l.definido = true;
-  salvar(); atualizarPaineisSol(); atualizarArquivo();
-  return nome;
+// Bússola do celular (pura): de frente para o lado de cima do mapa, o celular mostra para onde a pessoa olha (0 = norte, 90 = leste…).
+// O norte fica então girado para o outro lado: 90 no celular = norte à esquerda (270 no mapa). Arredonda de 5 em 5.
+const norteDoCelular = h => (Math.round(((360 - (((h % 360) + 360) % 360)) % 360) / 5) * 5) % 360;
+// "em cima", "à direita"… (ou os graus, quando fica no meio)
+// Manhã e tarde arredondadas para somar o total mostrado (pura): 6,3 + 6,4 = 12,7
+function manhaTarde(manha, total) {
+  const m = Math.round(manha * 10) / 10, tot = Math.round(total * 10) / 10;
+  return [m, Math.max(0, Math.round((tot - m) * 10) / 10)];
 }
+const textoDoNorte = g => ({ 0: 'em cima', 90: 'à direita', 180: 'embaixo', 270: 'à esquerda' })[g] || `${g}°`;
 
 function montarSol() {
   const sel = $('sMes');
@@ -639,30 +654,17 @@ function montarSol() {
   sel.onchange = () => { mesSol = Number(sel.value); atualizarPaineisSol(); desenhar(); };
   $('sMostrar').onchange = ev => { mostrarSol = ev.target.checked; desenhar(); };
 
-  ligarCampo($('sCidade'), v => { estado.local.nome = v; estado.local.definido = true; });
-  ligarCampo($('sLon'), v => {
-    const n = Number(String(v).replace(',', '.'));
-    if (Number.isFinite(n) && n >= -180 && n <= 180) estado.local.lon = n;
+  $('btnMudarLugar').onclick = abrirLugar;
+  // o número da bússola do celular vira a direção do norte no mapa
+  $('sBussolaCel').addEventListener('change', ev => {
+    const h = Number(String(ev.target.value).replace(',', '.'));
+    if (!Number.isFinite(h)) return;
+    registrar();
+    estado.norteGraus = norteDoCelular(h);
+    estado.norteDefinido = true;
+    mudou();
+    avisar(`Norte definido: ${textoDoNorte(estado.norteGraus)}.`);
   });
-  ligarCampo($('sLat'), v => {
-    const n = Number(String(v).replace(',', '.'));
-    if (Number.isFinite(n) && n >= -66 && n <= 66) { estado.local.lat = n; estado.local.definido = true; }
-  });
-  $('btnGeo').onclick = () => {
-    if (!navigator.geolocation) { avisar('Este navegador não consegue informar a localização.'); return; }
-    navigator.geolocation.getCurrentPosition(async pos => {
-      registrar();
-      estado.local.lat = Number(pos.coords.latitude.toFixed(3));
-      estado.local.lon = Number(pos.coords.longitude.toFixed(3));
-      estado.local.definido = true;
-      mudou();
-      const nome = await nomearLugarDaHorta();
-      avisar(nome ? `Lugar atualizado: ${cidadeUF(nome)}.` : 'Localização atualizada (sem o nome da cidade).');
-    }, () => avisar('Não foi possível obter a localização. Busque a cidade em Primeiros passos ou digite a latitude e a longitude.'));
-  };
-  // latitude ou longitude digitada: ao sair do campo, descobre o nome da cidade
-  $('sLat').addEventListener('change', nomearLugarDaHorta);
-  $('sLon').addEventListener('change', nomearLugarDaHorta);
 
   ligarCampo($('sNorte'), v => { estado.norteGraus = Number(v); estado.norteDefinido = true; });
   document.querySelectorAll('[data-norte]').forEach(b => {
@@ -748,11 +750,14 @@ function atualizarPaineisSol() {
   const set = (id, v) => { if (ativo !== $(id)) $(id).value = v; };
 
   // 1. Local
-  set('sCidade', estado.local.nome || '');
-  set('sLat', estado.local.lat);
-  set('sLon', estado.local.lon);
-  const lat = estado.local.lat;
-  $('okLocal').textContent = Number.isFinite(lat) ? '✓' : '';
+  // 1. Lugar: só mostra (muda pela caixa "Onde fica a horta?", com a busca de cidade)
+  const definido = estado.local.definido !== false, lat = estado.local.lat;
+  $('sLugar').innerHTML = definido ? `📍 <b>${escapar(lugarDaHorta(estado))}</b>`
+    : '⚠️ Lugar não definido: o sol e as épocas de plantar ficam aproximados.';
+  $('sLugar').classList.toggle('falta', !definido);
+  $('btnMudarLugar').textContent = definido ? '📍 Mudar lugar' : '📍 Definir o lugar';
+  $('okLocal').textContent = definido ? '✓' : '';
+  $('sHemisferio').classList.toggle('oculto', !definido);
   $('sHemisferio').innerHTML = lat < 0
     ? 'Hemisfério <b>sul</b>: o sol passa pelo lado <b>norte</b> do céu. O que fica ao <b>norte</b> dos canteiros faz mais sombra, principalmente no inverno.'
     : 'Hemisfério <b>norte</b>: o sol passa pelo lado <b>sul</b> do céu. O que fica ao <b>sul</b> dos canteiros faz mais sombra.';
@@ -765,7 +770,6 @@ function atualizarPaineisSol() {
   // desenhando sem o norte: chamada no painel da esquerda e o quadro do norte em destaque
   $('btnPularNorte').classList.toggle('oculto', !!estado.inicio?.semNorte);
   $('btnIrNorte').classList.toggle('oculto', estado.norteDefinido || !editandoDesenho || !!estado.inicio?.semNorte);   // "pular por agora": não insiste
-  $('btnNorteSol').classList.toggle('oculto', estado.norteDefinido);
   $('secNorte').classList.toggle('falta', !estado.norteDefinido);
   desenharBussolaPainel();
 
@@ -790,7 +794,9 @@ function atualizarPaineisSol() {
   const sol = obterSol();
   const stats = solPorZona();
   const zonas = estado.zonas.filter(z => stats[z.id] && z.tipo !== 'caminho');
-  $('sDia').textContent = `Em ${MESES[mesSol].toLowerCase()}, o sol fica alto o suficiente por cerca de ${fmt(sol.dia, 1)} h por dia.`;
+  const nadaFazSombra = !estado.objetos.length && !estado.zonas.some(z => z.tipo === 'muro') && !estado.sombra.some(v => v > 0);
+  $('sDia').textContent = `Em ${MESES[mesSol].toLowerCase()}, o sol fica alto o suficiente por cerca de ${fmt(sol.dia, 1)} h por dia.` +
+    (nadaFazSombra ? ' Nada no desenho faz sombra ainda, então o terreno todo recebe sol o dia inteiro (por isso fica todo da mesma cor).' : '');
   $('tabSol').innerHTML = zonas.length ? zonas.map(z => {
     const s = stats[z.id];
     const cl = classeSol(s.media);
@@ -799,9 +805,9 @@ function atualizarPaineisSol() {
     return `<tr>
       <td><span class="amostra" style="background:${escapar(z.cor)}"></span><span>${escapar(z.nome)}${varia}</span></td>
       <td><span class="pilula" style="background:${corHoras(s.media)};color:${s.media < 2.5 ? '#fff' : '#2b2b27'}" title="${cl.nome}">${cl.icone} ${fmt(s.media, 1)} h</span></td>
-      <td class="mt">${fmt(s.manha, 1)} / ${fmt(s.tarde, 1)}</td>
+      <td class="mt">${manhaTarde(s.manha, s.media).map(v => fmt(v, 1)).join(' / ')}</td>
     </tr>`;
-  }).join('') : '<tr><td class="vazio">Desenhe canteiros na aba Horta.</td></tr>';
+  }).join('') : '<tr><td class="vazio" colspan="3">Ainda não há canteiros: desenhe na aba Horta, em “✏️ Editar desenho”. As cores do mapa já mostram quanto sol cada ponto do terreno recebe.</td></tr>';
 }
 
 function trocarModo(m) {

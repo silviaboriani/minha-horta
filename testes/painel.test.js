@@ -241,25 +241,28 @@
     const escondido = $('proximoPasso').textContent.trim();
     return (/Próximo passo/.test(txt) && botao && !escondido) || `"${txt.trim().slice(0, 60)}" / "${escondido}"`;
   });
-  teste('sem o norte: o sol do canteiro diz "aproximado", e o botão leva à bússola do desenho', () => {
+  teste('sem o norte: o sol do canteiro diz "aproximado", e o botão leva à bússola da aba Sol e sombra', () => {
     abrir(); estado.norteDefinido = false; atualizarPaineis();
     const b = document.querySelector('#painelZona [data-ir-norte], .resumo-area [data-ir-norte]');
     if (!b) return 'sem o botão';
     b.click();
-    const ok = modo === 'mapa' && editandoDesenho;
-    alternarDesenho(false);
+    const ok = modo === 'sol' && !!$('bussola').offsetParent;
+    trocarModo('mapa');
     estado.norteDefinido = true; atualizarPaineis();
     const some = !document.querySelector('.resumo-area [data-ir-norte]');
     return (ok && some) || `desenho ${ok}, some com o norte ${some}`;
   });
-  teste('aba Sol e sombra sem o norte: aviso fixo que leva à bússola', () => {
+  teste('aba Sol e sombra: lugar (só mostra, com botão para mudar), norte e medidas juntos; sem lugar, avisa', () => {
     abrir(); estado.norteDefinido = false; zonaAtiva = null;
-    trocarModo('sol');
-    const visivel = !$('btnNorteSol').classList.contains('oculto');
-    $('btnNorteSol').click();
-    const foi = modo === 'mapa' && editandoDesenho;
-    alternarDesenho(false);
-    return (visivel && foi) || `visível ${visivel}, foi ${foi}`;
+    estado.local = { nome: '', lat: -23.55, lon: -46.63, definido: false };
+    trocarModo('sol'); atualizarPaineis();
+    const semLugar = /não definido/.test($('sLugar').textContent) && $('okLocal').textContent === '';
+    const aviso = !$('avisoNorte').classList.contains('oculto');
+    const juntos = ['secLugar', 'secNorte', 'secTerreno'].every(id => !!$(id).offsetParent);
+    estado.local = { nome: 'Piraquara, Paraná', lat: -25.44, lon: -49.06, definido: true }; atualizarPaineis();
+    const comLugar = /Piraquara - PR/.test($('sLugar').textContent) && $('okLocal').textContent === '✓';
+    trocarModo('mapa');
+    return (semLugar && aviso && juntos && comLugar) || JSON.stringify({ semLugar, aviso, juntos, comLugar });
   });
   teste('textos: singular e plural pelo número; "passe o mouse" só nas abas com mapa', () => {
     const palavras = [plural(1, 'plantio', 'plantios'), plural(2, 'plantio', 'plantios'), plural(0, 'mês', 'meses')];

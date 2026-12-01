@@ -61,11 +61,15 @@
     igual([dentroDoPoligono(2, 2, [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 4 }, { x: 0, y: 4 }]), dentroDoPoligono(5, 2, [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 4 }, { x: 0, y: 4 }])], [true, false]));
 
   // ---------------------------------------------------------------- ferramentas
-  teste('ferramentas com o nome das categorias (e árvore e construção no desenho)', () => {
+  teste('ferramentas do desenho: as categorias; árvore e construção ficam na aba Sol e sombra', () => {
     vazio();
     const nomes = [...document.querySelectorAll('#ferramentas button')].map(b => b.querySelector('span:nth-child(2)').textContent);
-    const esperados = ['Selecionar', ...Object.values(TIPOS).map(t => t.nome), 'Árvore', 'Construção'];
-    return esperados.every(n => nomes.includes(n)) || 'faltou: ' + esperados.filter(n => !nomes.includes(n)).join(', ');
+    const esperados = ['Selecionar', ...Object.values(TIPOS).map(t => t.nome)];
+    trocarModo('sol');
+    const noSol = [...document.querySelectorAll('#ferramentas button')].map(b => b.dataset.f);
+    trocarModo('mapa'); alternarDesenho(true);
+    return (esperados.every(n => nomes.includes(n)) && !nomes.includes('Árvore') && noSol.includes('arvore') && noSol.includes('construcao') && noSol[0] === 'selecionar') ||
+      'desenho: ' + nomes.join(', ') + ' / sol: ' + noSol.join(', ');
   });
   teste('escolher uma categoria mostra os três jeitos de desenhar; Selecionar esconde', () => {
     vazio();
@@ -149,21 +153,21 @@
   // ---------------------------------------------------------------- árvores, construções, norte
   teste('árvore pode ficar fora do terreno, e fica selecionada', () => {
     vazio();
-    document.querySelector('#ferramentas [data-f="arvore"]').click();
+    escolherFerramenta('arvore');
     clicar(-5, 10);
     const o = estado.objetos[0];
     return (!!o && o.x < 0 && objetoAtivo === o.id && ferramenta === 'selecionar' && !$('formObjeto').classList.contains('oculto')) || 'não pôs fora / não selecionou';
   });
   teste('construção arrastando, fora do terreno', () => {
     vazio();
-    document.querySelector('#ferramentas [data-f="construcao"]').click();
+    escolherFerramenta('construcao');
     arrastar(52, -10, 60, -4);
     const o = estado.objetos.find(x => x.tipo === 'construcao');
     return (!!o && o.y < 0 && o.largura > 1) || 'não criou';
   });
   teste('Selecionar arrasta a árvore; clicar num canteiro troca a seleção; Delete apaga a árvore', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(20.5, 20.5, 30.5, 30.5);
-    document.querySelector('#ferramentas [data-f="arvore"]').click(); clicar(5, 5);
+    escolherFerramenta('arvore'); clicar(5, 5);
     const o = estado.objetos[0], x0 = o.x;
     arrastar(5, 5, 8, 5);   // já está com Selecionar
     if (!(o.x > x0)) return 'não arrastou';
@@ -176,17 +180,22 @@
     vazio(); ajustar();
     return (vista.ox > 30 && vista.oy > 30) || `ox ${vista.ox}, oy ${vista.oy}`;
   });
-  teste('norte: no desenho (painel da direita), não na aba Sol e sombra', () => {
+  teste('norte: na aba Sol e sombra (no desenho só no passo do norte do desenho guiado)', () => {
     vazio();
     const visivel = el => !!el && !!el.offsetParent;
     const noDesenho = visivel($('bussola'));
     trocarModo('sol');
     const noSol = visivel($('bussola'));
-    const ferrSol = [...document.querySelectorAll('#ferramentas button')].map(b => b.dataset.f);
-    const botao = document.querySelector('[data-ir-desenho]');
-    botao.click();
-    return (noDesenho && !noSol && !ferrSol.includes('arvore') && modo === 'mapa' && editandoDesenho) || `desenho ${noDesenho}, sol ${noSol}, ferramentas ${ferrSol}`;
+    trocarModo('mapa'); alternarDesenho(true);
+    return (!noDesenho && noSol) || `desenho ${noDesenho}, sol ${noSol}`;
   });
+  teste('bússola do celular: 90° (de frente para o leste) = norte à esquerda; 0 = em cima; 180 = embaixo', () =>
+    igual([norteDoCelular(90), norteDoCelular(0), norteDoCelular(180), norteDoCelular(270), norteDoCelular(93)], [270, 0, 180, 90, 265]));
+  teste('diminuir o terreno: diz quais áreas ficam cortadas (pura)', () => {
+    const cel = new Array(10 * 10).fill(0); cel[2 * 10 + 8] = 4; cel[9 * 10 + 1] = 7; cel[1 * 10 + 1] = 9;
+    return igual(areasCortadas(cel, 10, 10, 6, 8).sort(), [4, 7]);
+  });
+  teste('manhã + tarde somam o total mostrado', () => igual([manhaTarde(6.34, 12.66), manhaTarde(3, 3)], [[6.3, 6.4], [3, 0]]));
   teste('árvore na lista de áreas abre no desenho, selecionada', () => {
     vazio();
     estado.objetos.push({ id: 1, tipo: 'arvore', nome: 'Pitangueira', x: 2, y: 2, diametro: 3, altura: 4, folhas: 'perene', grupo: grupoAutoDe('arvore') });
@@ -249,14 +258,14 @@
     return (tracado?.pontos.length === 2 && vista.zoom !== antes) || `pontos ${tracado?.pontos.length}, zoom mudou ${vista.zoom !== antes}`;
   });
   teste('iPad: zoom com dois dedos com a Árvore escolhida não põe árvore', () => {
-    vazio(); document.querySelector('#ferramentas [data-f="arvore"]').click();
+    vazio(); escolherFerramenta('arvore');
     zoomDoisDedos(20, 20);
     const nada = !estado.objetos.length;
     toque(20, 20);
     return (nada && estado.objetos.length === 1) || `árvores ${estado.objetos.length}`;
   });
   teste('desenhar com uma árvore selecionada: só a área nova fica selecionada (Delete apaga a área)', () => {
-    vazio(); document.querySelector('#ferramentas [data-f="arvore"]').click(); clicar(-3, 5);
+    vazio(); escolherFerramenta('arvore'); clicar(-3, 5);
     categoria('canteiro'); jeito('ret'); arrastar(10.5, 10.5, 15.5, 15.5);
     if (objetoAtivo !== null || !zonaAtiva) return 'árvore e área selecionadas juntas';
     tecla('Delete');
@@ -264,7 +273,7 @@
   });
   teste('desfazer com uma árvore selecionada não seleciona também uma área', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(10.5, 10.5, 15.5, 15.5);
-    document.querySelector('#ferramentas [data-f="arvore"]').click(); clicar(-3, 5);
+    escolherFerramenta('arvore'); clicar(-3, 5);
     arrastar(-3, 5, -6, 5);   // arrasta a árvore
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
     return (objetoAtivo !== null && zonaAtiva === null) || `objeto ${objetoAtivo}, área ${zonaAtiva}`;
@@ -282,7 +291,7 @@
   });
   teste('área na lista com a Borracha: vira Selecionar (sem ferramenta escondida) e tira a árvore da seleção', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(10.5, 10.5, 15.5, 15.5);
-    document.querySelector('#ferramentas [data-f="arvore"]').click(); clicar(-3, 5);
+    escolherFerramenta('arvore'); clicar(-3, 5);
     document.querySelector('#ferramentas [data-f="borracha"]').click();
     document.querySelector('#listaZonas li:not(.grupo-zonas):not(.item-objeto)')?.click();
     const visivel = ferramentasAtuais().some(x => x.id === ferramenta);
@@ -402,7 +411,7 @@
     return (gravou && zonaPorId(z.id).altura === 1.5) || `altura ${z.altura}, depois ${zonaPorId(z.id)?.altura}`;
   });
   teste('construção nova: também abre o campinho da altura', () => {
-    vazio(); document.querySelector('#ferramentas [data-f="construcao"]').click(); arrastar(-10, 5, -4, 12);
+    vazio(); escolherFerramenta('construcao'); arrastar(-10, 5, -4, 12);
     const aberto = !$('alturaRapida').classList.contains('oculto');
     fecharAlturaRapida();
     return (aberto && estado.objetos.length === 1) || `aberto ${aberto}, objetos ${estado.objetos.length}`;
@@ -436,7 +445,7 @@
     return (cab === 1 && chips === estado.grupos.length - 1) || `cabeçalhos ${cab}, chips ${chips}`;
   });
   teste('lista: árvore tem lixeira, e ela exclui', () => {
-    vazio(); document.querySelector('#ferramentas [data-f="arvore"]').click(); clicar(-3, 5);
+    vazio(); escolherFerramenta('arvore'); clicar(-3, 5);
     atualizarPaineis();
     document.querySelector('#listaZonas .item-objeto .lixo')?.click();
     return estado.objetos.length === 0 || 'não excluiu';
@@ -497,21 +506,21 @@
   const borracha = () => document.querySelector('#ferramentas [data-f="borracha"]').click();
   teste('borracha: um clique numa árvore apaga a árvore (e não a área embaixo); Ctrl+Z traz de volta', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(1.5, 1.5, 15.5, 15.5);
-    document.querySelector('#ferramentas [data-f="arvore"]').click(); clicar(8, 8);
+    escolherFerramenta('arvore'); clicar(8, 8);
     borracha(); clicar(8, 8);
     const apagou = estado.objetos.length === 0 && estado.zonas.length === 1 && celula(8, 8) > 0;
     desfazer();
     return (apagou && estado.objetos.length === 1) || `apagou ${apagou}, objetos ${estado.objetos.length}`;
   });
   teste('borracha: um clique numa construção (fora do terreno) apaga a construção', () => {
-    vazio(); document.querySelector('#ferramentas [data-f="construcao"]').click(); arrastar(-10, 5, -4, 12);
+    vazio(); escolherFerramenta('construcao'); arrastar(-10, 5, -4, 12);
     fecharAlturaRapida();
     borracha(); clicar(-7, 8);
     return estado.objetos.length === 0 || 'não apagou';
   });
   teste('borracha: com "Área inteira", a árvore em cima da área é apagada antes da área', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(1.5, 1.5, 15.5, 15.5);
-    document.querySelector('#ferramentas [data-f="arvore"]').click(); clicar(8, 8);
+    escolherFerramenta('arvore'); clicar(8, 8);
     borracha(); document.querySelector('#tamPincel [data-t="area"]').click(); clicar(8, 8);
     document.querySelector('#tamPincel [data-t="1"]').click();
     return (estado.objetos.length === 0 && estado.zonas.length === 1) || `objetos ${estado.objetos.length}, áreas ${estado.zonas.length}`;
@@ -523,13 +532,13 @@
     return (estado.objetos.length === 1 && celula(20, 15) === 0) || `objetos ${estado.objetos.length}, célula ${celula(20, 15)}`;
   });
   teste('borracha: apertar na árvore e soltar longe dela não apaga', () => {
-    vazio(); document.querySelector('#ferramentas [data-f="arvore"]').click(); clicar(8, 8);
+    vazio(); escolherFerramenta('arvore'); clicar(8, 8);
     borracha();
     ponto('pointerdown', 8, 8); ponto('pointermove', 30, 30); ponto('pointerup', 30, 30);
     return estado.objetos.length === 1 || 'apagou';
   });
   teste('borracha: zoom de dois dedos em cima de uma árvore não apaga', () => {
-    vazio(); document.querySelector('#ferramentas [data-f="arvore"]').click(); clicar(8, 8);
+    vazio(); escolherFerramenta('arvore'); clicar(8, 8);
     borracha();
     ponto('pointerdown', 8, 8, 'touch', 1); ponto('pointerdown', 20, 20, 'touch', 2);
     ponto('pointerup', 20, 20, 'touch', 2); ponto('pointerup', 8, 8, 'touch', 1);

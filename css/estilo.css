@@ -593,7 +593,7 @@ body.modo-mapa .aviso { top: 62px; }
 /* =====================================================================
    Aba Horta: planejar x editar desenho
    ===================================================================== */
-body:not(.editando) [data-desenho="sim"],
+body.modo-mapa:not(.editando) [data-desenho="sim"],
 body.editando [data-desenho="nao"] { display: none !important; }
 .sec-desenho { padding-bottom: 10px !important; }
 .editar-desenho { width: 100%; font-weight: 600; padding: 8px 10px; }
@@ -1237,3 +1237,10 @@ body.guiado .sec-desenho, body.guiado #secFormas, body.guiado .sec-zonas, body.g
 body.guia-canteiros #ferramentas button:not([data-tipo="canteiro"]), body.guia-arvores #ferramentas button:not([data-f="arvore"]),
 body.guia-construcoes #ferramentas button:not([data-f="construcao"]), body.guia-norte #secFerramentas { display: none; }
 body.guiado:not(.guia-norte) #secNorte { display: none; }
+
+/* Aba Sol e sombra: o norte também aparece no desenho, mas só no passo do norte do desenho guiado */
+body.modo-mapa:not(.guia-norte) #secNorte { display: none; }
+.lugar-atual { font-size: 14px; margin: 4px 0 8px; }
+.lugar-atual.falta { color: #8a5a00; }
+.bussola-cel input { width: 70px; display: inline-block; margin: 0 4px; }
+#secTerreno small { color: var(--suave); font-weight: normal; }

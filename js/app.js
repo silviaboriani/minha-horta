@@ -46,6 +46,16 @@ const FERRAMENTAS = [
     dica: `Arraste para apagar · com “Área inteira”, ${TXT.clique.toLowerCase()} numa área para apagar ela toda · ${TXT.clique.toLowerCase()} numa árvore ou construção para apagar.` },
 ];
 
+// Aba Sol e sombra: selecionar, árvores e construções (as mesmas do desenho) e a sombra pintada
+const FERRAMENTAS_SOL = [
+  { id: 'selecionar', icone: '👆', nome: 'Selecionar', tecla: 'V',
+    dica: `${TXT.clique} numa árvore ou construção para ver e mudar; arraste para mover.` },
+  ...FERRAMENTAS.filter(f => f.id === 'arvore' || f.id === 'construcao'),
+  ...FERRAMENTAS_SOMBRA,
+];
+// No desenho (aba Horta) ficam os canteiros; árvores e construções só no desenho guiado da horta nova
+const ferramentasDoDesenho = () => (guiaAtiva() ? FERRAMENTAS : FERRAMENTAS.filter(f => f.id !== 'arvore' && f.id !== 'construcao'));
+
 // ---------- Estado ----------
 const estadoSalvo = carregar();          // null na primeira vez: aí aparecem as boas-vindas
 // sem horta ainda: uma em branco ("provisória") fica por trás das boas-vindas e não vai para Minhas hortas
@@ -54,7 +64,7 @@ let historico = [];
 let futuro = [];
 const vista = { zoom: 14, ox: 50, oy: 40 };
 let modo = 'mapa';                       // 'mapa' ou 'sol'
-const ferramentaPorModo = { mapa: 'selecionar', sol: 'meiaSombra', plantas: null, diario: null };
+const ferramentaPorModo = { mapa: 'selecionar', sol: 'selecionar', plantas: null, diario: null };
 let editandoDesenho = false;              // aba Horta: false = planejar, true = ferramentas de desenho
 let ferramenta = 'selecionar';
 let tamPincel = 1;
@@ -890,6 +900,7 @@ function alternarDesenho(ligar) {
 }
 // "Falta o norte": leva ao quadro do norte (painel da direita) e pisca
 function irParaNorte() {
+  if (!(guiaAtiva() && editandoDesenho) && modo !== 'sol') { if (editandoDesenho) alternarDesenho(false); trocarModo('sol'); ajustar(); }
   const s = $('secNorte');
   s.scrollIntoView({ block: 'center' });
   s.classList.remove('piscar'); void s.offsetWidth; s.classList.add('piscar');
@@ -897,12 +908,12 @@ function irParaNorte() {
 function atualizarBotaoDesenho() {
   $('btnEditarDesenho').innerHTML = editandoDesenho ? '✓ Terminar desenho' : '✏️ Editar desenho';
   $('notaDesenho').textContent = editandoDesenho
-    ? `Desenhe canteiros, caminhos e muros, ponha árvores e construções (também fora do terreno) e mostre onde fica o norte. Ao acabar, ${TXT.clique.toLowerCase()} em “✓ Terminar desenho”.`
+    ? `Desenhe canteiros, caminhos e muros. Árvores, construções, o norte e as medidas do terreno ficam na aba Sol e sombra. Ao acabar, ${TXT.clique.toLowerCase()} em “✓ Terminar desenho”.`
     : '';
 }
 
 function ferramentasAtuais() {
-  return modo === 'sol' ? FERRAMENTAS_SOL : modo === 'plantas' || modo === 'diario' ? [] : editandoDesenho ? FERRAMENTAS : FERRAMENTAS_CAL;
+  return modo === 'sol' ? FERRAMENTAS_SOL : modo === 'plantas' || modo === 'diario' ? [] : editandoDesenho ? ferramentasDoDesenho() : FERRAMENTAS_CAL;
 }
 
 // Mostra só os elementos marcados com data-modo do modo atual
@@ -1257,6 +1268,16 @@ function atualizarPaineis() {
   renderGuia();
 }
 
+// Áreas que ficam (em parte) fora de um terreno menor (pura): ids, sem repetir
+function areasCortadas(celulas, cols, rows, nc, nr) {
+  const ids = new Set();
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const v = celulas[r * cols + c];
+    if (v > 0 && (c >= nc || r >= nr)) ids.add(v);
+  }
+  return [...ids];
+}
+
 // Liga um campo de texto ao estado, com um único "desfazer" por edição
 function ligarCampo(el, aplicar) {
   let antes;
@@ -1334,11 +1355,16 @@ function montarFormularios() {
   };
   $('btnNovoGrupo').onclick = async () => { if (await criarGrupo()) mudou(); };
 
-  const mudarTerreno = () => {
+  const mudarTerreno = async () => {
     const nc = Math.round(Number($('tLarg').value) * 100 / estado.tamanhoCelulaCm);
     const nr = Math.round(Number($('tComp').value) * 100 / estado.tamanhoCelulaCm);
     if (!(nc >= 5 && nr >= 5 && nc <= 500 && nr <= 500)) { atualizarTerreno(); return; }
     if (nc === estado.cols && nr === estado.rows) { atualizarTerreno(); return; }
+    // diminuir pode cortar canteiros: pergunta antes, dizendo quais
+    const cortadas = areasCortadas(estado.celulas, estado.cols, estado.rows, nc, nr).map(id => zonaPorId(id)?.nome).filter(Boolean);
+    if (cortadas.length && !(await perguntar({ titulo: 'Diminuir o terreno?',
+      texto: `${plural(cortadas.length, 'Esta área fica', 'Estas áreas ficam')} cortada${cortadas.length > 1 ? 's' : ''} ou some${cortadas.length > 1 ? 'm' : ''}: <b>${cortadas.map(escapar).join(', ')}</b>. Dá para desfazer com Ctrl+Z.`,
+      ok: 'Diminuir', perigo: true }))) { atualizarTerreno(); return; }
     registrar();
     const nova = new Array(nc * nr).fill(0);
     const novaSombra = new Array(nc * nr).fill(0);
@@ -1414,9 +1440,9 @@ function montarArquivo() {
 document.addEventListener('click', ev => {
   const norte = ev.target.closest('[data-ir-norte]');
   if (!norte && !ev.target.closest('[data-ir-desenho]')) return;
+  if (norte) { irParaNorte(); return; }
   if (modo !== 'mapa') { trocarModo('mapa'); ajustar(); }
   if (!editandoDesenho) alternarDesenho(true);
-  if (norte) irParaNorte();
 });
 
 // ---------- Topo ----------

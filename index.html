@@ -150,30 +150,67 @@
       </section>
 
       <!-- ======== Modo Sol e sombra ======== -->
-      <section data-modo="sol">
-        <h2>1 · Onde fica a horta <span class="ok" id="okLocal"></span> <button class="info-btn" data-info title="O que é isto?" aria-label="Explicação">ⓘ</button></h2>
-        <div class="form">
-          <label>Cidade <input id="sCidade"></label>
-          <div class="grade2 alinhar-base">
-            <label>Latitude <input id="sLat" inputmode="decimal"></label>
-            <label>Longitude <input id="sLon" inputmode="decimal"></label>
-          </div>
-          <div class="grade2 alinhar-base">
-            <button id="btnGeo" title="Pede a localização ao navegador">📍 Usar minha localização</button>
-          </div>
-          <p class="nota">Com a localização ou as coordenadas, elas são enviadas ao bigdatacloud.net só para descobrir o nome da cidade.</p>
+
+
+      <section data-modo="mapa sol" data-desenho="sim" id="formObjeto" class="form oculto">
+        <h2 id="oTitulo">Objeto selecionado</h2>
+        <p id="oEfeito" class="efeito-sombra"></p>
+        <label>Nome <input id="oNome"></label>
+        <div class="grade2">
+          <label>Altura (m) <input id="oAltura" inputmode="decimal"></label>
+          <label data-so="arvore">Largura da copa (m) <input id="oDiametro" inputmode="decimal"></label>
         </div>
-        <p class="info-texto" id="sHemisferio"></p>
+        <label data-so="arvore">Folhas
+          <select id="oFolhas">
+            <option value="perene">Perene (folhas o ano todo)</option>
+            <option value="caduca">Caduca (perde as folhas no inverno)</option>
+          </select>
+        </label>
+        <div class="grade2" data-so="construcao">
+          <label>Largura (m) <input id="oLargura" inputmode="decimal"></label>
+          <label>Profundidade (m) <input id="oProfundidade" inputmode="decimal"></label>
+        </div>
+        <button id="oExcluir" class="perigo">Excluir</button>
+      </section>
+
+      <section data-modo="sol" id="secLugar">
+        <h2>1 · Onde fica a horta <span class="ok" id="okLocal"></span></h2>
+        <p class="lugar-atual" id="sLugar"></p>
+        <button id="btnMudarLugar">📍 Mudar lugar</button>
+        <p class="nota" id="sHemisferio"></p>
+      </section>
+
+      <section data-modo="mapa sol" data-desenho="sim" id="secNorte">
+        <h2>2 · Onde fica o norte <span class="ok" id="okNorte"></span> <button class="info-btn" data-info title="O que é isto?" aria-label="Explicação">ⓘ</button></h2>
+        <p class="info-texto">O norte diz por onde o sol passa, e daí quanto sol cada canteiro recebe.</p>
+        <div class="aviso-inline" id="avisoNorte">Ainda não definido: as horas de sol ficam aproximadas.
+          <button class="link" id="btnPularNorte" data-passo="pular" data-flag="semNorte">Pular por agora</button></div>
+        <p class="nota">Na horta, fique de frente para o lado que fica <b>em cima</b> no mapa, abra a bússola do celular e escreva o número que ela mostra:</p>
+        <label class="bussola-cel">O celular mostra <input id="sBussolaCel" inputmode="numeric" placeholder="ex.: 90"> °</label>
+        <p class="nota">Ou use os botões, ou gire a agulha vermelha:</p>
+        <div class="bussola-linha">
+          <canvas id="bussola" title="Arraste para girar"></canvas>
+          <div class="botoes-norte">
+            <button data-norte="0">↑ Norte em cima</button>
+            <button data-norte="90">→ Norte à direita</button>
+            <button data-norte="180">↓ Norte embaixo</button>
+            <button data-norte="270">← Norte à esquerda</button>
+          </div>
+        </div>
+        <label class="faixa">Ajuste fino <input type="range" id="sNorte" min="0" max="355" step="5"> <span id="sNorteTxt"></span></label>
+      </section>
+
+      <section data-modo="sol" id="secTerreno">
+        <h2>3 · Medidas do terreno</h2>
+        <div class="grade2">
+          <label>Largura (m) <small>de um lado ao outro</small> <input type="number" id="tLarg" step="0.2" min="1" max="100"></label>
+          <label>Comprimento (m) <small>de cima para baixo</small> <input type="number" id="tComp" step="0.2" min="1" max="100"></label>
+        </div>
+        <p class="nota" id="tInfo"></p>
       </section>
 
       <section data-modo="sol">
-        <button class="ir-norte oculto" id="btnNorteSol" data-ir-norte>🧭 Falta dizer onde fica o norte: as horas de sol são aproximadas. Definir agora ›</button>
-        <p class="nota">🌳 Árvores, 🏠 construções e 🧭 o norte agora ficam no desenho da horta.</p>
-        <button data-ir-desenho>✏️ Editar no desenho</button>
-      </section>
-
-      <section data-modo="sol">
-        <h2>2 · Sol em cada área <button class="info-btn" data-info title="O que é isto?" aria-label="Explicação">ⓘ</button></h2>
+        <h2>4 · Sol em cada área <button class="info-btn" data-info title="O que é isto?" aria-label="Explicação">ⓘ</button></h2>
         <p class="info-texto">Horas de sol direto num dia típico do mês, contando árvores, construções, muros e a sombra pintada. <b>Sol pleno</b>: 6 h ou mais · <b>meia-sombra</b>: 3 a 6 h · <b>sombra</b>: menos de 3 h. Compare dezembro e junho para ver a diferença entre verão e inverno.</p>
         <div class="grade2 alinhar-base form">
           <label>Mês <select id="sMes"></select></label>
@@ -182,7 +219,7 @@
         <div class="legenda">
           <div class="barra"></div>
           <div class="marcas"><span>0 h</span><span>3 h</span><span>6 h</span><span>9 h</span><span>12 h+</span></div>
-          <div class="classes"><span>☁️ Sombra</span><span>⛅ Meia-sombra</span><span>☀️ Sol pleno</span></div>
+          <div class="classes"><span>☁️ Sombra</span><span>🌥️ Meia-sombra</span><span>☀️ Sol pleno</span></div>
         </div>
         <p class="nota" id="sDia"></p>
         <table class="tab-sol">
@@ -233,53 +270,8 @@
         </div>
       </section>
 
-      <section data-modo="mapa" data-desenho="sim" id="formObjeto" class="form oculto">
-        <h2 id="oTitulo">Objeto selecionado</h2>
-        <p id="oEfeito" class="efeito-sombra"></p>
-        <label>Nome <input id="oNome"></label>
-        <div class="grade2">
-          <label>Altura (m) <input id="oAltura" inputmode="decimal"></label>
-          <label data-so="arvore">Largura da copa (m) <input id="oDiametro" inputmode="decimal"></label>
-        </div>
-        <label data-so="arvore">Folhas
-          <select id="oFolhas">
-            <option value="perene">Perene (folhas o ano todo)</option>
-            <option value="caduca">Caduca (perde as folhas no inverno)</option>
-          </select>
-        </label>
-        <div class="grade2" data-so="construcao">
-          <label>Largura (m) <input id="oLargura" inputmode="decimal"></label>
-          <label>Profundidade (m) <input id="oProfundidade" inputmode="decimal"></label>
-        </div>
-        <button id="oExcluir" class="perigo">Excluir</button>
-      </section>
 
-      <section data-modo="mapa" data-desenho="sim" id="secTerreno">
-        <h2>Terreno</h2>
-        <div class="grade2">
-          <label>Largura (m) <input type="number" id="tLarg" step="0.2" min="1" max="100"></label>
-          <label>Comprimento (m) <input type="number" id="tComp" step="0.2" min="1" max="100"></label>
-        </div>
-        <p class="nota" id="tInfo"></p>
-      </section>
 
-      <section data-modo="mapa" data-desenho="sim" id="secNorte">
-        <h2>🧭 Onde fica o norte <span class="ok" id="okNorte"></span> <button class="info-btn" data-info title="O que é isto?" aria-label="Explicação">ⓘ</button></h2>
-        <p class="info-texto">Na horta, abra o app <b>Bússola</b> com o aparelho virado para o “topo” do mapa. O ângulo que aparecer é o quanto o norte está girado.</p>
-        <div class="aviso-inline" id="avisoNorte"><b>Antes de desenhar:</b> fique de frente para o lado da horta que vai ficar <b>em cima</b> no mapa
-          e veja na bússola do celular onde fica o norte. Depois gire a agulha vermelha até ele, ou use os botões.
-          <button class="link" id="btnPularNorte" data-passo="pular" data-flag="semNorte">Pular por agora</button></div>
-        <div class="bussola-linha">
-          <canvas id="bussola" title="Arraste para girar"></canvas>
-          <div class="botoes-norte">
-            <button data-norte="0">↑ Norte em cima</button>
-            <button data-norte="90">→ Norte à direita</button>
-            <button data-norte="180">↓ Norte embaixo</button>
-            <button data-norte="270">← Norte à esquerda</button>
-          </div>
-        </div>
-        <label class="faixa">Ajuste fino <input type="range" id="sNorte" min="0" max="355" step="5"> <span id="sNorteTxt"></span></label>
-      </section>
 
     </aside>
   </main>
