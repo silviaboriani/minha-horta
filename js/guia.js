@@ -46,6 +46,7 @@ function comecarGuia() {
 // A ferramenta certa para a etapa (e o quadro do norte à mostra)
 function entrarNaEtapa() {
   const id = etapaGuia().id;
+  norteConfirmadoNoGuia = false;   // voltando ao passo do norte, a bússola grande aparece de novo
   montarFerramentas();   // só o botão do passo
   if (id === 'canteiros') { tipoNovaForma = 'canteiro'; escolherFerramenta('forma'); }
   else if (id === 'arvores') escolherFerramenta('arvore');

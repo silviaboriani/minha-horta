@@ -315,10 +315,12 @@
     const noNorte = /guia-norte/.test(document.body.className) && !visivel($('secNorte'))   // o norte é na bússola do mapa…
       && bussolaMapa.r > 42 && Math.abs(bussolaMapa.cx - W / 2) < 2;                         // …grande, no centro
     naBussola(1, 0);   // arrasta a agulha para a direita
+    desenhar();
+    const salvou = avisos.some(m => /Norte salvo: à direita/.test(m)) && bussolaMapa.r <= 42;   // ao soltar: avisa e a bússola volta ao canto
     guia('pronto').click();
     const fim = !estado.inicio.guia && !editandoDesenho && $('guiaDesenho').innerHTML === '' && /Planeje/.test($('proximoPasso').textContent);
-    return (arv === 'arvore' && continua && cons === 'construcao' && noNorte && estado.norteGraus === 90 && fim) ||
-      JSON.stringify({ arv, continua, cons, noNorte, graus: estado.norteGraus, fim });
+    return (arv === 'arvore' && continua && cons === 'construcao' && noNorte && salvou && estado.norteGraus === 90 && fim) ||
+      JSON.stringify({ arv, continua, cons, noNorte, salvou, graus: estado.norteGraus, fim });
   });
   await teste('desenho guiado: sair do desenho no meio mostra "Continuar desenhando"; hortas antigas não têm guia', () => {
     hortaGuiada();

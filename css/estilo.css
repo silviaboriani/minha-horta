@@ -1252,7 +1252,8 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 .pincel-area select { width: 100%; margin-top: 2px; }
 
 /* 👁 na lista: esconder e mostrar cada área, árvore ou construção no mapa */
-.lista-zonas li .olho { border: 0; background: none; padding: 0 2px; font-size: 14px; opacity: .55; cursor: pointer; }
+.lista-zonas li .olho { border: 0; background: none; padding: 0 2px; opacity: .55; cursor: pointer; color: var(--texto, #2b2b27); display: inline-flex; align-items: center; }
+.lista-zonas li.aviso-escondidas svg { flex: none; }
 .lista-zonas li .olho:hover { opacity: 1; }
 .lista-zonas li.escondida .nome, .lista-zonas li.escondida .amostra, .lista-zonas li.escondida .amostra-ic { opacity: .4; }
 .lista-zonas li.escondida .olho { opacity: .9; }
@@ -1268,3 +1269,7 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 /* "🙈 3 escondidas no mapa · Mostrar tudo" */
 .lista-zonas li.aviso-escondidas { font-size: 12px; color: var(--suave); background: #f6f6f1; cursor: default; gap: 6px; }
 .lista-zonas li.aviso-escondidas .link { border: 0; background: none; color: var(--verde); text-decoration: underline; cursor: pointer; padding: 0; font-size: 12px; margin-left: auto; }
+/* olho do grupo: sempre à mostra (é o jeito de esconder o grupo todo) */
+.lista-zonas li.grupo-zonas .olho { opacity: .45; }
+.lista-zonas li.grupo-zonas .olho:hover, .lista-zonas li.grupo-zonas.escondida .olho { opacity: .9; }
+.lista-zonas li.grupo-zonas.escondida .nome { opacity: .5; }

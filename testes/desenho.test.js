@@ -669,6 +669,15 @@
     aviso?.querySelector('button').click();
     return (ok1 && !!aviso && !estado.zonas[0].oculto) || JSON.stringify({ ok1, aviso: !!aviso, oculto: estado.zonas[0].oculto });
   });
+  teste('olho do grupo: esconde tudo do grupo (olho riscado); de novo, mostra tudo', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 8.5, 8.5); arrastar(12.5, 2.5, 18.5, 8.5);
+    atualizarPaineis();
+    const olhoGrupo = () => document.querySelector('#listaZonas li.grupo-zonas .olho');
+    olhoGrupo().click();
+    const escondeu = estado.zonas.every(z => z.oculto) && zonaAtiva === null && /Mostrar tudo deste grupo/.test(olhoGrupo().title);
+    olhoGrupo().click();
+    return (escondeu && estado.zonas.every(z => !z.oculto)) || JSON.stringify({ escondeu, ocultos: estado.zonas.map(z => !!z.oculto) });
+  });
   teste('lista: número antes do nome; Esc tira a seleção no desenho', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 8.5, 8.5); arrastar(12.5, 2.5, 18.5, 8.5);
     atualizarPaineis();

@@ -61,6 +61,17 @@ const ferramentaDaEtapa = id => FERRAMENTAS.find(f => (id === 'canteiros' && f.t
 // 👁 na lista: cada área, árvore ou construção pode ficar escondida no mapa (fora dos cliques; o sol continua contando com ela)
 const zonaAparece = z => !!z && !z.oculto;
 const objetoAparece = o => !!o && !o.oculto;
+const SVG_OLHO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const SVG_OLHO_RISCADO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+const botaoOlho = (escondido, oque = '') => `<button class="olho" data-acao="olho" title="${escondido ? 'Mostrar' : 'Esconder'}${oque} no mapa" aria-label="${escondido ? 'Mostrar' : 'Esconder'}${oque} no mapa">${escondido ? SVG_OLHO_RISCADO : SVG_OLHO}</button>`;
+// Olho do grupo: esconde tudo o que está nele; se tudo já está escondido, mostra tudo
+function alternarOcultoGrupo(itens) {
+  const esconder = !itens.every(x => x.oculto);
+  for (const x of itens) { if (esconder) x.oculto = true; else delete x.oculto; }
+  if (esconder && itens.some(x => x.id === objetoAtivo && estado.objetos.includes(x))) objetoAtivo = null;
+  if (esconder && itens.some(x => x.id === zonaAtiva && estado.zonas.includes(x))) { zonaAtiva = null; limparSelecaoExtra(); }
+  salvar(); atualizarPaineis(); desenhar();   // ver ou não ver não entra no desfazer
+}
 function mostrarTudo() {
   for (const x of [...estado.zonas, ...estado.objetos]) delete x.oculto;
   salvar(); atualizarPaineis(); desenhar();
@@ -1153,7 +1164,7 @@ function itemZona(z, cont, lado, num) {
     `<span class="num">${num}.</span><span class="nome" title="${escapar(z.nome)}">${escapar(z.nome)}</span>` +
     (() => { const s = situacaoEspaco(z.id); return s ? `<span class="sit ${s.tipo}" title="Em ${MESES[mesSol].toLowerCase()}: ${s.nome}">${s.icone}</span>` : ''; })() +
     (z.tipo === 'muro' ? `<span class="area">${fmt(area / metros(1), 1)} m</span>` : `<span class="area">${fmt(area, 1)} m²</span>`) +
-    `<button class="olho" title="${z.oculto ? 'Mostrar no mapa' : 'Esconder no mapa'}">${z.oculto ? '🙈' : '👁'}</button>` +
+    botaoOlho(z.oculto) +
     `<button class="lixo" title="Apagar área${TOQUE ? '' : ' (Del)'}">🗑</button>`;
   li.classList.toggle('escondida', !!z.oculto);
   li.title = `${TIPOS[z.tipo]?.nome || ''} — arraste para outro grupo`;
@@ -1182,7 +1193,7 @@ function itemObjeto(o, num) {
   li.innerHTML = `<span class="amostra-ic">${o.tipo === 'arvore' ? '🌳' : '🏠'}</span><span class="num">${num}.</span><span class="nome" title="${escapar(o.nome)}">${escapar(o.nome)}</span>` +
     (afeta === false ? '<span class="nao-afeta" title="A sombra não chega aos canteiros">não afeta</span>' : '') +
     `<span class="area">${fmt(o.altura, 1)} m</span><span class="ir" title="Editar">✏️ ›</span>` +
-    `<button class="olho" title="${o.oculto ? 'Mostrar no mapa' : 'Esconder no mapa'}">${o.oculto ? '🙈' : '👁'}</button>` +
+    botaoOlho(o.oculto) +
     `<button class="lixo" title="Apagar">🗑</button>`;
   li.classList.toggle('escondida', !!o.oculto);
   li.title = `${TXT_AFETA[afeta]} Clique para editar; arraste para outro grupo.`;
@@ -1219,15 +1230,18 @@ function linhaGruposVazios(grupos) {
   return li;
 }
 
-function cabecalhoGrupo(g, n) {
+function cabecalhoGrupo(g, n, membros = []) {
   const li = document.createElement('li');
   const fechado = g ? g.fechado : semGrupoFechado;
   li.className = 'grupo-zonas' + (fechado ? ' fechado' : '') + (g ? '' : ' sem-grupo');
   li.innerHTML = `<span class="seta">${fechado ? '▸' : '▾'}</span>` +
     `<span class="nome">${g ? `${g.icone ? g.icone + ' ' : ''}${escapar(g.nome)}` : 'Sem grupo'}</span><span class="area">${n}</span>` +
+    botaoOlho(membros.length && membros.every(x => x.oculto), ' tudo deste grupo') +
     (g ? `<button class="acao" data-acao="renomear" title="Renomear grupo">✏️</button>` +
       `<button class="acao" data-acao="apagar" title="Apagar grupo (o que está nele vai para “Sem grupo”)">🗑</button>` : '');
+  li.classList.toggle('escondida', membros.length > 0 && membros.every(x => x.oculto));
   li.onclick = ev => {
+    if (ev.target.closest('[data-acao="olho"]')) { alternarOcultoGrupo(membros); return; }
     if (!g) { semGrupoFechado = !semGrupoFechado; atualizarListaZonas(); return; }
     const acao = ev.target.closest('[data-acao]')?.dataset.acao;
     if (acao === 'renomear') {
@@ -1262,6 +1276,7 @@ function atualizarListaZonas() {
   const cont = contarCelulas();
   const lado = estado.tamanhoCelulaCm / 100;
   let num = 0;   // número de cada item, na ordem da lista
+  const membrosDe = gid => [...estado.zonas.filter(z => grupoValido(z) === gid), ...estado.objetos.filter(o => grupoValido(o) === gid)];
   const itensDe = gid => [
     ...estado.zonas.filter(z => grupoValido(z) === gid).sort(ordemNome).map(z => () => itemZona(z, cont, lado, ++num)),
     ...estado.objetos.filter(o => grupoValido(o) === gid).sort(ordemNome).map(o => () => itemObjeto(o, ++num)),
@@ -1271,7 +1286,7 @@ function atualizarListaZonas() {
   if (nEsc) {
     const li = document.createElement('li');
     li.className = 'aviso-escondidas';
-    li.innerHTML = `🙈 ${nEsc} ${nEsc === 1 ? 'escondida' : 'escondidas'} no mapa <button class="link">Mostrar tudo</button>`;
+    li.innerHTML = `${SVG_OLHO_RISCADO} ${nEsc} ${nEsc === 1 ? 'escondida' : 'escondidas'} no mapa <button class="link">Mostrar tudo</button>`;
     li.querySelector('button').onclick = mostrarTudo;
     ul.appendChild(li);
   }
@@ -1280,14 +1295,14 @@ function atualizarListaZonas() {
   for (const g of estado.grupos) {
     const itens = itensDe(g.id);
     if (!itens.length) { vazios.push(g); continue; }
-    ul.appendChild(cabecalhoGrupo(g, itens.length));
+    ul.appendChild(cabecalhoGrupo(g, itens.length, membrosDe(g.id)));
     if (!g.fechado) itens.forEach(f => ul.appendChild(f()));
   }
   if (vazios.length) ul.appendChild(linhaGruposVazios(vazios));
   // "Sem grupo": só aparece quando tem algo
   const sem = itensDe(null);
   if (sem.length) {
-    ul.appendChild(cabecalhoGrupo(null, sem.length));
+    ul.appendChild(cabecalhoGrupo(null, sem.length, membrosDe(null)));
     if (!semGrupoFechado) sem.forEach(f => ul.appendChild(f()));
   }
 }

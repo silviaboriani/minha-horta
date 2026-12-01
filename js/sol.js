@@ -472,7 +472,9 @@ function desenharRosa(g, cx, cy, r, comSol, norteGraus = estado.norteGraus) {
 
 let bussolaMapa = null;   // onde a bússola do mapa está (para clicar e arrastar a agulha)
 // No passo do norte do desenho guiado, a bússola fica grande, no centro do mapa (o resto do mapa fica apagado)
-const bussolaNoCentro = () => modo === 'mapa' && editandoDesenho && guiaAtiva() && etapaGuia().id === 'norte';
+// (depois de soltar a agulha, o norte fica salvo e a bússola volta para o canto)
+let norteConfirmadoNoGuia = false;
+const bussolaNoCentro = () => modo === 'mapa' && editandoDesenho && guiaAtiva() && etapaGuia().id === 'norte' && !norteConfirmadoNoGuia;
 function desenharBussolaMapa(g, W, H) {
   const centro = bussolaNoCentro();
   const r = centro ? Math.max(60, Math.min(110, Math.min(W, H) * 0.2)) : 42;
@@ -516,6 +518,15 @@ const anguloNaBussolaMapa = p => {
   const a = Math.atan2(p.x - bussolaMapa.cx, -(p.y - bussolaMapa.cy)) / RAD;
   return (Math.round(((a + 360) % 360) / 5) * 5) % 360;
 };
+// Soltou a agulha: salva, diz para onde ficou o norte e, no desenho guiado, a bússola grande fecha (volta para o canto)
+function soltarNorte(pt) {
+  if (pt.antes !== JSON.stringify(estado)) { registrar(pt.antes); mudou(); }
+  if (!estado.norteDefinido) return;
+  const noGuia = bussolaNoCentro();
+  if (noGuia) { norteConfirmadoNoGuia = true; renderGuia(); desenhar(); }
+  avisar(`✓ Norte salvo: ${textoDoNorte(estado.norteGraus)}.` +
+    (noGuia ? ` Para ajustar, arraste a bússola do canto. Tudo certo? ${TXT.clique} em “Pronto: ir para a minha horta”.` : ''));
+}
 function girarNorteNoMapa(p) {
   const g = anguloNaBussolaMapa(p);
   if (estado.norteDefinido && estado.norteGraus === g) return;
@@ -651,7 +662,7 @@ function solPointerMove(p) {
 
 function solSoltar(pt) {
   if (pt.modo === 'novaArvore') { porArvore(pt.m, copaDoArraste(pt.m, pt.fim)); return; }
-  if (pt.modo === 'girarNorte') { if (pt.antes !== JSON.stringify(estado)) { registrar(pt.antes); mudou(); } return; }
+  if (pt.modo === 'girarNorte') { soltarNorte(pt); return; }
   if (pt.modo === 'arrastarObj' || pt.modo === 'pintarSombra') {
     if (pt.moveu || pt.alterou) { registrar(pt.antes); mudou(); }
   } else if (pt.modo === 'novaConstrucao') {
