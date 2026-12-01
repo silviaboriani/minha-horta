@@ -158,6 +158,14 @@
     const o = estado.objetos[0];
     return (!!o && o.x < 0 && objetoAtivo === o.id && ferramenta === 'selecionar' && !$('formObjeto').classList.contains('oculto')) || 'não pôs fora / não selecionou';
   });
+  teste('árvore: clicar e arrastar abre a copa a partir do centro (clique simples continua 4 m)', () => {
+    vazio();
+    escolherFerramenta('arvore');
+    arrastar(-20, 10, -5, 10);   // 15 quadrados = 3 m do centro → copa de 6 m
+    const o = estado.objetos[0];
+    const puras = copaDoArraste({ x: 0, y: 0 }, { x: 0.1, y: 0 }) === null && copaDoArraste({ x: 0, y: 0 }, { x: 0.4, y: 0 }) === 1;
+    return (!!o && Math.abs(o.diametro - 6) < 0.25 && Math.abs(o.x - (-4)) < 0.15 && puras) || `copa ${o?.diametro}, x ${o?.x}, puras ${puras}`;
+  });
   teste('construção arrastando, fora do terreno', () => {
     vazio();
     escolherFerramenta('construcao');

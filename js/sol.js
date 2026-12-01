@@ -308,6 +308,11 @@ function rotuloObjeto(g, txt, x, y) {
   g.textAlign = 'left';
 }
 
+// Largura da copa ao arrastar a partir do centro (pura): o dobro da distância; null quando foi só um clique
+function copaDoArraste(ini, fim) {
+  const r = Math.hypot(fim.x - ini.x, fim.y - ini.y);
+  return r < 0.3 ? null : Math.max(1, arred(2 * r, 0.2));
+}
 function caixaMetros(a, b) {
   const x0 = arred(Math.min(a.x, b.x), 0.2), y0 = arred(Math.min(a.y, b.y), 0.2);
   const x1 = arred(Math.max(a.x, b.x), 0.2), y1 = arred(Math.max(a.y, b.y), 0.2);
@@ -378,6 +383,14 @@ function desenharObjetosSol(g, v, soDentro = false) {
   }
   g.setLineDash([]);
 
+  const copa = ponteiro && ponteiro.modo === 'novaArvore' && copaDoArraste(ponteiro.m, ponteiro.fim);
+  if (copa) {   // árvore nova sendo aberta: a copa acompanha o mouse
+    const x = sx(ponteiro.m.x), y = sy(ponteiro.m.y), r = sd(copa / 2);
+    g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI);
+    g.fillStyle = 'rgba(56,142,60,.3)'; g.fill();
+    g.setLineDash([5, 4]); g.strokeStyle = '#e8590c'; g.lineWidth = 2; g.stroke(); g.setLineDash([]);
+    rotuloObjeto(g, `copa de ${fmt(copa)} m`, x, y - r - 22);
+  }
   if (ponteiro && ponteiro.modo === 'novaConstrucao') {
     const k = caixaMetros(ponteiro.ini, ponteiro.fim);
     const x = sx(k.x), y = sy(k.y), w = sd(k.largura), h = sd(k.profundidade);
@@ -574,16 +587,16 @@ function mostrarObjetoInteiro(o) {
 }
 
 // Árvore nova onde o dedo/mouse soltou (pode ser fora do terreno)
-function porArvore(m) {
+function porArvore(m, diametro = 4) {
   const antes = JSON.stringify(estado);
   const n = estado.objetos.filter(o => o.tipo === 'arvore').length + 1;
-  const o = { id: estado.proximoObjId++, tipo: 'arvore', nome: `Árvore ${n}`, x: arred(m.x), y: arred(m.y), diametro: 4, altura: 6, folhas: 'perene', grupo: grupoAutoDe('arvore') };
+  const o = { id: estado.proximoObjId++, tipo: 'arvore', nome: `Árvore ${n}`, x: arred(m.x), y: arred(m.y), diametro, altura: 6, folhas: 'perene', grupo: grupoAutoDe('arvore') };
   estado.objetos.push(o);
   registrar(antes);
   selecionarObjeto(o.id);
   mudou();
   mostrarObjetoInteiro(o);
-  avisar('Árvore adicionada. Ajuste a altura e a largura da copa no painel à esquerda.');
+  avisar('Árvore adicionada. Ajuste a altura no painel à esquerda. Dica: clicando e arrastando, a copa já sai do tamanho certo.');
 }
 
 function solPointerDown(ev, p) {
@@ -594,7 +607,7 @@ function solPointerDown(ev, p) {
       return;
     case 'arvore':
       if (pegarObjeto(p)) return;   // clicou numa árvore (ou construção) que já existe: seleciona e arrasta
-      ponteiro = { sol: true, modo: 'novaArvore', m };
+      ponteiro = { sol: true, modo: 'novaArvore', m, fim: m };   // arrastando, a copa cresce a partir do centro
       return;
     case 'construcao':
       ponteiro = { sol: true, modo: 'novaConstrucao', ini: m, fim: m };
@@ -621,7 +634,7 @@ function solPointerMove(p) {
     pt.o.x = arred(pt.ox + m.x - pt.ini.x);
     pt.o.y = arred(pt.oy + m.y - pt.ini.y);
     pt.moveu = true;
-  } else if (pt.modo === 'novaConstrucao') {
+  } else if (pt.modo === 'novaConstrucao' || pt.modo === 'novaArvore') {
     pt.fim = metrosDe(p);
   } else if (pt.modo === 'pintarSombra') {
     linha(pt.ult.c, pt.ult.r, p.c, p.r, (c, r) => { if (pintarSombra(c, r, pt.v)) pt.alterou = true; });
@@ -630,7 +643,7 @@ function solPointerMove(p) {
 }
 
 function solSoltar(pt) {
-  if (pt.modo === 'novaArvore') { porArvore(pt.m); return; }
+  if (pt.modo === 'novaArvore') { porArvore(pt.m, copaDoArraste(pt.m, pt.fim) || 4); return; }
   if (pt.modo === 'girarNorte') { if (pt.antes !== JSON.stringify(estado)) { registrar(pt.antes); mudou(); } return; }
   if (pt.modo === 'arrastarObj' || pt.modo === 'pintarSombra') {
     if (pt.moveu || pt.alterou) { registrar(pt.antes); mudou(); }
