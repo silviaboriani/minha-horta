@@ -77,10 +77,10 @@
     Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: ok => ok({ coords: { latitude: -25.44, longitude: -49.06 } }) } });
     try {
       $('btnNovaHorta').click();
-      digitar('nome', 'GPS'); bv('[data-bv="avancar"]').click();
+      digitar('nome', 'GPS');
       bv('[data-bv="gps"]').click();
       await espera(30);
-      const nome = novo.local?.nome, mostra = /Piraquara, PR/.test($('inicioCaixa').textContent);
+      const nome = novo.local?.nome, mostra = /Piraquara - PR/.test($('inicioCaixa').textContent);
       return (nome === 'Piraquara, PR' && mostra) || `nome "${nome}", mostra ${mostra}`;
     } finally {
       window.fetch = fetchOrig;
@@ -94,9 +94,9 @@
     window.fetch = async () => { await espera(150); return { ok: true, json: async () => ({ locality: 'Piraquara', principalSubdivisionCode: 'BR-PR' }) }; };
     try {
       $('btnNovaHorta').click();
-      digitar('nome', 'Digitada'); bv('[data-bv="avancar"]').click();
+      digitar('nome', 'Digitada');
       digitar('lat', '-25.44'); digitar('lon', '-49.06');
-      bv('[data-bv="avancar"]').click(); bv('[data-bv="avancar"]').click();
+     
       await criarHortaNova();
       return (estado.nome === 'Digitada' && estado.local.nome === 'Piraquara, PR') || `lugar "${estado.local.nome}"`;
     } finally { window.fetch = fetchOrig; fecharTudo(); }
@@ -144,8 +144,8 @@
   await teste('horta sem canteiros não some ao criar outra (fica em Minhas hortas)', () => {
     comecar('Horta vazia', false);
     $('btnNovaHorta').click();
-    digitar('nome', 'Horta da praia'); bv('[data-bv="avancar"]').click();
-    bv('[data-bv="pular"]').click(); bv('[data-bv="avancar"]').click(); bv('[data-bv="criar"]').click();
+    digitar('nome', 'Horta da praia');
+    bv('[data-bv="criar"]').click();
     return (estado.nome === 'Horta da praia' && lista.length === 1 && lista[0].nome === 'Horta vazia') || `aberta ${estado.nome}, lista ${lista.map(p => p.nome)}`;
   });
   await teste('sem limite de 10: a 12ª horta guardada não apaga a mais antiga', () => {
@@ -238,37 +238,50 @@
     bv('[data-bv-campo="nome"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     return $('modalInicio').classList.contains('oculto') || 'continuou aberta';
   });
-  await teste('o nome começa vazio e "Continuar" só libera com um nome', () => {
+  await teste('o nome começa vazio e "Continuar: desenhar a horta" só libera com um nome', () => {
     comecar('Casa');
     $('btnNovaHorta').click();
-    const vazio = bv('[data-bv-campo="nome"]').value === '', travado = bv('[data-bv="avancar"]').disabled;
+    const vazio = bv('[data-bv-campo="nome"]').value === '', travado = bv('[data-bv="criar"]').disabled;
     digitar('nome', 'Horta nova');
-    const liberou = !bv('[data-bv="avancar"]').disabled;
+    const liberou = !bv('[data-bv="criar"]').disabled;
     fecharTudo();
     return (vazio && travado && liberou) || JSON.stringify({ vazio, travado, liberou });
   });
-  await teste('"Lugar" pulado não aparece como feito na barra', () => {
+  await teste('Sua horta: nome, lugar, tamanho e quem come numa tela só; o desenho do terreno acompanha as medidas', () => {
     comecar('Casa');
     $('btnNovaHorta').click();
-    digitar('nome', 'X'); bv('[data-bv="avancar"]').click(); bv('[data-bv="pular"]').click();
-    const lugar = [...$('inicioCaixa').querySelectorAll('.passos-barra span')].find(s => /Lugar/.test(s.textContent));
+    const blocos = [...$('inicioCaixa').querySelectorAll('.bv-bloco h3')].map(h => h.textContent).join('|');
+    const antes = bv('.bv-terreno .ret').style.width;
+    digitar('largura', '20');
+    const depois = bv('.bv-terreno .ret').style.width, area = bv('.bv-area').textContent;
+    const explicacoes = $('inicioCaixa').querySelectorAll('.objetivo span').length === 4;
     fecharTudo();
-    return (lugar.classList.contains('pulado') && !lugar.classList.contains('feito')) || lugar.className;
+    return (blocos === 'Nome|Onde fica|Tamanho do terreno todo|Quem vai comer da horta' && antes !== depois && /200/.test(area) && explicacoes) ||
+      JSON.stringify({ blocos, antes, depois, area, explicacoes });
+  });
+  await teste('Sua horta: escolher o objetivo depois de digitar as pessoas não perde nada', () => {
+    comecar('Casa');
+    $('btnNovaHorta').click();
+    const p = bv('[data-bv-pessoas]'); p.value = '5'; p.dispatchEvent(new Event('input', { bubbles: true }));
+    const r = bv('[data-bv-objetivo][value="conservar"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true }));
+    const ok = novo.pessoas === 5 && novo.objetivo === 'conservar' && bv('[data-bv-pessoas]').value === '5';
+    fecharTudo();
+    return ok || JSON.stringify({ pessoas: novo.pessoas, objetivo: novo.objetivo });
   });
   await teste('horta criada sem lugar: fica no mapa (não pula para a aba Sol) e a mensagem aponta os Primeiros passos', () => {
     comecar('Casa');
     $('btnNovaHorta').click();
-    digitar('nome', 'Sem lugar'); bv('[data-bv="avancar"]').click();
-    bv('[data-bv="pular"]').click(); bv('[data-bv="avancar"]').click(); bv('[data-bv="criar"]').click();
+    digitar('nome', 'Sem lugar');
+    bv('[data-bv="criar"]').click();
     const msg = avisos.at(-1) || '';
     return (modo === 'mapa' && /onde fica a horta/.test(msg) && /Primeiros passos/.test(msg)) || `aba ${modo}, aviso "${msg}"`;
   });
   await teste('horta criada: a mensagem diz o mesmo próximo passo dos Primeiros passos e já leva até ele', () => {
     comecar('Casa');
     $('btnNovaHorta').click();
-    digitar('nome', 'Nova'); bv('[data-bv="avancar"]').click();
+    digitar('nome', 'Nova');
     novo.local = { nome: 'Piraquara, PR', lat: -25.44, lon: -49.06, definido: true }; renderBoasVindas();
-    bv('[data-bv="avancar"]').click(); bv('[data-bv="avancar"]').click(); bv('[data-bv="criar"]').click();
+    bv('[data-bv="criar"]').click();
     const proximo = passosIniciais().find(p => !p.feito);
     const msg = avisos.at(-1) || '';
     return (proximo.id === 'norte' && /norte/.test(msg) && editandoDesenho) || `próximo ${proximo.id}, aviso "${msg}", desenho ${editandoDesenho}`;

@@ -1210,3 +1210,13 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .proximo-passo > span { flex: 1; }
 .sol-aproximado { display: block; width: 100%; margin: 4px 0 2px; padding: 3px 6px; border: 1px dashed #ffc078; background: #fff9f2; color: #a64a00; font-size: 12px; text-align: left; border-radius: 6px; }
 .sol-aproximado:hover { background: #fff4e6; }
+
+/* Boas-vindas: "Sua horta" numa tela só */
+.bv-bloco { border-top: 1px solid #ecebe4; padding-top: 12px; margin-top: 12px; }
+.modal.inicio .bv-bloco h3 { font-size: 15px; margin: 0 0 6px; }
+.bv-tamanho { align-items: flex-start; justify-content: space-between; gap: 16px; }
+.bv-terreno { display: grid; grid-template-columns: auto auto; gap: 2px 6px; font-size: 11px; color: var(--suave); }
+.bv-terreno .lado-larg { grid-column: 1; text-align: center; }
+.bv-terreno .ret { grid-column: 1; border: 2px solid #6aa35b; background: #eef6ea; border-radius: 3px; display: flex; align-items: flex-start; justify-content: center; }
+.bv-terreno .ret span { font-size: 10px; color: #2b8a3e; margin-top: 2px; }
+.bv-terreno .lado-comp { grid-column: 2; grid-row: 2; writing-mode: vertical-rl; text-align: center; }

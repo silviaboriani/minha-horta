@@ -92,18 +92,18 @@ async function nomearLugarNovo() {
   const l = novo.local;
   if (!l || l.nome) return;
   const nome = await cidadeDasCoordenadas(l.lat, l.lon);
-  if (nome && novo.local === l) { l.nome = nome; if (PASSOS_BV[novo.passo].id === 'lugar') mostrarLugarOk(); }
+  if (nome && novo.local === l) { l.nome = nome; mostrarLugarOk(); }
 }
 // "✓ Piraquara, PR (-25,44, -49,06) — hemisfério sul"
-const textoLugarOk = l => `✓ ${escapar(l.nome || 'Local definido')} (${fmt(l.lat, 2)}, ${fmt(l.lon, 2)}) — hemisfério ${l.lat < 0 ? 'sul' : 'norte'}`;
+const textoLugarOk = l => `✓ ${escapar(cidadeUF(l.nome) || 'Local definido')} (${fmt(l.lat, 2)}, ${fmt(l.lon, 2)}) — hemisfério ${l.lat < 0 ? 'sul' : 'norte'}`;
 // Atualiza a linha ✓ e os botões sem redesenhar a caixa (redesenhar tiraria o cursor do campo que a pessoa está digitando)
 function mostrarLugarOk() {
   const caixa = $('inicioCaixa'), linha = caixa.querySelector('.bv-lugar'), l = novo.local;
   if (!linha) return;
   linha.classList.toggle('oculto', !l);
   linha.innerHTML = l ? textoLugarOk(l) : '';
-  caixa.querySelectorAll('[data-bv="avancar"], [data-bv="salvar-lugar"]').forEach(b => { b.disabled = !l; });
-  caixa.querySelector('[data-bv="pular"]')?.classList.toggle('oculto', !!l);
+  caixa.querySelectorAll('[data-bv="salvar-lugar"]').forEach(b => { b.disabled = !l; });
+  caixa.querySelector('.bv-sem-lugar')?.classList.toggle('oculto', !!l);
 }
 
 // Antes de criar a horta ou salvar o lugar: espera o nome da cidade chegar (até 4 s; sem ele, ficam as coordenadas)
@@ -113,7 +113,7 @@ const esperarNomeDoLugar = () => (novo.local && !novo.local.nome
 // "Onde fica a horta?" depois das boas-vindas: a mesma caixa do passo Lugar, só ela, com Cancelar e Salvar
 function abrirLugar() {
   const l = estado.local;
-  Object.assign(novo, { passo: PASSOS_BV.findIndex(p => p.id === 'lugar'), soLugar: true, cancelar: true, pulouLugar: false,
+  Object.assign(novo, { tela: 'lugar', cancelar: true,
     local: l && l.definido !== false ? { ...l } : null, busca: '', resultados: [], buscando: false });
   $('modalInicio').classList.remove('oculto');
   renderBoasVindas();
@@ -125,7 +125,6 @@ async function salvarLugar() {
   registrar();
   estado.local = { ...novo.local, definido: true };
   $('modalInicio').classList.add('oculto');
-  novo.soLugar = false;
   mudou();
   atualizarArquivo();
   avisar(`Lugar da horta: ${cidadeUF(estado.local.nome) || `${fmt(estado.local.lat, 2)}, ${fmt(estado.local.lon, 2)}`}.`);
@@ -251,18 +250,13 @@ function atualizarArquivo() {
   if (box) box.innerHTML = htmlMinhasHortas();
   if ($('menuNome')) $('menuNome').textContent = estado.nome || 'Minha Horta';
   // na tela de boas-vindas, a lista do "Já uso o app" acompanha o login
-  if (!$('modalInicio')?.classList.contains('oculto') && novo.passo === 0) renderBoasVindas();
+  if (!$('modalInicio')?.classList.contains('oculto') && novo.tela === 'inicio') renderBoasVindas();
 }
 
 // ---------------------------------------------------------------------
 //  Boas-vindas (passo a passo)
 // ---------------------------------------------------------------------
 
-// Os passos, na ordem (o primeiro é a tela de boas-vindas, sem número)
-const PASSOS_BV = [
-  { id: 'inicio', nome: 'Boas-vindas' }, { id: 'nome', nome: 'Nome' }, { id: 'lugar', nome: 'Lugar' },
-  { id: 'tamanho', nome: 'Tamanho' }, { id: 'perfil', nome: 'Quem come' },
-];
 // A busca de cidades às vezes devolve o mesmo nome duas vezes (a cidade e um bairro ou distrito): fica só o primeiro
 function semCidadesRepetidas(lista) {
   const vistas = new Set();
@@ -273,24 +267,49 @@ function semCidadesRepetidas(lista) {
   });
 }
 
-const novo = { passo: 0 };
-// Sem horta ainda: começa na tela de boas-vindas. Com "+ Nova horta": vai direto às perguntas, com Cancelar.
+// novo.tela: 'inicio' (boas-vindas), 'form' (Sua horta: tudo numa tela) ou 'lugar' (só "Onde fica a horta?")
+const novo = { tela: 'inicio' };
+// Sem horta ainda: começa nas boas-vindas. Com "+ Nova horta": vai direto ao formulário, com Cancelar.
 function abrirBoasVindas() {
   const cancelar = !emBranco(estado);
-  Object.assign(novo, { passo: cancelar ? 1 : 0, cancelar, soLugar: false, criando: false, esperouNome: false, pulouLugar: false, nome: '', largura: 8, comprimento: 10, local: null, busca: '', resultados: [], buscando: false, pessoas: 2, objetivo: 'fresco' });
+  Object.assign(novo, { tela: cancelar ? 'form' : 'inicio', cancelar, criando: false, esperouNome: false, nome: '', largura: 8, comprimento: 10,
+    local: null, busca: '', resultados: [], buscando: false, pessoas: 2, objetivo: 'fresco' });
   $('modalInicio').classList.remove('oculto');
-  renderBoasVindas();
+  renderBoasVindas(true);
 }
 
-function renderBoasVindas() {
-  const passo = PASSOS_BV[novo.passo].id, ultimo = novo.passo === PASSOS_BV.length - 1;
-  const barra = novo.passo && !novo.soLugar ? `<div class="passos-barra">${PASSOS_BV.slice(1).map((p, i) =>
-    `<span class="${i + 1 === novo.passo ? 'atual' : p.id === 'lugar' && novo.pulouLugar && !novo.local ? 'pulado' : i + 1 < novo.passo ? 'feito' : ''}">${i + 1}. ${p.nome}</span>`).join('')}</div>` : '';
-  // passos que pedem uma resposta (ou "Pular por enquanto")
-  const falta = passo === 'lugar' && !novo.local;
-  const semNome = passo === 'nome' && !novo.nome.trim();
+// Desenho do terreno com qual lado é a largura e qual é o comprimento (proporcional)
+function htmlTerrenoMini(larg, comp) {
+  const k = 110 / Math.max(larg, comp), w = Math.max(24, Math.round(larg * k)), h = Math.max(24, Math.round(comp * k));
+  return `<div class="bv-terreno" aria-hidden="true">
+    <span class="lado-larg" style="width:${w}px">← largura →</span>
+    <span class="ret" style="width:${w}px;height:${h}px"><span>topo do mapa</span></span>
+    <span class="lado-comp" style="height:${h}px">comprimento</span></div>`;
+}
+
+// O bloco "Onde fica a horta?" (no formulário e na caixa do lugar)
+function htmlBlocoLugar(titulo) {
+  const l = novo.local;
+  return `${titulo}
+    <p class="nota">Com isso o app sabe o clima, a época de plantar e por onde o sol passa.</p>
+    <div class="bv-linha">
+      <input class="bv-campo" data-bv-campo="busca" value="${escapar(novo.busca)}" placeholder="Cidade (ex.: Piraquara)">
+      <button data-bv="buscar" ${novo.buscando ? 'disabled' : ''}>${novo.buscando ? 'Buscando…' : '🔍 Buscar'}</button>
+    </div>
+    ${novo.resultados.length ? `<ul class="bv-resultados">${novo.resultados.map((r, i) => `<li><button data-bv="escolher" data-i="${i}">
+      📍 <b>${escapar(r.name)}</b>${r.admin1 ? `, ${escapar(r.admin1)}` : ''} — ${escapar(r.country || '')}</button></li>`).join('')}</ul>` : ''}
+    <div class="bv-linha"><button data-bv="gps">📍 Usar minha localização</button>
+      <span class="nota">ou digite:</span>
+      <input class="bv-campo curto" data-bv-campo="lat" placeholder="latitude" value="${l ? fmt(l.lat, 3) : ''}">
+      <input class="bv-campo curto" data-bv-campo="lon" placeholder="longitude" value="${l ? fmt(l.lon, 3) : ''}">
+    </div>
+    <p class="nota">A busca envia só o nome da cidade ao open-meteo.com; a localização ou as coordenadas vão ao bigdatacloud.net, só para descobrir o nome da cidade.</p>
+    <div class="bv-ok bv-lugar ${l ? '' : 'oculto'}">${l ? textoLugarOk(l) : ''}</div>`;
+}
+
+function renderBoasVindas(abrindo = false) {
   let corpo = '';
-  if (passo === 'inicio') {
+  if (novo.tela === 'inicio') {
     corpo = `<div class="bv-logo">🌱</div>
       <h2>Boas-vindas à Minha Horta</h2>
       <p>Um app para desenhar a sua horta, descobrir quanto sol cada canteiro recebe, escolher o que plantar e quando — mês a mês.</p>
@@ -298,55 +317,50 @@ function renderBoasVindas() {
         <button class="principal grande" data-bv="comecar">🌱 Criar minha horta</button>
         ${htmlJaUso()}
       </div>`;
-  } else if (passo === 'nome') {
-    corpo = `<h2>Como vamos chamar a sua horta?</h2>
-      <input class="bv-campo" data-bv-campo="nome" value="${escapar(novo.nome)}" placeholder="Ex.: Horta de casa">`;
-  } else if (passo === 'lugar') {
-    const l = novo.local;
-    corpo = `<h2>Onde fica a horta?</h2>
-      <p class="nota">Com isso o app sabe o clima, a época de plantar e por onde o sol passa.</p>
-      <div class="bv-linha">
-        <input class="bv-campo" data-bv-campo="busca" value="${escapar(novo.busca)}" placeholder="Cidade (ex.: Piraquara)">
-        <button data-bv="buscar" ${novo.buscando ? 'disabled' : ''}>${novo.buscando ? 'Buscando…' : '🔍 Buscar'}</button>
-      </div>
-      <p class="nota">A busca envia só o nome da cidade para o open-meteo.com.</p>
-      ${novo.resultados.length ? `<ul class="bv-resultados">${novo.resultados.map((r, i) => `<li><button data-bv="escolher" data-i="${i}">
-        📍 <b>${escapar(r.name)}</b>${r.admin1 ? `, ${escapar(r.admin1)}` : ''} — ${escapar(r.country || '')}</button></li>`).join('')}</ul>` : ''}
-      <div class="bv-linha"><button data-bv="gps">📍 Usar minha localização</button>
-        <span class="nota">ou digite:</span>
-        <input class="bv-campo curto" data-bv-campo="lat" placeholder="latitude" value="${l ? l.lat : ''}">
-        <input class="bv-campo curto" data-bv-campo="lon" placeholder="longitude" value="${l ? l.lon : ''}">
-      </div>
-      <p class="nota">Com a localização ou as coordenadas, elas são enviadas ao bigdatacloud.net só para descobrir o nome da cidade.</p>
-      <div class="bv-ok bv-lugar ${l ? '' : 'oculto'}">${l ? textoLugarOk(l) : ''}</div>`;
-  } else if (passo === 'tamanho') {
-    corpo = `<h2>Qual o tamanho do terreno todo?</h2>
-      <p class="bv-destaque">📐 É o <b>espaço todo</b> onde a horta vai ficar — <b>não</b> o tamanho de um canteiro.
-        Os canteiros, caminhos e muros você desenha depois, dentro dele. Árvores e construções podem ficar também fora dele (ex.: a árvore do vizinho).</p>
-      <p class="nota">Dá para mudar depois. Cada quadradinho do mapa vale 20 cm.</p>
-      <div class="bv-linha grande-txt">
-        <label>Largura <input class="bv-campo curto" data-bv-campo="largura" value="${fmt(novo.largura, 1)}"> m</label>
-        <span>×</span>
-        <label>Comprimento <input class="bv-campo curto" data-bv-campo="comprimento" value="${fmt(novo.comprimento, 1)}"> m</label>
-      </div>
-      <div class="bv-ok">= ${fmt(novo.largura * novo.comprimento, 1)} m²</div>`;
-  } else if (passo === 'perfil') {
-    corpo = `<h2>Quem vai comer da horta?</h2>
-      <p class="nota">Com isso o app sugere quantas plantas de cada tipo — e não quantas cabem. Dá para mudar depois no menu ☰ → Quem come.</p>
-      <div class="perfil-horta form">${htmlCamposPerfil({ pessoas: novo.pessoas, objetivo: novo.objetivo }, 'bv')}</div>`;
-  }
-  const voltar = novo.passo > 1 || !novo.cancelar ? '<button data-bv="voltar">‹ Voltar</button>' : '';
-  const navegacao = novo.soLugar ? `<div class="bv-nav">
+  } else if (novo.tela === 'lugar') {
+    corpo = htmlBlocoLugar('<h2>Onde fica a horta?</h2>') + `<div class="bv-nav">
       <button data-bv="cancelar" class="link">Cancelar</button>
       <button class="principal" data-bv="salvar-lugar" ${novo.local ? '' : 'disabled'}>✓ Salvar lugar</button>
-    </div>` : novo.passo ? `<div class="bv-nav">
-      ${voltar}${novo.cancelar ? '<button data-bv="cancelar" class="link">Cancelar</button>' : ''}
-      ${falta ? '<button data-bv="pular" class="link">Pular por enquanto</button>' : ''}
-      <button class="principal" data-bv="${ultimo ? 'criar' : 'avancar'}" ${falta || semNome ? 'disabled' : ''}>${ultimo ? '✓ Criar minha horta' : 'Continuar ›'}</button>
-    </div>` : '';
-  $('inicioCaixa').innerHTML = barra + corpo + navegacao;
-  const campo = $('inicioCaixa').querySelector('.bv-campo');
-  if (campo && passo !== 'lugar') setTimeout(() => campo.focus(), 30);
+    </div>`;
+  } else {
+    // Sua horta: nome, lugar, tamanho e quem come, numa tela só
+    corpo = `<h2>Sua horta</h2>
+      <div class="bv-bloco">
+        <h3>Nome</h3>
+        <input class="bv-campo" data-bv-campo="nome" value="${escapar(novo.nome)}" placeholder="Ex.: Horta de casa">
+      </div>
+      <div class="bv-bloco">
+        ${htmlBlocoLugar('<h3>Onde fica</h3>')}
+        <p class="nota bv-sem-lugar ${novo.local ? 'oculto' : ''}">Pode deixar para depois: sem o lugar, o sol e as épocas de plantar ficam aproximados.</p>
+      </div>
+      <div class="bv-bloco">
+        <h3>Tamanho do terreno todo</h3>
+        <p class="nota">É o <b>espaço todo</b> onde a horta vai ficar, não o tamanho de um canteiro: os canteiros você desenha depois, dentro dele.
+          Cada quadradinho do mapa vale 20 cm.</p>
+        <div class="bv-linha bv-tamanho">
+          <div>
+            <div class="bv-linha grande-txt">
+              <label>Largura <input class="bv-campo curto" data-bv-campo="largura" value="${fmt(novo.largura, 1)}"> m</label>
+              <span>×</span>
+              <label>Comprimento <input class="bv-campo curto" data-bv-campo="comprimento" value="${fmt(novo.comprimento, 1)}"> m</label>
+            </div>
+            <div class="bv-ok bv-area">= ${fmt(novo.largura * novo.comprimento, 1)} m²</div>
+          </div>
+          <div class="bv-mini">${htmlTerrenoMini(novo.largura, novo.comprimento)}</div>
+        </div>
+      </div>
+      <div class="bv-bloco">
+        <h3>Quem vai comer da horta</h3>
+        <p class="nota">Com isso o app sugere quantas plantas de cada tipo, e não só quantas cabem.</p>
+        <div class="perfil-horta form">${htmlCamposPerfil({ pessoas: novo.pessoas, objetivo: novo.objetivo }, 'bv')}</div>
+      </div>
+      <div class="bv-nav">
+        ${novo.cancelar ? '<button data-bv="cancelar" class="link">Cancelar</button>' : '<button data-bv="voltar">‹ Voltar</button>'}
+        <button class="principal" data-bv="criar" ${novo.nome.trim() ? '' : 'disabled'}>Continuar: desenhar a horta ›</button>
+      </div>`;
+  }
+  $('inicioCaixa').innerHTML = corpo;
+  if (abrindo && novo.tela === 'form') setTimeout(() => $('inicioCaixa').querySelector('[data-bv-campo="nome"]')?.focus(), 30);
 }
 
 async function buscarCidade() {
@@ -405,21 +419,29 @@ function montarBoasVindas() {
   const caixa = $('inicioCaixa');
   caixa.addEventListener('change', ev => {
     if (ev.target.matches('[data-bv-pessoas]')) novo.pessoas = Math.max(1, Math.min(30, Math.round(Number(ev.target.value) || 1)));
-    if (ev.target.matches('[data-bv-objetivo]')) { novo.objetivo = ev.target.value; renderBoasVindas(); }
+    if (ev.target.matches('[data-bv-objetivo]')) {
+      novo.objetivo = ev.target.value;
+      caixa.querySelectorAll('.objetivo').forEach(o => o.classList.toggle('on', o.querySelector('input').checked));
+    }
   });
   caixa.addEventListener('input', ev => {
+    if (ev.target.matches('[data-bv-pessoas]')) novo.pessoas = Math.max(1, Math.min(30, Math.round(Number(ev.target.value) || 1)));
     const k = ev.target.dataset.bvCampo;
     if (!k) return;
     const v = ev.target.value;
     if (k === 'nome' || k === 'busca') {
       const vazioAntes = !novo.nome.trim();
       novo[k] = v;
-      if (k === 'nome' && vazioAntes !== !novo.nome.trim()) caixa.querySelector('[data-bv="avancar"]').disabled = !novo.nome.trim();
+      if (k === 'nome' && vazioAntes !== !novo.nome.trim()) caixa.querySelector('[data-bv="criar"]').disabled = !novo.nome.trim();
     }
     else {
       const n = Number(v.replace(',', '.'));
       if (!Number.isFinite(n)) return;
-      if (k === 'largura' || k === 'comprimento') { novo[k] = Math.min(100, Math.max(1, n)); caixa.querySelector('.bv-ok').textContent = `= ${fmt(novo.largura * novo.comprimento, 1)} m²`; }
+      if (k === 'largura' || k === 'comprimento') {
+        novo[k] = Math.min(100, Math.max(1, n));
+        caixa.querySelector('.bv-area').textContent = `= ${fmt(novo.largura * novo.comprimento, 1)} m²`;
+        caixa.querySelector('.bv-mini').innerHTML = htmlTerrenoMini(novo.largura, novo.comprimento);
+      }
       if (k === 'lat' || k === 'lon') {
         const lat = Number((caixa.querySelector('[data-bv-campo="lat"]').value || '').replace(',', '.'));
         const lon = Number((caixa.querySelector('[data-bv-campo="lon"]').value || '').replace(',', '.'));
@@ -435,17 +457,16 @@ function montarBoasVindas() {
   caixa.addEventListener('keydown', ev => {
     if (ev.key !== 'Enter' || ev.target.matches('button')) return;   // num botão, o Enter já é o clique dele
     if (ev.target.dataset.bvCampo === 'busca') buscarCidade();
-    else caixa.querySelector('[data-bv="avancar"], [data-bv="criar"]')?.click();
+    else if (!ev.target.closest('.perfil-horta')) caixa.querySelector('[data-bv="criar"], [data-bv="salvar-lugar"]')?.click();
   });
   caixa.addEventListener('click', ev => {
     const b = ev.target.closest('[data-bv]');
     if (!b || b.disabled) return;
     const a = b.dataset.bv;
-    if (a === 'comecar') { novo.passo = 1; renderBoasVindas(); }
+    if (a === 'comecar') { novo.tela = 'form'; renderBoasVindas(true); }
     else if (a === 'entrar') entrarNuvem();   // entrar, ou trocar de conta (o Google sempre pergunta qual conta); a lista das compartilhadas aparece aqui
     else if (a === 'cancelar') cancelarBoasVindas();
-    else if (a === 'voltar') { novo.passo = Math.max(0, novo.passo - 1); renderBoasVindas(); }
-    else if (a === 'avancar' || a === 'pular') { if (a === 'pular') novo.pulouLugar = true; novo.passo++; renderBoasVindas(); }
+    else if (a === 'voltar') { novo.tela = 'inicio'; renderBoasVindas(); }
     else if (a === 'buscar') buscarCidade();
     else if (a === 'escolher') {
       const r = novo.resultados[Number(b.dataset.i)];
