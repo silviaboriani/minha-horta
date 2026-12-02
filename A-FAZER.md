@@ -84,7 +84,7 @@ Lugar, onde fica o norte (sol), medidas, quem come (perfil).
         "Pular por enquanto" × "pular por agora", a nota "agora ficam no desenho", ícones de sombra diferentes, 12,7 h × 6,3 + 6,3.
   - [x] 10. (o "não diz o que muda" ficou de fora: a Silvia pediu "Quem come" sem texto descritivo no menu) Quem come: não diz o que muda; o primeiro clique numa opção, depois de digitar o número, às vezes não pega.
 
-### 3. Desenho da horta — [ ] fechada
+### 3. Desenho da horta — [x] fechada (02/12, publicada na v18)
 Canteiros, caminhos, muros, árvores, construções.
 
 **Plano aprovado (30/11): painel da direita = as plantas, sempre; painel da esquerda = o desenho.**
