@@ -305,7 +305,8 @@ function dicaForma() {
   if (formaDesenho === 'linha') return linhaAberta()
     ? `${TXT.clique} ponto a ponto para traçar o ${nome} · para terminar: ${fim} · no primeiro ponto, fecha a volta${cancela}.`
     : `${TXT.clique} ponto a ponto em volta da área · no primeiro ponto, fecha · ou ${fim}${cancela}.`;
-  return `Arraste no vazio para desenhar um ${formaDesenho === 'circulo' ? 'círculo' : 'retângulo'} de ${nome}${tipoNovaForma === 'muro' ? ' (só a borda, um quadrado de largura)' : ''} · arraste uma área para mover${tipoNovaForma === 'muro' ? '' : ' · alças mudam o tamanho'}${TOQUE ? '' : ' · Ctrl+D duplica'}.`;
+  return `Arraste para desenhar um ${formaDesenho === 'circulo' ? 'círculo' : 'retângulo'} de ${nome}${tipoNovaForma === 'muro' ? ' (só a borda, um quadrado de largura)' : ''} · pode começar fora do terreno · ` +
+    (guiaAtiva() ? 'um clique numa área mostra os dados dela (para corrigir ou apagar).' : 'um clique solta a ferramenta (aí dá para escolher e mover áreas).');
 }
 
 // Linha logo abaixo das ferramentas: o jeito de desenhar e, com a linha pela metade, Terminar/Cancelar
@@ -451,6 +452,13 @@ function largarFerramenta() {
   if (!(guiaAtiva() && editandoDesenho)) escolherFerramenta('selecionar');   // no desenho guiado, a ferramenta do passo continua
   atualizarPaineis();
 }
+// Clique simples (sem arrastar) com uma ferramenta: larga a ferramenta (o próximo clique escolhe).
+// No desenho guiado a ferramenta do passo fica; aí o clique já mostra o que foi clicado (para corrigir ou apagar).
+function cliqueComFerramenta(escolher, dica) {
+  if (guiaAtiva() && editandoDesenho && escolher) { escolher(); atualizarPaineis(); desenhar(); return; }
+  largarFerramenta();
+  if (dica) avisar(dica);
+}
 function formaPointerDown(ev, p) {
   const antes = JSON.stringify(estado);
   if (ferramenta !== 'forma' && ferramenta !== 'selecionar') return false;
@@ -578,7 +586,12 @@ function formaSoltar(pt) {
   }
   if (pt.modo === 'novaForma') {
     // clique sem arrastar no vazio: larga a ferramenta (volta para Selecionar) em vez de criar um quadradinho
-    if (pt.ini.c === pt.fim.c && pt.ini.r === pt.fim.r) { largarFerramenta(); avisar('Para desenhar, arraste de um canto ao outro.'); return true; }
+    if (pt.ini.c === pt.fim.c && pt.ini.r === pt.fim.r) {
+      const id = celula(pt.ini.c, pt.ini.r);
+      cliqueComFerramenta(id > 0 && !ehCaminho(id) ? () => { limparSelecaoExtra(); zonaAtiva = id; objetoAtivo = null; } : null,
+        'Para desenhar, arraste de um canto ao outro.');
+      return true;
+    }
     const k = caixa(pt.ini, pt.fim);
     const res = criarOuJuntar(celsDaNovaForma(pt.forma, k, tipoNovaForma), tipoNovaForma, idx(pt.ini.c, pt.ini.r)), nz = res?.zona;
     if (!nz) { avisar('Não dá para desenhar por cima de outra área (só por cima de caminho, do vazio ou de outro do mesmo tipo).'); return true; }

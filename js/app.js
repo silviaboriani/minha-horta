@@ -56,7 +56,8 @@ const FERRAMENTAS_SOL = [
 // No desenho (aba Horta): todas as ferramentas; no desenho guiado da horta nova, só a do passo
 const ferramentasDoDesenho = () => (guiaAtiva() ? FERRAMENTAS.filter(f => f === ferramentaDaEtapa(etapaGuia().id))
   : FERRAMENTAS);
-const ferramentaDaEtapa = id => FERRAMENTAS.find(f => (id === 'canteiros' && f.tipo === 'canteiro') || (id === 'arvores' && f.id === 'arvore') || (id === 'construcoes' && f.id === 'construcao'));
+const ferramentaDaEtapa = id => FERRAMENTAS.find(f => (id === 'muros' && f.tipo === 'muro') || (id === 'canteiros' && f.tipo === 'canteiro') ||
+  (id === 'composteiras' && f.tipo === 'composteira') || (id === 'arvores' && f.id === 'arvore') || (id === 'construcoes' && f.id === 'construcao'));
 
 // 👁 na lista: cada área, árvore ou construção pode ficar escondida no mapa (fora dos cliques; o sol continua contando com ela)
 const zonaAparece = z => !!z && !z.oculto;
@@ -172,6 +173,7 @@ function migrar(e) {
   if (!Array.isArray(e.semPlano)) e.semPlano = [];                  // plantas tiradas do ✨ Sugerir plano
   if (e.local.definido === undefined) e.local.definido = true;
   if (!e.inicio) e.inicio = { passos: false, semArvores: false };   // hortas antigas: sem checklist
+  migrarGuia(e);   // guia começado antes dos passos de muros e composteiras: continua no mesmo passo
   delete e.clima;   // a previsão do tempo agora fica sempre ligada
   if (!Number.isFinite(e.local.lon)) e.local.lon = -49.06;   // Piraquara   // diário: plantios, colheitas, notas…
   e.proximoGrupoId = Math.max(e.proximoGrupoId || 1, ...e.grupos.map(g => g.id + 1));
@@ -689,7 +691,7 @@ function ajustar() {
     k = { c0: k.c0 - f, r0: k.r0 - f, c1: k.c1 + f, r1: k.r1 + f };
   }
   const lc = k.c1 - k.c0, lr = k.r1 - k.r0;
-  const topo = modo === 'mapa' ? 48 : 0;   // espaço para a barra de meses
+  const topo = modo === 'mapa' ? (guiaAtiva() && editandoDesenho ? 96 : 48) : 0;   // espaço para a barra de meses (e a do passo do guia)
   const baixo = Math.max(35, ($('dica').offsetHeight || 0) + 22);   // a dica de baixo não cobre o terreno
   const alto = h - topo - baixo - 35;
   const z = Math.min((w - 90) / lc, alto / lr);

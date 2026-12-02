@@ -1215,6 +1215,7 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .guia-desenho > button.principal { width: 100%; }
 #guiaDesenho:empty { display: none; }
 body.guiado .sec-desenho, body.guiado #secFormas, body.guiado .sec-zonas, body.guiado #secTerreno { display: none; }
+body.guia-muros #ferramentas button:not([data-tipo="muro"]), body.guia-composteiras #ferramentas button:not([data-tipo="composteira"]),
 body.guia-canteiros #ferramentas button:not([data-tipo="canteiro"]), body.guia-arvores #ferramentas button:not([data-f="arvore"]),
 body.guia-construcoes #ferramentas button:not([data-f="construcao"]), body.guia-norte #secFerramentas { display: none; }
 
@@ -1281,3 +1282,11 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 /* ícones cinzas da situação do canteiro (legenda, tarefas) e dos grupos vazios */
 .ic-sit { display: inline-flex; vertical-align: -3px; color: var(--suave); }
 .chip-grupo .ic-grupo { display: inline-flex; vertical-align: -3px; color: var(--suave); margin-right: 3px; }
+/* Desenho guiado: barra do passo em cima do mapa, abaixo dos meses */
+.barra-guia { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 10px;
+  background: #f4f9f1; border: 1px solid #cfe5c6; border-radius: 10px; padding: 6px 8px 6px 12px; box-shadow: 0 3px 12px rgba(0,0,0,.08);
+  font-size: 13.5px; white-space: nowrap; max-width: calc(100% - 24px); }
+.barra-guia .passo { color: var(--suave); font-size: 12px; }
+.barra-guia button { white-space: nowrap; }
+body:not(.guiado) .barra-guia, .barra-guia:empty { display: none; }
+body.guiado .aviso { top: 108px; }

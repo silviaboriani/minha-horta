@@ -158,6 +158,11 @@
     const o = estado.objetos[0];
     return (!!o && o.x < 0 && objetoAtivo === o.id && ferramenta === 'selecionar' && !$('formObjeto').classList.contains('oculto')) || 'não pôs fora / não selecionou';
   });
+  teste('com a ferramenta Árvore, clique simples numa árvore que já existe: não põe outra em cima, larga a ferramenta', () => {
+    vazio(); escolherFerramenta('arvore'); clicar(-5, 10);
+    objetoAtivo = null; escolherFerramenta('arvore'); clicar(-5, 10);
+    return (estado.objetos.length === 1 && ferramenta === 'selecionar' && objetoAtivo === null) || JSON.stringify({ n: estado.objetos.length, ferramenta, sel: objetoAtivo });
+  });
   teste('árvore: clicar e arrastar abre a copa a partir do centro (clique simples continua 4 m)', () => {
     vazio();
     escolherFerramenta('arvore');
@@ -634,7 +639,7 @@
   teste('dicas: teclas aparecem só sem toque; a barra de baixo começa com o texto certo', () => {
     vazio(); categoria('canteiro'); jeito('ret');
     const dica = $('dica').textContent, st = $('stPos').textContent;
-    const ok = TOQUE ? !/Ctrl|Esc|\(Del\)/.test(dica) : /Ctrl\+D duplica/.test(dica);
+    const ok = TOQUE ? !/Ctrl|Esc|\(Del\)|Espaço/.test(dica) : /Espaço \+ arrastar/.test(dica) && /pode começar fora do terreno/.test(dica);
     return (ok && st.trim().length > 0) || `dica "${dica}", barra "${st}"`;
   });
 

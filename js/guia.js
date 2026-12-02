@@ -2,15 +2,22 @@
 
 // =====================================================================
 //  Minha Horta — Desenho guiado (horta nova, depois de "Sua horta")
-//  Passo a passo com check: canteiros → árvores → construções → norte.
-//  Fica em estado.inicio.guia = { etapa, pulados }; some ao terminar.
+//  Passo a passo com check: muros → canteiros → composteiras → árvores → construções → norte.
+//  Fica em estado.inicio.guia = { etapa, pulados, v: 2 }; some ao terminar.
+//  Em cima do mapa, uma barra com o passo da vez e o botão para seguir (ou pular).
 //  Hortas que já existem não passam por aqui.
 // =====================================================================
 
 const ETAPAS_GUIA = [
+  { id: 'muros', titulo: 'Desenhe os muros e cercas', pular: 'Não tenho muro',
+    dica: () => 'Arraste ao longo da borda do terreno (pode começar um pouco fora: fica só a parte de dentro). Ao soltar, escreva a altura.',
+    feito: e => e.zonas.some(z => z.tipo === 'muro') },
   { id: 'canteiros', titulo: 'Desenhe os canteiros',
-    dica: () => `Escolha Retângulo, Círculo ou Ponto a ponto e arraste no terreno. Caminhos e muros dá para desenhar depois, em “✏️ Editar desenho”.`,
+    dica: () => `Escolha Retângulo, Círculo ou Ponto a ponto e arraste no terreno. Caminhos dá para desenhar depois, em “✏️ Editar desenho”.`,
     feito: e => e.zonas.some(z => TIPOS_PLANTAVEIS.includes(z.tipo)) },
+  { id: 'composteiras', titulo: 'Desenhe a composteira', pular: 'Não tenho composteira',
+    dica: () => 'Arraste no terreno onde fica a composteira (ou o minhocário).',
+    feito: e => e.zonas.some(z => z.tipo === 'composteira') },
   { id: 'arvores', titulo: 'Indique onde estão as árvores', pular: 'Não tenho árvores',
     dica: () => `${TXT.clique} onde fica o tronco de cada árvore e arraste para abrir a copa; ao soltar, escreva a altura. Vale também as de fora do terreno que fazem sombra (ex.: a do vizinho).`,
     feito: e => e.objetos.some(o => o.tipo === 'arvore') },
@@ -32,11 +39,20 @@ function etapasGuia(e, guia) {
 }
 
 const guiaAtiva = () => !!estado.inicio?.guia;
+// Guia começado antes dos passos de muros e composteiras (só canteiros, árvores, construções e norte): continua no mesmo passo (pura sobre os dados)
+const ETAPAS_GUIA_V1 = ['canteiros', 'arvores', 'construcoes', 'norte'];
+function migrarGuia(e) {
+  const g = e.inicio?.guia;
+  if (!g || g.v === 2) return e;
+  g.etapa = Math.max(0, ETAPAS_GUIA.findIndex(x => x.id === ETAPAS_GUIA_V1[g.etapa]));
+  g.v = 2;
+  return e;
+}
 const etapaGuia = () => ETAPAS_GUIA[estado.inicio.guia.etapa] || ETAPAS_GUIA[0];
 
 // Começa o guia numa horta nova
 function comecarGuia() {
-  estado.inicio = { ...(estado.inicio || {}), guia: { etapa: 0, pulados: [] } };
+  estado.inicio = { ...(estado.inicio || {}), guia: { etapa: 0, pulados: [], v: 2 } };
   salvar();
   if (modo !== 'mapa') trocarModo('mapa');
   alternarDesenho(true);
@@ -48,7 +64,9 @@ function entrarNaEtapa() {
   const id = etapaGuia().id;
   norteConfirmadoNoGuia = false;   // voltando ao passo do norte, a bússola grande aparece de novo
   montarFerramentas();   // só o botão do passo
-  if (id === 'canteiros') { tipoNovaForma = 'canteiro'; escolherFerramenta('forma'); }
+  if (id === 'muros') { tipoNovaForma = 'muro'; escolherFerramenta('forma'); }
+  else if (id === 'canteiros') { tipoNovaForma = 'canteiro'; escolherFerramenta('forma'); }
+  else if (id === 'composteiras') { tipoNovaForma = 'composteira'; escolherFerramenta('forma'); }
   else if (id === 'arvores') escolherFerramenta('arvore');
   else if (id === 'construcoes') escolherFerramenta('construcao');
   else escolherFerramenta('selecionar');   // o norte se mostra na bússola do meio do mapa
@@ -104,13 +122,26 @@ function htmlGuia() {
   </div>`;
 }
 
+// A barra em cima do mapa (abaixo dos meses): o passo da vez e o botão para seguir, pular ou terminar
+function htmlBarraGuia() {
+  if (!guiaAtiva() || !editandoDesenho) return '';
+  const g = estado.inicio.guia, atual = etapasGuia(estado, g)[g.etapa];
+  const ultima = g.etapa === ETAPAS_GUIA.length - 1, pronta = atual.situacao === 'feito' || atual.situacao === 'pulado';
+  const botao = ultima ? `<button class="principal" data-guia="pronto">Pronto: ir para a minha horta ›</button>`
+    : pronta ? `<button class="principal" data-guia="proximo">Próximo ›</button>`
+    : atual.pular ? `<button data-guia="pular">${atual.pular} ›</button>` : '';
+  return `<span class="passo">Passo ${g.etapa + 1} de ${ETAPAS_GUIA.length}</span><b>${atual.titulo}</b>${botao}`;
+}
+
 function renderGuia() {
   const box = $('guiaDesenho');
   if (box) box.innerHTML = htmlGuia();
+  const barra = $('barraGuia');
+  if (barra) barra.innerHTML = htmlBarraGuia();
 }
 
 function montarGuia() {
-  $('guiaDesenho').addEventListener('click', ev => {
+  const aoClicar = ev => {
     const b = ev.target.closest('[data-guia]');
     if (!b || b.disabled) return;
     const a = b.dataset.guia, g = estado.inicio.guia;
@@ -119,5 +150,7 @@ function montarGuia() {
     else if (a === 'pular') pularEtapa();
     else if (a === 'pronto') terminarGuia();
     else if (a === 'continuar') { alternarDesenho(true); entrarNaEtapa(); }
-  });
+  };
+  $('guiaDesenho').addEventListener('click', aoClicar);
+  $('barraGuia').addEventListener('click', aoClicar);
 }

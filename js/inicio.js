@@ -96,9 +96,10 @@ async function nomearLugarNovo() {
 }
 // Põe "Colombo - PR" no campo da cidade (sem mexer se a pessoa está digitando nele)
 function mostrarCidadeNoCampo(nome) {
-  novo.busca = cidadeUF(nome);
   const campo = $('inicioCaixa').querySelector('[data-bv-campo="busca"]');
-  if (campo && document.activeElement !== campo) campo.value = novo.busca;
+  if (campo && document.activeElement === campo) return;
+  novo.busca = cidadeUF(nome);
+  if (campo) campo.value = novo.busca;
 }
 // "✓ Piraquara, PR (-25,44, -49,06) — hemisfério sul"
 const textoLugarOk = l => `✓ ${escapar(cidadeUF(l.nome) || 'Local definido')} (${fmt(l.lat, 2)}, ${fmt(l.lon, 2)}) — hemisfério ${l.lat < 0 ? 'sul' : 'norte'}`;

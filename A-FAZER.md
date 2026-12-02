@@ -176,6 +176,7 @@ Lembretes, horta compartilhada, cópia de segurança.
 
 ### 8. iPad, tablet Android e celular — [ ] fechada
 Só depois das seções 1 a 7 no computador.
+- [ ] Barra do passo do desenho guiado (em cima do mapa) não quebra linha: em tela estreita o botão sai da tela.
 - Já feito: pinça e dois dedos no mapa, dicas ao tocar e segurar, botões maiores, painéis por cima do mapa no iPad em pé,
   dicas sem teclas no toque, painéis que fecham sozinhos ao trocar de aba ou tocar no mapa.
 - [ ] Diário: "+ Novo registro" só existe no painel da direita, que começa fechado.
@@ -193,4 +194,6 @@ Só depois das seções 1 a 7 no computador.
 
 ## Caixa de entrada
 Ideias e problemas que aparecerem no caminho e ainda não têm seção.
+- (02/12, depois da v18) Desenho começando fora do terreno: o círculo fica achatado (em vez de cortado na borda); arrastar todo fora de um lado faz uma faixa na borda.
+- (02/12) Horta compartilhada aberta ao mesmo tempo na v17 e na v18 durante o desenho guiado pode cair no passo errado (só enquanto as duas versões convivem).
 - "Toque" no computador fora do Começo: dicas do painel de plantas (index.html), calendário, diário e ficha da planta (ver na seção de cada um).

@@ -661,13 +661,22 @@ function solPointerMove(p) {
 }
 
 function solSoltar(pt) {
-  if (pt.modo === 'novaArvore') { porArvore(pt.m, copaDoArraste(pt.m, pt.fim)); return; }
+  if (pt.modo === 'novaArvore') {
+    const copa = copaDoArraste(pt.m, pt.fim), o = copa ? null : objetoEm(pt.m);
+    if (o) { cliqueComFerramenta(() => selecionarObjeto(o.id)); return; }   // clique numa árvore que já existe: não põe outra em cima
+    porArvore(pt.m, copa);
+    return;
+  }
   if (pt.modo === 'girarNorte') { soltarNorte(pt); return; }
   if (pt.modo === 'arrastarObj' || pt.modo === 'pintarSombra') {
     if (pt.moveu || pt.alterou) { registrar(pt.antes); mudou(); }
   } else if (pt.modo === 'novaConstrucao') {
     const k = caixaMetros(pt.ini, pt.fim);
-    if (k.largura < 0.4 || k.profundidade < 0.2) { largarFerramenta(); avisar('Para desenhar a construção, arraste de um canto ao outro.'); return; }   // clique sem arrastar
+    if (k.largura < 0.4 || k.profundidade < 0.2) {   // clique sem arrastar
+      const o = objetoEm(pt.ini);
+      cliqueComFerramenta(o ? () => selecionarObjeto(o.id) : null, o ? '' : 'Para desenhar a construção, arraste de um canto ao outro.');
+      return;
+    }
     const antes = JSON.stringify(estado);
     const n = estado.objetos.filter(o => o.tipo === 'construcao').length + 1;
     const o = { id: estado.proximoObjId++, tipo: 'construcao', nome: `Construção ${n}`, ...k, altura: 3, grupo: grupoAutoDe('construcao') };

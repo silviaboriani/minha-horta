@@ -292,19 +292,39 @@
   }
 
   // ---------------------------------------------------------------- desenho guiado
-  await teste('horta criada: começa o desenho guiado nos canteiros, só com a ferramenta Canteiro; "Próximo" só depois de um canteiro', () => {
+  const barra = a => $('barraGuia').querySelector(`[data-guia="${a}"]`);
+  await teste('horta criada: o guia começa nos muros (só Muro), com a barra em cima do mapa: "Passo 1 de 6" e "Não tenho muro ›"', () => {
     hortaGuiada();
-    const corpo = document.body.className, ferr = ferramentasVisiveis().join(), travado = guia('proximo').disabled;
+    const corpo = document.body.className, ferr = ferramentasVisiveis().join();
+    const txt = $('barraGuia').textContent, aparece = visivel($('barraGuia'));
+    const ok = /guia-muros/.test(corpo) && ferr === 'muro' && aparece && /Passo 1 de 6/.test(txt) && /Não tenho muro/.test(txt);
+    arrastar(0.5, 0.5, 20.5, 0.5); fecharAlturaRapida();   // um muro: o botão vira "Próximo ›"
+    const proximo = !!barra('proximo');
+    barra('proximo').click();
+    return (ok && proximo && /guia-canteiros/.test(document.body.className)) || JSON.stringify({ corpo, ferr, aparece, txt, proximo });
+  });
+  await teste('guia: muros (pulado), canteiros: só a ferramenta Canteiro; "Próximo" só depois de um canteiro; composteira com "Não tenho composteira"', () => {
+    hortaGuiada();
+    barra('pular').click();   // não tenho muro
+    const corpo = document.body.className, ferr = ferramentasVisiveis().join(), travado = guia('proximo').disabled && !barra('proximo');
     const jeitos = visivel($('secFerramentas')) && !$('linhaForma').classList.contains('oculto') && !!$('linhaForma').querySelector('[data-forma-desenho="circulo"]');
     const escondidos = !visivel(document.querySelector('.sec-zonas')) && !visivel($('secNorte')) && !visivel($('secTerreno'));
     arrastar(3.5, 3.5, 12.5, 8.5);
-    const liberou = !guia('proximo').disabled;
-    return (/guia-canteiros/.test(corpo) && ferr === 'canteiro' && jeitos && travado && liberou && escondidos && editandoDesenho) ||
-      JSON.stringify({ corpo, ferr, jeitos, travado, liberou, escondidos });
+    const liberou = !guia('proximo').disabled && !!barra('proximo');
+    barra('proximo').click();
+    const comp = /guia-composteiras/.test(document.body.className) && ferramentasVisiveis().join() === 'composteira' && /Não tenho composteira/.test($('barraGuia').textContent);
+    return (/guia-canteiros/.test(corpo) && ferr === 'canteiro' && jeitos && travado && liberou && escondidos && editandoDesenho && comp) ||
+      JSON.stringify({ corpo, ferr, jeitos, travado, liberou, escondidos, comp });
+  });
+  await teste('guia começado antes dos passos novos: continua no mesmo passo (árvores continua árvores)', () => {
+    const e = { inicio: { guia: { etapa: 1, pulados: [] } } };
+    migrarGuia(e);
+    const outro = migrarGuia({ inicio: { guia: { etapa: 1, pulados: [], v: 2 } } });
+    return (ETAPAS_GUIA[e.inicio.guia.etapa].id === 'arvores' && e.inicio.guia.v === 2 && outro.inicio.guia.etapa === 1) || JSON.stringify(e.inicio.guia);
   });
   await teste('desenho guiado: árvores (a ferramenta continua depois de pôr uma), construções com "não tenho", norte e "Pronto"', () => {
     hortaGuiada();
-    arrastar(3.5, 3.5, 12.5, 8.5); guia('proximo').click();
+    guia('pular').click(); arrastar(3.5, 3.5, 12.5, 8.5); guia('proximo').click(); guia('pular').click();
     const arv = ferramentasVisiveis().join();
     clicar(20.5, 20.5);
     const continua = ferramenta === 'arvore' && estado.objetos.length === 1;
@@ -328,7 +348,7 @@
     alternarDesenho(false); atualizarPaineis();
     const continuar = !!guia('continuar');
     guia('continuar').click();
-    const voltou = editandoDesenho && /guia-canteiros/.test(document.body.className);
+    const voltou = editandoDesenho && /guia-muros/.test(document.body.className);
     alternarDesenho(false);
     comecar('Antiga');
     const antiga = !estado.inicio?.guia && $('guiaDesenho').innerHTML === '';
@@ -337,20 +357,22 @@
   await teste('desenho guiado (revisão): não dá para pular adiante pela lista; Ctrl+Z depois de "Pronto" não traz o guia de volta', () => {
     hortaGuiada();
     const adiante = [...$('guiaDesenho').querySelectorAll('[data-guia="ir"]')].slice(1).every(b => b.disabled);
-    arrastar(3.5, 3.5, 12.5, 8.5);
-    guia('proximo').click(); guia('pular').click(); guia('pular').click(); guia('pronto').click();
+    guia('pular').click(); arrastar(3.5, 3.5, 12.5, 8.5);
+    guia('proximo').click(); guia('pular').click(); guia('pular').click(); guia('pular').click(); guia('pronto').click();
     desfazer();
     const voltou = !!estado.inicio?.guia;
     return (adiante && !voltou && estado.zonas.length === 0) || JSON.stringify({ adiante, voltou, zonas: estado.zonas.length });   // o Ctrl+Z desfaz o canteiro, não o guia
   });
-  await teste('desenho guiado: no passo das árvores, a ferramenta não seleciona a árvore que já existe (clicar põe outra); atalhos só da ferramenta do passo', () => {
+  await teste('desenho guiado: clique simples numa árvore que já existe mostra ela (não põe outra); clique num canteiro mostra o canteiro; atalhos só da ferramenta do passo', () => {
     hortaGuiada();
-    arrastar(3.5, 3.5, 12.5, 8.5); guia('proximo').click();
+    guia('pular').click(); arrastar(3.5, 3.5, 12.5, 8.5); guia('proximo').click(); guia('pular').click();
     clicar(20.5, 20.5); clicar(20.5, 20.5);
-    const uma = estado.objetos.length === 2 && objetoAtivo === estado.objetos[1].id;   // a 2ª é a nova, e é ela que fica selecionada
+    const o = estado.objetos[0], uma = estado.objetos.length === 1 && objetoAtivo === o.id;
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
     const continua = ferramenta === 'arvore';
-    return (uma && continua) || JSON.stringify({ objetos: estado.objetos.length, ferramenta });
+    irParaEtapa(1); clicar(5.5, 5.5);   // passo dos canteiros: clicar no canteiro mostra ele
+    const canteiro = zonaAtiva === estado.zonas[0].id && ferramenta === 'forma' && estado.zonas.length === 1;
+    return (uma && continua && canteiro) || JSON.stringify({ objetos: estado.objetos.length, ferramenta, canteiro, sel: zonaAtiva });
   });
   await teste('bússola do canto: sem o norte não aparece; com o norte, arrastar para a esquerda = norte à esquerda; aba Sol também; Ctrl+Z volta', () => {
     comecar('Casa', false);
