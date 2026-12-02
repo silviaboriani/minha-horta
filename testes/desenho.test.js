@@ -703,13 +703,31 @@
     tecla('Escape');
     return (nums === '1. 2.' && zonaAtiva === null) || `números "${nums}", seleção ${zonaAtiva}`;
   });
-  teste('construção: clique simples avisa para arrastar; clicar numa que já existe seleciona', () => {
+  teste('construção: clique simples avisa para arrastar; com a ferramenta, clicar numa que já existe não seleciona ela', () => {
     vazio(); escolherFerramenta('construcao'); clicar(-7, 8);
     const avisou = /arraste de um canto ao outro/.test($('aviso').textContent) && !estado.objetos.length;
     escolherFerramenta('construcao'); arrastar(-10, 5, -4, 12); fecharAlturaRapida();
-    const o = estado.objetos[0]; objetoAtivo = null;
+    objetoAtivo = null;
     escolherFerramenta('construcao'); clicar(-7, 8);
-    return (avisou && estado.objetos.length === 1 && objetoAtivo === o.id) || JSON.stringify({ avisou, n: estado.objetos.length, sel: objetoAtivo });
+    return (avisou && estado.objetos.length === 1 && objetoAtivo === null && ferramenta === 'selecionar') || JSON.stringify({ avisou, n: estado.objetos.length, sel: objetoAtivo, ferramenta });
+  });
+  teste('com uma ferramenta (Composteira), arrastar em cima de um canteiro não seleciona o canteiro; um clique simples larga a ferramenta', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 10.5, 10.5);
+    const c = estado.zonas[0]; zonaAtiva = null;
+    categoria('composteira'); jeito('ret'); arrastar(5.5, 5.5, 8.5, 8.5);   // por cima do canteiro: não cabe
+    const naoSelecionou = zonaAtiva !== c.id && estado.zonas.length === 1 && ferramenta === 'forma';
+    clicar(5.5, 5.5);   // clique simples: volta para Selecionar
+    const largou = ferramenta === 'selecionar';
+    clicar(5.5, 5.5);   // agora sim seleciona
+    return (naoSelecionou && largou && zonaAtiva === c.id) || JSON.stringify({ naoSelecionou, largou, sel: zonaAtiva });
+  });
+  teste('muro começando fora do terreno: desenha (só a parte de dentro), não larga a ferramenta', () => {
+    vazio(); categoria('muro'); jeito('ret'); arrastar(-3.5, 0.5, 20.5, 0.5); fecharAlturaRapida();
+    const m = estado.zonas.find(z => z.tipo === 'muro');
+    const ok = !!m && celula(0, 0) === m.id && celula(20, 0) === m.id;
+    categoria('composteira'); jeito('ret'); arrastar(-4.5, 20.5, 3.5, 24.5);
+    const comp = estado.zonas.find(z => z.tipo === 'composteira');
+    return (ok && !!comp && celula(0, 22) === comp.id) || JSON.stringify({ muro: !!m, ok, comp: !!comp });
   });
   teste('"Ponto a ponto" (não "Linha"); pincel diz com qual área pinta; borracha: "Tamanho da borracha"', () => {
     vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 10.5, 8.5);

@@ -463,17 +463,12 @@ function formaPointerDown(ev, p) {
     return true;
   }
   if (ferramenta !== 'forma') return false;
-  const id = celula(p.c, p.r);
-  // o ponto entra ao soltar: se um 2º dedo começar um zoom (iPad), o toque é cancelado e não vira ponto
-  if (formaDesenho === 'linha' && (tracado || !(id > 0 && !ehCaminho(id)))) { ponteiro = { modo: 'pontoLinha', p }; return true; }
-  if (id > 0 && !ehCaminho(id)) { pegarZona(ev, id, p, antes); return true; }
-  if (id >= 0) {
-    ponteiro = { modo: 'novaForma', forma: formaDesenho, ini: limitar(p), fim: limitar(p), antes };
-    return true;
-  }
-  // fora do terreno: larga a ferramenta (volta para Selecionar)
-  if (formaDesenho !== 'linha') { largarFerramenta(); return true; }
-  return false;
+  // Com uma ferramenta, clicar numa área não seleciona ela: o desenho começa ali (um clique simples larga a ferramenta,
+  // e aí sim o próximo clique seleciona). Começar fora do terreno também vale: o desenho fica só dentro dele.
+  // (Ponto a ponto: o ponto entra ao soltar; se um 2º dedo começar um zoom no iPad, o toque é cancelado e não vira ponto.)
+  if (formaDesenho === 'linha') { ponteiro = { modo: 'pontoLinha', p }; return true; }
+  ponteiro = { modo: 'novaForma', forma: formaDesenho, ini: limitar(p), fim: limitar(p), antes };
+  return true;
 }
 
 // Clique numa área no modo desenho (ferramentas Canteiros e Selecionar):

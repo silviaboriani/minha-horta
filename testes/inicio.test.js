@@ -70,7 +70,7 @@
       lugarDaHorta({ local: { nome: '', lat: -25.44, lon: -49.06, definido: true } }), lugarDaHorta({ local: { nome: '', lat: -23.55, lon: -46.63, definido: false } })];
     return r.join('|') === 'Piraquara - PR|-25,44, -49,06|lugar não definido' || r.join('|');
   });
-  await teste('localização pelo GPS: o nome da cidade aparece sozinho (busca reversa de mentira)', async () => {
+  await teste('localização pelo GPS: o nome da cidade aparece sozinho, também no campo da cidade (busca reversa de mentira)', async () => {
     comecar('Casa');
     const fetchOrig = window.fetch, geoOrig = navigator.geolocation;
     window.fetch = async () => ({ ok: true, json: async () => ({ city: 'Piraquara', principalSubdivisionCode: 'BR-PR' }) });
@@ -81,7 +81,8 @@
       bv('[data-bv="gps"]').click();
       await espera(30);
       const nome = novo.local?.nome, mostra = /Piraquara - PR/.test($('inicioCaixa').textContent);
-      return (nome === 'Piraquara, PR' && mostra) || `nome "${nome}", mostra ${mostra}`;
+      const campo = bv('[data-bv-campo="busca"]').value;
+      return (nome === 'Piraquara, PR' && mostra && campo === 'Piraquara - PR') || `nome "${nome}", mostra ${mostra}, campo "${campo}"`;
     } finally {
       window.fetch = fetchOrig;
       Object.defineProperty(navigator, 'geolocation', { configurable: true, value: geoOrig });
@@ -342,11 +343,11 @@
     const voltou = !!estado.inicio?.guia;
     return (adiante && !voltou && estado.zonas.length === 0) || JSON.stringify({ adiante, voltou, zonas: estado.zonas.length });   // o Ctrl+Z desfaz o canteiro, não o guia
   });
-  await teste('desenho guiado (revisão): no passo das árvores, clicar numa árvore que já existe pega ela, não põe outra; atalhos só da ferramenta do passo', () => {
+  await teste('desenho guiado: no passo das árvores, a ferramenta não seleciona a árvore que já existe (clicar põe outra); atalhos só da ferramenta do passo', () => {
     hortaGuiada();
     arrastar(3.5, 3.5, 12.5, 8.5); guia('proximo').click();
     clicar(20.5, 20.5); clicar(20.5, 20.5);
-    const uma = estado.objetos.length === 1;
+    const uma = estado.objetos.length === 2 && objetoAtivo === estado.objetos[1].id;   // a 2ª é a nova, e é ela que fica selecionada
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
     const continua = ferramenta === 'arvore';
     return (uma && continua) || JSON.stringify({ objetos: estado.objetos.length, ferramenta });

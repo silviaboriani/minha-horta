@@ -92,7 +92,13 @@ async function nomearLugarNovo() {
   const l = novo.local;
   if (!l || l.nome) return;
   const nome = await cidadeDasCoordenadas(l.lat, l.lon);
-  if (nome && novo.local === l) { l.nome = nome; mostrarLugarOk(); }
+  if (nome && novo.local === l) { l.nome = nome; mostrarLugarOk(); mostrarCidadeNoCampo(nome); }
+}
+// Põe "Colombo - PR" no campo da cidade (sem mexer se a pessoa está digitando nele)
+function mostrarCidadeNoCampo(nome) {
+  novo.busca = cidadeUF(nome);
+  const campo = $('inicioCaixa').querySelector('[data-bv-campo="busca"]');
+  if (campo && document.activeElement !== campo) campo.value = novo.busca;
 }
 // "✓ Piraquara, PR (-25,44, -49,06) — hemisfério sul"
 const textoLugarOk = l => `✓ ${escapar(cidadeUF(l.nome) || 'Local definido')} (${fmt(l.lat, 2)}, ${fmt(l.lon, 2)}) — hemisfério ${l.lat < 0 ? 'sul' : 'norte'}`;
@@ -114,7 +120,7 @@ const esperarNomeDoLugar = () => (novo.local && !novo.local.nome
 function abrirLugar() {
   const l = estado.local;
   Object.assign(novo, { tela: 'lugar', cancelar: true,
-    local: l && l.definido !== false ? { ...l } : null, busca: '', resultados: [], buscando: false });
+    local: l && l.definido !== false ? { ...l } : null, busca: l && l.definido !== false ? cidadeUF(l.nome) : '', resultados: [], buscando: false });
   $('modalInicio').classList.remove('oculto');
   renderBoasVindas();
   nomearLugarNovo();   // lugar antigo só com as coordenadas: já procura o nome
@@ -467,6 +473,7 @@ function montarBoasVindas() {
       const r = novo.resultados[Number(b.dataset.i)];
       novo.local = { nome: [r.name, r.admin1].filter(Boolean).join(', '), lat: Number(r.latitude.toFixed(3)), lon: Number(r.longitude.toFixed(3)), definido: true };
       novo.resultados = [];
+      novo.busca = cidadeUF(novo.local.nome);
       renderBoasVindas();
     }
     else if (a === 'gps') {

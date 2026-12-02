@@ -625,11 +625,9 @@ function solPointerDown(ev, p) {
       if (!pegarObjeto(p) && objetoAtivo) { objetoAtivo = null; atualizarPaineis(); desenhar(); }
       return;
     case 'arvore':
-      if (pegarObjeto(p)) return;   // clicou numa árvore (ou construção) que já existe: seleciona e arrasta
-      ponteiro = { sol: true, modo: 'novaArvore', m, fim: m };   // arrastando, a copa cresce a partir do centro
+      ponteiro = { sol: true, modo: 'novaArvore', m, fim: m };   // com a ferramenta, clicar numa árvore que já existe não seleciona ela   // arrastando, a copa cresce a partir do centro
       return;
     case 'construcao':
-      if (pegarObjeto(p)) return;   // clicou numa construção (ou árvore) que já existe: seleciona e arrasta
       ponteiro = { sol: true, modo: 'novaConstrucao', ini: m, fim: m };
       desenhar();
       return;
