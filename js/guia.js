@@ -62,6 +62,7 @@ function comecarGuia() {
 // A ferramenta certa para a etapa (e o quadro do norte à mostra)
 function entrarNaEtapa() {
   const id = etapaGuia().id;
+  objetoAtivo = null; zonaAtiva = null; limparSelecaoExtra();   // o que estava selecionado no passo anterior não fica no painel
   norteConfirmadoNoGuia = false;   // voltando ao passo do norte, a bússola grande aparece de novo
   montarFerramentas();   // só o botão do passo
   if (id === 'muros') { tipoNovaForma = 'muro'; escolherFerramenta('forma'); }

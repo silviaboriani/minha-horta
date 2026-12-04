@@ -1283,9 +1283,9 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 .ic-sit { display: inline-flex; vertical-align: -3px; color: var(--suave); }
 .chip-grupo .ic-grupo { display: inline-flex; vertical-align: -3px; color: var(--suave); margin-right: 3px; }
 /* Desenho guiado: barra do passo em cima do mapa, abaixo dos meses */
-.barra-guia { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 10px;
-  background: #f4f9f1; border: 1px solid #cfe5c6; border-radius: 10px; padding: 6px 8px 6px 12px; box-shadow: 0 3px 12px rgba(0,0,0,.08);
-  font-size: 13.5px; white-space: nowrap; max-width: calc(100% - 24px); }
+.barra-guia { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px 10px;
+  flex-wrap: wrap; justify-content: center; text-align: center; background: #f4f9f1; border: 1px solid #cfe5c6; border-radius: 10px;
+  padding: 6px 8px 6px 12px; box-shadow: 0 3px 12px rgba(0,0,0,.08); font-size: 13.5px; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; }
 .barra-guia .passo { color: var(--suave); font-size: 12px; }
 .barra-guia button { white-space: nowrap; }
 body:not(.guiado) .barra-guia, .barra-guia:empty { display: none; }

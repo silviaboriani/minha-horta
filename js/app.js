@@ -691,7 +691,8 @@ function ajustar() {
     k = { c0: k.c0 - f, r0: k.r0 - f, c1: k.c1 + f, r1: k.r1 + f };
   }
   const lc = k.c1 - k.c0, lr = k.r1 - k.r0;
-  const topo = modo === 'mapa' ? (guiaAtiva() && editandoDesenho ? 96 : 48) : 0;   // espaço para a barra de meses (e a do passo do guia)
+  const barraGuia = $('barraGuia'), comBarra = modo === 'mapa' && guiaAtiva() && editandoDesenho && barraGuia.offsetHeight;
+  const topo = modo === 'mapa' ? 48 + (comBarra ? barraGuia.offsetHeight + 10 : 0) : 0;   // espaço para a barra de meses (e a do passo do guia, que pode ter 2 linhas)
   const baixo = Math.max(35, ($('dica').offsetHeight || 0) + 22);   // a dica de baixo não cobre o terreno
   const alto = h - topo - baixo - 35;
   const z = Math.min((w - 90) / lc, alto / lr);
