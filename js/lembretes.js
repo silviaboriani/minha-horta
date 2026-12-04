@@ -66,9 +66,9 @@ function gerarIcs() {
 
 function exportarLembretes() {
   const n = eventosDoPlano().length;
-  if (!n) { avisar('Ainda não há plantios planejados para virar lembrete.'); return; }
+  if (!n) { avisarErro('Ainda não há plantios planejados para virar lembrete.'); return; }
   baixar(new Blob([gerarIcs()], { type: 'text/calendar' }), nomeArquivo('ics'));
-  avisar(`📅 ${n} lembretes exportados. Abra o arquivo no iPad/celular (ou importe no Google Agenda) para adicionar ao calendário.`);
+  avisarOk(`📅 ${n} lembretes exportados. Abra o arquivo no iPad/celular (ou importe no Google Agenda) para adicionar ao calendário.`);
 }
 
 function montarLembretes() {

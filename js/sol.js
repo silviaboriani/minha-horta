@@ -526,7 +526,7 @@ function soltarNorte(pt) {
   if (!estado.norteDefinido) return;
   const noGuia = bussolaNoCentro();
   if (noGuia) { norteConfirmadoNoGuia = true; renderGuia(); desenhar(); }
-  avisar(`✓ Norte salvo: ${textoDoNorte(estado.norteGraus)}.` +
+  avisarOk(`✓ Norte salvo: ${textoDoNorte(estado.norteGraus)}.` +
     (noGuia ? ` Para ajustar, arraste a bússola do canto. Tudo certo? ${TXT.clique} em “Pronto: ir para a minha horta”.` : ''));
 }
 function girarNorteNoMapa(p) {
@@ -615,7 +615,7 @@ function porArvore(m, diametro) {
   mudou();
   mostrarObjetoInteiro(o);
   abrirAlturaRapida({ objeto: o.id });   // como no muro e na construção: escreve a altura logo ao soltar
-  if (!diametro) avisar('Árvore adicionada. Dica: clicando e arrastando, a copa já sai do tamanho certo.');
+  if (!diametro) avisarOk('Árvore adicionada. Dica: clicando e arrastando, a copa já sai do tamanho certo.');
 }
 
 function solPointerDown(ev, p) {
@@ -759,7 +759,7 @@ function montarSol() {
     estado.norteGraus = norteDoCelular(h);
     estado.norteDefinido = true;
     mudou();
-    avisar(`Norte definido: ${textoDoNorte(estado.norteGraus)}.`);
+    avisarOk(`Norte definido: ${textoDoNorte(estado.norteGraus)}.`);
   });
 
   ligarCampo($('sNorte'), v => { estado.norteGraus = Number(v); estado.norteDefinido = true; });

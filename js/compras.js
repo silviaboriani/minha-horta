@@ -112,11 +112,11 @@ function montarCompras() {
       const inicio = mesSol + 1;
       const txt = textoCompras(itensDeCompra(inicio, periodoCompras), inicio, periodoCompras);
       if (acao === 'copiar') {
-        try { await navigator.clipboard.writeText(txt); avisar('Lista copiada — cole no WhatsApp, e-mail ou notas.'); }
-        catch (_) { avisar('Não consegui copiar automaticamente. Use Imprimir.'); }
+        try { await navigator.clipboard.writeText(txt); avisarOk('Lista copiada — cole no WhatsApp, e-mail ou notas.'); }
+        catch (_) { avisarErro('Não consegui copiar automaticamente. Use Imprimir.'); }
       } else {
         const w = window.open('', '_blank');
-        if (!w) { avisar('O navegador bloqueou a janela de impressão.'); return; }
+        if (!w) { avisarErro('O navegador bloqueou a janela de impressão.'); return; }
         w.document.write(`<pre style="font:14px/1.5 system-ui;white-space:pre-wrap">${escapar(txt)}</pre>`);
         w.document.close();
         w.print();

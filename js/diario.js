@@ -116,7 +116,7 @@ async function registrarRapido(tipo, zonaId, entrada) {
     unidade = u.startsWith('kg') ? 'kg' : u === 'g' ? 'g' : u.startsWith('ma') ? 'maços' : u.startsWith('p') ? 'pés' : 'unidades';
   }
   salvarRegistro(novoRegistro({ tipo, zona: z.id, planta: id, entrada, qtd, unidade }));
-  avisar(`${TIPOS_REGISTRO[tipo].icone} Registrado no diário: ${nomePlanta(id)} — ${z.nome}. (Ctrl+Z desfaz)`);
+  avisarOk(`${TIPOS_REGISTRO[tipo].icone} Registrado no diário: ${nomePlanta(id)} — ${z.nome}. (Ctrl+Z desfaz)`);
 }
 
 // Já existe registro deste tipo para esta planta/área no mês m do ano atual?
@@ -293,7 +293,7 @@ function montarDiario() {
         urlsFotos[r.id] = URL.createObjectURL(blob);
         r.foto = true;
         renderFormDiario();
-      } catch (_) { avisar('Não consegui guardar a foto neste navegador.'); }
+      } catch (_) { avisarErro('Não consegui guardar a foto neste navegador.'); }
     }
   });
   form.addEventListener('input', ev => {
@@ -307,7 +307,7 @@ function montarDiario() {
     else if (acao === 'apagar') {
       const r = registroEditando; registroEditando = null;
       registrar(); estado.diario = estado.diario.filter(x => x.id !== r.id); mudou();
-      avisar('Registro apagado. Ctrl+Z desfaz.');
+      avisarOk('Registro apagado. Ctrl+Z desfaz.');
     }
   });
   // Botões ✓ nas tarefas do mês

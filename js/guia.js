@@ -97,7 +97,7 @@ function terminarGuia() {
   alternarDesenho(false);
   aplicarVisibilidadeModo();
   atualizarPaineis();
-  avisar(`Pronto, a sua horta está desenhada! Agora ${TXT.clique.toLowerCase()} num canteiro para escolher o que plantar.`);
+  avisarOk(`Pronto, a sua horta está desenhada! Agora ${TXT.clique.toLowerCase()} num canteiro para escolher o que plantar.`);
 }
 
 function htmlGuia() {

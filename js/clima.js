@@ -46,7 +46,7 @@ async function atualizarClima(forcar) {
     };
     try { localStorage.setItem(CHAVE_CLIMA, JSON.stringify(previsao)); } catch (_) { /* sem espaço */ }
   } catch (_) {
-    if (forcar) avisar('Não consegui buscar a previsão do tempo agora (sem internet?).');
+    if (forcar) avisarErro('Não consegui buscar a previsão do tempo agora (sem internet?).');
   } finally {
     buscandoClima = false;
     if (modo === 'mapa') renderCalendario();

@@ -45,7 +45,7 @@ function guardarProjetoAtual(e = estado) {
   const lista = lerProjetos().filter(p => !(e.nuvemId && p.estado?.nuvemId === e.nuvemId));
   lista.unshift({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nome: e.nome || 'Minha Horta', data: hojeISO(), areas: e.zonas.length, estado: e });
   if (gravarProjetos(lista)) return true;
-  avisar('Não há mais espaço neste navegador para guardar outra horta. Baixe uma cópia (menu ☰ → Cópia em arquivo) e apague uma horta que não usa mais.');
+  avisarErro('Não há mais espaço neste navegador para guardar outra horta. Baixe uma cópia (menu ☰ → Cópia em arquivo) e apague uma horta que não usa mais.');
   return false;
 }
 
@@ -134,7 +134,7 @@ async function salvarLugar() {
   $('modalInicio').classList.add('oculto');
   mudou();
   atualizarArquivo();
-  avisar(`Lugar da horta: ${cidadeUF(estado.local.nome) || `${fmt(estado.local.lat, 2)}, ${fmt(estado.local.lon, 2)}`}.`);
+  avisarOk(`Lugar da horta: ${cidadeUF(estado.local.nome) || `${fmt(estado.local.lat, 2)}, ${fmt(estado.local.lon, 2)}`}.`);
 }
 
 // Linha do lugar em Minhas hortas: "Piraquara - PR", as coordenadas (sem nome) ou "lugar não definido"
@@ -172,7 +172,7 @@ function abrirProjetoGuardado(id) {
   gravarProjetos(lerProjetos().filter(x => x.id !== id));
   $('modalInicio').classList.add('oculto');
   trocarDeProjeto(migrar(p.estado));
-  avisar(`“${p.nome}” aberta. A que estava aberta continua em Minhas hortas.`);
+  avisarOk(`“${p.nome}” aberta. A que estava aberta continua em Minhas hortas.`);
 }
 
 async function renomearHorta(id) {
@@ -208,16 +208,16 @@ async function apagarHorta(id, tipo) {
   if (!id && estado.nuvemId && nuvem.timer) { clearTimeout(nuvem.timer); nuvem.timer = null; await enviarParaNuvem(); }   // o que ainda não foi para a nuvem
   if (papel && !(await largarHortaDaNuvem(nuvemId, papel))) return;
   if (soNuvem) {
-    avisar(`“${p.nome}” apagada.`);
+    avisarOk(`“${p.nome}” apagada.`);
   } else if (id) {
     gravarProjetos(lerProjetos().filter(x => x.id !== id));
-    avisar(`“${p.nome}” apagada.`);
+    avisarOk(`“${p.nome}” apagada.`);
   } else {
     const [proxima, ...resto] = lerProjetos();
     if (proxima) {
       gravarProjetos(resto);
       trocarDeProjeto(migrar(proxima.estado));
-      avisar(`“${p.nome}” apagada. Agora está aberta “${proxima.nome}”.`);
+      avisarOk(`“${p.nome}” apagada. Agora está aberta “${proxima.nome}”.`);
     } else {
       trocarDeProjeto(migrar({ ...estadoVazio(), provisoria: true }));
       abrirBoasVindas();
@@ -232,7 +232,7 @@ function abrirCopia(e) {
   delete e.nuvemId;   // a cópia de uma horta compartilhada vira uma horta só deste computador (não mistura com a da nuvem)
   if (!guardarProjetoAtual()) return;
   trocarDeProjeto(migrar(e));
-  avisar(`“${estado.nome}” aberta a partir da cópia. A que estava aberta continua em Minhas hortas.`);
+  avisarOk(`“${estado.nome}” aberta a partir da cópia. A que estava aberta continua em Minhas hortas.`);
 }
 
 function trocarDeProjeto(novo) {
@@ -377,8 +377,8 @@ async function buscarCidade() {
     const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(novo.busca.trim())}&count=10&language=pt&format=json`);
     const j = await r.json();
     novo.resultados = semCidadesRepetidas(j.results).slice(0, 6);
-    if (!novo.resultados.length) avisar('Não achei essa cidade. Tente outro nome ou use a localização.');
-  } catch (_) { avisar('Sem conexão para buscar a cidade. Use a localização ou digite as coordenadas.'); }
+    if (!novo.resultados.length) avisarErro('Não achei essa cidade. Tente outro nome ou use a localização.');
+  } catch (_) { avisarErro('Sem conexão para buscar a cidade. Use a localização ou digite as coordenadas.'); }
   novo.buscando = false; renderBoasVindas();
 }
 
@@ -401,7 +401,7 @@ function criarHortaNova() {
   $('modalInicio').classList.add('oculto');
   trocarDeProjeto(migrar(e));
   comecarGuia();   // depois de "Sua horta", o desenho passo a passo (guia.js)
-  avisar('Horta criada! Agora desenhe a sua horta, passo a passo.');
+  avisarOk('Horta criada! Agora desenhe a sua horta, passo a passo.');
 }
 // Boas-vindas num aparelho novo: quem já usa entra com Google e abre uma horta compartilhada, sem criar uma antes
 function htmlJaUso() {
@@ -478,12 +478,12 @@ function montarBoasVindas() {
       renderBoasVindas();
     }
     else if (a === 'gps') {
-      if (!navigator.geolocation) { avisar('Este navegador não informa a localização.'); return; }
+      if (!navigator.geolocation) { avisarErro('Este navegador não informa a localização.'); return; }
       navigator.geolocation.getCurrentPosition(pos => {
         novo.local = { nome: '', lat: Number(pos.coords.latitude.toFixed(3)), lon: Number(pos.coords.longitude.toFixed(3)), definido: true };
         renderBoasVindas();
         nomearLugarNovo();
-      }, () => avisar('Não foi possível obter a localização. Busque pela cidade ou digite as coordenadas.'));
+      }, () => avisarErro('Não foi possível obter a localização. Busque pela cidade ou digite as coordenadas.'));
     }
     else if (a === 'criar') criarHortaNova();
     else if (a === 'salvar-lugar') salvarLugar();

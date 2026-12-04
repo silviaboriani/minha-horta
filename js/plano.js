@@ -546,7 +546,7 @@ function plantarDeNovo(entrada) {
     if (!seCruzam(mesesAtivos(p, m), ocupados)) mes = m;
   }
   if (!mes) {
-    avisar(`Não sobra nenhum mês na época de ${p.nome} sem sobrepor os plantios que já estão aqui. Mude o mês de um deles para abrir espaço.`);
+    avisarErro(`Não sobra nenhum mês na época de ${p.nome} sem sobrepor os plantios que já estão aqui. Mude o mês de um deles para abrir espaço.`);
     return;
   }
   let n = 2;
@@ -559,7 +559,7 @@ function plantarDeNovo(entrada) {
   z.plantio[nova] = mes;
   if (z.qtd[ultima.entrada]) z.qtd[nova] = z.qtd[ultima.entrada];
   mudou();
-  avisar(`${rotuloEntrada(z, nova)}: plantar em ${MESES[mes - 1].toLowerCase()}, ${ehFlor(p) ? 'flores' : 'colher'} em ${faixaMeses([...mesesAtivos(p, mes)].filter(m => statusNoMes(p, mes, m) === 'colher'))}.`);
+  avisarOk(`${rotuloEntrada(z, nova)}: plantar em ${MESES[mes - 1].toLowerCase()}, ${ehFlor(p) ? 'flores' : 'colher'} em ${faixaMeses([...mesesAtivos(p, mes)].filter(m => statusNoMes(p, mes, m) === 'colher'))}.`);
 }
 
 // ---- Posicionar plantas dentro do canteiro ----
@@ -774,7 +774,7 @@ function adicionarPlanta(entrada) {
   // Avisa na hora se a escolha tem problema
   const x = analiseHorta().porZona[z.id]?.plantas.find(q => q.entrada === entrada);
   const serios = (x?.problemas || []).filter(q => q.nivel !== 'info');
-  if (serios.length) avisar(`${nomePlanta(entrada)}: ${serios.map(q => q.texto).join(' · ')}`);
+  if (serios.length) avisarErro(`${nomePlanta(entrada)}: ${serios.map(q => q.texto).join(' · ')}`);
 }
 
 function montarPlano() {

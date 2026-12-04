@@ -160,7 +160,7 @@ function planejarDaBandeja(id, zonaId, mes) {
   z.plantas = [...(z.plantas || []), entrada];
   z.plantio[entrada] = mes;
   mudou();
-  avisar(`${p.emoji} ${p.nome} no plano do ${z.nome}: semear na bandeja agora, plantar em ${MESES[mes - 1].toLowerCase()}. (Ctrl+Z desfaz)`);
+  avisarOk(`${p.emoji} ${p.nome} no plano do ${z.nome}: semear na bandeja agora, plantar em ${MESES[mes - 1].toLowerCase()}. (Ctrl+Z desfaz)`);
 }
 
 function montarBandeja() {

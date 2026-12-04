@@ -1290,3 +1290,6 @@ body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na búss
 .barra-guia button { white-space: nowrap; }
 body:not(.guiado) .barra-guia, .barra-guia:empty { display: none; }
 body.guiado .aviso { top: 108px; }
+/* mensagem por cima do mapa: verde = deu certo, vermelho = deu errado (laranja = dica) */
+.aviso.ok { background: #ebfbee; border-color: #40c057; color: #2b8a3e; }
+.aviso.erro { background: #fff5f5; border-color: #fa5252; color: #c92a2a; }

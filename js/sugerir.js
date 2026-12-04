@@ -228,7 +228,7 @@ function abrirSugestaoPlano(escopo) {
   const zonas = escopo === 'horta'
     ? estado.zonas.filter(z => TIPOS_PLANO.includes(z.tipo)).sort(ordemNome)
     : [zonaPorId(zonaAtiva)].filter(Boolean);
-  if (!zonas.length) { avisar('Não há canteiros para planejar.'); return; }
+  if (!zonas.length) { avisarErro('Não há canteiros para planejar.'); return; }
   propostaPlano = { escopo, ids: zonas.map(z => z.id), inicio: mesSol + 1, semente: novaSemente(), editadas: {}, fora: new Set() };
   opcoesPlano.mesesSel = new Set([mesSol + 1]);
   opcoesPlano.mesesAntes = null;
@@ -436,7 +436,7 @@ function aplicarPlano() {
   }
   fecharPlano();
   mudou();
-  avisar(`${n} ${plural(n, 'plantio adicionado', 'plantios adicionados')}. Veja a ordem em 📅 Ano — e Ctrl+Z desfaz, se quiser.`);
+  avisarOk(`${n} ${plural(n, 'plantio adicionado', 'plantios adicionados')}. Veja a ordem em 📅 Ano — e Ctrl+Z desfaz, se quiser.`);
 }
 
 function fecharPlano() {

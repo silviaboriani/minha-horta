@@ -70,7 +70,7 @@ function executarLimpar() {
   posicionando = null;
   $('modalGeral').classList.add('oculto');
   mudou();
-  avisar(`🧹 ${lista.length} ${plural(lista.length, 'plantio removido', 'plantios removidos')}. Ctrl+Z (↶ Desfazer) traz de volta.`);
+  avisarOk(`🧹 ${lista.length} ${plural(lista.length, 'plantio removido', 'plantios removidos')}. Ctrl+Z (↶ Desfazer) traz de volta.`);
 }
 
 function montarLimpar() {

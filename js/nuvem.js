@@ -247,7 +247,7 @@ async function entrarNuvem() {
   const demorou = appInstalado() ? setTimeout(() => { if (!nuvem.usuario) avisar(AVISO_APP_INSTALADO); }, 45000) : null;
   try { await b.entrar(); }
   catch (e) {
-    if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') avisar(textoErroNuvem(e));
+    if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') avisarErro(textoErroNuvem(e));
     else if (appInstalado()) avisar(AVISO_APP_INSTALADO);
   } finally { clearTimeout(demorou); }
 }
@@ -271,8 +271,8 @@ async function compartilharHorta() {
     historico = []; futuro = [];   // "desfazer" não volta para antes de compartilhar
     ligarHorta();
     mudou();                        // grava aqui e manda a versão com o nuvemId
-    avisar('Horta compartilhada! Crie um link de convite para chamar outras pessoas.');
-  } catch (e) { avisar(textoErroNuvem(e)); }
+    avisarOk('Horta compartilhada! Crie um link de convite para chamar outras pessoas.');
+  } catch (e) { avisarErro(textoErroNuvem(e)); }
 }
 
 // ---- Convite por link ----
@@ -284,13 +284,13 @@ const linkConvite = (id, codigo) => `${location.origin}${location.pathname}?hort
 async function criarConvite() {
   try {
     await backendNuvem.transacao(nuvem.id, d => ({ convite: codigoNovo(), conviteAte: Date.now() + DIAS_CONVITE * 864e5, versao: d.versao + 1 }));
-  } catch (e) { avisar(textoErroNuvem(e)); }
+  } catch (e) { avisarErro(textoErroNuvem(e)); }
 }
 async function cancelarConvite() {
   try {
     await backendNuvem.transacao(nuvem.id, d => ({ convite: null, conviteAte: null, versao: d.versao + 1 }));
-    avisar('Link cancelado: quem ainda não entrou não consegue mais entrar com ele.');
-  } catch (e) { avisar(textoErroNuvem(e)); }
+    avisarOk('Link cancelado: quem ainda não entrou não consegue mais entrar com ele.');
+  } catch (e) { avisarErro(textoErroNuvem(e)); }
 }
 // Envia pelo menu de compartilhar do aparelho (WhatsApp, e-mail…) ou, no computador, pelo programa de e-mail
 function enviarConvite() {
@@ -304,18 +304,18 @@ function enviarConvite() {
 async function copiarConvite() {
   const d = nuvem.dados;
   if (!conviteValido(d)) return;
-  try { await navigator.clipboard.writeText(linkConvite(nuvem.id, d.convite)); avisar('Link copiado. Cole numa mensagem para quem você quer convidar.'); }
-  catch (_) { avisar('Não deu para copiar aqui. Use “Enviar convite”.'); }
+  try { await navigator.clipboard.writeText(linkConvite(nuvem.id, d.convite)); avisarOk('Link copiado. Cole numa mensagem para quem você quer convidar.'); }
+  catch (_) { avisarErro('Não deu para copiar aqui. Use “Enviar convite”.'); }
 }
 
 // Abriu um link de convite: entra com Google (se precisar), entra na horta e abre
 async function aceitarConvite(id, codigo) {
   const b = await carregarNuvem();
-  if (!b) { avisar('Sem internet para abrir o convite. Tente de novo quando a conexão voltar.'); return; }
+  if (!b) { avisarErro('Sem internet para abrir o convite. Tente de novo quando a conexão voltar.'); return; }
   for (let i = 0; i < 30 && nuvem.usuario === undefined; i++) await new Promise(r => setTimeout(r, 100));
   if (!nuvem.usuario) {
     if (!(await perguntar({ titulo: 'Convite para uma horta', texto: 'Você recebeu um convite para uma horta compartilhada. Entre com a sua conta Google para abrir.', ok: 'Entrar com Google' }))) return;
-    try { await b.entrar(); } catch (e) { if (e.code !== 'auth/popup-closed-by-user') avisar(textoErroNuvem(e)); return; }
+    try { await b.entrar(); } catch (e) { if (e.code !== 'auth/popup-closed-by-user') avisarErro(textoErroNuvem(e)); return; }
     for (let i = 0; i < 50 && !nuvem.usuario; i++) await new Promise(r => setTimeout(r, 100));
     if (!nuvem.usuario) return;
   }
@@ -357,7 +357,7 @@ async function tirarPessoa(email) {
       ok: 'Cancelar o link', cancelar: 'Manter o link' })) await cancelarConvite();
   } catch (e) {
     if (eu && (e.code === 'permission-denied' || e.code === 'not-found')) desligarDestaHorta();   // já estava fora
-    else avisar(textoErroNuvem(e));
+    else avisarErro(textoErroNuvem(e));
   }
 }
 
@@ -365,7 +365,7 @@ async function pararDeCompartilhar() {
   if (!(await perguntar({ titulo: 'Parar de compartilhar?', texto: 'A cópia na nuvem é apagada e as outras pessoas deixam de ver esta horta (a cópia de cada aparelho continua lá). A sua continua aqui.', ok: 'Parar de compartilhar', perigo: true }))) return;
   const id = nuvem.id;
   try { await backendNuvem.apagar(id); desligarDestaHorta(); }
-  catch (e) { avisar(textoErroNuvem(e)); }
+  catch (e) { avisarErro(textoErroNuvem(e)); }
 }
 
 // Meu papel numa horta compartilhada: 'dona', 'convidada', null (não está mais na nuvem para mim)
@@ -380,7 +380,7 @@ async function papelNaHorta(id) {
     return d ? (d.dono === nuvem.usuario.uid ? 'dona' : 'convidada') : null;
   } catch (e) {
     if (e.code === 'permission-denied' || e.code === 'not-found') return null;
-    avisar(textoErroNuvem(e)); return undefined;
+    avisarErro(textoErroNuvem(e)); return undefined;
   }
 }
 // Apagando uma horta compartilhada: a dona apaga a da nuvem; quem foi convidada tira o próprio e-mail.
@@ -390,7 +390,7 @@ async function largarHortaDaNuvem(id, papel) {
     if (papel === 'dona') await backendNuvem.apagar(id);
     else await backendNuvem.transacao(id, d => ({ emails: d.emails.filter(x => x !== nuvem.usuario.email), versao: d.versao + 1 }));
   } catch (e) {
-    if (e.code !== 'permission-denied' && e.code !== 'not-found') { avisar(textoErroNuvem(e)); return false; }   // já estava fora
+    if (e.code !== 'permission-denied' && e.code !== 'not-found') { avisarErro(textoErroNuvem(e)); return false; }   // já estava fora
   }
   gravarNuvemLocal(d => { delete d.hortas[id]; });
   nuvem.outras = (nuvem.outras || []).filter(o => o.id !== id);
@@ -419,7 +419,7 @@ async function listarOutras() {
 async function abrirCompartilhada(id) {
   try {
     const d = await backendNuvem.ler(id);
-    if (!d) { avisar('Essa horta não está mais compartilhada.'); listarOutras(); return; }
+    if (!d) { avisarErro('Essa horta não está mais compartilhada.'); listarOutras(); return; }
     if (estado.nuvemId === id) { document.querySelector('[data-menu="fechar"]')?.click(); return; }   // já está aberta
     // já está guardada neste computador: abre a daqui (o que ainda não foi enviado se junta com a da nuvem)
     const daqui = lerProjetos().find(p => p.estado?.nuvemId === id);
@@ -431,8 +431,8 @@ async function abrirCompartilhada(id) {
     $('modalInicio').classList.add('oculto');   // boas-vindas não ficam por cima da horta aberta
     trocarDeProjeto(e);   // liga de novo à nuvem (nuvemTrocouDeProjeto)
     document.querySelector('[data-menu="fechar"]')?.click();
-    avisar(`“${d.nome}” aberta. A que estava aberta continua em Minhas hortas.`);
-  } catch (e) { avisar(textoErroNuvem(e)); }
+    avisarOk(`“${d.nome}” aberta. A que estava aberta continua em Minhas hortas.`);
+  } catch (e) { avisarErro(textoErroNuvem(e)); }
 }
 
 // Chamada por trocarDeProjeto (inicio.js): outra horta, outra ligação

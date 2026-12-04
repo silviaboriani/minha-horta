@@ -271,11 +271,11 @@ function terminarTracado() {
   if (!tracado) return;
   const ps = tracado.pontos;
   const minimo = linhaAberta() ? 2 : 3;
-  if (ps.length < minimo) { avisar(linhaAberta() ? 'Marque pelo menos dois pontos.' : 'Marque pelo menos três pontos para fechar a área.'); return; }
+  if (ps.length < minimo) { avisarErro(linhaAberta() ? 'Marque pelo menos dois pontos.' : 'Marque pelo menos três pontos para fechar a área.'); return; }
   const cels = celsDoTracado(ps);
   const antes = JSON.stringify(estado);
   const res = criarOuJuntar(cels, tipoNovaForma, celulaDoPonto(ps[0])), nz = res?.zona;
-  if (!nz) { avisar(cels.length ? 'Não dá para desenhar por cima de outra área (só por cima de caminho, do vazio ou de outro do mesmo tipo).' : 'A área ficou pequena demais.'); return; }
+  if (!nz) { avisarErro(cels.length ? 'Não dá para desenhar por cima de outra área (só por cima de caminho, do vazio ou de outro do mesmo tipo).' : 'A área ficou pequena demais.'); return; }
   tracado = null;
   limparSelecaoExtra();   // a área nova fica sozinha na seleção (não junto com o que estava selecionado)
   zonaAtiva = nz.id;
@@ -285,8 +285,8 @@ function terminarTracado() {
   mudou();
   atualizarFerramentas();
   if (nz.tipo === 'muro') abrirAlturaRapida({ zona: nz.id });
-  if (res.juntou) avisar(textoJuntou(nz, res));
-  else if (nz.tipo !== 'muro') avisar(`“${nz.nome}” criado (${fmt(cels.length * metros(1) * metros(1), 1)} m²).`);
+  if (res.juntou) avisarOk(textoJuntou(nz, res));
+  else if (nz.tipo !== 'muro') avisarOk(`“${nz.nome}” criado (${fmt(cels.length * metros(1) * metros(1), 1)} m²).`);
 }
 function cancelarTracado() { tracado = null; atualizarFerramentas(); desenhar(); }
 function desfazerPontoTracado() {
@@ -559,7 +559,7 @@ function formaSoltar(pt) {
     // clique sem arrastar num grupo: fica só a área clicada
     if (!pt.dc && !pt.dr) { limparSelecaoExtra(); zonaAtiva = pt.clicada; atualizarPaineis(); return true; }
     if (!pt.podeMover) return true;
-    if (!moverGrupo(pt.ids, pt.dc, pt.dr)) { avisar('Não dá para colocar aí — encosta em outra área ou sai do terreno.'); return true; }
+    if (!moverGrupo(pt.ids, pt.dc, pt.dr)) { avisarErro('Não dá para colocar aí — encosta em outra área ou sai do terreno.'); return true; }
     const desloc = pt.dr * estado.cols + pt.dc;
     for (const id of pt.ids) { const zz = zonaPorId(id); for (const k of Object.keys(zz.pos || {})) zz.pos[k] = zz.pos[k].map(i => i + desloc); }
     registrar(pt.antes);
@@ -569,7 +569,7 @@ function formaSoltar(pt) {
   if (pt.modo === 'moverZona') {
     if (!pt.dc && !pt.dr) return true;
     const novas = celsMovidas(pt);
-    if (novas.includes(-1) || !trocarCelulasDaZona(z, novas)) { avisar('Não dá para colocar aí — encosta em outra área ou sai do terreno.'); return true; }
+    if (novas.includes(-1) || !trocarCelulasDaZona(z, novas)) { avisarErro('Não dá para colocar aí — encosta em outra área ou sai do terreno.'); return true; }
     // as plantas posicionadas vão junto
     const desloc = pt.dr * estado.cols + pt.dc;
     for (const k of Object.keys(z.pos || {})) z.pos[k] = z.pos[k].map(i => i + desloc);
@@ -579,7 +579,7 @@ function formaSoltar(pt) {
   }
   if (pt.modo === 'redim') {
     if (JSON.stringify(pt.k) === JSON.stringify(pt.k0)) return true;
-    if (!trocarCelulasDaZona(z, celsDoRet(pt.k))) { avisar('Esse tamanho invade outra área.'); return true; }
+    if (!trocarCelulasDaZona(z, celsDoRet(pt.k))) { avisarErro('Esse tamanho invade outra área.'); return true; }
     registrar(pt.antes);
     mudou();
     return true;
@@ -594,7 +594,7 @@ function formaSoltar(pt) {
     }
     const k = caixa(pt.ini, pt.fim);
     const res = criarOuJuntar(celsDaNovaForma(pt.forma, k, tipoNovaForma), tipoNovaForma, idx(pt.ini.c, pt.ini.r)), nz = res?.zona;
-    if (!nz) { avisar('Não dá para desenhar por cima de outra área (só por cima de caminho, do vazio ou de outro do mesmo tipo).'); return true; }
+    if (!nz) { avisarErro('Não dá para desenhar por cima de outra área (só por cima de caminho, do vazio ou de outro do mesmo tipo).'); return true; }
     limparSelecaoExtra();
     zonaAtiva = nz.id;
     objetoAtivo = null;
@@ -602,8 +602,8 @@ function formaSoltar(pt) {
     registrar(pt.antes);
     mudou();
     if (nz.tipo === 'muro') abrirAlturaRapida({ zona: nz.id });
-    if (res.juntou) avisar(textoJuntou(nz, res));
-    else if (nz.tipo !== 'muro') avisar(`“${nz.nome}” criado (${medidaRet(k)}).`);
+    if (res.juntou) avisarOk(textoJuntou(nz, res));
+    else if (nz.tipo !== 'muro') avisarOk(`“${nz.nome}” criado (${medidaRet(k)}).`);
     return true;
   }
   return false;
@@ -748,7 +748,7 @@ function duplicarZona() {
   const tentativas = [[k.c0 + w + gap, k.r0], [k.c0, k.r0 + h + gap], [k.c0 - w - gap, k.r0], [k.c0, k.r0 - h - gap]];
   let lugar = tentativas.find(([c, r]) => cabe(c, r));
   for (let r = 0; !lugar && r < estado.rows; r++) for (let c = 0; !lugar && c < estado.cols; c++) if (cabe(c, r)) lugar = [c, r];
-  if (!lugar) { avisar('Não há espaço livre do mesmo tamanho para a cópia.'); return; }
+  if (!lugar) { avisarErro('Não há espaço livre do mesmo tamanho para a cópia.'); return; }
   registrar();
   const id = estado.proximoId++;
   const nz = { ...JSON.parse(JSON.stringify(z)), id, nome: proximoNome(z.tipo), plantas: [], qtd: {}, plantio: {}, pos: {}, origem: {} };
@@ -757,7 +757,7 @@ function duplicarZona() {
   limparSelecaoExtra();
   zonaAtiva = id;
   mudou();
-  avisar(`“${nz.nome}” criado — cópia de ${z.nome} (sem as plantas).`);
+  avisarOk(`“${nz.nome}” criado — cópia de ${z.nome} (sem as plantas).`);
 }
 
 // ---------- Medidas exatas ----------
@@ -772,11 +772,11 @@ function aplicarMedidasExatas() {
   const nk = { c0: cel(x), r0: cel(y) };
   nk.c1 = nk.c0 + Math.max(1, cel(w)) - 1;
   nk.r1 = nk.r0 + Math.max(1, cel(h)) - 1;
-  if (!retDentro(nk)) { avisar('Essas medidas passam da borda do terreno.'); atualizarMedidasExatas(); return; }
+  if (!retDentro(nk)) { avisarErro('Essas medidas passam da borda do terreno.'); atualizarMedidasExatas(); return; }
   const antes = JSON.stringify(estado);
   const desloc = (nk.r0 - k.r0) * estado.cols + (nk.c0 - k.c0);
   const mesmoTamanho = nk.c1 - nk.c0 === k.c1 - k.c0 && nk.r1 - nk.r0 === k.r1 - k.r0;
-  if (!trocarCelulasDaZona(z, celsDoRet(nk))) { avisar('Nessa posição/tamanho ela invade outra área.'); atualizarMedidasExatas(); return; }
+  if (!trocarCelulasDaZona(z, celsDoRet(nk))) { avisarErro('Nessa posição/tamanho ela invade outra área.'); atualizarMedidasExatas(); return; }
   if (mesmoTamanho) for (const key of Object.keys(z.pos || {})) z.pos[key] = z.pos[key].map(i => i + desloc);
   registrar(antes);
   mudou();
@@ -806,7 +806,7 @@ function atualizarMedidasExatas() {
 // ---------- Preencher caminhos ----------
 async function preencherCaminhos() {
   const vazios = estado.celulas.reduce((s, v) => s + (v === 0 ? 1 : 0), 0);
-  if (!vazios) { avisar('Não há espaço vazio para virar caminho.'); return; }
+  if (!vazios) { avisarErro('Não há espaço vazio para virar caminho.'); return; }
   if (!(await perguntar({ titulo: 'Preencher com caminho?', texto: `Todo o espaço vazio do terreno (${fmt(vazios * metros(1) * metros(1), 1)} m²) vira caminho. Dá para desfazer com Ctrl+Z.`, ok: 'Preencher' }))) return;
   preencherCaminhosAgora();
 }
@@ -823,7 +823,7 @@ function preencherCaminhosAgora() {
   if (cam.grupo == null) cam.grupo = grupoAutoDe('caminho');   // caminho feito antes, ainda em "Sem grupo"
   estado.celulas = estado.celulas.map(v => (v === 0 ? cam.id : v));
   mudou();
-  avisar(`👣 ${fmt(vazios * (estado.tamanhoCelulaCm / 100) ** 2, 1)} m² viraram “${cam.nome}”. Ctrl+Z desfaz.`);
+  avisarOk(`👣 ${fmt(vazios * (estado.tamanhoCelulaCm / 100) ** 2, 1)} m² viraram “${cam.nome}”. Ctrl+Z desfaz.`);
 }
 
 // ---------- Painel ----------
@@ -911,7 +911,7 @@ function criarFileira() {
   if (!['forma', 'selecionar'].includes(ferramenta)) escolherFerramenta('selecionar');
   $('modalGeral').classList.add('oculto');
   mudou();
-  avisar(`${ids.length} canteiros criados e selecionados. Arraste um deles para mover todos juntos (↶ desfaz).`);
+  avisarOk(`${ids.length} canteiros criados e selecionados. Arraste um deles para mover todos juntos (↶ desfaz).`);
 }
 function montarFileira() {
   const modal = $('modalGeral');
@@ -954,7 +954,7 @@ function montarFormas() {
     for (const id of sel) zonaPorId(id).grupo = Number(g) || null;
     mudou();
     const gr = grupoPorId(Number(g));
-    avisar(`${sel.length} áreas ${gr ? `no grupo “${gr.nome}”` : 'em “Sem grupo”'}.`);
+    avisarOk(`${sel.length} áreas ${gr ? `no grupo “${gr.nome}”` : 'em “Sem grupo”'}.`);
   });
   $('zMulti').addEventListener('click', ev => {
     const b = ev.target.closest('[data-multi]');

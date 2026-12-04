@@ -158,6 +158,15 @@
     const o = estado.objetos[0];
     return (!!o && o.x < 0 && objetoAtivo === o.id && ferramenta === 'selecionar' && !$('formObjeto').classList.contains('oculto')) || 'não pôs fora / não selecionou';
   });
+  teste('mensagens: criar uma área = verde; desenhar por cima de outra = vermelho; dica = laranja', () => {
+    vazio(); categoria('canteiro'); jeito('ret'); arrastar(2.5, 2.5, 8.5, 8.5);
+    const verde = $('aviso').classList.contains('ok') && !$('aviso').classList.contains('erro');
+    categoria('composteira'); jeito('ret'); arrastar(4.5, 4.5, 6.5, 6.5);
+    const vermelho = $('aviso').classList.contains('erro') && !$('aviso').classList.contains('ok');
+    clicar(20.5, 20.5);   // clique simples: dica
+    const dica = !$('aviso').classList.contains('ok') && !$('aviso').classList.contains('erro');
+    return (verde && vermelho && dica) || JSON.stringify({ verde, vermelho, dica });
+  });
   teste('com a ferramenta Árvore, clique simples numa árvore que já existe: não põe outra em cima, larga a ferramenta', () => {
     vazio(); escolherFerramenta('arvore'); clicar(-5, 10);
     objetoAtivo = null; escolherFerramenta('arvore'); clicar(-5, 10);

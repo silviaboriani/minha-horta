@@ -252,7 +252,7 @@ function trocarMantendoGuia(novoEstado, msg) {
   if (guia) novoEstado.inicio.guia = guia; else delete novoEstado.inicio.guia;
   estado = novoEstado;
   depoisDeTrocarEstado();
-  avisar(msg);   // a mensagem anterior ("apagada…") não fica valendo
+  avisarOk(msg);   // a mensagem anterior ("apagada…") não fica valendo
 }
 function depoisDeTrocarEstado() {
   tracado = null;   // a linha pela metade era da horta de antes
@@ -326,14 +326,19 @@ function aplicarRetangulo(a, b, id) {
 
 function exigirZona() {
   if (zonaAtiva && zonaPorId(zonaAtiva)) return true;
-  avisar('Primeiro escolha uma área na lista à esquerda, ou crie uma nova com “+ Nova”.');
+  avisarErro('Primeiro escolha uma área na lista à esquerda, ou crie uma nova com “+ Nova”.');
   return false;
 }
 
 let timerAviso;
-function avisar(msg) {
+// Mensagem por cima do mapa: verde quando deu certo (avisarOk), vermelha quando deu errado (avisarErro), laranja para dicas
+const avisarOk = msg => avisar(msg, 'ok');
+const avisarErro = msg => avisar(msg, 'erro');
+function avisar(msg, tipo = '') {
   const el = $('aviso');
   el.textContent = msg;
+  el.classList.toggle('ok', tipo === 'ok');
+  el.classList.toggle('erro', tipo === 'erro');
   el.classList.remove('oculto');
   clearTimeout(timerAviso);
   timerAviso = setTimeout(() => el.classList.add('oculto'), 3500);
@@ -1137,7 +1142,7 @@ function apagarZonasAgora(ids) {
     estado.zonas = estado.zonas.filter(x => !fora.has(x.id));
     zonaAtiva = null; limparSelecaoExtra();
     mudou();
-    avisar(`${sel.length} áreas apagadas. Ctrl+Z (ou ↶ Desfazer) traz de volta.`);
+    avisarOk(`${sel.length} áreas apagadas. Ctrl+Z (ou ↶ Desfazer) traz de volta.`);
     return;
   }
   const z = zonaPorId(sel[0]);
@@ -1146,7 +1151,7 @@ function apagarZonasAgora(ids) {
   estado.zonas = estado.zonas.filter(x => x !== z);
   zonaAtiva = null; limparSelecaoExtra();
   mudou();
-  avisar(`“${z.nome}” apagada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`);
+  avisarOk(`“${z.nome}” apagada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`);
 }
 
 // Pergunta o nome e cria uma categoria; devolve o id (ou null)
@@ -1171,7 +1176,7 @@ function soltarNoGrupo(ev, grupoId) {
   if (!item || (grupoPorId(item.grupo) ? item.grupo : null) === grupoId) return;
   registrar(); item.grupo = grupoId; mudou();
   const g = grupoPorId(grupoId);
-  avisar(`“${item.nome}” ${g ? `no grupo “${g.nome}”` : 'em “Sem grupo”'}.`);
+  avisarOk(`“${item.nome}” ${g ? `no grupo “${g.nome}”` : 'em “Sem grupo”'}.`);
 }
 // Liga um <li> da lista como alvo de soltar
 function alvoDeSoltar(li, grupoId) {
@@ -1235,7 +1240,7 @@ function itemObjeto(o, num) {
   li.title = `${o.nome} · ${fmt(o.altura, 1)} m de altura. ${TXT_AFETA[afeta]} Arraste para outro grupo.`;
   li.onclick = ev => {
     if (ev.target.closest('.olho')) { alternarOculto(o, true); return; }
-    if (ev.target.closest('.lixo')) { objetoAtivo = o.id; excluirObjeto(); avisar(`“${o.nome}” apagada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`); return; }
+    if (ev.target.closest('.lixo')) { objetoAtivo = o.id; excluirObjeto(); avisarOk(`“${o.nome}” apagada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`); return; }
     if (!(modo === 'mapa' && editandoDesenho) && modo !== 'sol') { trocarModo('sol'); ajustar(); }   // fora do desenho, árvores e construções se mexem na aba Sol e sombra
     if (o.oculto) alternarOculto(o, true);
     selecionarObjeto(o.id);
@@ -1261,7 +1266,7 @@ function linhaGruposVazios(grupos) {
     const g = grupoPorId(Number(b.dataset.apagarGrupo));
     if (!g) return;
     registrar(); estado.grupos = estado.grupos.filter(x => x !== g); mudou();
-    avisar(`Grupo “${g.nome}” apagado. (↶ desfaz)`);
+    avisarOk(`Grupo “${g.nome}” apagado. (↶ desfaz)`);
   };
   return li;
 }
@@ -1294,7 +1299,7 @@ function cabecalhoGrupo(g, n, membros = []) {
       for (const z of estado.zonas) if (z.grupo === g.id) z.grupo = null;
       for (const o of estado.objetos) if (o.grupo === g.id) o.grupo = null;
       mudou();
-      avisar(`Grupo “${g.nome}” apagado. O que estava nele foi para “Sem grupo”. (↶ desfaz)`);
+      avisarOk(`Grupo “${g.nome}” apagado. O que estava nele foi para “Sem grupo”. (↶ desfaz)`);
     } else {
       g.fechado = !g.fechado;
       salvar();
@@ -1583,7 +1588,7 @@ function montarArquivo() {
       if (!valido(e)) throw new Error('inválido');
       abrirCopia(e);
     } catch (_) {
-      avisar('Esse arquivo não parece ser uma horta exportada por este app.');
+      avisarErro('Esse arquivo não parece ser uma horta exportada por este app.');
     }
   };
   $('btnImagem').onclick = () => {
