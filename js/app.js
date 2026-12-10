@@ -994,12 +994,14 @@ function alternarDesenho(ligar) {
   atualizarPaineis();
   ajustar();   // desenhando, aparece a folga fora do terreno
 }
-// "Falta o norte": leva ao quadro do norte (painel da direita) e pisca
+// "Falta o norte": liga ☀️ Sol e sombra (bússola do mapa e quadro do norte) e o quadro pisca
 function irParaNorte() {
   if (guiaAtiva() && editandoDesenho) { if (etapaGuia().id !== 'norte') irParaEtapa(ETAPAS_GUIA.length - 1); return; }   // no guia, o norte é na bússola do mapa
+  const outraTela = modo !== 'mapa' || vistaCal !== 'mes';
   if (modo !== 'mapa') trocarModo('mapa');
   if (vistaCal !== 'mes') { vistaCal = 'mes'; renderCalendario(); }
   if (!mostrarSol) ligarSol(true);
+  if (outraTela) requestAnimationFrame(() => { redimensionarCanvas(); ajustar(); });
   const q = $('quadroSol');
   q.classList.remove('recolhido', 'piscar'); void q.offsetWidth; q.classList.add('piscar');
 }

@@ -277,7 +277,6 @@ button.pequeno { padding: 2px 8px; font-size: 12px; }
 .alinhar-base > button { margin-bottom: 10px; font-size: 12px; padding: 7px 6px; }
 
 .bussola-linha { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-#bussola { cursor: grab; touch-action: none; flex: none; }
 .botoes-norte { display: grid; gap: 4px; flex: 1; }
 .botoes-norte button { font-size: 12px; padding: 5px 6px; text-align: left; }
 .faixa { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--suave); margin-bottom: 8px; }
@@ -1173,9 +1172,6 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 /* Desenhando sem o norte: chamada na esquerda e quadro do norte em destaque */
 .ir-norte { width: 100%; margin-top: 8px; background: #fff4e6; border: 1px solid #ffc078; color: #a64a00; font-weight: 600; text-align: left; }
 .ir-norte:hover { background: #ffe8cc; }
-#secNorte.falta { box-shadow: inset 3px 0 0 var(--laranja); }
-#secNorte.piscar { animation: piscarNorte 1.4s ease-out; }
-@keyframes piscarNorte { 0%, 40% { background: #fff4e6; } 100% { background: transparent; } }
 /* Lista de áreas: lixeira sempre à mostra (clarinha); nomes de grupo inteiros; grupos vazios numa linha */
 .grupo-zonas .nome { white-space: normal; line-height: 1.25; }
 .grupo-zonas .acao { display: none; }
@@ -1220,7 +1216,6 @@ body.guia-canteiros #ferramentas button:not([data-tipo="canteiro"]), body.guia-a
 body.guia-construcoes #ferramentas button:not([data-f="construcao"]), body.guia-norte #secFerramentas { display: none; }
 
 /* Aba Sol e sombra: o norte também aparece no desenho, mas só no passo do norte do desenho guiado */
-body.modo-mapa #secNorte { display: none; }   /* no desenho, o norte é na bússola do próprio mapa */
 .lugar-atual { font-size: 14px; margin: 4px 0 8px; }
 .lugar-atual.falta { color: #8a5a00; }
 .bussola-cel input { width: 70px; display: inline-block; margin: 0 4px; }
@@ -1319,3 +1314,4 @@ button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d0
 .quadro-sol .tab-sol { font-size: 12px; }
 .quadro-sol.piscar { animation: piscar-quadro 1.2s ease 2; }
 @keyframes piscar-quadro { 50% { box-shadow: 0 0 0 4px #fcc419; } }
+.dica { z-index: 5; }   /* a dica de baixo fica por cima do quadro do sol */

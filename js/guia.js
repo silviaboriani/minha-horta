@@ -52,6 +52,7 @@ const etapaGuia = () => ETAPAS_GUIA[estado.inicio.guia.etapa] || ETAPAS_GUIA[0];
 
 // Começa o guia numa horta nova
 function comecarGuia() {
+  if (mostrarSol) ligarSol(false);   // o desenho guiado começa sem o filtro ☀️ Sol e sombra
   estado.inicio = { ...(estado.inicio || {}), guia: { etapa: 0, pulados: [], v: 2 } };
   salvar();
   if (modo !== 'mapa') trocarModo('mapa');

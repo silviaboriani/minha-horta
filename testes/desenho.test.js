@@ -241,9 +241,9 @@
     vazio(); ajustar();
     return (vista.ox > 30 && vista.oy > 30) || `ox ${vista.ox}, oy ${vista.oy}`;
   });
-  teste('norte no quadro do sol: diz para onde está e avisa quando falta', () => {
-    vazio(); alternarDesenho(false); estado.norteDefinido = false; ligarSol(true);
-    const falta = !$('avisoNorte').classList.contains('oculto') && /não definido/.test($('qsNorte').textContent);
+  teste('norte no quadro do sol: diz para onde está e avisa quando falta (e a bússola "?" aparece para arrastar)', () => {
+    vazio(); alternarDesenho(false); estado.norteDefinido = false; ligarSol(true); desenhar();
+    const falta = !$('avisoNorte').classList.contains('oculto') && /não definido/.test($('qsNorte').textContent) && !!bussolaMapa;
     estado.norteDefinido = true; estado.norteGraus = 90; atualizarPaineis();
     const ok = $('avisoNorte').classList.contains('oculto') && /à direita/.test($('qsNorte').textContent);
     ligarSol(false); alternarDesenho(true);

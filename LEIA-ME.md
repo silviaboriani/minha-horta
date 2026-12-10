@@ -26,18 +26,15 @@ Na primeira vez, o app pergunta o nome da horta, onde fica (busca pela cidade, l
 | 0 | Ajustar à tela |
 | Ctrl+Z / Ctrl+Y | Desfazer / refazer |
 
-## Aba "2 · Sol e sombra"
+## ☀️ Sol e sombra (filtro da aba Horta)
 
-1. **Onde fica a horta** — cidade e latitude (já vem Piraquara).
-2. **Onde fica o norte** — arraste a agulha da bússola ou use os botões.
-3. **Árvores e construções** — 🌳 clique para pôr uma árvore, 🏠 arraste para desenhar uma casa/galpão. Podem ficar fora do terreno. Ajuste altura e copa no painel.
-4. **Sombra observada** — pinte meia-sombra ou sombra onde você já sabe que fica sombreado.
+O botão **☀️ Sol e sombra**, no alto, mostra no mapa as horas de sol direto em cada quadrado no mês escolhido (☀️ sol pleno ≥ 6 h · ⛅ meia-sombra 3–6 h · ☁️ sombra < 3 h), contando árvores, construções, muros e a sombra pintada.
+Num canto do mapa fica um quadro com o **norte** (arraste a bússola do mapa ou use o número da bússola do celular), a barra **⏱ hora a hora** (o sol e a sombra em cada hora do dia, do nascer ao pôr do sol) e o **sol em cada área**.
 
-O app calcula as horas de sol direto em cada quadrado, mês a mês (☀️ sol pleno ≥ 6 h · ⛅ meia-sombra 3–6 h · ☁️ sombra < 3 h). Muros desenhados no mapa também fazem sombra — a altura deles é definida na aba Mapa.
+- **Lugar** e **medidas do terreno** ficam no menu ☰.
+- **Árvores, construções e a sombra observada** (meia-sombra, sombra, apagar sombra) se desenham em ✏️ Editar desenho. Atalhos: A árvore · C construção · M meia-sombra · S sombra.
 
-Atalhos da aba Sol: V selecionar · A árvore · C construção · M meia-sombra · S sombra · E apagar sombra · Delete exclui o objeto selecionado.
-
-## Aba "3 · Plantas"
+## Aba "Catálogo"
 
 Catálogo com 71 plantas (todas as da planilha e mais algumas, como alho, cebola, batata, brássicas e morango), com dados pensados para Piraquara/Curitiba:
 

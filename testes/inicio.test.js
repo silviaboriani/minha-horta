@@ -308,7 +308,7 @@
     barra('pular').click();   // não tenho muro
     const corpo = document.body.className, ferr = ferramentasVisiveis().join(), travado = guia('proximo').disabled && !barra('proximo');
     const jeitos = visivel($('secFerramentas')) && !$('linhaForma').classList.contains('oculto') && !!$('linhaForma').querySelector('[data-forma-desenho="circulo"]');
-    const escondidos = !visivel(document.querySelector('.sec-zonas')) && !visivel($('secNorte')) && !$('secTerreno').offsetParent;
+    const escondidos = !visivel(document.querySelector('.sec-zonas')) && !$('secTerreno').offsetParent;
     arrastar(3.5, 3.5, 12.5, 8.5);
     const liberou = !guia('proximo').disabled && !!barra('proximo');
     barra('proximo').click();
@@ -333,7 +333,7 @@
     guia('pular').click();
     desenhar();
     const W = canvas.getBoundingClientRect().width;
-    const noNorte = /guia-norte/.test(document.body.className) && !visivel($('secNorte'))   // o norte é na bússola do mapa…
+    const noNorte = /guia-norte/.test(document.body.className) && $('quadroSol').classList.contains('oculto')   // o norte é na bússola do mapa…
       && bussolaMapa.r > 42 && Math.abs(bussolaMapa.cx - W / 2) < 2;                         // …grande, no centro
     naBussola(1, 0);   // arrasta a agulha para a direita
     desenhar();

@@ -548,8 +548,8 @@ let norteConfirmadoNoGuia = false;
 const bussolaNoCentro = () => modo === 'mapa' && editandoDesenho && guiaAtiva() && etapaGuia().id === 'norte' && !norteConfirmadoNoGuia;
 function desenharBussolaMapa(g, W, H) {
   const centro = bussolaNoCentro();
-  // sem o norte, a bússola do canto não aparece (o norte se define no passo do guia ou no quadro "Onde fica o norte")
-  if (!estado.norteDefinido && !centro) { bussolaMapa = null; return; }
+  // sem o norte, a bússola "?" do canto só aparece com o filtro ☀️ Sol e sombra (é onde se define o norte fora do desenho guiado)
+  if (!estado.norteDefinido && !centro && !mostrarSol) { bussolaMapa = null; return; }
   const r =centro ? Math.max(60, Math.min(110, Math.min(W, H) * 0.2)) : 42;
   const cx = centro ? W / 2 : W - 72, cy = centro ? H / 2 : modo === 'mapa' ? 120 : 72;   // no canto: na aba Horta, abaixo da barra dos meses
   bussolaMapa = { cx, cy, r };

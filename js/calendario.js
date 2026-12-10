@@ -298,7 +298,7 @@ function renderAnoZona(z) {
 
 function montarCalendario() {
   $('btnVerSol').onclick = () => {
-    if (vistaCal !== 'mes') { vistaCal = 'mes'; renderCalendario(); requestAnimationFrame(() => { redimensionarCanvas(); ajustar(); }); }
+    if (vistaCal !== 'mes') { vistaCal = 'mes'; renderCalendario(); requestAnimationFrame(() => { redimensionarCanvas(); ajustar(); }); ligarSol(true); return; }
     ligarSol();
   };
   const clique = ev => {
