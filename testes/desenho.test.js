@@ -93,14 +93,15 @@
     estado.objetos.push({ id: 70, tipo: 'construcao', nome: 'Casa', x: metros(estado.cols) + 0.2, y: 0, largura: 4, profundidade: metros(estado.rows), altura: 6 });
     invalidarSol(); ligarSol(true);
     const i = idx(estado.cols - 2, Math.floor(estado.rows / 2));
-    const manha = luzNaHora(5, 8).luz[i], tarde = luzNaHora(5, 16).luz[i];
+    const manha = luzNaHora(5, 8.5).luz[i], tarde = luzNaHora(5, 15).luz[i];
     const { de, ate } = horasComSol(5);
     $('sHora').value = '9'; $('sHora').dispatchEvent(new Event('input'));
     const mostrou = horaSol === 9 && /Às 9:00/.test($('sHoraTxt').textContent) && !$('sDiaInteiro').classList.contains('oculto');
     $('sDiaInteiro').click();
     const voltou = horaSol === null;
     ligarSol(false); alternarDesenho(true);
-    return (manha === 0 && tarde > 0.9 && de > 5 && ate < 19 && de < 12 && mostrou && voltou) || JSON.stringify({ manha, tarde, de, ate, mostrou, voltou });
+    const suave = igual([...suavizar(new Float32Array([0, 1, 1, 1]), 2, 2)].map(v => Math.round(v * 100)), [60, 80, 80, 80]);
+    return (manha < 0.2 && tarde > 0.9 && suave === true && de > 5 && ate < 19 && de < 12 && mostrou && voltou) || JSON.stringify({ manha, tarde, de, ate, mostrou, voltou, suave });
   });
   teste('posicaoDoSol: ao meio-dia em junho, em Piraquara, o sol fica ao norte e baixo; em dezembro, quase em cima (pura)', () => {
     const jun = posicaoDoSol(-25.4, DIA_DO_MES[5], 12, 0), dez = posicaoDoSol(-25.4, DIA_DO_MES[11], 12, 0);

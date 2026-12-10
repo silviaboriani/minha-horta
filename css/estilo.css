@@ -1309,7 +1309,7 @@ button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d0
 .quadro-sol .qs-hora input { flex: 1; }
 .quadro-sol .qs-hora-txt { color: var(--suave); margin-top: 2px; }
 .quadro-sol .legenda-hora .q { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin: 0 2px 0 6px; }
-.quadro-sol .legenda-hora .q.sol { background: rgb(245,155,52); margin-left: 0; } .quadro-sol .legenda-hora .q.sombra { background: rgb(40,58,115); }
+.quadro-sol .legenda-hora .q.sol { background: rgb(245,155,52); margin-left: 0; } .quadro-sol .legenda-hora .q.sombra { background: rgb(118,148,205); }
 .quadro-sol .qs-areas summary { cursor: pointer; font-weight: 600; margin-top: 4px; }
 .quadro-sol .tab-sol { font-size: 12px; }
 .quadro-sol.piscar { animation: piscar-quadro 1.2s ease 2; }

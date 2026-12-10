@@ -244,7 +244,24 @@ function obterSol() {
   if (!cacheSol || cacheSol.mes !== mesSol) cacheSol = calcularSol(mesSol);
   return cacheSol;
 }
-// Sol e sombra numa hora só (barra "hora a hora"): luz de 0 a 1 em cada quadrado; null com o sol abaixo do horizonte
+// Sol e sombra perto de uma hora (barra "hora a hora"): luz de 0 a 1 em cada quadrado; null com o sol abaixo do horizonte.
+// Para a borda da sombra ficar suave (como no dia inteiro): média de 1 h antes a 1 h depois (mais peso na hora escolhida)
+// e cada quadrado mistura um pouco com os vizinhos.
+const JANELA_HORA = [[-1, 1], [-0.5, 2], [0, 3], [0.5, 2], [1, 1]];
+function suavizar(v, cols, rows) {   // média com os 8 vizinhos (pura); muros e construções (NaN) ficam de fora
+  const out = new Float32Array(v.length);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const i = r * cols + c;
+    if (Number.isNaN(v[i])) { out[i] = NaN; continue; }
+    let s = v[i] * 2, n = 2;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const rr = r + dr, cc = c + dc;
+      if ((dr || dc) && rr >= 0 && cc >= 0 && rr < rows && cc < cols && !Number.isNaN(v[rr * cols + cc])) { s += v[rr * cols + cc]; n++; }
+    }
+    out[i] = s / n;
+  }
+  return out;
+}
 function luzNaHora(mes, hora) {
   const chave = mes + ':' + hora;
   if (cacheSol?.hora?.chave === chave) return cacheSol.hora.res;
@@ -252,12 +269,19 @@ function luzNaHora(mes, hora) {
   let res = null;
   if (a.alt > 0.5) {
     const { cols, rows } = estado, L = ladoM(), ob = obstaculos(mes);
-    const luz = new Float32Array(cols * rows);
+    const amostras = JANELA_HORA.map(([d, peso]) => ({ a: posicaoDoSol(estado.local.lat, DIA_DO_MES[mes], hora + d, estado.norteGraus), peso }))
+      .filter(x => x.a.alt > 0.5);
+    const total = amostras.reduce((s, x) => s + x.peso, 0);
+    const bruta = new Float32Array(cols * rows);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const i = r * cols + c;
-      luz[i] = ob.alt[i] > 0 ? NaN : luzNoPonto((c + 0.5) * L, (r + 0.5) * L, a, ob) * FATOR_SOMBRA_MANUAL[estado.sombra[i] || 0];
+      if (ob.alt[i] > 0) { bruta[i] = NaN; continue; }
+      const px = (c + 0.5) * L, py = (r + 0.5) * L;
+      let s = 0;
+      for (const x of amostras) s += luzNoPonto(px, py, x.a, ob) * x.peso;
+      bruta[i] = s / total * FATOR_SOMBRA_MANUAL[estado.sombra[i] || 0];
     }
-    res = { luz, a };
+    res = { luz: suavizar(bruta, cols, rows), a };
   }
   obterSol().hora = { chave, res };   // guardado junto com o mês (o invalidarSol apaga os dois)
   return res;
@@ -311,14 +335,14 @@ function solPorZona() {
 function desenharCamadaSol(g, X, Y, c0, c1, r0, r1) {
   const cols = estado.cols;
   if (mostrarSol && horaSol !== null) {
-    // numa hora só: as mesmas cores do dia inteiro (laranja = sol agora, azul = sombra agora, meio-termo embaixo das copas)
+    // perto de uma hora: as mesmas cores do dia inteiro (laranja = sol, azul-claro = sombra, degradê nas bordas e embaixo das copas)
     const h = luzNaHora(mesSol, horaSol);
     g.globalAlpha = 0.62;
     for (let r = r0; r < r1; r++) {
       for (let c = c0; c < c1; c++) {
         const l = h ? h.luz[r * cols + c] : 0;
         if (Number.isNaN(l)) continue;
-        g.fillStyle = corHoras(l * 12);
+        g.fillStyle = corHoras(3 + l * 9);   // sombra no azul-claro da escala do dia, sol no laranja
         g.fillRect(X(c), Y(r), X(c + 1) - X(c), Y(r + 1) - Y(r));
       }
     }
