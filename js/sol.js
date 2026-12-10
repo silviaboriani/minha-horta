@@ -311,17 +311,16 @@ function solPorZona() {
 function desenharCamadaSol(g, X, Y, c0, c1, r0, r1) {
   const cols = estado.cols;
   if (mostrarSol && horaSol !== null) {
+    // numa hora só: o mapa fica como é e só a sombra é pintada (mais escura onde a sombra é mais fechada)
     const h = luzNaHora(mesSol, horaSol);
-    g.globalAlpha = 0.6;
     for (let r = r0; r < r1; r++) {
       for (let c = c0; c < c1; c++) {
         const l = h ? h.luz[r * cols + c] : 0;
-        if (Number.isNaN(l)) continue;
-        g.fillStyle = `rgb(${Math.round(40 + 215 * l)},${Math.round(58 + 168 * l)},${Math.round(115 - 25 * l)})`;
+        if (Number.isNaN(l) || l > 0.97) continue;
+        g.fillStyle = `rgba(25,35,80,${(0.55 * (1 - l)).toFixed(3)})`;
         g.fillRect(X(c), Y(r), X(c + 1) - X(c), Y(r + 1) - Y(r));
       }
     }
-    g.globalAlpha = 1;
   } else if (mostrarSol) {
     const sol = obterSol();
     g.globalAlpha = 0.62;

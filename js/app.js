@@ -500,7 +500,7 @@ function desenharEm(g, W, H, escala, v, interativo) {
   g.lineWidth = 1.5;
   g.strokeRect(X(0), Y(0), X(cols) - X(0), Y(rows) - Y(0));
 
-  desenharRotulos(g, s, X, Y, modoSol ? solPorZona() : null, modoCal && !modoSol);
+  desenharRotulos(g, s, X, Y, modoSol && horaSol === null ? solPorZona() : null, modoCal && !modoSol);   // numa hora só, os nomes sem as horas do dia
   desenharReguas(g, s, X, Y, W, H);
 
   if (!interativo) return;
