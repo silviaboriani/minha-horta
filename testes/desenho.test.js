@@ -96,7 +96,7 @@
     const manha = luzNaHora(5, 8.5).luz[i], tarde = luzNaHora(5, 15).luz[i];
     const { de, ate } = horasComSol(5);
     $('sHora').value = '9'; $('sHora').dispatchEvent(new Event('input'));
-    const mostrou = horaSol === 9 && /Às 9:00/.test($('sHoraTxt').textContent) && !$('sDiaInteiro').classList.contains('oculto') && /9:00/.test($('arcoSol').textContent);
+    const mostrou = horaSol === 9 && /Às 9:00/.test($('sHoraTxt').textContent) && !$('sDiaInteiro').classList.contains('invisivel') && /9:00/.test($('arcoSol').textContent);
     const arco = Math.abs(fracaoNoArco(pontoNoArco(0.25).x, pontoNoArco(0.25).y) - 0.25) < 1e-9 && fracaoNoArco(48, 96) === 0 && fracaoNoArco(212, 96) === 1;
     if (!arco) return 'caminho do sol: fração errada';
     $('sDiaInteiro').click();

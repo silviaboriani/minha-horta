@@ -1290,7 +1290,7 @@ body.guiado .aviso { top: 108px; }
 
 /* Filtro "☀️ Sol e sombra" da aba Horta: botão na faixa dos meses e o quadro num canto do mapa */
 button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d00; font-weight: 650; }
-.quadro-sol { position: absolute; left: 12px; bottom: 12px; z-index: 4; width: 290px; max-width: calc(100% - 24px); max-height: calc(100% - 130px);
+.quadro-sol { position: absolute; left: 12px; top: 64px; z-index: 4; width: 290px; max-width: calc(100% - 24px); max-height: calc(100% - 80px);   /* preso por cima: o que muda embaixo não mexe no desenho */
   overflow: auto; background: #fff; border: 1px solid var(--borda); border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.12); font-size: 12.5px; }
 .quadro-sol .qs-topo { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 12px; position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--borda); }
 .quadro-sol .qs-mes { color: var(--suave); flex: 1; }
@@ -1305,6 +1305,9 @@ button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d0
 .quadro-sol .qs-hora { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 /* caminho do sol: arraste o sol pelo arco para escolher a hora */
 .quadro-sol .arco-sol { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; margin-top: 2px; }
+.quadro-sol .arco-sol:focus { outline: none; }
+.quadro-sol .qs-instrucao { margin: 2px 0 0; }
+.quadro-sol .qs-hora-txt { min-height: 1.4em; }
 .quadro-sol .arco-sol:focus-visible { outline: 2px solid #f59f00; outline-offset: 2px; border-radius: 6px; }
 .arco-sol .caminho { fill: none; stroke: #b4b2a9; stroke-width: 2; stroke-dasharray: 5 5; }
 .arco-sol .chao { stroke: #888780; stroke-width: 2; }
@@ -1322,3 +1325,4 @@ button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d0
 .quadro-sol.piscar { animation: piscar-quadro 1.2s ease 2; }
 @keyframes piscar-quadro { 50% { box-shadow: 0 0 0 4px #fcc419; } }
 .dica { z-index: 5; }   /* a dica de baixo fica por cima do quadro do sol */
+.invisivel { visibility: hidden; }

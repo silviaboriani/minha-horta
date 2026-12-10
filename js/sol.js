@@ -956,9 +956,9 @@ function atualizarPaineisSol() {
   if (ativo !== barra) barra.value = horaSol ?? 12;
   const agora = horaSol === null ? null : luzNaHora(mesSol, horaSol);
   desenharArcoSol(de, ate);
-  $('sHoraTxt').textContent = horaSol === null ? 'Arraste o sol pelo céu para ver a sombra em cada hora (hora do sol: 12:00 é quando ele fica mais alto).'
+  $('sHoraTxt').textContent = horaSol === null ? ''   // a explicação fica sempre em cima do desenho (o desenho não muda de lugar)
     : agora ? `Às ${textoHora(horaSol)}: sol a ${Math.round(agora.a.alt)}° de altura.` : `Às ${textoHora(horaSol)} o sol ainda está muito baixo.`;
-  $('sDiaInteiro').classList.toggle('oculto', horaSol === null);
+  $('sDiaInteiro').classList.toggle('invisivel', horaSol === null);   // guarda o lugar: a linha não muda de altura
   $('qsLegendaDia').classList.toggle('oculto', horaSol !== null);
   $('qsLegendaHora').classList.toggle('oculto', horaSol === null);
   const sol = obterSol();
