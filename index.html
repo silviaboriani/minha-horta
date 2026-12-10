@@ -17,24 +17,25 @@
 <body class="modo-mapa">
   <header class="topo">
     <div class="marca">
-      <button class="hamburguer" id="btnMenu" title="Menu: minhas hortas, nova horta, quem come, compartilhar, cópia em arquivo" aria-label="Menu">☰</button>
+      <button class="hamburguer" id="btnMenu" title="Menu: minhas hortas, lugar, uso da horta, medidas do terreno, compartilhar, cópia em arquivo" aria-label="Menu">☰</button>
       <span class="logo">🌱</span>
       <input id="nomeHorta" class="nome-horta" aria-label="Nome da horta">
     </div>
     <div class="acoes-topo">
       <button id="btnDesfazer" title="Desfazer (Ctrl+Z)">↶<span class="rot"> Desfazer</span></button>
       <button id="btnRefazer" title="Refazer (Ctrl+Y)">↷<span class="rot"> Refazer</span></button>
-      <span class="grupo-zoom" data-modo="mapa sol">
+      <span class="grupo-zoom" data-modo="mapa">
         <span class="sep"></span>
         <button id="btnZoomMenos" title="Diminuir zoom (−)">−</button>
         <span id="zoomTxt" class="zoom-txt">100%</span>
         <button id="btnZoomMais" title="Aumentar zoom (+)">+</button>
         <button id="btnAjustar" title="Ajustar à tela (0)"><span class="so-estreito">⤢</span><span class="rot">Ajustar à tela</span></button>
+        <span class="sep"></span>
+        <button id="btnVerSol" class="ver-sol" data-ver-sol title="Mostrar as horas de sol e as sombras no mapa">☀️<span class="rot"> Sol e sombra</span></button>
       </span>
     </div>
     <nav class="abas">
       <button data-aba="mapa" class="ativa">Horta</button>
-      <button data-aba="sol">Sol<span class="rot"> e sombra</span></button>
       <button data-aba="plantas">Catálogo</button>
       <button data-aba="diario">Diário</button>
     </nav>
@@ -170,7 +171,6 @@
         </ul>
       </section>
 
-      <section class="sec-zonas" data-modo="sol">
     </aside>
 
     <div class="area-plantas" id="areaPlantas" data-modo="plantas"></div>
@@ -178,13 +178,49 @@
 
     <div class="area-ano oculto" id="areaAno" data-modo="mapa"></div>
 
-    <div class="area-mapa" id="areaMapa" data-modo="mapa sol">
+    <div class="area-mapa" id="areaMapa" data-modo="mapa">
       <div class="faixa-meses" id="faixaMeses" data-modo="mapa"></div>
       <div class="barra-guia" id="barraGuia"></div>
       <canvas id="mapa"></canvas>
       <div class="dica" id="dica"></div>
       <div class="altura-rapida oculto" id="alturaRapida"></div>
       <div class="aviso oculto" id="aviso"></div>
+      <div class="quadro-sol oculto" id="quadroSol">
+        <div class="qs-topo">
+          <b>☀️ Sol e sombra</b><span class="qs-mes" id="qsMes"></span>
+          <button class="qs-btn" id="qsRecolher" title="Recolher ou abrir o quadro" aria-label="Recolher ou abrir o quadro">▾</button>
+          <button class="qs-btn" id="qsFechar" title="Tirar o sol e a sombra do mapa" aria-label="Tirar o sol e a sombra do mapa">×</button>
+        </div>
+        <div class="qs-corpo">
+          <p class="qs-falta oculto" id="qsSemLugar">📍 Falta dizer onde fica a horta: o sol fica aproximado. <button class="link" id="qsDefinirLugar">Definir</button></p>
+          <div class="qs-bloco">
+            <div><b>Norte:</b> <span id="qsNorte"></span></div>
+            <div class="aviso-inline oculto" id="avisoNorte">Ainda não definido: as horas de sol ficam aproximadas. Arraste a bússola do mapa.
+              <button class="link" id="btnPularNorte" data-passo="pular" data-flag="semNorte">Pular por agora</button></div>
+            <label class="bussola-cel">Ou: de frente para o topo do mapa, o celular mostra <input id="sBussolaCel" inputmode="numeric" placeholder="ex.: 90"> °</label>
+          </div>
+          <div class="qs-bloco">
+            <label class="qs-hora">⏱ Hora a hora <input type="range" id="sHora" step="0.25"></label>
+            <div class="qs-hora-txt"><span id="sHoraTxt"></span> <button class="link oculto" id="sDiaInteiro">ver o dia inteiro</button></div>
+          </div>
+          <div class="qs-bloco">
+            <div class="legenda" id="qsLegendaDia">
+              <div class="barra"></div>
+              <div class="marcas"><span>0 h</span><span>3 h</span><span>6 h</span><span>9 h</span><span>12 h+</span></div>
+              <div class="classes"><span>☁️ Sombra</span><span>🌥️ Meia-sombra</span><span>☀️ Sol pleno</span></div>
+            </div>
+            <div class="legenda-hora oculto" id="qsLegendaHora"><span class="q sol"></span> sol agora <span class="q sombra"></span> sombra agora</div>
+            <p class="nota" id="sDia"></p>
+            <details class="qs-areas"><summary>Sol em cada área</summary>
+              <table class="tab-sol">
+                <thead><tr><th>Área</th><th>Sol por dia</th><th>Manhã / tarde</th></tr></thead>
+                <tbody id="tabSol"></tbody>
+              </table>
+              <p class="nota">Sol direto num dia típico do mês, contando árvores, construções, muros e a sombra pintada. <b>Sol pleno</b>: 6 h ou mais · <b>meia-sombra</b>: 3 a 6 h · <b>sombra</b>: menos de 3 h. Embaixo de uma árvore alta pode haver sol: a sombra da copa cai para o lado oposto ao sol (aqui, para o sul).</p>
+            </details>
+          </div>
+        </div>
+      </div>
     </div>
 
     <aside class="painel direita">
@@ -199,55 +235,7 @@
         <div id="detalhePlanta"></div>
       </section>
 
-      <!-- ======== Modo Sol e sombra ======== -->
 
-
-
-      <section data-modo="sol" id="secLugar">
-        <h2>1 · Onde fica a horta <span class="ok" id="okLocal"></span></h2>
-        <p class="lugar-atual" id="sLugar"></p>
-        <button id="btnMudarLugar">📍 Mudar lugar</button>
-        <p class="nota" id="sHemisferio"></p>
-      </section>
-
-      <section data-modo="mapa sol" data-desenho="sim" id="secNorte">
-        <h2>2 · Onde fica o norte <span class="ok" id="okNorte"></span> <button class="info-btn" data-info title="O que é isto?" aria-label="Explicação">ⓘ</button></h2>
-        <p class="info-texto">O norte diz por onde o sol passa, e daí quanto sol cada canteiro recebe.</p>
-        <div class="aviso-inline" id="avisoNorte">Ainda não definido: as horas de sol ficam aproximadas.
-          <button class="link" id="btnPularNorte" data-passo="pular" data-flag="semNorte">Pular por agora</button></div>
-        <p class="nota">Na horta, fique de frente para o lado que fica <b>em cima</b> no mapa, abra a bússola do celular e escreva o número que ela mostra:</p>
-        <label class="bussola-cel">O celular mostra <input id="sBussolaCel" inputmode="numeric" placeholder="ex.: 90"> °</label>
-        <p class="nota">Ou use os botões, ou gire a agulha vermelha:</p>
-        <div class="bussola-linha">
-          <canvas id="bussola" title="Arraste para girar"></canvas>
-          <div class="botoes-norte">
-            <button data-norte="0">↑ Norte em cima</button>
-            <button data-norte="90">→ Norte à direita</button>
-            <button data-norte="180">↓ Norte embaixo</button>
-            <button data-norte="270">← Norte à esquerda</button>
-          </div>
-        </div>
-        <label class="faixa">Ajuste fino <input type="range" id="sNorte" min="0" max="355" step="5"> <span id="sNorteTxt"></span></label>
-      </section>
-
-      <section data-modo="sol">
-        <h2>3 · Sol em cada área <button class="info-btn" data-info title="O que é isto?" aria-label="Explicação">ⓘ</button></h2>
-        <p class="info-texto">Horas de sol direto num dia típico do mês, contando árvores, construções, muros e a sombra pintada. <b>Sol pleno</b>: 6 h ou mais · <b>meia-sombra</b>: 3 a 6 h · <b>sombra</b>: menos de 3 h. Compare dezembro e junho para ver a diferença entre verão e inverno. Embaixo de uma árvore alta pode haver sol: a sombra da copa cai para o lado oposto ao sol (aqui, para o sul), não bem embaixo do tronco.</p>
-        <div class="grade2 alinhar-base form">
-          <label>Mês <select id="sMes"></select></label>
-          <label class="check"><input type="checkbox" id="sMostrar" checked> Mostrar no mapa</label>
-        </div>
-        <div class="legenda">
-          <div class="barra"></div>
-          <div class="marcas"><span>0 h</span><span>3 h</span><span>6 h</span><span>9 h</span><span>12 h+</span></div>
-          <div class="classes"><span>☁️ Sombra</span><span>🌥️ Meia-sombra</span><span>☀️ Sol pleno</span></div>
-        </div>
-        <p class="nota" id="sDia"></p>
-        <table class="tab-sol">
-          <thead><tr><th>Área</th><th>Sol por dia</th><th>Manhã / tarde</th></tr></thead>
-          <tbody id="tabSol"></tbody>
-        </table>
-      </section>
 
       <!-- ======== Modo Mapa ======== -->
       <section id="secZona" data-modo="mapa">
@@ -287,6 +275,12 @@
           <div class="botoes">
             <button id="btnNovaHorta" class="principal">＋ Nova horta</button>
           </div>
+        </section>
+        <section id="secLugar">
+          <h2>📍 Lugar</h2>
+          <p class="lugar-atual" id="sLugar"></p>
+          <button id="btnMudarLugar">📍 Mudar lugar</button>
+          <p class="nota" id="sHemisferio"></p>
         </section>
         <section>
           <h2>🍽 Uso da horta</h2>

@@ -1293,3 +1293,29 @@ body.guiado .aviso { top: 108px; }
 /* mensagem por cima do mapa: verde = deu certo, vermelho = deu errado (laranja = dica) */
 .aviso.ok { background: #ebfbee; border-color: #40c057; color: #2b8a3e; }
 .aviso.erro { background: #fff5f5; border-color: #fa5252; color: #c92a2a; }
+
+/* Filtro "☀️ Sol e sombra" da aba Horta: botão na faixa dos meses e o quadro num canto do mapa */
+button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d00; font-weight: 650; }
+.quadro-sol { position: absolute; left: 12px; bottom: 12px; z-index: 4; width: 290px; max-width: calc(100% - 24px); max-height: calc(100% - 130px);
+  overflow: auto; background: #fff; border: 1px solid var(--borda); border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.12); font-size: 12.5px; }
+.quadro-sol .qs-topo { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 12px; position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--borda); }
+.quadro-sol .qs-mes { color: var(--suave); flex: 1; }
+.quadro-sol .qs-btn { border: 0; background: none; padding: 2px 6px; font-size: 14px; color: var(--suave); cursor: pointer; }
+.quadro-sol .qs-btn:hover { color: #2b2b27; background: #f0efe8; }
+.quadro-sol.recolhido .qs-corpo { display: none; }
+.quadro-sol.recolhido #qsRecolher { transform: rotate(-90deg); }
+.quadro-sol .qs-corpo { padding: 6px 12px 10px; }
+.quadro-sol .qs-bloco { padding: 6px 0; border-bottom: 1px solid #f0efe8; }
+.quadro-sol .qs-bloco:last-child { border-bottom: 0; }
+.quadro-sol .qs-falta { color: #a64a00; background: #fff9f2; border: 1px dashed #ffc078; border-radius: 6px; padding: 4px 6px; margin: 4px 0; }
+.quadro-sol .bussola-cel { display: block; margin-top: 4px; color: var(--suave); }
+.quadro-sol .bussola-cel input { width: 4em; }
+.quadro-sol .qs-hora { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.quadro-sol .qs-hora input { flex: 1; }
+.quadro-sol .qs-hora-txt { color: var(--suave); margin-top: 2px; }
+.quadro-sol .legenda-hora .q { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin: 0 2px 0 6px; }
+.quadro-sol .legenda-hora .q.sol { background: rgb(255,226,90); } .quadro-sol .legenda-hora .q.sombra { background: rgb(40,58,115); }
+.quadro-sol .qs-areas summary { cursor: pointer; font-weight: 600; margin-top: 4px; }
+.quadro-sol .tab-sol { font-size: 12px; }
+.quadro-sol.piscar { animation: piscar-quadro 1.2s ease 2; }
+@keyframes piscar-quadro { 50% { box-shadow: 0 0 0 4px #fcc419; } }

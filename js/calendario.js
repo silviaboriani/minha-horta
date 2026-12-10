@@ -297,6 +297,10 @@ function renderAnoZona(z) {
 // ---------------------------------------------------------------------
 
 function montarCalendario() {
+  $('btnVerSol').onclick = () => {
+    if (vistaCal !== 'mes') { vistaCal = 'mes'; renderCalendario(); requestAnimationFrame(() => { redimensionarCanvas(); ajustar(); }); }
+    ligarSol();
+  };
   const clique = ev => {
     const mes = ev.target.closest('[data-mes-cal]');
     if (mes) { escolherMes(Number(mes.dataset.mesCal)); return; }

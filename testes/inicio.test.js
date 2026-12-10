@@ -374,29 +374,29 @@
     const canteiro = zonaAtiva === estado.zonas[0].id && ferramenta === 'forma' && estado.zonas.length === 1;
     return (uma && continua && canteiro) || JSON.stringify({ objetos: estado.objetos.length, ferramenta, canteiro, sel: zonaAtiva });
   });
-  await teste('bússola do canto: sem o norte não aparece; com o norte, arrastar para a esquerda = norte à esquerda; aba Sol também; Ctrl+Z volta', () => {
+  await teste('bússola do canto: sem o norte não aparece; com o norte, arrastar para a esquerda = norte à esquerda; com ☀️ Sol e sombra também; Ctrl+Z volta', () => {
     comecar('Casa', false);
     estado.norteDefinido = false; alternarDesenho(true); desenhar();
     if (bussolaMapa) return 'a bússola "?" ainda aparece no canto sem o norte';
     estado.norteDefinido = true; estado.norteGraus = 0;
     naBussola(-1, 0);
     const desenho = estado.norteDefinido && estado.norteGraus === 270;
-    alternarDesenho(false); trocarModo('sol'); ajustar();
-    naBussola(0, 1);
+    alternarDesenho(false); ligarSol(true); ajustar();
+    naBussola(0, 1);   // com o filtro ☀️ Sol e sombra, a bússola do mapa também gira
     const sol = estado.norteGraus === 180;
     desfazer();
     const volta = estado.norteGraus === 270;
-    trocarModo('mapa');
+    ligarSol(false);
     return (desenho && sol && volta) || JSON.stringify({ desenho, sol, volta, graus: estado.norteGraus });
   });
   await teste('bússola do celular: apagar o número não muda o norte', () => {
     comecar('Casa', false);
-    estado.norteDefinido = false; trocarModo('sol'); atualizarPaineis();
+    estado.norteDefinido = false; ligarSol(true); atualizarPaineis();
     const c = $('sBussolaCel'); c.value = ''; c.dispatchEvent(new Event('change', { bubbles: true }));
     const nada = !estado.norteDefinido;
     c.value = '90'; c.dispatchEvent(new Event('change', { bubbles: true }));
     const ok = nada && estado.norteDefinido && estado.norteGraus === 270 && c.value === '';
-    trocarModo('mapa');
+    ligarSol(false);
     return ok || JSON.stringify({ nada, norte: estado.norteGraus, campo: c.value });
   });
   await teste('"Pular por agora" do norte (no quadro do norte): fica marcado e o aviso do desenho some', () => {

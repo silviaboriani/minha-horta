@@ -61,15 +61,50 @@
     igual([dentroDoPoligono(2, 2, [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 4 }, { x: 0, y: 4 }]), dentroDoPoligono(5, 2, [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 4 }, { x: 0, y: 4 }])], [true, false]));
 
   // ---------------------------------------------------------------- ferramentas
-  teste('ferramentas do desenho: as categorias, árvore e construção (também na aba Sol e sombra)', () => {
+  teste('ferramentas do desenho: as categorias, árvore, construção e a sombra pintada (a aba Sol e sombra saiu)', () => {
     vazio();
     const nomes = [...document.querySelectorAll('#ferramentas button')].map(b => b.querySelector('span:nth-child(2)').textContent);
+    const ids = [...document.querySelectorAll('#ferramentas button')].map(b => b.dataset.f);
     const esperados = ['Selecionar', ...Object.values(TIPOS).map(t => t.nome)];
-    trocarModo('sol');
-    const noSol = [...document.querySelectorAll('#ferramentas button')].map(b => b.dataset.f);
-    trocarModo('mapa'); alternarDesenho(true);
-    return (esperados.every(n => nomes.includes(n)) && nomes.includes('Árvore') && nomes.includes('Construção') && noSol.includes('arvore') && noSol.includes('construcao') && noSol[0] === 'selecionar') ||
-      'desenho: ' + nomes.join(', ') + ' / sol: ' + noSol.join(', ');
+    const semAba = !document.querySelector('[data-aba="sol"]');
+    return (esperados.every(n => nomes.includes(n)) && nomes.includes('Árvore') && nomes.includes('Construção') && ['meiaSombra', 'sombraTotal', 'limparSombra'].every(id => ids.includes(id)) && semAba) ||
+      'desenho: ' + nomes.join(', ');
+  });
+  teste('sombra pintada no desenho: Meia-sombra pinta, Apagar sombra apaga; Ctrl+Z volta', () => {
+    vazio(); escolherFerramenta('meiaSombra'); arrastar(5.5, 5.5, 8.5, 5.5);
+    const pintou = estado.sombra[idx(6, 5)] === 1;
+    escolherFerramenta('limparSombra'); arrastar(5.5, 5.5, 8.5, 5.5);
+    const apagou = estado.sombra[idx(6, 5)] === 0;
+    desfazer();
+    return (pintou && apagou && estado.sombra[idx(6, 5)] === 1) || JSON.stringify({ pintou, apagou, depois: estado.sombra[idx(6, 5)] });
+  });
+  teste('filtro ☀️ Sol e sombra: liga no botão do alto, mostra o quadro e a bússola; desligar some tudo', () => {
+    vazio(); alternarDesenho(false); estado.norteDefinido = true;
+    $('btnVerSol').click();
+    desenhar();
+    const ligou = mostrarSol && !$('quadroSol').classList.contains('oculto') && !!bussolaMapa && $('btnVerSol').classList.contains('ativo');
+    $('qsFechar').click(); desenhar();
+    const desligou = !mostrarSol && $('quadroSol').classList.contains('oculto') && bussolaMapa === null;
+    alternarDesenho(true);
+    return (ligou && desligou) || JSON.stringify({ ligou, desligou });
+  });
+  teste('hora a hora: construção a leste faz sombra de manhã e não à tarde (norte em cima); a barra vai do nascer ao pôr do sol', () => {
+    vazio(); alternarDesenho(false); estado.norteDefinido = true; estado.norteGraus = 0; mesSol = 5;
+    estado.objetos.push({ id: 70, tipo: 'construcao', nome: 'Casa', x: metros(estado.cols) + 0.2, y: 0, largura: 4, profundidade: metros(estado.rows), altura: 6 });
+    invalidarSol(); ligarSol(true);
+    const i = idx(estado.cols - 2, Math.floor(estado.rows / 2));
+    const manha = luzNaHora(5, 8).luz[i], tarde = luzNaHora(5, 16).luz[i];
+    const { de, ate } = horasComSol(5);
+    $('sHora').value = '9'; $('sHora').dispatchEvent(new Event('input'));
+    const mostrou = horaSol === 9 && /Às 9:00/.test($('sHoraTxt').textContent) && !$('sDiaInteiro').classList.contains('oculto');
+    $('sDiaInteiro').click();
+    const voltou = horaSol === null;
+    ligarSol(false); alternarDesenho(true);
+    return (manha === 0 && tarde > 0.9 && de > 5 && ate < 19 && de < 12 && mostrou && voltou) || JSON.stringify({ manha, tarde, de, ate, mostrou, voltou });
+  });
+  teste('posicaoDoSol: ao meio-dia em junho, em Piraquara, o sol fica ao norte e baixo; em dezembro, quase em cima (pura)', () => {
+    const jun = posicaoDoSol(-25.4, DIA_DO_MES[5], 12, 0), dez = posicaoDoSol(-25.4, DIA_DO_MES[11], 12, 0);
+    return (jun.uy < -0.99 && jun.alt > 38 && jun.alt < 44 && dez.alt > 84 && textoHora(14.25) === '14:15') || JSON.stringify({ jun, dez });
   });
   teste('escolher uma categoria mostra os três jeitos de desenhar; Selecionar esconde', () => {
     vazio();
@@ -206,14 +241,13 @@
     vazio(); ajustar();
     return (vista.ox > 30 && vista.oy > 30) || `ox ${vista.ox}, oy ${vista.oy}`;
   });
-  teste('norte: na aba Sol e sombra (no desenho só no passo do norte do desenho guiado)', () => {
-    vazio();
-    const visivel = el => !!el && !!el.offsetParent;
-    const noDesenho = visivel($('bussola'));
-    trocarModo('sol');
-    const noSol = visivel($('bussola'));
-    trocarModo('mapa'); alternarDesenho(true);
-    return (!noDesenho && noSol) || `desenho ${noDesenho}, sol ${noSol}`;
+  teste('norte no quadro do sol: diz para onde está e avisa quando falta', () => {
+    vazio(); alternarDesenho(false); estado.norteDefinido = false; ligarSol(true);
+    const falta = !$('avisoNorte').classList.contains('oculto') && /não definido/.test($('qsNorte').textContent);
+    estado.norteDefinido = true; estado.norteGraus = 90; atualizarPaineis();
+    const ok = $('avisoNorte').classList.contains('oculto') && /à direita/.test($('qsNorte').textContent);
+    ligarSol(false); alternarDesenho(true);
+    return (falta && ok) || JSON.stringify({ falta, ok, txt: $('qsNorte').textContent });
   });
   teste('bússola do celular: 90° (de frente para o leste) = norte à esquerda; 0 = em cima; 180 = embaixo', () =>
     igual([norteDoCelular(90), norteDoCelular(0), norteDoCelular(180), norteDoCelular(270), norteDoCelular(93)], [270, 0, 180, 90, 265]));
@@ -222,16 +256,15 @@
     return igual(areasCortadas(cel, 10, 10, 6, 8).sort(), [4, 7]);
   });
   teste('manhã + tarde somam o total mostrado', () => igual([manhaTarde(6.34, 12.66), manhaTarde(3, 3)], [[6.3, 6.4], [3, 0]]));
-  teste('árvore na lista de áreas abre na aba Sol e sombra, selecionada', () => {
+  teste('árvore na lista de áreas abre no desenho, selecionada', () => {
     vazio();
     estado.objetos.push({ id: 1, tipo: 'arvore', nome: 'Pitangueira', x: 2, y: 2, diametro: 3, altura: 4, folhas: 'perene', grupo: grupoAutoDe('arvore') });
     alternarDesenho(false); atualizarPaineis();
     const li = [...document.querySelectorAll('#listaZonas .item-objeto')].find(l => l.textContent.includes('Pitangueira'));
     if (!li) return 'não está na lista';
     li.click();
-    const ok = modo === 'sol' && !editandoDesenho && objetoAtivo === 1;
-    trocarModo('mapa');
-    return ok || `modo ${modo}, objeto ${objetoAtivo}`;
+    const ok = modo === 'mapa' && editandoDesenho && objetoAtivo === 1 && !$('formObjeto').classList.contains('oculto');
+    return ok || `modo ${modo}, desenho ${editandoDesenho}, objeto ${objetoAtivo}`;
   });
   teste('sem "Primeiros passos" no painel da direita (o começo agora é guiado)', () =>
     !document.getElementById('proximoPasso') && typeof passosIniciais === 'undefined' || 'ainda existe');
@@ -315,7 +348,7 @@
   });
   teste('trocar de aba descarta a linha pela metade', () => {
     vazio(); categoria('canteiro'); jeito('linha'); clicar(5, 5); clicar(15, 5);
-    trocarModo('sol'); trocarModo('mapa');
+    trocarModo('plantas'); trocarModo('mapa'); alternarDesenho(true);
     return !tracado || 'a linha voltou';
   });
   teste('Ctrl+Z com a linha pela metade desfaz o último ponto (não a área anterior)', () => {

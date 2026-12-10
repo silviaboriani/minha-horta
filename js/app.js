@@ -46,16 +46,10 @@ const FERRAMENTAS = [
     dica: `Arraste para apagar · com “Área inteira”, ${TXT.clique.toLowerCase()} numa área para apagar ela toda · ${TXT.clique.toLowerCase()} numa árvore ou construção para apagar.` },
 ];
 
-// Aba Sol e sombra: selecionar, árvores e construções (as mesmas do desenho) e a sombra pintada
-const FERRAMENTAS_SOL = [
-  { id: 'selecionar', icone: '👆', nome: 'Selecionar', tecla: 'V',
-    dica: `${TXT.clique} numa árvore ou construção para ver e mudar; arraste para mover.` },
-  ...FERRAMENTAS.filter(f => f.id === 'arvore' || f.id === 'construcao'),
-  ...FERRAMENTAS_SOMBRA,
-];
-// No desenho (aba Horta): todas as ferramentas; no desenho guiado da horta nova, só a do passo
+// No desenho (aba Horta): todas as ferramentas, com a sombra pintada; no desenho guiado da horta nova, só a do passo
 const ferramentasDoDesenho = () => (guiaAtiva() ? FERRAMENTAS.filter(f => f === ferramentaDaEtapa(etapaGuia().id))
-  : FERRAMENTAS);
+  : [...FERRAMENTAS, ...FERRAMENTAS_SOMBRA]);
+const FERRAMENTAS_DO_SOL = ['arvore', 'construcao', ...FERRAMENTAS_SOMBRA.map(f => f.id)];   // tratadas em sol.js
 const ferramentaDaEtapa = id => FERRAMENTAS.find(f => (id === 'muros' && f.tipo === 'muro') || (id === 'canteiros' && f.tipo === 'canteiro') ||
   (id === 'composteiras' && f.tipo === 'composteira') || (id === 'arvores' && f.id === 'arvore') || (id === 'construcoes' && f.id === 'construcao'));
 
@@ -112,8 +106,8 @@ let estado = migrar(estadoSalvo || { ...estadoVazio(), provisoria: true });
 let historico = [];
 let futuro = [];
 const vista = { zoom: 14, ox: 50, oy: 40 };
-let modo = 'mapa';                       // 'mapa' ou 'sol'
-const ferramentaPorModo = { mapa: 'selecionar', sol: 'selecionar', plantas: null, diario: null };
+let modo = 'mapa';                       // 'mapa', 'plantas' (Catálogo) ou 'diario'
+const ferramentaPorModo = { mapa: 'selecionar', plantas: null, diario: null };
 let editandoDesenho = false;              // aba Horta: false = planejar, true = ferramentas de desenho
 let ferramenta = 'selecionar';
 let tamPincel = 1;
@@ -458,11 +452,12 @@ function desenharEm(g, W, H, escala, v, interativo) {
   g.strokeStyle = 'rgba(60,60,50,.28)';
   g.stroke();
 
-  const modoSol = interativo && modo === 'sol';
   const modoCal = interativo && modo === 'mapa';
-  if (modoSol) desenharCamadaSol(g, X, Y, c0, c1, r0, r1);
-  if (modoCal && !editandoDesenho) desenharCamadaCalendario(g, X, Y, c0, c1, r0, r1);
-  if (modoCal && !editandoDesenho) {
+  const modoSol = modoCal && mostrarSol;   // filtro "☀️ Sol e sombra"
+  // a sombra pintada aparece no desenho (onde se pinta) e com o filtro; as cores do sol, só com o filtro
+  if (modoSol || (modoCal && editandoDesenho)) desenharCamadaSol(g, X, Y, c0, c1, r0, r1);
+  if (modoCal && !editandoDesenho && !modoSol) desenharCamadaCalendario(g, X, Y, c0, c1, r0, r1);
+  if (modoCal && !editandoDesenho && !modoSol) {
     // fora do desenho: árvores e construções transparentes, por baixo das plantas e dos nomes
     desenharObjetosSol(g, v, true);
     g.globalAlpha = 1;
@@ -505,7 +500,7 @@ function desenharEm(g, W, H, escala, v, interativo) {
   g.lineWidth = 1.5;
   g.strokeRect(X(0), Y(0), X(cols) - X(0), Y(rows) - Y(0));
 
-  desenharRotulos(g, s, X, Y, modoSol ? solPorZona() : null, modoCal);
+  desenharRotulos(g, s, X, Y, modoSol ? solPorZona() : null, modoCal && !modoSol);
   desenharReguas(g, s, X, Y, W, H);
 
   if (!interativo) return;
@@ -515,8 +510,9 @@ function desenharEm(g, W, H, escala, v, interativo) {
   if (modoSol || (modoCal && editandoDesenho)) {
     desenharObjetosSol(g, v);
     g.globalAlpha = 1;
+    desenharSolDaHora(g, X, Y);
     desenharBussolaMapa(g, W, H);
-  }
+  } else bussolaMapa = null;   // sem bússola no mapa, clicar no canto não gira o norte
   // pondo árvore ou construção: lembrete de que vale fora do terreno
   if (modoCal && editandoDesenho && (ferramenta === 'arvore' || ferramenta === 'construcao')) {
     g.font = '600 12px system-ui, sans-serif'; g.fillStyle = '#5c5a50'; g.textBaseline = 'bottom';
@@ -775,14 +771,13 @@ canvas.addEventListener('pointerdown', ev => {
     return;
   }
   if (ev.button !== 0) return;
-  // a bússola do mapa (aba Sol e no desenho): clicar ou arrastar nela aponta o norte
-  if ((modo === 'sol' || (modo === 'mapa' && editandoDesenho)) && naBussolaMapa(p)) {
+  // a bússola do mapa (no desenho e com o filtro ☀️ Sol e sombra): clicar ou arrastar nela aponta o norte
+  if (modo === 'mapa' && (editandoDesenho || mostrarSol) && naBussolaMapa(p)) {
     ponteiro = { sol: true, modo: 'girarNorte', antes: JSON.stringify(estado) };
     girarNorteNoMapa(p);
     return;
   }
-  if (modo === 'sol') { solPointerDown(ev, p); return; }
-  if (modo === 'mapa' && editandoDesenho && (ferramenta === 'arvore' || ferramenta === 'construcao')) { solPointerDown(ev, p); return; }
+  if (modo === 'mapa' && editandoDesenho && FERRAMENTAS_DO_SOL.includes(ferramenta)) { solPointerDown(ev, p); return; }
   if (modo === 'mapa' && editandoDesenho && formaPointerDown(ev, p)) { desenhar(); return; }
   if (modo === 'mapa' && posicionando && !editandoDesenho) {
     const antes = JSON.stringify(estado);
@@ -937,7 +932,7 @@ function atualizarStatus(p) {
   $('stPos').textContent =
     `Quadrado a ${fmt(metros(p.c))} m da esquerda e ${fmt(metros(p.r))} m do topo`;
   const z = zonaPorId(celula(p.c, p.r));
-  $('stZona').textContent = (z ? `· ${z.nome} ` : '· vazio ') + (modo === 'sol' ? statusSol(p) : '');
+  $('stZona').textContent = (z ? `· ${z.nome} ` : '· vazio ') + (modo === 'mapa' && mostrarSol ? statusSol(p) : '');
 }
 
 // =====================================================================
@@ -970,8 +965,8 @@ document.addEventListener('keydown', ev => {
   if (tecla === 'escape' && posicionando) { posicionando = null; atualizarPaineis(); desenhar(); return; }
   if (tecla === 'escape' && ponteiro) { ponteiro = null; desenhar(); return; }
   if (tecla === 'escape' && zonasExtras.size) { limparSelecaoExtra(); atualizarPaineis(); desenhar(); return; }
-  if (tecla === 'escape' && (zonaAtiva || objetoAtivo) && ((modo === 'mapa' && editandoDesenho) || modo === 'sol')) { zonaAtiva = null; objetoAtivo = null; atualizarPaineis(); desenhar(); return; }
-  if ((tecla === 'delete' || tecla === 'backspace') && ((modo === 'mapa' && editandoDesenho) || modo === 'sol') && objetoAtivo) { ev.preventDefault(); excluirObjeto(); return; }
+  if (tecla === 'escape' && (zonaAtiva || objetoAtivo) && modo === 'mapa' && editandoDesenho) { zonaAtiva = null; objetoAtivo = null; atualizarPaineis(); desenhar(); return; }
+  if ((tecla === 'delete' || tecla === 'backspace') && modo === 'mapa' && editandoDesenho && objetoAtivo) { ev.preventDefault(); excluirObjeto(); return; }
   if ((tecla === 'delete' || tecla === 'backspace') && modo === 'mapa' && zonaAtiva) { ev.preventDefault(); deletarZona(); return; }
   if (modo === 'mapa' && (tecla === 'arrowleft' || tecla === 'arrowright')) { escolherMes(mesSol + (tecla === 'arrowleft' ? -1 : 1)); return; }
   const f = ferramentasAtuais().find(f => f.tecla && f.tecla.toLowerCase() === tecla);
@@ -1002,20 +997,21 @@ function alternarDesenho(ligar) {
 // "Falta o norte": leva ao quadro do norte (painel da direita) e pisca
 function irParaNorte() {
   if (guiaAtiva() && editandoDesenho) { if (etapaGuia().id !== 'norte') irParaEtapa(ETAPAS_GUIA.length - 1); return; }   // no guia, o norte é na bússola do mapa
-  if (!(guiaAtiva() && editandoDesenho) && modo !== 'sol') { if (editandoDesenho) alternarDesenho(false); trocarModo('sol'); ajustar(); }
-  const s = $('secNorte');
-  s.scrollIntoView({ block: 'center' });
-  s.classList.remove('piscar'); void s.offsetWidth; s.classList.add('piscar');
+  if (modo !== 'mapa') trocarModo('mapa');
+  if (vistaCal !== 'mes') { vistaCal = 'mes'; renderCalendario(); }
+  if (!mostrarSol) ligarSol(true);
+  const q = $('quadroSol');
+  q.classList.remove('recolhido', 'piscar'); void q.offsetWidth; q.classList.add('piscar');
 }
 function atualizarBotaoDesenho() {
   $('btnEditarDesenho').innerHTML = editandoDesenho ? '✓ Terminar desenho' : '✏️ Editar desenho';
   $('notaDesenho').textContent = editandoDesenho
-    ? `Desenhe canteiros, caminhos, muros, árvores e construções. O norte e as medidas do terreno ficam na aba Sol e sombra. Ao acabar, ${TXT.clique.toLowerCase()} em “✓ Terminar desenho”.`
+    ? `Desenhe canteiros, caminhos, muros, árvores, construções e a sombra que não está no desenho. O norte fica na bússola do mapa; as medidas do terreno, no menu ☰. Ao acabar, ${TXT.clique.toLowerCase()} em “✓ Terminar desenho”.`
     : '';
 }
 
 function ferramentasAtuais() {
-  return modo === 'sol' ? FERRAMENTAS_SOL : modo === 'plantas' || modo === 'diario' ? [] : editandoDesenho ? ferramentasDoDesenho() : FERRAMENTAS_CAL;
+  return modo === 'plantas' || modo === 'diario' ? [] : editandoDesenho ? ferramentasDoDesenho() : FERRAMENTAS_CAL;
 }
 
 // Mostra só os elementos marcados com data-modo do modo atual
@@ -1241,7 +1237,8 @@ function itemObjeto(o, num) {
   li.onclick = ev => {
     if (ev.target.closest('.olho')) { alternarOculto(o, true); return; }
     if (ev.target.closest('.lixo')) { objetoAtivo = o.id; excluirObjeto(); avisarOk(`“${o.nome}” apagada. Ctrl+Z (ou ↶ Desfazer) traz de volta.`); return; }
-    if (!(modo === 'mapa' && editandoDesenho) && modo !== 'sol') { trocarModo('sol'); ajustar(); }   // fora do desenho, árvores e construções se mexem na aba Sol e sombra
+    if (modo !== 'mapa') trocarModo('mapa');
+    if (!editandoDesenho) alternarDesenho(true);   // árvores e construções se mexem no desenho
     if (o.oculto) alternarOculto(o, true);
     selecionarObjeto(o.id);
   };

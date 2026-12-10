@@ -511,7 +511,7 @@ function montarBoasVindas() {
 }
 
 // ---------------------------------------------------------------------
-//  "Pular por agora" do quadro do norte (aba Sol e sombra)
+//  "Pular por agora" do norte (no quadro do sol)
 // ---------------------------------------------------------------------
 
 function montarPrimeirosPassos() {
@@ -521,7 +521,7 @@ function montarPrimeirosPassos() {
     const a = b.dataset.passo;
     if (a === 'pular') {
       estado.inicio = { ...(estado.inicio || {}), [b.dataset.flag]: true }; salvar(); atualizarPaineis();
-      if (b.dataset.flag === 'semNorte') avisar('Tudo bem. As horas de sol ficam aproximadas até você mostrar o norte (dá para fazer depois, na aba Sol e sombra).');
+      if (b.dataset.flag === 'semNorte') avisar('Tudo bem. As horas de sol ficam aproximadas até você mostrar o norte (dá para fazer depois, no botão ☀️ Sol e sombra, no alto).');
     }
   });
 }

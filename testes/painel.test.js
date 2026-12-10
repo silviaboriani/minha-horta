@@ -222,27 +222,27 @@
     const depois = situacaoEspaco(z.id).livre;
     return (sug > 1 && Math.abs(antes - depois) < 1e-9) || `sugestão ${sug}, livre antes ${antes}, depois ${depois}`;
   });
-  teste('sem o norte: o sol do canteiro diz "aproximado", e o botão leva à bússola da aba Sol e sombra', () => {
+  teste('sem o norte: o sol do canteiro diz "aproximado", e o botão liga ☀️ Sol e sombra (quadro com o norte)', () => {
     abrir(); estado.norteDefinido = false; atualizarPaineis();
     const b = document.querySelector('#painelZona [data-ir-norte], .resumo-area [data-ir-norte]');
     if (!b) return 'sem o botão';
     b.click();
-    const ok = modo === 'sol' && !!$('bussola').offsetParent;
-    trocarModo('mapa');
+    const ok = modo === 'mapa' && mostrarSol && !$('quadroSol').classList.contains('oculto') && !$('avisoNorte').classList.contains('oculto');
+    ligarSol(false);
     estado.norteDefinido = true; atualizarPaineis();
     const some = !document.querySelector('.resumo-area [data-ir-norte]');
     return (ok && some) || `desenho ${ok}, some com o norte ${some}`;
   });
-  teste('aba Sol e sombra: lugar (só mostra, com botão para mudar) e norte juntos; as medidas no menu ☰; sem lugar, avisa', () => {
+  teste('lugar e medidas no menu ☰; sem lugar, o menu e o quadro do sol avisam', () => {
     abrir(); estado.norteDefinido = false; zonaAtiva = null;
     estado.local = { nome: '', lat: -23.55, lon: -46.63, definido: false };
-    trocarModo('sol'); atualizarPaineis();
-    const semLugar = /não definido/.test($('sLugar').textContent) && $('okLocal').textContent === '';
+    ligarSol(true); atualizarPaineis();
+    const semLugar = /não definido/.test($('sLugar').textContent) && !$('qsSemLugar').classList.contains('oculto');
     const aviso = !$('avisoNorte').classList.contains('oculto');
-    const juntos = ['secLugar', 'secNorte'].every(id => !!$(id).offsetParent) && !!$('menuLateral').contains($('secTerreno'));   // as medidas ficam no menu ☰
+    const juntos = ['secLugar', 'secTerreno'].every(id => $('menuLateral').contains($(id)));   // lugar e medidas ficam no menu ☰
     estado.local = { nome: 'Piraquara, Paraná', lat: -25.44, lon: -49.06, definido: true }; atualizarPaineis();
-    const comLugar = /Piraquara - PR/.test($('sLugar').textContent) && $('okLocal').textContent === '✓';
-    trocarModo('mapa');
+    const comLugar = /Piraquara - PR/.test($('sLugar').textContent) && $('qsSemLugar').classList.contains('oculto');
+    ligarSol(false);
     return (semLugar && aviso && juntos && comLugar) || JSON.stringify({ semLugar, aviso, juntos, comLugar });
   });
   teste('textos: singular e plural pelo número; "passe o mouse" só nas abas com mapa', () => {
