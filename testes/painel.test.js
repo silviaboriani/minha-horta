@@ -222,13 +222,13 @@
     const depois = situacaoEspaco(z.id).livre;
     return (sug > 1 && Math.abs(antes - depois) < 1e-9) || `sugestão ${sug}, livre antes ${antes}, depois ${depois}`;
   });
-  teste('sem o norte: o sol do canteiro diz "aproximado", e o botão liga ☀️ Sol e sombra (quadro com o norte)', () => {
+  teste('sem o norte: o sol do canteiro diz "aproximado", e o botão abre o desenho com a bússola grande', () => {
     abrir(); estado.norteDefinido = false; atualizarPaineis();
     const b = document.querySelector('#painelZona [data-ir-norte], .resumo-area [data-ir-norte]');
     if (!b) return 'sem o botão';
     b.click();
-    const ok = modo === 'mapa' && mostrarSol && !$('quadroSol').classList.contains('oculto') && !$('avisoNorte').classList.contains('oculto');
-    ligarSol(false);
+    const ok = modo === 'mapa' && editandoDesenho && bussolaNoCentro();
+    alternarDesenho(false);
     estado.norteDefinido = true; atualizarPaineis();
     const some = !document.querySelector('.resumo-area [data-ir-norte]');
     return (ok && some) || `desenho ${ok}, some com o norte ${some}`;

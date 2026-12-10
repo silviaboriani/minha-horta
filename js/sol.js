@@ -555,11 +555,20 @@ let bussolaMapa = null;   // onde a bússola do mapa está (para clicar e arrast
 // No passo do norte do desenho guiado, a bússola fica grande, no centro do mapa (o resto do mapa fica apagado)
 // (depois de soltar a agulha, o norte fica salvo e a bússola volta para o canto)
 let norteConfirmadoNoGuia = false;
-const bussolaNoCentro = () => modo === 'mapa' && editandoDesenho && guiaAtiva() && etapaGuia().id === 'norte' && !norteConfirmadoNoGuia;
+let definindoNorte = false;   // "Definir o norte" fora do guia: a mesma bússola grande, até soltar a agulha
+const bussolaNoCentro = () => modo === 'mapa' && editandoDesenho && ((guiaAtiva() && etapaGuia().id === 'norte' && !norteConfirmadoNoGuia) || definindoNorte);
+// O norte só se muda no desenho: "Definir o norte" abre o desenho com a bússola grande no centro
+function definirNorte() {
+  if (modo !== 'mapa') trocarModo('mapa');
+  if (vistaCal !== 'mes') { vistaCal = 'mes'; renderCalendario(); }
+  if (!editandoDesenho) alternarDesenho(true);
+  definindoNorte = true;
+  atualizarFerramentas(); atualizarPaineis(); desenhar();
+}
 function desenharBussolaMapa(g, W, H) {
   const centro = bussolaNoCentro();
-  // sem o norte, a bússola "?" do canto só aparece com o filtro ☀️ Sol e sombra (é onde se define o norte fora do desenho guiado)
-  if (!estado.norteDefinido && !centro && !mostrarSol) { bussolaMapa = null; return; }
+  // sem o norte, só a bússola grande do centro (no guia ou em "Definir o norte"); a do canto não aparece
+  if (!estado.norteDefinido && !centro) { bussolaMapa = null; return; }
   const r =centro ? Math.max(60, Math.min(110, Math.min(W, H) * 0.2)) : 42;
   const cx = centro ? W / 2 : W - 72, cy = centro ? H / 2 : modo === 'mapa' ? 120 : 72;   // no canto: na aba Horta, abaixo da barra dos meses
   bussolaMapa = { cx, cy, r };
@@ -590,7 +599,7 @@ function desenharBussolaMapa(g, W, H) {
     comFundo(estado.norteDefinido ? 'Arraste para ajustar. Pronto? Siga na lista à esquerda.' : 'Arraste até o lado onde fica o norte', cy + r + 10, '13px system-ui, sans-serif', '#5c5a50');
   } else {
     g.fillText(estado.norteDefinido ? '☀️ = sol ao meio-dia' : 'Arraste até o norte', cx, cy + 50);
-    if (estado.norteDefinido) g.fillText('arraste para girar', cx, cy + 64);
+    if (estado.norteDefinido && editandoDesenho) g.fillText('arraste para girar', cx, cy + 64);   // fora do desenho, só mostra
   }
   g.textAlign = 'left';
 }
@@ -605,7 +614,8 @@ const anguloNaBussolaMapa = p => {
 function soltarNorte(pt) {
   if (pt.antes !== JSON.stringify(estado)) { registrar(pt.antes); mudou(); }
   if (!estado.norteDefinido) return;
-  const noGuia = bussolaNoCentro();
+  const noGuia = bussolaNoCentro() && !definindoNorte;
+  if (definindoNorte) { definindoNorte = false; atualizarFerramentas(); desenhar(); }
   if (noGuia) { norteConfirmadoNoGuia = true; renderGuia(); desenhar(); }
   avisarOk(`✓ Norte salvo: ${textoDoNorte(estado.norteGraus)}.` +
     (noGuia ? ` Para ajustar, arraste a bússola do canto. Tudo certo? ${TXT.clique} em “Pronto: ir para a minha horta”.` : ''));
@@ -806,9 +816,6 @@ function limitesSol() {
 //  Painéis do modo Sol
 // ---------------------------------------------------------------------
 
-// Bússola do celular (pura): de frente para o lado de cima do mapa, o celular mostra para onde a pessoa olha (0 = norte, 90 = leste…).
-// O norte fica então girado para o outro lado: 90 no celular = norte à esquerda (270 no mapa). Arredonda de 5 em 5.
-const norteDoCelular = h => (Math.round(((360 - (((h % 360) + 360) % 360)) % 360) / 5) * 5) % 360;
 // "em cima", "à direita"… (ou os graus, quando fica no meio)
 // Manhã e tarde arredondadas para somar o total mostrado (pura): 6,3 + 6,4 = 12,7
 function manhaTarde(manha, total) {
@@ -840,17 +847,7 @@ function montarSol() {
 
   $('btnMudarLugar').onclick = abrirLugar;
   // o número da bússola do celular vira a direção do norte no mapa
-  $('sBussolaCel').addEventListener('change', ev => {
-    const txt = String(ev.target.value).trim();
-    ev.target.value = '';
-    const h = Number(txt.replace(',', '.'));
-    if (!txt || !Number.isFinite(h)) return;
-    registrar();
-    estado.norteGraus = norteDoCelular(h);
-    estado.norteDefinido = true;
-    mudou();
-    avisarOk(`Norte definido: ${textoDoNorte(estado.norteGraus)}.`);
-  });
+  $('qsDefinirNorte').onclick = definirNorte;
 
   // Objeto selecionado
   const num = v => { const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : null; };
@@ -926,7 +923,6 @@ function atualizarPaineisSol() {
     : 'Hemisfério <b>norte</b>: o sol passa pelo lado <b>sul</b> do céu. O que fica ao <b>sul</b> dos canteiros faz mais sombra.';
 
   // 2. Norte (no quadro do sol)
-  $('qsNorte').textContent = estado.norteDefinido ? `${textoDoNorte(estado.norteGraus)} (arraste a bússola do mapa para mudar)` : 'ainda não definido';
   $('avisoNorte').classList.toggle('oculto', estado.norteDefinido);
   // desenhando sem o norte: chamada no painel da esquerda e o quadro do norte em destaque
   $('btnPularNorte').classList.toggle('oculto', !!estado.inicio?.semNorte);

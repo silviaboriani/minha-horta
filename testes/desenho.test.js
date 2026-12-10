@@ -244,16 +244,27 @@
     vazio(); ajustar();
     return (vista.ox > 30 && vista.oy > 30) || `ox ${vista.ox}, oy ${vista.oy}`;
   });
-  teste('norte no quadro do sol: diz para onde está e avisa quando falta (e a bússola "?" aparece para arrastar)', () => {
+  teste('sem o norte, o quadro do sol avisa; "Definir no desenho" abre a bússola grande; soltar a agulha salva e ela fecha', () => {
     vazio(); alternarDesenho(false); estado.norteDefinido = false; ligarSol(true); desenhar();
-    const falta = !$('avisoNorte').classList.contains('oculto') && /não definido/.test($('qsNorte').textContent) && !!bussolaMapa;
-    estado.norteDefinido = true; estado.norteGraus = 90; atualizarPaineis();
-    const ok = $('avisoNorte').classList.contains('oculto') && /à direita/.test($('qsNorte').textContent);
-    ligarSol(false); alternarDesenho(true);
-    return (falta && ok) || JSON.stringify({ falta, ok, txt: $('qsNorte').textContent });
+    const avisa = !$('avisoNorte').classList.contains('oculto') && bussolaMapa === null;   // fora do desenho, sem bússola para girar
+    $('qsDefinirNorte').click(); desenhar();
+    const grande = editandoDesenho && bussolaNoCentro() && bussolaMapa.r > 42;
+    const rect = canvas.getBoundingClientRect(), b = bussolaMapa;
+    const ev = (tipo, k) => canvas.dispatchEvent(new PointerEvent(tipo, { bubbles: true, button: 0, pointerId: 4, pointerType: 'mouse', clientX: rect.left + b.cx + k, clientY: rect.top + b.cy }));
+    ev('pointerdown', 10); ev('pointermove', 30); ev('pointerup', 30);
+    const salvou = estado.norteDefinido && estado.norteGraus === 90 && !bussolaNoCentro();
+    ligarSol(false);
+    return (avisa && grande && salvou) || JSON.stringify({ avisa, grande, salvou, graus: estado.norteGraus });
   });
-  teste('bússola do celular: 90° (de frente para o leste) = norte à esquerda; 0 = em cima; 180 = embaixo', () =>
-    igual([norteDoCelular(90), norteDoCelular(0), norteDoCelular(180), norteDoCelular(270), norteDoCelular(93)], [270, 0, 180, 90, 265]));
+  teste('com ☀️ Sol e sombra (fora do desenho), a bússola só mostra: clicar nela não muda o norte', () => {
+    vazio(); alternarDesenho(false); estado.norteDefinido = true; estado.norteGraus = 0; ligarSol(true); desenhar();
+    const rect = canvas.getBoundingClientRect(), b = bussolaMapa;
+    canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 4, pointerType: 'mouse', clientX: rect.left + b.cx + 30, clientY: rect.top + b.cy }));
+    canvas.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 4, pointerType: 'mouse', clientX: rect.left + b.cx + 30, clientY: rect.top + b.cy }));
+    const ok = estado.norteGraus === 0;
+    ligarSol(false); alternarDesenho(true);
+    return ok || `o norte mudou para ${estado.norteGraus}`;
+  });
   teste('diminuir o terreno: diz quais áreas ficam cortadas (pura)', () => {
     const cel = new Array(10 * 10).fill(0); cel[2 * 10 + 8] = 4; cel[9 * 10 + 1] = 7; cel[1 * 10 + 1] = 9;
     return igual(areasCortadas(cel, 10, 10, 6, 8).sort(), [4, 7]);

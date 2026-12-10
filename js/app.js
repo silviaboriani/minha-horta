@@ -770,8 +770,8 @@ canvas.addEventListener('pointerdown', ev => {
     return;
   }
   if (ev.button !== 0) return;
-  // a bússola do mapa (no desenho e com o filtro ☀️ Sol e sombra): clicar ou arrastar nela aponta o norte
-  if (modo === 'mapa' && (editandoDesenho || mostrarSol) && naBussolaMapa(p)) {
+  // a bússola do mapa (no desenho): clicar ou arrastar nela aponta o norte
+  if (modo === 'mapa' && editandoDesenho && naBussolaMapa(p)) {   // fora do desenho, a bússola só mostra o norte
     ponteiro = { sol: true, modo: 'girarNorte', antes: JSON.stringify(estado) };
     girarNorteNoMapa(p);
     return;
@@ -982,6 +982,7 @@ document.addEventListener('keyup', ev => {
 // Liga/desliga as ferramentas de desenho da aba Horta
 function alternarDesenho(ligar) {
   editandoDesenho = ligar;
+  definindoNorte = false;
   fecharAlturaRapida();
   tracado = null;
   limparSelecaoExtra();
@@ -993,16 +994,10 @@ function alternarDesenho(ligar) {
   atualizarPaineis();
   ajustar();   // desenhando, aparece a folga fora do terreno
 }
-// "Falta o norte": liga ☀️ Sol e sombra (bússola do mapa e quadro do norte) e o quadro pisca
+// "Falta o norte": o norte se define no desenho, na bússola grande do centro
 function irParaNorte() {
   if (guiaAtiva() && editandoDesenho) { if (etapaGuia().id !== 'norte') irParaEtapa(ETAPAS_GUIA.length - 1); return; }   // no guia, o norte é na bússola do mapa
-  const outraTela = modo !== 'mapa' || vistaCal !== 'mes';
-  if (modo !== 'mapa') trocarModo('mapa');
-  if (vistaCal !== 'mes') { vistaCal = 'mes'; renderCalendario(); }
-  if (!mostrarSol) ligarSol(true);
-  if (outraTela) requestAnimationFrame(() => { redimensionarCanvas(); ajustar(); });
-  const q = $('quadroSol');
-  q.classList.remove('recolhido', 'piscar'); void q.offsetWidth; q.classList.add('piscar');
+  definirNorte();   // fora do guia: o desenho com a bússola grande no centro
 }
 function atualizarBotaoDesenho() {
   $('btnEditarDesenho').innerHTML = editandoDesenho ? '✓ Terminar desenho' : '✏️ Editar desenho';
@@ -1084,7 +1079,7 @@ function atualizarFerramentas() {
   canvas.className = 'f-' + ferramenta;
   canvas.style.cursor = '';
   atualizarPainelFormas();
-  if (modo === 'mapa' && editandoDesenho && guiaAtiva() && etapaGuia().id === 'norte') {
+  if (bussolaNoCentro()) {
     $('dica').innerHTML = 'Arraste na bússola do meio do mapa até o lado onde fica o norte.';
     return;
   }

@@ -193,12 +193,9 @@
         </div>
         <div class="qs-corpo">
           <p class="qs-falta oculto" id="qsSemLugar">📍 Falta dizer onde fica a horta: o sol fica aproximado. <button class="link" id="qsDefinirLugar">Definir</button></p>
-          <div class="qs-bloco">
-            <div><b>Norte:</b> <span id="qsNorte"></span></div>
-            <div class="aviso-inline oculto" id="avisoNorte">Ainda não definido: as horas de sol ficam aproximadas. Arraste a bússola do mapa.
-              <button class="link" id="btnPularNorte" data-passo="pular" data-flag="semNorte">Pular por agora</button></div>
-            <label class="bussola-cel">Ou: de frente para o topo do mapa, o celular mostra <input id="sBussolaCel" inputmode="numeric" placeholder="ex.: 90"> °</label>
-          </div>
+          <p class="qs-falta oculto" id="avisoNorte">🧭 Falta dizer onde fica o norte: as horas de sol ficam aproximadas.
+            <button class="link" id="qsDefinirNorte">Definir no desenho</button>
+            <button class="link" id="btnPularNorte" data-passo="pular" data-flag="semNorte">Pular por agora</button></p>
           <div class="qs-bloco">
             <div class="qs-hora"><b>☀️ Hora a hora</b> <button class="link oculto" id="sDiaInteiro">ver o dia inteiro</button></div>
             <svg class="arco-sol" id="arcoSol" viewBox="0 0 260 120" role="slider" tabindex="0" aria-label="Hora do dia: arraste o sol pelo céu"></svg>

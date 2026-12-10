@@ -1218,7 +1218,6 @@ body.guia-construcoes #ferramentas button:not([data-f="construcao"]), body.guia-
 /* Aba Sol e sombra: o norte também aparece no desenho, mas só no passo do norte do desenho guiado */
 .lugar-atual { font-size: 14px; margin: 4px 0 8px; }
 .lugar-atual.falta { color: #8a5a00; }
-.bussola-cel input { width: 70px; display: inline-block; margin: 0 4px; }
 #secTerreno small { color: var(--suave); font-weight: normal; }
 
 /* Painel da esquerda no desenho: a área selecionada (nome, tipo, cor, grupo, tamanho, duplicar, apagar) */
@@ -1303,8 +1302,6 @@ button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d0
 .quadro-sol .qs-bloco { padding: 6px 0; border-bottom: 1px solid #f0efe8; }
 .quadro-sol .qs-bloco:last-child { border-bottom: 0; }
 .quadro-sol .qs-falta { color: #a64a00; background: #fff9f2; border: 1px dashed #ffc078; border-radius: 6px; padding: 4px 6px; margin: 4px 0; }
-.quadro-sol .bussola-cel { display: block; margin-top: 4px; color: var(--suave); }
-.quadro-sol .bussola-cel input { width: 4em; }
 .quadro-sol .qs-hora { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 /* caminho do sol: arraste o sol pelo arco para escolher a hora */
 .quadro-sol .arco-sol { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; margin-top: 2px; }
