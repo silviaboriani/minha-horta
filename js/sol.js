@@ -377,21 +377,6 @@ function desenharCamadaSol(g, X, Y, c0, c1, r0, r1) {
   g.stroke(p);
 }
 
-function desenharSolDaHora(g, X, Y) {
-  if (!mostrarSol || horaSol === null) return;
-  const h = luzNaHora(mesSol, horaSol);
-  if (!h) return;
-  const cx = (X(0) + X(estado.cols)) / 2, cy = (Y(0) + Y(estado.rows)) / 2;
-  const R = Math.hypot(X(estado.cols) - X(0), Y(estado.rows) - Y(0)) / 2 + 26;
-  const sx = cx + h.a.ux * R, sy = cy + h.a.uy * R;
-  g.save();
-  g.setLineDash([4, 5]); g.strokeStyle = 'rgba(232,140,12,.7)'; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(sx, sy); g.lineTo(cx + h.a.ux * (R - 40), cy + h.a.uy * (R - 40)); g.stroke(); g.setLineDash([]);
-  g.font = '26px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('☀️', sx, sy);
-  g.restore();
-}
-
 function rotuloObjeto(g, txt, x, y) {
   g.font = '600 12px system-ui, sans-serif';
   const w = g.measureText(txt).width + 10;
@@ -837,6 +822,20 @@ function montarSol() {
   $('qsRecolher').onclick = () => { $('quadroSol').classList.toggle('recolhido'); };
   $('qsDefinirLugar').onclick = abrirLugar;
   $('sHora').addEventListener('input', ev => { horaSol = Number(ev.target.value); atualizarPaineisSol(); desenhar(); });
+  const arco = $('arcoSol');
+  let arrastandoSol = false;
+  arco.addEventListener('pointerdown', ev => { arrastandoSol = true; try { arco.setPointerCapture(ev.pointerId); } catch { /* sem captura, o arraste segue igual */ } horaPeloArco(ev); });
+  arco.addEventListener('pointermove', ev => { if (arrastandoSol) horaPeloArco(ev); });
+  const soltar = () => { arrastandoSol = false; };
+  arco.addEventListener('pointerup', soltar); arco.addEventListener('pointercancel', soltar);
+  // pelo teclado: ← → andam 15 minutos
+  arco.addEventListener('keydown', ev => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    ev.preventDefault(); ev.stopPropagation();
+    const barra = $('sHora'), h = horaSol ?? 12;
+    barra.value = Math.min(Number(barra.max), Math.max(Number(barra.min), h + (ev.key === 'ArrowRight' ? 0.25 : -0.25)));
+    barra.dispatchEvent(new Event('input'));
+  });
   $('sDiaInteiro').onclick = () => { horaSol = null; atualizarPaineisSol(); desenhar(); };
 
   $('btnMudarLugar').onclick = abrirLugar;
@@ -863,6 +862,35 @@ function montarSol() {
   campoObj('oLargura', (o, v) => { const n = num(v); if (n && n <= 100) o.largura = n; });
   campoObj('oProfundidade', (o, v) => { const n = num(v); if (n && n <= 100) o.profundidade = n; });
   $('oExcluir').onclick = excluirObjeto;
+}
+
+// Caminho do sol (quadro do sol): posição no arco para uma fração do dia (0 = nasce, 1 = põe) e o contrário (puras)
+const ARCO = { cx: 130, cy: 96, r: 82 };
+const pontoNoArco = fr => ({ x: ARCO.cx - ARCO.r * Math.cos(Math.PI * fr), y: ARCO.cy - ARCO.r * Math.sin(Math.PI * fr) });
+const fracaoNoArco = (x, y) => Math.min(1, Math.max(0, 1 - Math.atan2(Math.max(0, ARCO.cy - y), x - ARCO.cx) / Math.PI));
+function desenharArcoSol(de, ate) {
+  const fr = horaSol === null ? 0.5 : (horaSol - de) / Math.max(0.25, ate - de);
+  const p = pontoNoArco(fr), raios = [0, 45, 90, 135, 180, 225, 270, 315].map(a => {
+    const r = a * RAD, c = Math.cos(r), s = Math.sin(r);
+    return `<line x1="${(p.x + c * 14).toFixed(1)}" y1="${(p.y + s * 14).toFixed(1)}" x2="${(p.x + c * 19).toFixed(1)}" y2="${(p.y + s * 19).toFixed(1)}"/>`;
+  }).join('');
+  const { cx, cy, r } = ARCO;
+  $('arcoSol').innerHTML = `
+    <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" class="caminho"/>
+    <line x1="${cx - r - 14}" y1="${cy}" x2="${cx + r + 14}" y2="${cy}" class="chao"/>
+    <text x="${cx - r}" y="${cy + 16}" text-anchor="middle">nasce ${textoHora(de)}</text>
+    <text x="${cx + r}" y="${cy + 16}" text-anchor="middle">põe ${textoHora(ate)}</text>
+    <text x="${cx}" y="${cy - 8}" text-anchor="middle" class="hora">${horaSol === null ? 'arraste o sol' : textoHora(horaSol)}</text>
+    <g class="sol ${horaSol === null ? 'parado' : ''}"><g class="raios">${raios}</g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="10"/></g>`;
+  $('arcoSol').setAttribute('aria-valuetext', horaSol === null ? 'dia inteiro' : textoHora(horaSol));
+}
+// Escolhe a hora pelo arco (arrastando o sol) e manda para a barra escondida, que é quem muda o mapa
+function horaPeloArco(ev) {
+  const svg = $('arcoSol'), b = svg.getBoundingClientRect(), barra = $('sHora');
+  const x = (ev.clientX - b.left) / b.width * 260, y = (ev.clientY - b.top) / b.height * 120;
+  const de = Number(barra.min), ate = Number(barra.max);
+  barra.value = Math.round((de + fracaoNoArco(x, y) * (ate - de)) * 4) / 4;
+  barra.dispatchEvent(new Event('input'));
 }
 
 // Filtro "☀️ Sol e sombra" da aba Horta: liga ou desliga as horas de sol e as sombras no mapa (e o quadro do canto)
@@ -931,8 +959,9 @@ function atualizarPaineisSol() {
   if (horaSol !== null) horaSol = Math.min(ate, Math.max(de, horaSol));
   if (ativo !== barra) barra.value = horaSol ?? 12;
   const agora = horaSol === null ? null : luzNaHora(mesSol, horaSol);
-  $('sHoraTxt').textContent = horaSol === null ? `Arraste para ver o sol de ${textoHora(de)} a ${textoHora(ate)} (hora do sol).`
-    : agora ? `Às ${textoHora(horaSol)}: sol a ${Math.round(agora.a.alt)}° de altura (hora do sol: 12:00 é quando ele fica mais alto).` : `Às ${textoHora(horaSol)} o sol ainda está muito baixo.`;
+  desenharArcoSol(de, ate);
+  $('sHoraTxt').textContent = horaSol === null ? 'Arraste o sol pelo céu para ver a sombra em cada hora (hora do sol: 12:00 é quando ele fica mais alto).'
+    : agora ? `Às ${textoHora(horaSol)}: sol a ${Math.round(agora.a.alt)}° de altura.` : `Às ${textoHora(horaSol)} o sol ainda está muito baixo.`;
   $('sDiaInteiro').classList.toggle('oculto', horaSol === null);
   $('qsLegendaDia').classList.toggle('oculto', horaSol !== null);
   $('qsLegendaHora').classList.toggle('oculto', horaSol === null);

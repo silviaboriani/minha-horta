@@ -510,7 +510,6 @@ function desenharEm(g, W, H, escala, v, interativo) {
   if (modoSol || (modoCal && editandoDesenho)) {
     desenharObjetosSol(g, v);
     g.globalAlpha = 1;
-    desenharSolDaHora(g, X, Y);
     desenharBussolaMapa(g, W, H);
   } else bussolaMapa = null;   // sem bússola no mapa, clicar no canto não gira o norte
   // pondo árvore ou construção: lembrete de que vale fora do terreno

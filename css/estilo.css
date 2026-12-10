@@ -1305,8 +1305,18 @@ button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d0
 .quadro-sol .qs-falta { color: #a64a00; background: #fff9f2; border: 1px dashed #ffc078; border-radius: 6px; padding: 4px 6px; margin: 4px 0; }
 .quadro-sol .bussola-cel { display: block; margin-top: 4px; color: var(--suave); }
 .quadro-sol .bussola-cel input { width: 4em; }
-.quadro-sol .qs-hora { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.quadro-sol .qs-hora input { flex: 1; }
+.quadro-sol .qs-hora { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* caminho do sol: arraste o sol pelo arco para escolher a hora */
+.quadro-sol .arco-sol { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; margin-top: 2px; }
+.quadro-sol .arco-sol:focus-visible { outline: 2px solid #f59f00; outline-offset: 2px; border-radius: 6px; }
+.arco-sol .caminho { fill: none; stroke: #b4b2a9; stroke-width: 2; stroke-dasharray: 5 5; }
+.arco-sol .chao { stroke: #888780; stroke-width: 2; }
+.arco-sol text { font-size: 11px; fill: #75736a; }
+.arco-sol text.hora { font-size: 15px; font-weight: 650; fill: #2b2b27; }
+.arco-sol .sol circle { fill: #fac775; stroke: #ba7517; stroke-width: 2; }
+.arco-sol .sol .raios line { stroke: #ef9f27; stroke-width: 3; stroke-linecap: round; }
+.arco-sol .sol.parado { opacity: .55; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .quadro-sol .qs-hora-txt { color: var(--suave); margin-top: 2px; }
 .quadro-sol .legenda-hora .q { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin: 0 2px 0 6px; }
 .quadro-sol .legenda-hora .q.sol { background: rgb(245,155,52); margin-left: 0; } .quadro-sol .legenda-hora .q.sombra { background: rgb(118,148,205); }

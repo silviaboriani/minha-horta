@@ -200,8 +200,10 @@
             <label class="bussola-cel">Ou: de frente para o topo do mapa, o celular mostra <input id="sBussolaCel" inputmode="numeric" placeholder="ex.: 90"> °</label>
           </div>
           <div class="qs-bloco">
-            <label class="qs-hora">⏱ Hora a hora <input type="range" id="sHora" step="0.25"></label>
-            <div class="qs-hora-txt"><span id="sHoraTxt"></span> <button class="link oculto" id="sDiaInteiro">ver o dia inteiro</button></div>
+            <div class="qs-hora"><b>☀️ Hora a hora</b> <button class="link oculto" id="sDiaInteiro">ver o dia inteiro</button></div>
+            <svg class="arco-sol" id="arcoSol" viewBox="0 0 260 120" role="slider" tabindex="0" aria-label="Hora do dia: arraste o sol pelo céu"></svg>
+            <input type="range" id="sHora" step="0.25" class="so-leitor" aria-label="Hora do dia">
+            <div class="qs-hora-txt" id="sHoraTxt"></div>
           </div>
           <div class="qs-bloco">
             <div class="legenda" id="qsLegendaDia">
