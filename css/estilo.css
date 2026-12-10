@@ -1214,7 +1214,7 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .guia-desenho li > button.link + .nota + button.link, .guia-desenho li .nota + button.link { margin-left: 24px; font-size: 12.5px; color: var(--verde); text-decoration: underline; }
 .guia-desenho > button.principal { width: 100%; }
 #guiaDesenho:empty { display: none; }
-body.guiado .sec-desenho, body.guiado #secFormas, body.guiado .sec-zonas, body.guiado #secTerreno { display: none; }
+body.guiado .sec-desenho, body.guiado #secFormas, body.guiado .sec-zonas { display: none; }
 body.guia-muros #ferramentas button:not([data-tipo="muro"]), body.guia-composteiras #ferramentas button:not([data-tipo="composteira"]),
 body.guia-canteiros #ferramentas button:not([data-tipo="canteiro"]), body.guia-arvores #ferramentas button:not([data-f="arvore"]),
 body.guia-construcoes #ferramentas button:not([data-f="construcao"]), body.guia-norte #secFerramentas { display: none; }

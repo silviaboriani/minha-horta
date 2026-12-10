@@ -308,7 +308,7 @@
     barra('pular').click();   // não tenho muro
     const corpo = document.body.className, ferr = ferramentasVisiveis().join(), travado = guia('proximo').disabled && !barra('proximo');
     const jeitos = visivel($('secFerramentas')) && !$('linhaForma').classList.contains('oculto') && !!$('linhaForma').querySelector('[data-forma-desenho="circulo"]');
-    const escondidos = !visivel(document.querySelector('.sec-zonas')) && !visivel($('secNorte')) && !visivel($('secTerreno'));
+    const escondidos = !visivel(document.querySelector('.sec-zonas')) && !visivel($('secNorte')) && !$('secTerreno').offsetParent;
     arrastar(3.5, 3.5, 12.5, 8.5);
     const liberou = !guia('proximo').disabled && !!barra('proximo');
     barra('proximo').click();

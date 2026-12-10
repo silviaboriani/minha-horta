@@ -233,13 +233,13 @@
     const some = !document.querySelector('.resumo-area [data-ir-norte]');
     return (ok && some) || `desenho ${ok}, some com o norte ${some}`;
   });
-  teste('aba Sol e sombra: lugar (só mostra, com botão para mudar), norte e medidas juntos; sem lugar, avisa', () => {
+  teste('aba Sol e sombra: lugar (só mostra, com botão para mudar) e norte juntos; as medidas no menu ☰; sem lugar, avisa', () => {
     abrir(); estado.norteDefinido = false; zonaAtiva = null;
     estado.local = { nome: '', lat: -23.55, lon: -46.63, definido: false };
     trocarModo('sol'); atualizarPaineis();
     const semLugar = /não definido/.test($('sLugar').textContent) && $('okLocal').textContent === '';
     const aviso = !$('avisoNorte').classList.contains('oculto');
-    const juntos = ['secLugar', 'secNorte', 'secTerreno'].every(id => !!$(id).offsetParent);
+    const juntos = ['secLugar', 'secNorte'].every(id => !!$(id).offsetParent) && !!$('menuLateral').contains($('secTerreno'));   // as medidas ficam no menu ☰
     estado.local = { nome: 'Piraquara, Paraná', lat: -25.44, lon: -49.06, definido: true }; atualizarPaineis();
     const comLugar = /Piraquara - PR/.test($('sLugar').textContent) && $('okLocal').textContent === '✓';
     trocarModo('mapa');
