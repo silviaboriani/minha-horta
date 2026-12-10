@@ -142,6 +142,13 @@ Canteiros, caminhos, muros, árvores, construções.
 
 ### 4. O que plantar — [ ] fechada
 Escolher plantas, ver sugestões, saber o próximo passo.
+- (Silvia, 10/12) Menu de cima novo: **Horta · Plantas · Catálogo · Diário** (Sol e sombra deixa de ser aba).
+  - [ ] "Plantas" (nova): as plantas que estão plantadas — conversar sobre o layout antes de criar.
+  - [ ] "Catálogo": a aba Plantas de hoje (todas as plantas do app), com o nome novo.
+  - [ ] Sol e sombra vira um filtro ligar/desligar na aba Horta ("☀️ Mostrar sol e sombra"), com o mapa como na aba de hoje
+        e um quadro num canto com: lugar; onde fica o norte (menor); sol em cada área (Silvia quer acrescentar algo — conversar).
+  - [ ] "Medidas do terreno" vão para o menu ☰, junto com as informações da horta (embaixo de "Quem come").
+  - [ ] Trocar o nome "Quem come" (feio): algo como "Uso" ou "Propósito".
 - [ ] Nomes como "Tomate (outros tipos)" e "Pimentas (outros tipos)" em vez de só "Tomate".
 - [ ] Nomes cortados na janela de sugestões ("Pimentas (o…").
 - [ ] Coisas sem explicação: "Ciclo", "🔁 Plantar de novo", "máx.".

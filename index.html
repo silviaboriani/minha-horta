@@ -35,7 +35,7 @@
     <nav class="abas">
       <button data-aba="mapa" class="ativa">Horta</button>
       <button data-aba="sol">Sol<span class="rot"> e sombra</span></button>
-      <button data-aba="plantas">Plantas</button>
+      <button data-aba="plantas">Catálogo</button>
       <button data-aba="diario">Diário</button>
     </nav>
   </header>
@@ -50,7 +50,7 @@
       </section>
 
       <section data-modo="plantas" class="filtros form">
-        <h2>Plantas <button id="pNova" class="pequeno principal">+ Nova planta</button></h2>
+        <h2>Catálogo <button id="pNova" class="pequeno principal">+ Nova planta</button></h2>
         <input id="pBusca" type="search" placeholder="🔍 Buscar planta…" autocomplete="off">
         <label class="check" id="pFiltroFav"><input type="checkbox" id="pSoLista"> ★ Só favoritos (<span id="pQtdLista"></span>)</label>
         <label class="check"><input type="checkbox" id="pSoNativas"> Só nativas do Brasil</label>
@@ -194,7 +194,7 @@
       <!-- ======== Modo Diário ======== -->
       <section data-modo="diario" id="formDiario"></section>
 
-      <!-- ======== Modo Plantas ======== -->
+      <!-- ======== Modo Plantas (aba Catálogo) ======== -->
       <section data-modo="plantas" class="sec-planta">
         <div id="detalhePlanta"></div>
       </section>

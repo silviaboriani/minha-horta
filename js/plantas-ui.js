@@ -1,7 +1,7 @@
 'use strict';
 
 // =====================================================================
-//  Minha Horta — Fase 3: aba Plantas (catálogo, detalhes e edição)
+//  Minha Horta — aba Catálogo (todas as plantas do app: lista, detalhes e edição)
 // =====================================================================
 
 let plantaAtiva = 'tomate';
