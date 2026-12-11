@@ -315,6 +315,13 @@
       && etMuda[0].nome === 'plantar' && etapaDaFase(et, 'crescendo') === et.findIndex(x => x.nome === 'crescer')
       && etapasDaPlanta(plantaPorId('calendula'), 10, 'semente').map(x => x.nome).join() === 'semear,crescer,florir';
     if (!etapas) return 'etapas: ' + JSON.stringify(et);
+    if (ci.bandeja) {
+      const mb = mesesBandeja(tom);
+      const atrasada = atrasoBandeja(tom, 12, 'semente', 12);   // plantar em dez, hoje é dez: a bandeja devia ter começado antes
+      const emDia = atrasoBandeja(tom, mesMais(12, mb), 'semente', 12);
+      const ok = atrasada && atrasada.devia === mesSemear(tom, 12) && atrasada.novoInicio === mesMais(12, mb) && emDia === null && atrasoBandeja(tom, 12, 'muda', 12) === null;
+      if (!ok) return 'atraso da bandeja: ' + JSON.stringify({ atrasada, emDia });
+    }
     return (ok && semEscolha) || JSON.stringify({ ok, semEscolha });
   });
   teste('Minhas Plantas: cartões por canteiro e por planta; 🌰/🌱 troca para muda comprada (sai da bandeja)', () => {

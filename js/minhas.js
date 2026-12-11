@@ -58,12 +58,28 @@ function etapasDaPlanta(p, inicio, comeco) {
   etapas.push({ id: 'colher', nome: ehFlor(p) ? 'florir' : 'colher', mes: mesMais(inicio, ci.c0) });
   return etapas;
 }
+// Começando com sementes, a bandeja já devia ter começado? (pura) Faltam menos meses até o plantio do que a muda leva
+// para ficar pronta. Devolve { devia, novoInicio } — semeando no mês de hoje, a muda vai para o canteiro em novoInicio — ou null.
+function atrasoBandeja(p, inicio, comeco, mesHoje) {
+  if (!vaiPraBandeja(p, comeco)) return null;
+  const meses = mesesBandeja(p), faltam = (inicio - mesHoje + 12) % 12;
+  return faltam < meses ? { devia: mesSemear(p, inicio), novoInicio: mesMais(mesHoje, meses) } : null;
+}
+// Atrasada mesmo: sem a semeadura já marcada (no Diário) neste ciclo
+function atrasoDaPlantacao(z, e, comeco) {
+  const a = atrasoBandeja(e.p, e.inicio, comeco, new Date().getMonth() + 1);
+  if (!a) return null;
+  const passos = passosDaPlanta(e.p, e.inicio, comeco), primeiro = passos[0].mes;
+  const feito = id => { const ps = passos.find(x => x.id === id); return ps && registroDoPasso(z, e.entrada, ps, undefined, undefined, primeiro); };
+  return feito('semear') || feito('plantar') ? null : a;   // já semeou (ou já plantou): não está atrasada
+}
+
 // Em qual etapa a fase do mês cai (pura): 'florindo' conta como 'colher'
 const etapaDaFase = (etapas, fase) => etapas.findIndex(x => x.id === (fase === 'florindo' ? 'colher' : fase));
-function htmlEtapas(p, inicio, comeco, fase) {
+function htmlEtapas(p, inicio, comeco, fase, atrasada = false) {
   const etapas = etapasDaPlanta(p, inicio, comeco), atual = etapaDaFase(etapas, fase);
   return `<div class="mp-etapas" style="--n:${etapas.length}">${etapas.map((x, i) =>
-    `<span class="mp-etapa ${i < atual ? 'feita' : i === atual ? 'agora' : ''}"><span class="nome">${x.nome}</span><span class="ponto"></span><span class="mes">${x.mes ? MESES_CURTOS[x.mes - 1] : ''}</span></span>`).join('')}</div>`;
+    `<span class="mp-etapa ${atrasada && x.id === 'bandeja' ? 'atrasada' : i < atual ? 'feita' : i === atual ? 'agora' : ''}"><span class="nome">${x.nome}</span><span class="ponto"></span><span class="mes">${x.mes ? MESES_CURTOS[x.mes - 1] : ''}</span></span>`).join('')}</div>`;
 }
 
 // Quando começa o ciclo de agora: 1º dia do mês antes do primeiro passo, no passado mais recente (pura)
@@ -103,8 +119,21 @@ function trocarComeco(zonaId, entrada) {
   registrar();
   z.comeco = z.comeco || {};
   if (comecoDe(z, entrada, p) === 'muda') delete z.comeco[entrada]; else z.comeco[entrada] = 'muda';
+  const a = comecoDe(z, entrada, p) === 'semente' ? atrasoBandeja(p, inicioDe(z, entrada, p), 'semente', new Date().getMonth() + 1) : null;
+  if (a) { z.plantio = z.plantio || {}; z.plantio[entrada] = a.novoInicio; }
   mudou();
-  avisarOk(`${nomePlanta(entrada)}: ${comecoDe(z, entrada, p) === 'muda' ? '🌱 vou comprar as mudas' : '🌰 vou começar com sementes'}.`);
+  avisarOk(a ? `🌰 ${nomePlanta(entrada)}: devia ter sido semeado em ${MESES[a.devia - 1].toLowerCase()}. Semeando agora, vai para o canteiro em ${MESES[a.novoInicio - 1].toLowerCase()}.`
+    : `${nomePlanta(entrada)}: ${comecoDe(z, entrada, p) === 'muda' ? '🌱 vou comprar as mudas' : '🌰 vou começar com sementes'}.`);
+}
+// "Começar agora": semeia neste mês e o plantio vai para quando a muda fica pronta
+function comecarAgora(zonaId, entrada) {
+  const z = zonaPorId(zonaId), p = plantaPorId(idDaEntrada(entrada));
+  const a = z && p && atrasoBandeja(p, inicioDe(z, entrada, p), comecoDe(z, entrada, p), new Date().getMonth() + 1);
+  if (!a) return;
+  registrar();
+  z.plantio = z.plantio || {}; z.plantio[entrada] = a.novoInicio;
+  mudou();
+  avisarOk(`🌰 ${nomePlanta(entrada)}: semeie agora; vai para o canteiro em ${MESES[a.novoInicio - 1].toLowerCase()}. (Ctrl+Z desfaz)`);
 }
 
 async function marcarPasso(zonaId, entrada, passoId) {
@@ -156,8 +185,11 @@ function htmlQuadroPlanta(z, e, comeco) {
   ];
   if (p.tutor) info.push(['Tutor', '🪜 precisa de tutor ou treliça']);
   if (p.geada) info.push(['Geada', '❄️ sensível — proteja nas noites frias']);
-  const chave = escapar(`${z.id}|${e.entrada}`);
+  const chave = escapar(`${z.id}|${e.entrada}`), atraso = atrasoDaPlantacao(z, e, comeco);
   return `<div class="mp-quadro">
+    ${atraso ? `<div class="mp-aviso-atraso">⚠️ Para ir ao canteiro em ${MESES[e.inicio - 1].toLowerCase()}, esta planta devia ter sido semeada em ${MESES[atraso.devia - 1].toLowerCase()}.
+      <button class="principal" data-mp-agora="${chave}">Começar agora: plantar em ${MESES[atraso.novoInicio - 1].toLowerCase()}</button>
+      <span class="nota">ou escolha 🌱 Mudas compradas</span></div>` : ''}
     ${foto ? `<img class="mp-foto" src="${foto.arquivo}" alt="${escapar(p.nome)}" loading="lazy" title="Foto: ${escapar(foto.autor)} (${escapar(foto.licenca)})">` : ''}
     <div class="mp-info">
       ${aceitaMuda(p) ? `<div class="mp-comeco-escolha">Vou começar com:
@@ -185,7 +217,8 @@ function htmlItemPlanta({ z, e, comeco, fase }, rotulo, m) {
   const passos = passosDaPlanta(p, e.inicio, comeco);
   const proximo = passos.find(ps => !registroDoPasso(z, e.entrada, ps, undefined, undefined, passos[0].mes));
   const pes = e.qtd ? `${e.qtd} pés · ` : '';
-  const sub = fase === 'bandeja'
+  const atraso = atrasoDaPlantacao(z, e, comeco);
+  const sub = atraso ? `<span class="mp-atraso">⚠️ devia ter começado em ${MESES_CURTOS[atraso.devia - 1]}</span>` : fase === 'bandeja'
     ? `${pes}${mesSemear(p, e.inicio) === m ? 'semear este mês' : 'na bandeja'} · plantar em ${MESES[e.inicio - 1].toLowerCase()}${z ? ` no ${escapar(z.nome)}` : ''}`
     : `${pes}${proximo ? `próximo: ${escapar(proximo.texto.toLowerCase())} (${MESES_CURTOS[proximo.mes - 1]})` : 'tudo feito ✓'}`;
   return `<li class="mp-item ${aberto ? 'aberto' : ''}">
@@ -197,7 +230,7 @@ function htmlItemPlanta({ z, e, comeco, fase }, rotulo, m) {
       </button>
       ${aceitaMuda(p) ? `<button class="mp-comeco" data-mp-comeco="${chave}" title="${comeco === 'muda' ? 'Vou comprar as mudas (clique para sementes)' : 'Vou começar com sementes (clique para mudas compradas)'}">${comeco === 'muda' ? '🌱' : '🌰'}</button>` : '<span class="mp-comeco vazio"></span>'}
     </div>
-    ${htmlEtapas(p, e.inicio, comeco, fase)}
+    ${htmlEtapas(p, e.inicio, comeco, fase, !!atraso)}
     ${aberto ? htmlQuadroPlanta(z, e, comeco) : ''}
   </li>`;
 }
@@ -246,7 +279,7 @@ function renderMinhas() {
 const partirChave = k => { const i = k.indexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
 function montarMinhas() {
   $('areaMinhas').addEventListener('click', ev => {
-    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta]');
+    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-agora]');
     if (!b) return;
     if (b.dataset.mpAbrir) {
       const k = b.dataset.mpAbrir;
@@ -262,6 +295,7 @@ function montarMinhas() {
       renderMinhas();
     } else if (b.dataset.mpMes) escolherMes(mesSol + Number(b.dataset.mpMes));
     else if (b.dataset.mpHorta) abrirNaHorta(Number(b.dataset.mpHorta));
+    else if (b.dataset.mpAgora) { const [zonaId, entrada] = partirChave(b.dataset.mpAgora); comecarAgora(Number(zonaId), entrada); }
   });
   $('areaMinhas').addEventListener('change', ev => {
     const c = ev.target.closest('[data-mp-passo]');
