@@ -15,8 +15,11 @@ const abertasMinhas = new Set();   // plantas com o quadro aberto ("zonaId|entra
 //  Lógica (puras sobre os dados)
 // ---------------------------------------------------------------------
 
-// Dá para escolher entre sementes e muda comprada? Só nas de muda ou "tanto faz" (não cenoura, alho, batata, estacas…)
-const aceitaMuda = p => !!p && (p.forma === 'muda' || p.forma === 'ambos');
+// Dá para escolher entre sementes e muda comprada? Nas de muda e "tanto faz", e nas de semear direto que se acham em muda
+// (folhas, ervas, frutos e flores: calêndula, rúcula, abóbora…). Não: raízes (cenoura, rabanete), feijões, milho e grãos,
+// que não aguentam o transplante, nem alho, batata, estacas (que já são "mudas").
+const CATS_MUDA_DO_DIRETO = ['folhas', 'ervas', 'frutos', 'flores'];
+const aceitaMuda = p => !!p && (p.forma === 'muda' || p.forma === 'ambos' || (p.forma === 'direto' && CATS_MUDA_DO_DIRETO.includes(p.cat)));
 // Como a planta começa neste canteiro: 'semente' (padrão) ou 'muda' (comprada)
 const comecoDe = (z, entrada, p) => (z.comeco?.[entrada] === 'muda' && aceitaMuda(p) ? 'muda' : 'semente');
 // Vai passar pela bandeja de mudas? (só quando começa com semente e a planta é de muda)
@@ -43,10 +46,13 @@ function faseNoMes(p, inicio, comeco, m) {
   return vaiPraBandeja(p, comeco) && (mesSemear(p, inicio) === m || emBandeja(p, inicio, m)) ? 'bandeja' : null;
 }
 
-// Quanto do caminho (plantio → fim da colheita) já passou no mês m, de 0 a 1 (pura)
-function caminhoNoMes(p, inicio, m) {
-  const k = (m - inicio + 12) % 12, fim = p.perene ? 12 : cicloDe(p).c1 + 1;
-  return Math.min(1, (k + 1) / fim);
+// Quando colher (ou florir), dito para o mês m (pura): "🧺 colher em fev–mar", "🧺 colhendo até mar", "🌸 flores a partir de fev"
+function textoColheita(p, inicio, m) {
+  const ci = cicloDe(p), de = mesMais(inicio, ci.c0), ate = mesMais(inicio, ci.c1);
+  const flor = ehFlor(p), ic = flor ? '🌸' : '🧺';
+  if (statusNoMes(p, inicio, m) === 'colher') return p.perene ? `${ic} ${flor ? 'florindo' : 'colhendo'} o ano todo` : `${ic} ${flor ? 'florindo' : 'colhendo'} até ${MESES_CURTOS[ate - 1]}`;
+  if (flor) return `🌸 flores a partir de ${MESES_CURTOS[de - 1]}`;
+  return p.perene ? `🧺 colher a partir de ${MESES_CURTOS[de - 1]}` : `🧺 colher em ${de === ate ? MESES_CURTOS[de - 1] : `${MESES_CURTOS[de - 1]}–${MESES_CURTOS[ate - 1]}`}`;
 }
 
 // Quando começa o ciclo de agora: 1º dia do mês antes do primeiro passo, no passado mais recente (pura)
@@ -175,12 +181,11 @@ function htmlItemPlanta({ z, e, comeco, fase }, rotulo, m) {
     <div class="mp-linha">
       <button class="mp-abrir" data-mp-abrir="${chave}" aria-expanded="${aberto}">
         <span class="mp-ic">${p.emoji || '🌱'}</span>
-        <span class="mp-texto"><span class="mp-nome">${escapar(rotulo)}</span><span class="mp-sub">${sub}</span></span>
+        <span class="mp-texto"><span class="mp-nome">${escapar(rotulo)}</span><span class="mp-sub">${sub}</span>${fase !== 'bandeja' ? `<span class="mp-sub">${textoColheita(p, e.inicio, m)}</span>` : ''}</span>
         <span class="mp-fase f-${fase}">${TXT_FASE[fase]}</span>
       </button>
       ${aceitaMuda(p) ? `<button class="mp-comeco" data-mp-comeco="${chave}" title="${comeco === 'muda' ? 'Vou comprar as mudas (clique para sementes)' : 'Vou começar com sementes (clique para mudas compradas)'}">${comeco === 'muda' ? '🌱' : '🌰'}</button>` : '<span class="mp-comeco vazio"></span>'}
     </div>
-    ${fase !== 'bandeja' ? `<div class="mp-barra"><i style="width:${Math.round(caminhoNoMes(p, e.inicio, m) * 100)}%"></i></div>` : ''}
     ${aberto ? htmlQuadroPlanta(z, e, comeco) : ''}
   </li>`;
 }

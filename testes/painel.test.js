@@ -306,7 +306,12 @@
       && registroDoPasso(z, 'alface#2', ps, [semEntrada], '2026-12-11', 12) === null
       && registroDoPasso(z, 'alface', ps, [semEntrada], '2026-12-11', 12)?.id === 'c'
       && inicioDoCiclo(1, '2026-12-11') === '2026-12-01' && inicioDoCiclo(3, '2026-12-11') === '2026-02-01';
-    const semEscolha = !aceitaMuda(plantaPorId('alho') || { forma: 'bulbo' }) && aceitaMuda({ forma: 'ambos' });
+    const semEscolha = !aceitaMuda(plantaPorId('alho') || { forma: 'bulbo' }) && aceitaMuda({ forma: 'ambos' })
+      && aceitaMuda(plantaPorId('calendula')) && !aceitaMuda(plantaPorId('cenoura')) && !aceitaMuda(plantaPorId('feijao'));
+    const tom = plantaPorId('tomate'), ci = cicloDe(tom);
+    const colheita = textoColheita(tom, 10, 10).startsWith(`🧺 colher em ${MESES_CURTOS[mesMais(10, ci.c0) - 1]}`)
+      && /^🧺 colhendo até /.test(textoColheita(tom, 10, mesMais(10, ci.c0))) && /^🌸/.test(textoColheita(plantaPorId('calendula'), 10, 10));
+    if (!colheita) return 'texto da colheita';
     return (ok && semEscolha) || JSON.stringify({ ok, semEscolha });
   });
   teste('Minhas Plantas: cartões por canteiro e por planta; 🌰/🌱 troca para muda comprada (sai da bandeja)', () => {
