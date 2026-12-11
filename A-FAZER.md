@@ -156,6 +156,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [ ] Adubos verdes e grãos aparecem com muitas plantas no plano.
 - [ ] Calendários do painel da direita começarem no mês atual, como o do plano.
 - [ ] Repensar "Marcar no canteiro".
+- [ ] (Silvia, 11/12) "🔁 Plantar de novo" cria o 2º plantio e logo aparece o aviso de rotação (mesma família em seguida) — conflita com o botão. Decidir: tirar o botão, ou não mostrar o aviso quando o 2º plantio veio do "Plantar de novo".
 - [ ] Ficha da planta: calendário e dica às vezes não batem (tomate: semear de ago a dez × "a época é de agosto a novembro"); "Endro (dill)" mistura inglês.
 - [ ] Revisar as fotos das plantas (Silvia).
 
