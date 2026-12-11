@@ -46,13 +46,24 @@ function faseNoMes(p, inicio, comeco, m) {
   return vaiPraBandeja(p, comeco) && (mesSemear(p, inicio) === m || emBandeja(p, inicio, m)) ? 'bandeja' : null;
 }
 
-// Quando colher (ou florir), dito para o mês m (pura): "🧺 colher em fev–mar", "🧺 colhendo até mar", "🌸 flores a partir de fev"
-function textoColheita(p, inicio, m) {
-  const ci = cicloDe(p), de = mesMais(inicio, ci.c0), ate = mesMais(inicio, ci.c1);
-  const flor = ehFlor(p), ic = flor ? '🌸' : '🧺';
-  if (statusNoMes(p, inicio, m) === 'colher') return p.perene ? `${ic} ${flor ? 'florindo' : 'colhendo'} o ano todo` : `${ic} ${flor ? 'florindo' : 'colhendo'} até ${MESES_CURTOS[ate - 1]}`;
-  if (flor) return `🌸 flores a partir de ${MESES_CURTOS[de - 1]}`;
-  return p.perene ? `🧺 colher a partir de ${MESES_CURTOS[de - 1]}` : `🧺 colher em ${de === ate ? MESES_CURTOS[de - 1] : `${MESES_CURTOS[de - 1]}–${MESES_CURTOS[ate - 1]}`}`;
+// As etapas da planta, em ordem, para a linha de pontos (pura): bandeja/semear → plantar → crescer → colher (ou florir).
+// O mês vai embaixo de cada etapa, menos em "crescer" (fica entre o plantar e o colher).
+function etapasDaPlanta(p, inicio, comeco) {
+  const ci = cicloDe(p), bandeja = vaiPraBandeja(p, comeco);
+  const semeiaNoCanteiro = comeco !== 'muda' && !bandeja && (p.forma === 'direto' || p.forma === 'ambos');
+  const etapas = [];
+  if (bandeja) etapas.push({ id: 'bandeja', nome: 'bandeja', mes: mesSemear(p, inicio) });
+  etapas.push({ id: 'plantar', nome: semeiaNoCanteiro ? 'semear' : 'plantar', mes: inicio });
+  etapas.push({ id: 'crescendo', nome: 'crescer', mes: null });
+  etapas.push({ id: 'colher', nome: ehFlor(p) ? 'florir' : 'colher', mes: mesMais(inicio, ci.c0) });
+  return etapas;
+}
+// Em qual etapa a fase do mês cai (pura): 'florindo' conta como 'colher'
+const etapaDaFase = (etapas, fase) => etapas.findIndex(x => x.id === (fase === 'florindo' ? 'colher' : fase));
+function htmlEtapas(p, inicio, comeco, fase) {
+  const etapas = etapasDaPlanta(p, inicio, comeco), atual = etapaDaFase(etapas, fase);
+  return `<div class="mp-etapas" style="--n:${etapas.length}">${etapas.map((x, i) =>
+    `<span class="mp-etapa ${i < atual ? 'feita' : i === atual ? 'agora' : ''}"><span class="nome">${x.nome}</span><span class="ponto"></span><span class="mes">${x.mes ? MESES_CURTOS[x.mes - 1] : ''}</span></span>`).join('')}</div>`;
 }
 
 // Quando começa o ciclo de agora: 1º dia do mês antes do primeiro passo, no passado mais recente (pura)
@@ -181,11 +192,12 @@ function htmlItemPlanta({ z, e, comeco, fase }, rotulo, m) {
     <div class="mp-linha">
       <button class="mp-abrir" data-mp-abrir="${chave}" aria-expanded="${aberto}">
         <span class="mp-ic">${p.emoji || '🌱'}</span>
-        <span class="mp-texto"><span class="mp-nome">${escapar(rotulo)}</span><span class="mp-sub">${sub}</span>${fase !== 'bandeja' ? `<span class="mp-sub">${textoColheita(p, e.inicio, m)}</span>` : ''}</span>
+        <span class="mp-texto"><span class="mp-nome">${escapar(rotulo)}</span><span class="mp-sub">${sub}</span></span>
         <span class="mp-fase f-${fase}">${TXT_FASE[fase]}</span>
       </button>
       ${aceitaMuda(p) ? `<button class="mp-comeco" data-mp-comeco="${chave}" title="${comeco === 'muda' ? 'Vou comprar as mudas (clique para sementes)' : 'Vou começar com sementes (clique para mudas compradas)'}">${comeco === 'muda' ? '🌱' : '🌰'}</button>` : '<span class="mp-comeco vazio"></span>'}
     </div>
+    ${htmlEtapas(p, e.inicio, comeco, fase)}
     ${aberto ? htmlQuadroPlanta(z, e, comeco) : ''}
   </li>`;
 }

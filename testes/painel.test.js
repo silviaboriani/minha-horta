@@ -309,9 +309,12 @@
     const semEscolha = !aceitaMuda(plantaPorId('alho') || { forma: 'bulbo' }) && aceitaMuda({ forma: 'ambos' })
       && aceitaMuda(plantaPorId('calendula')) && !aceitaMuda(plantaPorId('cenoura')) && !aceitaMuda(plantaPorId('feijao'));
     const tom = plantaPorId('tomate'), ci = cicloDe(tom);
-    const colheita = textoColheita(tom, 10, 10).startsWith(`🧺 colher em ${MESES_CURTOS[mesMais(10, ci.c0) - 1]}`)
-      && /^🧺 colhendo até /.test(textoColheita(tom, 10, mesMais(10, ci.c0))) && /^🌸/.test(textoColheita(plantaPorId('calendula'), 10, 10));
-    if (!colheita) return 'texto da colheita';
+    const et = etapasDaPlanta(tom, 10, 'semente'), etMuda = etapasDaPlanta(tom, 10, 'muda');
+    const etapas = et.map(x => x.nome).join() === (ci.bandeja ? 'bandeja,' : '') + 'plantar,crescer,colher'
+      && et.find(x => x.nome === 'crescer').mes === null && et.find(x => x.nome === 'colher').mes === mesMais(10, ci.c0)
+      && etMuda[0].nome === 'plantar' && etapaDaFase(et, 'crescendo') === et.findIndex(x => x.nome === 'crescer')
+      && etapasDaPlanta(plantaPorId('calendula'), 10, 'semente').map(x => x.nome).join() === 'semear,crescer,florir';
+    if (!etapas) return 'etapas: ' + JSON.stringify(et);
     return (ok && semEscolha) || JSON.stringify({ ok, semEscolha });
   });
   teste('Minhas Plantas: cartões por canteiro e por planta; 🌰/🌱 troca para muda comprada (sai da bandeja)', () => {
