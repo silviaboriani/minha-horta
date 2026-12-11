@@ -826,7 +826,8 @@ const textoDoNorte = g => ({ 0: 'em cima', 90: 'à direita', 180: 'embaixo', 270
 
 function montarSol() {
   $('qsFechar').onclick = () => ligarSol(false);
-  $('qsRecolher').onclick = () => { $('quadroSol').classList.toggle('recolhido'); };
+  $('qsRecolher').onclick = () => { $('quadroSol').classList.toggle('recolhido'); encaixarQuadro(); };   // expandido lá embaixo: sobe para caber
+  montarQuadroMovel();
   $('qsDefinirLugar').onclick = abrirLugar;
   $('sHora').addEventListener('input', ev => { horaSol = Number(ev.target.value); atualizarPaineisSol(); desenhar(); });
   const arco = $('arcoSol');
@@ -890,6 +891,40 @@ function horaPeloArco(ev) {
   barra.dispatchEvent(new Event('input'));
 }
 
+// O quadro do sol pode ser arrastado pela barra de cima; o lugar fica guardado neste aparelho.
+// Sempre cabe no mapa: se ficar baixo demais (ao abrir ou ao expandir), sobe até caber.
+const CHAVE_QUADRO = 'horta.quadroSol';
+// Posição que cabe na área (pura): não sai pelos lados, nem por baixo, nem por cima
+function posicaoQueCabe(x, y, w, h, W, H, margem = 8) {
+  return { x: Math.max(margem, Math.min(W - w - margem, x)), y: Math.max(margem, Math.min(H - h - margem, y)) };
+}
+function encaixarQuadro(x, y) {
+  const q = $('quadroSol'), area = q.parentElement;
+  if (q.classList.contains('oculto')) return;
+  const atual = { x: x ?? q.offsetLeft, y: y ?? q.offsetTop };
+  const p = posicaoQueCabe(atual.x, atual.y, q.offsetWidth, q.offsetHeight, area.clientWidth, area.clientHeight);
+  q.style.left = p.x + 'px'; q.style.top = p.y + 'px';
+}
+function montarQuadroMovel() {
+  const q = $('quadroSol'), topo = q.querySelector('.qs-topo');
+  try { const s = JSON.parse(localStorage.getItem(CHAVE_QUADRO) || 'null'); if (s) { q.style.left = s.x + 'px'; q.style.top = s.y + 'px'; } } catch { /* sem lugar guardado */ }
+  let arrasto = null;
+  topo.addEventListener('pointerdown', ev => {
+    if (ev.target.closest('button')) return;   // ▾ e × continuam botões
+    arrasto = { dx: ev.clientX - q.offsetLeft, dy: ev.clientY - q.offsetTop };
+    try { topo.setPointerCapture(ev.pointerId); } catch { /* segue sem captura */ }
+    q.classList.add('arrastando');
+  });
+  topo.addEventListener('pointermove', ev => { if (arrasto) encaixarQuadro(ev.clientX - arrasto.dx, ev.clientY - arrasto.dy); });
+  const soltar = () => {
+    if (!arrasto) return;
+    arrasto = null; q.classList.remove('arrastando');
+    try { localStorage.setItem(CHAVE_QUADRO, JSON.stringify({ x: q.offsetLeft, y: q.offsetTop })); } catch { /* não guardou: tudo bem */ }
+  };
+  topo.addEventListener('pointerup', soltar); topo.addEventListener('pointercancel', soltar);
+  window.addEventListener('resize', () => encaixarQuadro());
+}
+
 // Filtro "☀️ Sol e sombra" da aba Horta: liga ou desliga as horas de sol e as sombras no mapa (e o quadro do canto)
 function ligarSol(ligar = !mostrarSol) {
   mostrarSol = ligar;
@@ -947,6 +982,7 @@ function atualizarPaineisSol() {
   const quadro = $('quadroSol');
   quadro.classList.toggle('oculto', !(modo === 'mapa' && mostrarSol));
   if (modo !== 'mapa' || !mostrarSol) return;
+  requestAnimationFrame(() => encaixarQuadro());
   $('qsSemLugar').classList.toggle('oculto', definido);
   $('qsMes').textContent = ' · ' + MESES[mesSol].toLowerCase();
   // barra "hora a hora": do nascer ao pôr do sol; parada no meio-dia enquanto mostra o dia inteiro

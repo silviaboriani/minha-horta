@@ -1290,9 +1290,11 @@ body.guiado .aviso { top: 108px; }
 
 /* Filtro "☀️ Sol e sombra" da aba Horta: botão na faixa dos meses e o quadro num canto do mapa */
 button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d00; font-weight: 650; }
-.quadro-sol { position: absolute; left: 12px; top: 64px; z-index: 4; width: 290px; max-width: calc(100% - 24px); max-height: calc(100% - 80px);   /* preso por cima: o que muda embaixo não mexe no desenho */
+.quadro-sol { position: absolute; left: 12px; top: 64px; z-index: 4; width: 290px; max-width: calc(100% - 24px); max-height: calc(100% - 16px);   /* preso por cima: o que muda embaixo não mexe no desenho */
   overflow: auto; background: #fff; border: 1px solid var(--borda); border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.12); font-size: 12.5px; }
-.quadro-sol .qs-topo { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 12px; position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--borda); }
+.quadro-sol .qs-topo { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 12px; position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--borda);
+  cursor: move; touch-action: none; user-select: none; }   /* arraste pela barra para mudar o quadro de lugar */
+.quadro-sol.arrastando { box-shadow: 0 8px 24px rgba(0,0,0,.2); opacity: .95; }
 .quadro-sol .qs-mes { color: var(--suave); flex: 1; }
 .quadro-sol .qs-btn { border: 0; background: none; padding: 2px 6px; font-size: 14px; color: var(--suave); cursor: pointer; }
 .quadro-sol .qs-btn:hover { color: #2b2b27; background: #f0efe8; }

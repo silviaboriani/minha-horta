@@ -105,6 +105,17 @@
     const suave = igual([...suavizar(new Float32Array([0, 1, 1, 1]), 2, 2)].map(v => Math.round(v * 100)), [60, 80, 80, 80]);
     return (manha < 0.2 && tarde > 0.9 && suave === true && de > 5 && ate < 19 && de < 12 && mostrou && voltou) || JSON.stringify({ manha, tarde, de, ate, mostrou, voltou, suave });
   });
+  teste('quadro do sol: arrastar pela barra muda de lugar; se não cabe embaixo, sobe (puras e na tela)', () => {
+    const pura = igual([posicaoQueCabe(500, 900, 290, 300, 800, 600), posicaoQueCabe(-20, 10, 290, 300, 800, 600)], [{ x: 500, y: 292 }, { x: 8, y: 10 }]);
+    const guardar = Storage.prototype.setItem; Storage.prototype.setItem = () => {};   // o teste não grava o lugar do quadro
+    vazio(); alternarDesenho(false); ligarSol(true);
+    const q = $('quadroSol'), topo = q.querySelector('.qs-topo'), area = q.parentElement, r = topo.getBoundingClientRect();
+    const ev = (tipo, x, y) => topo.dispatchEvent(new PointerEvent(tipo, { bubbles: true, pointerId: 9, clientX: x, clientY: y }));
+    ev('pointerdown', r.left + 40, r.top + 10); ev('pointermove', r.left + 140, r.top + 2000); ev('pointerup', r.left + 140, r.top + 2000);
+    const cabe = q.offsetTop + q.offsetHeight <= area.clientHeight - 7 && q.offsetLeft > 40;
+    ligarSol(false); alternarDesenho(true); Storage.prototype.setItem = guardar;
+    return (pura === true && cabe) || JSON.stringify({ pura, top: q.offsetTop, h: q.offsetHeight, H: area.clientHeight, left: q.offsetLeft });
+  });
   teste('posicaoDoSol: ao meio-dia em junho, em Piraquara, o sol fica ao norte e baixo; em dezembro, quase em cima (pura)', () => {
     const jun = posicaoDoSol(-25.4, DIA_DO_MES[5], 12, 0), dez = posicaoDoSol(-25.4, DIA_DO_MES[11], 12, 0);
     return (jun.uy < -0.99 && jun.alt > 38 && jun.alt < 44 && dez.alt > 84 && textoHora(14.25) === '14:15') || JSON.stringify({ jun, dez });
