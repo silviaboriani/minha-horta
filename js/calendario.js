@@ -92,7 +92,7 @@ function celulasAno(e, ordem, mostrar) {
     const m = i + 1;
     if (mostrar && !mostrar(i)) return `<td class="${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: fora do canteiro"></td>`;
     const st = e.p ? statusNoMes(e.p, e.inicio, m) : 'crescendo';
-    const band = e.p && emBandeja(e.p, e.inicio, m);
+    const band = e.p && e.comeco !== 'muda' && emBandeja(e.p, e.inicio, m);
     const cls = (e.p ? statusVisto(e.p, st) : st) || (band ? 'bandeja' : '');
     const vis = e.p ? statusVisto(e.p, st) : st;
     const icone = st === 'plantar' ? '🌱' : vis === 'florindo' ? '🌸' : st === 'colher' ? '🧺' : band && mesSemear(e.p, e.inicio) === m ? '🌰' : '';

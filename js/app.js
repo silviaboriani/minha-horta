@@ -106,8 +106,8 @@ let estado = migrar(estadoSalvo || { ...estadoVazio(), provisoria: true });
 let historico = [];
 let futuro = [];
 const vista = { zoom: 14, ox: 50, oy: 40 };
-let modo = 'mapa';                       // 'mapa', 'plantas' (Catálogo) ou 'diario'
-const ferramentaPorModo = { mapa: 'selecionar', plantas: null, diario: null };
+let modo = 'mapa';                       // 'mapa', 'minhas' (Minhas Plantas), 'plantas' (Catálogo) ou 'diario'
+const ferramentaPorModo = { mapa: 'selecionar', minhas: null, plantas: null, diario: null };
 let editandoDesenho = false;              // aba Horta: false = planejar, true = ferramentas de desenho
 let ferramenta = 'selecionar';
 let tamPincel = 1;
@@ -187,6 +187,7 @@ function migrar(e) {
     if (!z.qtd || typeof z.qtd !== 'object') z.qtd = {};   // quantos pés de cada planta
     if (!z.plantio || typeof z.plantio !== 'object') z.plantio = {};
     if (!z.pos || typeof z.pos !== 'object') z.pos = {};
+    if (!z.comeco || typeof z.comeco !== 'object') z.comeco = {};   // 'muda' = vou comprar as mudas (sem nada: começa com sementes)
     if (!z.origem || typeof z.origem !== 'object') z.origem = {};   // 'plano' = veio do Sugerir plano   // quadrados onde cada planta fica dentro do canteiro   // mês (1–12) em que cada planta vai para o canteiro
     if (z.nome === 'Bordadura de flores') z.nome = 'Flores e Temperos';
   }
@@ -946,7 +947,7 @@ document.addEventListener('keydown', ev => {
   if (mod && tecla === 'z' && !ev.shiftKey && tracado) { ev.preventDefault(); desfazerPontoTracado(); return; }
   if (mod && tecla === 'z') { ev.preventDefault(); if (!planoAberto) ev.shiftKey ? refazer() : desfazer(); return; }
   if (mod && tecla === 'y') { ev.preventDefault(); if (!planoAberto) refazer(); return; }
-  if (mod || modo === 'plantas' || modo === 'diario') return;
+  if (mod || modo === 'plantas' || modo === 'diario' || modo === 'minhas') return;
   if (ev.code === 'Space') {
     ev.preventDefault();
     if (!espaco) { espaco = true; canvas.classList.add('mover'); desenhar(); }
@@ -1007,7 +1008,7 @@ function atualizarBotaoDesenho() {
 }
 
 function ferramentasAtuais() {
-  return modo === 'plantas' || modo === 'diario' ? [] : editandoDesenho ? ferramentasDoDesenho() : FERRAMENTAS_CAL;
+  return modo === 'plantas' || modo === 'diario' || modo === 'minhas' ? [] : editandoDesenho ? ferramentasDoDesenho() : FERRAMENTAS_CAL;
 }
 
 // Mostra só os elementos marcados com data-modo do modo atual
@@ -1429,6 +1430,7 @@ function atualizarPaineis() {
   atualizarPaineisPlantas();
   renderCalendario();
   renderDiario();
+  renderMinhas();
   atualizarArquivo();
   renderPerfil();
   renderGuia();
@@ -1627,6 +1629,7 @@ montarArquivo();
 montarSol();
 montarDialogo();
 montarPlantas();
+montarMinhas();
 montarPlano();
 montarCalendario();
 montarSugerir();

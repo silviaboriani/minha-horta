@@ -285,6 +285,49 @@
     return telaEstreita.matches || JSON.stringify(estadoPaineis.largo) === antes || 'mudou';
   });
 
+  // ---------------------------------------------------------------- Minhas Plantas
+  teste('Minhas Plantas: passos de cada planta (semente, muda comprada, semear direto) — puras', () => {
+    const tom = plantaPorId('tomate'), cen = plantaPorId('cenoura');
+    const ids = (p, c) => passosDaPlanta(p, 10, c).map(x => x.id).join(',');
+    const comTutor = tom.tutor ? ',tutor' : '';
+    const semente = ids(tom, 'semente') === (cicloDe(tom).bandeja ? 'semear' : '') + (cicloDe(tom).bandeja ? ',' : '') + 'plantar' + comTutor + ',colher';
+    const muda = ids(tom, 'muda') === 'comprar,plantar' + comTutor + ',colher';
+    const direto = !aceitaMuda(cen) && ids(cen, 'muda') === 'plantar,colher' && passosDaPlanta(cen, 10, 'semente')[0].texto === 'Semear no canteiro';
+    const fase = cicloDe(tom).bandeja ? faseNoMes(tom, 10, 'semente', mesSemear(tom, 10)) === 'bandeja' && faseNoMes(tom, 10, 'muda', mesSemear(tom, 10)) === null : true;
+    return (semente && muda && direto && fase && faseNoMes(tom, 10, 'muda', 10) === 'plantar') || JSON.stringify({ semente, muda, direto, fase });
+  });
+  teste('Minhas Plantas: cartões por canteiro e por planta; 🌰/🌱 troca para muda comprada (sai da bandeja)', () => {
+    abrir(); mesSol = 11; trocarModo('minhas');
+    const porCanteiro = document.querySelectorAll('#areaMinhas .mp-cartao').length > 0 && /Minhas Plantas/.test($('areaMinhas').textContent);
+    const chip = document.querySelector('#areaMinhas .mp-comeco[data-mp-comeco]');
+    if (!chip) { trocarModo('mapa'); return 'nenhuma planta aceita muda'; }
+    const [zonaId, entrada] = chip.dataset.mpComeco.split('|'), z = zonaPorId(Number(zonaId));
+    chip.click();
+    const muda = z.comeco[entrada] === 'muda' && (analiseHorta().entradasPorZona[z.id] || []).find(e => e.entrada === entrada).comeco === 'muda';
+    const semBandeja = !tarefasDeBandeja(mesSemear(plantaPorId(idDaEntrada(entrada)), inicioDe(z, entrada, plantaPorId(idDaEntrada(entrada)))), analiseHorta())
+      .semearAgora.some(h => h.includes(`data-zona-sel="${z.id}"`) && h.includes(escapar(rotuloEntrada(z, entrada))));
+    document.querySelector('#areaMinhas [data-mp-vista="planta"]').click();
+    const porPlanta = vistaMinhas === 'planta' && [...document.querySelectorAll('#areaMinhas .mp-cartao h3')].some(h => h.textContent.includes(plantaPorId(idDaEntrada(entrada)).nome));
+    document.querySelector('#areaMinhas [data-mp-vista="canteiro"]').click();
+    trocarModo('mapa');
+    return (porCanteiro && muda && semBandeja && porPlanta) || JSON.stringify({ porCanteiro, muda, semBandeja, porPlanta });
+  });
+  teste('Minhas Plantas: abrir a planta mostra foto e checklist; marcar registra no Diário, desmarcar tira', () => {
+    abrir(); mesSol = 11; estado.diario = []; trocarModo('minhas');
+    const abrirBtn = document.querySelector('#areaMinhas [data-mp-abrir]');
+    const chave = abrirBtn.dataset.mpAbrir; abrirBtn.click();
+    const quadro = document.querySelector('#areaMinhas .mp-item.aberto .mp-quadro');
+    const passo = quadro?.querySelector('[data-mp-passo][data-passo="plantar"]');
+    if (!passo) { trocarModo('mapa'); return 'sem o passo plantar'; }
+    passo.click();
+    const marcou = estado.diario.length === 1 && estado.diario[0].passo === 'plantar' && estado.diario[0].tipo === 'plantio' && estado.diario[0].entrada === chave.split('|')[1];
+    const riscado = !!document.querySelector('#areaMinhas .mp-item.aberto .mp-passo.feito');
+    document.querySelector('#areaMinhas .mp-item.aberto [data-passo="plantar"]').click();
+    const desmarcou = estado.diario.length === 0;
+    abertasMinhas.clear(); trocarModo('mapa');
+    return (marcou && riscado && desmarcou) || JSON.stringify({ marcou, riscado, desmarcou, diario: estado.diario.length });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);

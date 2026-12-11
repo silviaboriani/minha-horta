@@ -92,7 +92,8 @@ function entradasDaZona(z) {
     // Onde a planta fica dentro do canteiro (quadrados), se foi marcado — só vale o que ainda é deste canteiro
     const pos = (z.pos?.[entrada] || []).filter(i => estado.celulas[i] === z.id);
     const lado = estado.tamanhoCelulaCm / 100;
-    return { entrada, id, p, inicio, ativos, qtd: z.qtd?.[entrada] > 0 ? z.qtd[entrada] : 0, pos, posArea: pos.length * lado * lado };
+    return { entrada, id, p, inicio, ativos, qtd: z.qtd?.[entrada] > 0 ? z.qtd[entrada] : 0, pos, posArea: pos.length * lado * lado,
+      comeco: comecoDe(z, entrada, p) };   // 'semente' ou 'muda' (comprada: não passa pela bandeja)
   });
 }
 

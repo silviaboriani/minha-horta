@@ -30,7 +30,7 @@ function itensDeCompra(inicio, meses) {
     for (const e of an.entradasPorZona[z.id] || []) {
       if (!e.p) continue;
       // mudas: a compra/semeadura é no mês da bandeja; o resto, no mês de plantio
-      const mesCompra = cicloDe(e.p).bandeja ? mesSemear(e.p, e.inicio) : e.inicio;
+      const mesCompra = vaiPraBandeja(e.p, e.comeco) ? mesSemear(e.p, e.inicio) : e.inicio;
       if (!periodo.has(e.inicio) && !periodo.has(mesCompra)) continue;
       const x = an.porZona[z.id]?.plantas.find(q => q.entrada === e.entrada);
       const n = e.qtd || x?.sugestao || 0;

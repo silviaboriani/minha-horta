@@ -23,7 +23,7 @@ function eventosDoPlano() {
       if (!e.p) continue;
       const nome = rotuloEntrada(z, e.entrada);
       const qtd = e.qtd ? ` (${e.qtd} pés)` : '';
-      if (cicloDe(e.p).bandeja) {
+      if (vaiPraBandeja(e.p, e.comeco)) {
         const m = mesSemear(e.p, e.inicio);
         eventos.push({ tipo: 'bandeja', m, ano: anoDe(m), titulo: `🌰 Semear ${nome} na bandeja`, desc: `Mudas para plantar em ${MESES[e.inicio - 1].toLowerCase()} no ${z.nome} (${diasBandeja(e.p).join('–')} dias na bandeja). Semeie ~${Math.ceil((e.qtd || minPes(e.p)) * 1.5)} células.`, z, e });
         eventos.push({ tipo: 'aclimatar', m: mesMais(e.inicio, -1), ano: anoDe(mesMais(e.inicio, -1)), titulo: `🌤️ Aclimatar as mudas de ${nome}`, desc: `Uma semana antes de transplantar, deixe a bandeja algumas horas por dia ao sol e ao vento.`, z, e });

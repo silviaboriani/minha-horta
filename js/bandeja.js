@@ -73,8 +73,7 @@ function tarefasDeBandeja(m, an) {
   for (const z of zonasPlantaveis().sort(ordemNome)) {
     for (const e of an.entradasPorZona[z.id] || []) {
       if (!e.p) continue;
-      const ci = cicloDe(e.p);
-      if (ci.bandeja) {
+      if (vaiPraBandeja(e.p, e.comeco)) {   // mudas compradas não passam pela bandeja
         const ms = mesSemear(e.p, e.inicio);
         const pes = pesDaEntrada(an, z, e);
         if (ms === m) {

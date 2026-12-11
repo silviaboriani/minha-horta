@@ -198,6 +198,7 @@ Só depois das seções 1 a 7 no computador.
 
 ### 9. Outros
 - [ ] Tutorial geral do app (por último: explica as telas quando estiverem prontas).
+- [ ] (Silvia, 11/12) Mais para frente: uma aba inteira sobre doenças e pragas e como controlar cada uma.
 
 ## Caixa de entrada
 Ideias e problemas que aparecerem no caminho e ainda não têm seção.
