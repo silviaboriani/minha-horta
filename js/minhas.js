@@ -15,8 +15,8 @@ const abertasMinhas = new Set();   // plantas com o quadro aberto ("zonaId|entra
 //  Lógica (puras sobre os dados)
 // ---------------------------------------------------------------------
 
-// Dá para começar com muda comprada? (as de semear direto, como cenoura, não se transplantam bem)
-const aceitaMuda = p => !!p && p.forma !== 'direto';
+// Dá para escolher entre sementes e muda comprada? Só nas de muda ou "tanto faz" (não cenoura, alho, batata, estacas…)
+const aceitaMuda = p => !!p && (p.forma === 'muda' || p.forma === 'ambos');
 // Como a planta começa neste canteiro: 'semente' (padrão) ou 'muda' (comprada)
 const comecoDe = (z, entrada, p) => (z.comeco?.[entrada] === 'muda' && aceitaMuda(p) ? 'muda' : 'semente');
 // Vai passar pela bandeja de mudas? (só quando começa com semente e a planta é de muda)
@@ -28,7 +28,8 @@ function passosDaPlanta(p, inicio, comeco) {
   const passos = [];
   if (muda) passos.push({ id: 'comprar', texto: 'Comprar as mudas', mes: inicio, tipo: 'nota' });
   else if (bandeja) passos.push({ id: 'semear', texto: 'Semear na bandeja', mes: mesSemear(p, inicio), tipo: 'semeadura' });
-  passos.push({ id: 'plantar', texto: muda || bandeja ? 'Plantar no canteiro' : 'Semear no canteiro', mes: inicio, tipo: 'plantio' });
+  const semeiaNoCanteiro = !muda && !bandeja && (p.forma === 'direto' || p.forma === 'ambos');
+  passos.push({ id: 'plantar', texto: semeiaNoCanteiro ? 'Semear no canteiro' : 'Plantar no canteiro', mes: inicio, tipo: 'plantio' });
   if (p.tutor) passos.push({ id: 'tutor', texto: 'Colocar o tutor', mes: mesMais(inicio, 1), tipo: 'nota' });
   if (!ehFlor(p)) passos.push({ id: 'colher', texto: p.perene ? 'Colher (perene: o ano todo)' : 'Colher', mes: mesMais(inicio, ci.c0),
     ate: p.perene ? null : mesMais(inicio, ci.c1), tipo: 'colheita' });
@@ -37,9 +38,9 @@ function passosDaPlanta(p, inicio, comeco) {
 
 // Em que fase a plantação está no mês m: 'bandeja', 'plantar', 'crescendo', 'colher', 'florindo' ou null (fora do canteiro)
 function faseNoMes(p, inicio, comeco, m) {
-  if (vaiPraBandeja(p, comeco) && (mesSemear(p, inicio) === m || emBandeja(p, inicio, m))) return 'bandeja';
   const st = statusNoMes(p, inicio, m);
-  return st ? statusVisto(p, st) : null;
+  if (st) return statusVisto(p, st);
+  return vaiPraBandeja(p, comeco) && (mesSemear(p, inicio) === m || emBandeja(p, inicio, m)) ? 'bandeja' : null;
 }
 
 // Quanto do caminho (plantio → fim da colheita) já passou no mês m, de 0 a 1 (pura)
@@ -48,10 +49,16 @@ function caminhoNoMes(p, inicio, m) {
   return Math.min(1, (k + 1) / fim);
 }
 
-// O registro do Diário que marca este passo (o mais recente, até ~11 meses atrás), ou null
-function registroDoPasso(z, entrada, passo, diario = estado.diario, hoje = hojeISO()) {
-  const id = idDaEntrada(entrada), desde = somarDias(hoje, -330);
-  const daqui = r => r.zona === z.id && (r.entrada ? r.entrada === entrada : r.planta === id) && r.data >= desde && r.data <= hoje;
+// Quando começa o ciclo de agora: 1º dia do mês antes do primeiro passo, no passado mais recente (pura)
+function inicioDoCiclo(primeiroMes, hoje) {
+  const ano = Number(hoje.slice(0, 4)), mes = mesMais(primeiroMes, -1);
+  const iso = a => `${a}-${String(mes).padStart(2, '0')}-01`;
+  return iso(ano) <= hoje ? iso(ano) : iso(ano - 1);
+}
+// O registro do Diário que marca este passo neste ciclo (o mais recente), ou null
+function registroDoPasso(z, entrada, passo, diario = estado.diario, hoje = hojeISO(), primeiroMes = passo.mes) {
+  const id = idDaEntrada(entrada), desde = inicioDoCiclo(primeiroMes, hoje);
+  const daqui = r => r.zona === z.id && (r.entrada ? r.entrada === entrada : r.planta === id && entrada === id) && r.data >= desde && r.data <= hoje;
   const doPasso = r => (passo.tipo === 'nota' ? r.passo === passo.id : r.tipo === passo.tipo);
   return diario.filter(r => daqui(r) && doPasso(r)).sort((a, b) => b.data.localeCompare(a.data))[0] || null;
 }
@@ -83,13 +90,18 @@ function trocarComeco(zonaId, entrada) {
   avisarOk(`${nomePlanta(entrada)}: ${comecoDe(z, entrada, p) === 'muda' ? '🌱 vou comprar as mudas' : '🌰 vou começar com sementes'}.`);
 }
 
-function marcarPasso(zonaId, entrada, passoId) {
+async function marcarPasso(zonaId, entrada, passoId) {
   const z = zonaPorId(zonaId), p = plantaPorId(idDaEntrada(entrada));
   if (!z || !p) return;
   const e = (analiseHorta().entradasPorZona[z.id] || []).find(x => x.entrada === entrada);
-  const passo = passosDaPlanta(p, e ? e.inicio : inicioDe(z, entrada, p), comecoDe(z, entrada, p)).find(x => x.id === passoId);
+  const passos = passosDaPlanta(p, e ? e.inicio : inicioDe(z, entrada, p), comecoDe(z, entrada, p));
+  const passo = passos.find(x => x.id === passoId);
   if (!passo) return;
-  const r = registroDoPasso(z, entrada, passo);
+  const r = registroDoPasso(z, entrada, passo, undefined, undefined, passos[0].mes);
+  if (r && r.passo !== passo.id && !(await perguntar({ titulo: 'Tirar do Diário?', texto: `Este passo foi marcado por um registro do Diário de ${dataBR(r.data)}${r.qtd ? ` (${r.qtd} ${r.unidade})` : ''}. Desmarcar apaga esse registro (Ctrl+Z traz de volta).`, ok: 'Tirar', perigo: true }))) {
+    renderMinhas();   // volta a caixa para marcada
+    return;
+  }
   registrar();
   if (r) {
     estado.diario = estado.diario.filter(x => x.id !== r.id);
@@ -118,7 +130,7 @@ const TXT_FASE = { bandeja: 'na bandeja', plantar: 'plantar agora', crescendo: '
 
 function htmlQuadroPlanta(z, e, comeco) {
   const p = e.p, foto = FOTOS[e.entrada] || FOTOS[p.id];
-  const passos = passosDaPlanta(p, e.inicio, comeco);
+  const passos = passosDaPlanta(p, e.inicio, comeco), primeiro = passos[0].mes;
   const info = [
     ['Sol', `${p.sol >= 6 ? '☀️ sol pleno' : p.sol >= 4 ? '🌤️ sol ou meia-sombra' : '⛅ meia-sombra'}`],
     ['Espaço', `${p.esp[0]} × ${p.esp[1]} cm`],
@@ -127,7 +139,7 @@ function htmlQuadroPlanta(z, e, comeco) {
   ];
   if (p.tutor) info.push(['Tutor', '🪜 precisa de tutor ou treliça']);
   if (p.geada) info.push(['Geada', '❄️ sensível — proteja nas noites frias']);
-  const chave = `${z.id}|${e.entrada}`;
+  const chave = escapar(`${z.id}|${e.entrada}`);
   return `<div class="mp-quadro">
     ${foto ? `<img class="mp-foto" src="${foto.arquivo}" alt="${escapar(p.nome)}" loading="lazy" title="Foto: ${escapar(foto.autor)} (${escapar(foto.licenca)})">` : ''}
     <div class="mp-info">
@@ -139,7 +151,7 @@ function htmlQuadroPlanta(z, e, comeco) {
     </div>
     <div class="mp-checklist"><b>O que fazer</b>
       ${passos.map(ps => {
-        const r = registroDoPasso(z, e.entrada, ps);
+        const r = registroDoPasso(z, e.entrada, ps, undefined, undefined, primeiro);
         const quando = ps.ate ? `${MESES_CURTOS[ps.mes - 1]}–${MESES_CURTOS[ps.ate - 1]}` : MESES_CURTOS[ps.mes - 1];
         return `<label class="mp-passo ${r ? 'feito' : ''}"><input type="checkbox" data-mp-passo="${chave}" data-passo="${ps.id}" ${r ? 'checked' : ''}>
           <span>${escapar(ps.texto)}</span><span class="quando">${r ? `✓ ${diaMes(r.data)}` : quando}</span></label>`;
@@ -152,9 +164,9 @@ function htmlQuadroPlanta(z, e, comeco) {
 
 // Uma linha de planta (rotulo: o nome da planta na vista por canteiro, o canteiro na vista por planta)
 function htmlItemPlanta({ z, e, comeco, fase }, rotulo, m) {
-  const p = e.p, chave = `${z.id}|${e.entrada}`, aberto = abertasMinhas.has(chave);
+  const p = e.p, k = `${z.id}|${e.entrada}`, chave = escapar(k), aberto = abertasMinhas.has(k);
   const passos = passosDaPlanta(p, e.inicio, comeco);
-  const proximo = passos.find(ps => !registroDoPasso(z, e.entrada, ps));
+  const proximo = passos.find(ps => !registroDoPasso(z, e.entrada, ps, undefined, undefined, passos[0].mes));
   const pes = e.qtd ? `${e.qtd} pés · ` : '';
   const sub = fase === 'bandeja'
     ? `${pes}${mesSemear(p, e.inicio) === m ? 'semear este mês' : 'na bandeja'} · plantar em ${MESES[e.inicio - 1].toLowerCase()}${z ? ` no ${escapar(z.nome)}` : ''}`
@@ -213,6 +225,8 @@ function renderMinhas() {
     ${livres.length ? `<p class="mp-livres">○ Livres em ${MESES[mesSol].toLowerCase()}: ${livres.map(z => `<button class="link" data-mp-horta="${z.id}">${escapar(z.nome)}</button>`).join(', ')} — ${TXT.clique.toLowerCase()} para ver o que plantar.</p>` : ''}`;
 }
 
+// "12|alface#2" → [12, "alface#2"] (só o primeiro "|" separa: o nome pode ter outro)
+const partirChave = k => { const i = k.indexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
 function montarMinhas() {
   $('areaMinhas').addEventListener('click', ev => {
     const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta]');
@@ -222,7 +236,7 @@ function montarMinhas() {
       if (abertasMinhas.has(k)) abertasMinhas.delete(k); else abertasMinhas.add(k);
       renderMinhas();
     } else if (b.dataset.mpComeco) {
-      const [zonaId, entrada] = b.dataset.mpComeco.split('|'), z = zonaPorId(Number(zonaId));
+      const [zonaId, entrada] = partirChave(b.dataset.mpComeco), z = zonaPorId(Number(zonaId));
       if (b.dataset.valor && z && comecoDe(z, entrada, plantaPorId(idDaEntrada(entrada))) === b.dataset.valor) return;   // já está assim
       trocarComeco(Number(zonaId), entrada);
     } else if (b.dataset.mpVista) {
@@ -235,7 +249,7 @@ function montarMinhas() {
   $('areaMinhas').addEventListener('change', ev => {
     const c = ev.target.closest('[data-mp-passo]');
     if (!c) return;
-    const [zonaId, entrada] = c.dataset.mpPasso.split('|');
+    const [zonaId, entrada] = partirChave(c.dataset.mpPasso);
     marcarPasso(Number(zonaId), entrada, c.dataset.passo);
   });
 }

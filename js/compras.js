@@ -20,6 +20,7 @@ const COMPRA = {
   rebento:   { grupo: 'Ramas, bulbos e rizomas',  unidade: n => `${n} rebentos`, extra: () => '' },
   estaca:    { grupo: 'Mudas',                    unidade: n => `${n} mudas ou estacas`, extra: () => '' },
   fruto:     { grupo: 'Ramas, bulbos e rizomas',  unidade: n => `${n} frutos brotados`, extra: () => '' },
+  comprada:  { grupo: 'Mudas',                    unidade: n => `${n} mudas`, extra: () => 'compradas prontas' },   // "🌱 vou comprar as mudas"
 };
 
 function itensDeCompra(inicio, meses) {
@@ -34,8 +35,9 @@ function itensDeCompra(inicio, meses) {
       if (!periodo.has(e.inicio) && !periodo.has(mesCompra)) continue;
       const x = an.porZona[z.id]?.plantas.find(q => q.entrada === e.entrada);
       const n = e.qtd || x?.sugestao || 0;
-      const k = `${e.id}|${e.p.forma}`;
-      const item = porPlanta[k] || (porPlanta[k] = { p: e.p, forma: e.p.forma, total: 0, estimado: false, usos: [] });
+      const forma = e.comeco === 'muda' ? 'comprada' : e.p.forma;
+      const k = `${e.id}|${forma}`;
+      const item = porPlanta[k] || (porPlanta[k] = { p: e.p, forma, total: 0, estimado: false, usos: [] });
       item.total += n;
       if (!e.qtd) item.estimado = true;
       item.usos.push({ zona: z.nome, n, inicio: e.inicio, e });

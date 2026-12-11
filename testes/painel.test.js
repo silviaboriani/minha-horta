@@ -296,6 +296,19 @@
     const fase = cicloDe(tom).bandeja ? faseNoMes(tom, 10, 'semente', mesSemear(tom, 10)) === 'bandeja' && faseNoMes(tom, 10, 'muda', mesSemear(tom, 10)) === null : true;
     return (semente && muda && direto && fase && faseNoMes(tom, 10, 'muda', 10) === 'plantar') || JSON.stringify({ semente, muda, direto, fase });
   });
+  teste('Minhas Plantas: só conta o Diário deste ciclo; registro antigo sem "entrada" vale só para a planta principal (puras)', () => {
+    const z = { id: 5 }, ps = { id: 'plantar', tipo: 'plantio', mes: 2 };
+    const velho = { id: 'a', zona: 5, planta: 'alface', entrada: 'alface', tipo: 'plantio', data: '2026-02-10' };
+    const novo = { ...velho, id: 'b', data: '2027-02-03' };
+    const semEntrada = { id: 'c', zona: 5, planta: 'alface', tipo: 'plantio', data: '2026-12-02' };
+    const ok = registroDoPasso(z, 'alface', ps, [velho], '2026-12-11', 1) === null           // em dez, o plantio de fev passado não conta
+      && registroDoPasso(z, 'alface', ps, [velho, novo], '2027-03-01', 1)?.id === 'b'
+      && registroDoPasso(z, 'alface#2', ps, [semEntrada], '2026-12-11', 12) === null
+      && registroDoPasso(z, 'alface', ps, [semEntrada], '2026-12-11', 12)?.id === 'c'
+      && inicioDoCiclo(1, '2026-12-11') === '2026-12-01' && inicioDoCiclo(3, '2026-12-11') === '2026-02-01';
+    const semEscolha = !aceitaMuda(plantaPorId('alho') || { forma: 'bulbo' }) && aceitaMuda({ forma: 'ambos' });
+    return (ok && semEscolha) || JSON.stringify({ ok, semEscolha });
+  });
   teste('Minhas Plantas: cartões por canteiro e por planta; 🌰/🌱 troca para muda comprada (sai da bandeja)', () => {
     abrir(); mesSol = 11; trocarModo('minhas');
     const porCanteiro = document.querySelectorAll('#areaMinhas .mp-cartao').length > 0 && /Minhas Plantas/.test($('areaMinhas').textContent);

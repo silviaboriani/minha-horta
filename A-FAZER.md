@@ -184,6 +184,7 @@ Lembretes, horta compartilhada, cópia de segurança.
 ### 8. iPad, tablet Android e celular — [ ] fechada
 Só depois das seções 1 a 7 no computador.
 - [ ] Barra do passo do desenho guiado (em cima do mapa) não quebra linha: em tela estreita o botão sai da tela.
+- [ ] Minhas Plantas: os cartões (mín. 340 px) passam da tela abaixo de ~390 px de largura.
 - Já feito: pinça e dois dedos no mapa, dicas ao tocar e segurar, botões maiores, painéis por cima do mapa no iPad em pé,
   dicas sem teclas no toque, painéis que fecham sozinhos ao trocar de aba ou tocar no mapa.
 - [ ] Diário: "+ Novo registro" só existe no painel da direita, que começa fechado.
