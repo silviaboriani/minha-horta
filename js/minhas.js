@@ -185,9 +185,11 @@ async function semearNaEstufa(id) {
   avisarOk(`🌰 ${p.nome}: ${n} células na Estufa. Fica pronta em ${diasBandeja(p).join('–')} dias. (Ctrl+Z desfaz)`);
 }
 async function semearOutra() {
-  const v = await perguntar({ titulo: 'Semear outra planta', texto: 'Qual planta você vai semear?', ok: 'Escolher', campo: { placeholder: 'ex.: pimentão' } });
+  const opcoes = todasPlantas().filter(p => ['muda', 'ambos', 'direto'].includes(p.forma))   // as que nascem de semente
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(p => ({ valor: p.id, texto: `${p.emoji || '🌱'} ${p.nome}`, tambem: (p.alias || []).join(' ') }));
+  const v = await perguntar({ titulo: 'Semear outra planta', texto: 'Qual planta você vai semear? Escreva e escolha na lista do Catálogo.', ok: 'Escolher', campo: { placeholder: 'ex.: pimentão', opcoes } });
   if (!v) return;
-  const id = encontrarPlanta(v);
+  const id = plantaPorId(v) ? v : encontrarPlanta(v);
   if (!id) { avisarErro(`Não achei “${v}” no Catálogo.`); return; }
   semearNaEstufa(id);
 }
@@ -339,7 +341,8 @@ function htmlBandeja(r, hoje) {
 function htmlEstufa() {
   const hoje = hojeISO(), m = new Date().getMonth() + 1, bandejas = bandejasNaEstufa(estado.diario, hoje);
   const frio = mesesFrioBandeja().includes(m);
-  const sugestoes = bomParaSemear(m).slice(0, 12);
+  const naEstufa = new Set(bandejas.map(r => r.planta));
+  const sugestoes = bomParaSemear(m).slice(0, 12).sort((a, b) => naEstufa.has(a.id) - naEstufa.has(b.id));
   return `<div class="estufa">
       <div class="es-teto">🪴 Minha estufa</div>
       ${frio && bandejas.length ? '<p class="es-frio">❄️ Noites frias: guarde as bandejas em lugar protegido (dentro de casa ou numa estufinha) — no frio as mudas podem levar 1–2 semanas a mais.</p>' : ''}
@@ -347,7 +350,9 @@ function htmlEstufa() {
         : '<p class="es-vazia">A estufa está vazia. Escolha embaixo o que semear 🌰</p>'}</div>
     </div>
     <section class="es-semear"><b>🌰 Bom para semear agora (${MESES[m - 1].toLowerCase()})</b> <span class="sub">— ${TXT.clique.toLowerCase()} para começar uma bandeja</span>
-      <div class="es-chips">${sugestoes.map(p => `<button data-es-semear="${escapar(p.id)}">${escapar(p.emoji || '🌱')} ${escapar(p.nome)}${naLista(p.id) ? ' ★' : ''}</button>`).join('')}
+      <div class="es-chips">${sugestoes.map(p => naEstufa.has(p.id)
+        ? `<button class="na-estufa" data-es-semear="${escapar(p.id)}" title="Já tem uma bandeja na estufa — clique para semear outra leva">✓ ${escapar(p.nome)} <small>na estufa</small></button>`
+        : `<button data-es-semear="${escapar(p.id)}">${escapar(p.emoji || '🌱')} ${escapar(p.nome)}${naLista(p.id) ? ' ★' : ''}</button>`).join('')}
         <button class="es-outra" data-es-outra>+ outra planta</button></div>
     </section>`;
 }

@@ -1420,3 +1420,12 @@ body.modo-minhas .painel, body.modo-minhas #abaEsq, body.modo-minhas #abaDir { d
 .es-chips button { border-radius: 99px; padding: 4px 12px; font-size: 13px; }
 .es-chips .es-outra { border-style: dashed; color: var(--suave); }
 #painelCal li[data-abrir-estufa] { cursor: pointer; }
+.es-chips .na-estufa { background: #e6f4e2; border-color: #97c459; color: #2b6e21; }
+.es-chips .na-estufa small { color: #4d7f3a; }
+/* Diálogo: sugestões embaixo do campo */
+.dialogo-opcoes { list-style: none; margin: 6px 0 14px; padding: 0; max-height: 240px; overflow-y: auto; border: 1px solid var(--borda); border-radius: 8px; }
+.dialogo-opcoes:empty { display: none; }
+.dialogo-opcoes li + li { border-top: 1px solid var(--borda); }
+.dialogo-opcoes button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 7px 10px; font-size: 14px; }
+.dialogo-opcoes button:hover, .dialogo-opcoes li:first-child button { background: #f1f7ec; }
+.dialogo-opcoes .nota { padding: 7px 10px; }

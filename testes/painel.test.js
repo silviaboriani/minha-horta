@@ -404,6 +404,41 @@
     return (marcou && riscado && desmarcou) || JSON.stringify({ marcou, riscado, desmarcou, diario: estado.diario.length });
   });
 
+  teste('Estufa: busca no Catálogo ao semear outra planta (cada palavra, sem acento, outros nomes) — pura', () => {
+    const ops = [{ texto: '🍅 Tomate italiano' }, { texto: '🍅 Tomate-cereja' }, { texto: '🫑 Pimentão', tambem: 'pimento' }, { texto: '🥬 Alface' }]
+      .map(o => ({ ...o, busca: normalizar(`${o.texto} ${o.tambem || ''}`) }));
+    const nomes = s => opcoesDoCampo(ops, s).map(o => o.texto).join('|');
+    return igual([nomes('tomat'), nomes('cereja tom'), nomes('pimentao'), nomes('PIMENTO'), nomes('xyz'), opcoesDoCampo(ops, '').length],
+      ['🍅 Tomate italiano|🍅 Tomate-cereja', '🍅 Tomate-cereja', '🫑 Pimentão', '🫑 Pimentão', '', 4]);
+  });
+  await teste('Estufa: "+ outra planta" mostra a lista do Catálogo; clicar numa semeia; a que já está na estufa fica marcada', async () => {
+    abrir(); estado.diario = []; lugarMinhas = 'estufa'; trocarModo('minhas');
+    semearOutra();
+    await new Promise(r => setTimeout(r, 50));
+    const campo = document.querySelector('#dialogoCaixa .dialogo-campo');
+    campo.value = 'tomate ital'; campo.dispatchEvent(new Event('input', { bubbles: true }));
+    const opcoes = [...document.querySelectorAll('#dialogoCaixa [data-opcao]')];
+    const achou = opcoes.length >= 1 && opcoes.every(b => /tomate/i.test(b.textContent));
+    const id = opcoes[0]?.dataset.opcao;
+    opcoes[0]?.click();
+    await new Promise(r => setTimeout(r, 50));
+    const perguntouCelulas = /Semear/.test(document.querySelector('#dialogoCaixa h3')?.textContent || '');
+    document.querySelector('#dialogoCaixa .dialogo-campo').value = '6';
+    document.querySelector('#dialogoCaixa [data-resp="sim"]').click();
+    await new Promise(r => setTimeout(r, 50));
+    const semeou = estado.diario.length === 1 && estado.diario[0].planta === id && estado.diario[0].qtd === 6;
+    // uma das sugestões do mês, já na estufa: fica marcada e vai para o fim
+    const sug = bomParaSemear(new Date().getMonth() + 1)[0];
+    let marcada = true;
+    if (sug) {
+      estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: sug.id, qtd: 4, estufa: true })); renderMinhas();
+      const chips = [...document.querySelectorAll('#areaMinhas .es-chips [data-es-semear]')];
+      marcada = chips.at(-1)?.dataset.esSemear === sug.id && chips.at(-1).classList.contains('na-estufa') && /na estufa/.test(chips.at(-1).textContent);
+    }
+    lugarMinhas = 'horta'; trocarModo('mapa');
+    return (achou && perguntouCelulas && semeou && marcada) || JSON.stringify({ achou, perguntouCelulas, semeou, marcada, n: opcoes.length });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);
