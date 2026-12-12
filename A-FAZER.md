@@ -153,7 +153,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
   - (Silvia, 11/12) Proposta: em Minhas Plantas, a escolha fica só "semente ou muda", sem pensar na bandeja (semente = semear direto no canteiro, até tomate); a linha do tempo sempre começa no mês de agora. A bandeja fica toda na estufinha. Conversar antes de mudar.
   - Feito (11/12): aba Minhas Plantas › Horta | Estufa; o plano dos canteiros não conta mais a bandeja.
   - [x] Feito (11/12): planta de muda (tomate, pimentão…) semeada direto no canteiro aparece com a colheita 1–2 meses cedo demais (o ciclo desconta os meses da bandeja). Contar o ciclo inteiro quando for "🌰 sementes".
-- [ ] (Silvia, 11/12) Sugestões (✨ Sugerir e sugestões do canteiro): separar em "Plantar agora" e "Colher em [mês]" (o texto da Silvia foi cortado depois de "colher em [mes" — confirmar o resto).
+- [x] (Silvia, 11/12) Sugestões (✨ Sugerir e sugestões do canteiro): "Plantar em [mês]" ou "Colher em [mês]". Feito 12/12.
 - [ ] Nomes como "Tomate (outros tipos)" e "Pimentas (outros tipos)" em vez de só "Tomate".
 - [ ] Nomes cortados na janela de sugestões ("Pimentas (o…").
 - [ ] Coisas sem explicação: "Ciclo", "🔁 Plantar de novo", "máx.".

@@ -288,11 +288,17 @@ const cabemPes = (livre, p) => Math.floor(livre / areaDePe(p) + 1e-9);
 // Não cabe: nem o mínimo de pés que vale a pena plantar
 const naoCabe = (livre, p) => cabemPes(livre, p) < Math.max(1, minPes(p));
 
+// Sugestões do canteiro: "Plantar em [mês do mapa]" ou "Colher em [mês]"
+let sugPor = 'plantar';      // 'plantar' | 'colher'
+let mesColher = null;        // mês escolhido em "Colher em" (null: daqui a 3 meses)
+const mesDeColher = () => mesColher || mesMais(new Date().getMonth() + 1, 3);
+
 // Lista de sugestões (ou resultados da busca) para uma área
-// opc.mes: avaliar outro mês (ex.: quando a muda da bandeja fica pronta); opc.todas: ignora “Só favoritos”
+// opc.mes: avaliar outro mês; opc.todas: ignora “Só favoritos”
+// opc.colher: só as que dão colheita nesse mês, plantadas a partir de agora (cada uma com o seu mês de plantar, em r.inicio)
 function sugestoesPara(z, texto, opc = {}) {
   const an = analiseHorta();
-  const mes = opc.mes || mesSol + 1;
+  const mes = opc.mes || mesSol + 1, hoje = new Date().getMonth() + 1;
   const ids = idsDaZona(z);
   const horas = an.sol[z.id] ? an.sol[z.id].media : null;
   const cont = contarCelulas();
@@ -309,16 +315,19 @@ function sugestoesPara(z, texto, opc = {}) {
   if (t) lista = lista.filter(p => [p.nome, ...(p.alias || [])].some(n => normalizar(n).includes(t)));
   else if (!opc.todas && soListaPlano && temFavoritos()) lista = lista.filter(p => naLista(p.id));
 
+  if (opc.colher) lista = lista.filter(p => mesDePlantarParaColher(p, opc.colher, hoje));
   const res = lista.map(p => {
     let pontos = 0, ok = true;
     const motivos = [];
-    // Ela entraria no canteiro no mês planejado (ou no próximo mês bom)
-    const inicio = inicioPadrao(p, mes);
+    // Ela entraria no canteiro no mês planejado (ou no próximo mês bom); para colher em X, no mês que dá colheita em X
+    const inicio = opc.colher ? mesDePlantarParaColher(p, opc.colher, hoje) : inicioPadrao(p, mes);
+    const mesEpoca = opc.colher ? inicio : mes;
+    if (opc.colher) motivos.push({ nivel: 'bem', texto: `🌱 plantar em ${MESES_CURTOS[inicio - 1]} → ${ehFlor(p) ? 'flores' : 'colher'} em ${MESES_CURTOS[opc.colher - 1]}` });
     const ativos = mesesAtivos(p, inicio);
     const junto = entsAqui.filter(o => o.id && seCruzam(ativos, o.ativos)).map(o => o.id);
     const juntoViz = entsViz.filter(o => o.id && seCruzam(ativos, o.ativos));
-    if (mesesBons(p).includes(mes)) { pontos += 3; if (temMelhor(p)) motivos.push({ nivel: 'bem', texto: '📅 melhor época' }); }
-    else if (mesesDeIrProCanteiro(p).includes(mes)) { pontos += 1; motivos.push({ nivel: 'info', texto: `📅 possível; melhor em ${faixaMeses(mesesBons(p))}` }); }
+    if (mesesBons(p).includes(mesEpoca)) { pontos += 3; if (temMelhor(p)) motivos.push({ nivel: 'bem', texto: '📅 melhor época' }); }
+    else if (mesesDeIrProCanteiro(p).includes(mesEpoca)) { pontos += 1; motivos.push({ nivel: 'info', texto: `📅 possível; melhor em ${faixaMeses(mesesBons(p))}` }); }
     else { ok = false; motivos.push({ nivel: 'atencao', texto: `📅 época: ${faixaMeses(mesesDeIrProCanteiro(p))}` }); }
 
     if (horas === null || horas >= p.sol) { pontos += 2; if (horas !== null) motivos.push({ nivel: 'bem', texto: `${NIVEIS_SOL[p.sol]?.icone || '☀️'} sol ok` }); }
@@ -348,7 +357,7 @@ function sugestoesPara(z, texto, opc = {}) {
     const repetida = p.cat === 'flores' ? [] : repetidaEmOutras(an, z.id, p.id, ativos);
     if (repetida.length) { pontos -= 4; etiquetas.push({ tipo: 'repetida', texto: `🔁 já plantada em ${repetida.slice(0, 2).map(v => v.nome).join(', ')}` }); }
     if (naLista(p.id)) pontos += 1;
-    return { p, ok, pontos, motivos, etiquetas, naoCabe: naoCabe(livre, p) };
+    return { p, ok, pontos, motivos, etiquetas, naoCabe: naoCabe(livre, p), inicio: opc.colher ? inicio : null };
   });
 
   const ordem = (t ? res : res.filter(r => r.ok))
@@ -395,7 +404,7 @@ const gruposAbertos = new Set();     // grupos com "ver mais" aberto
 
 function linhaSugestao(r) {
   const etiquetas = r.etiquetas.map(t => `<span class="tag-sug ${t.tipo}">${escapar(t.texto)}</span>`).join('');
-  return `<button class="sug ${r.ok ? '' : 'ruim'} ${r.naoCabe ? 'nao-cabe' : ''} ${r.etiquetas.length ? 'com-etiqueta' : ''}" data-add-planta="${escapar(r.p.id)}"${r.naoCabe ? ' title="Não cabe no espaço livre deste canteiro"' : ''}>
+  return `<button class="sug ${r.ok ? '' : 'ruim'} ${r.naoCabe ? 'nao-cabe' : ''} ${r.etiquetas.length ? 'com-etiqueta' : ''}" data-add-planta="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${r.naoCabe ? ' title="Não cabe no espaço livre deste canteiro"' : ''}>
       <span class="e">${escapar(r.p.emoji)}</span>
       <span class="n"><b>${escapar(r.p.nome)}</b>${naLista(r.p.id) ? ' <span class="estrela">★</span>' : ''}${r.p.nativa ? ' <span class="selo-nativa mini">nativa</span>' : ''}
         ${etiquetas ? `<span class="etiquetas">${etiquetas}</span>` : ''}
@@ -404,18 +413,29 @@ function linhaSugestao(r) {
     </button>`;
 }
 
+// "Plantar em [mês]" | "Colher em [mês]"
+function htmlModoSugestoes() {
+  const mes = sugPor === 'colher' ? mesDeColher() : mesSol + 1;
+  return `<div class="modo-sug"><div class="seg">${[['plantar', 'Plantar em'], ['colher', 'Colher em']].map(([v, txt]) =>
+    `<button class="${sugPor === v ? 'ativa' : ''}" data-sug-por="${v}">${txt}</button>`).join('')}</div>
+    <select data-sug-mes aria-label="Mês">${MESES.map((n, i) => `<option value="${i + 1}" ${i + 1 === mes ? 'selected' : ''}>${n}${i === new Date().getMonth() ? ' (agora)' : ''}</option>`).join('')}</select></div>`;
+}
+
 function htmlSugestoes(z) {
-  const lista = sugestoesPara(z, buscaPlanta);
+  const colher = !buscaPlanta && sugPor === 'colher' ? mesDeColher() : null;
+  const lista = sugestoesPara(z, buscaPlanta, colher ? { colher } : {});
   if (buscaPlanta) {
     const livre = !lista.some(r => normalizar(r.p.nome) === normalizar(buscaPlanta))
       ? `<button class="sug livre" data-add-texto="${escapar(buscaPlanta)}"><span class="e">✏️</span><span class="n">Adicionar “${escapar(buscaPlanta)}” <span class="motivos"><span class="info">sem dados do catálogo</span></span></span><span class="mais">+</span></button>`
       : '';
     return `<div class="rotulo">Resultados para “${escapar(buscaPlanta)}”</div>${lista.map(linhaSugestao).join('')}${livre}`;
   }
+  const favs = soListaPlano && temFavoritos();
   if (!lista.length) {
-    return `<div class="rotulo">Sugestões para ${MESES[mesSol].toLowerCase()}</div><p class="nota">${soListaPlano && temFavoritos() ? 'Nenhum favorito serve aqui agora. Desmarque “Só favoritos” para ver outras.' : 'Nenhuma planta serve aqui neste mês.'}</p>`;
+    return `${htmlModoSugestoes()}<p class="nota">${favs ? 'Nenhum favorito serve aqui. Desmarque “Só favoritos” para ver outras.'
+      : colher ? `Nada que, plantado a partir de agora, dê colheita em ${MESES[colher - 1].toLowerCase()} neste canteiro.` : 'Nenhuma planta serve aqui neste mês.'}</p>`;
   }
-  let html = `<div class="rotulo">Sugestões para ${MESES[mesSol].toLowerCase()}${soListaPlano && temFavoritos() ? ' (favoritos)' : ''} · ${lista.length}</div>`;
+  let html = `${htmlModoSugestoes()}<div class="rotulo">${colher ? `Para colher em ${MESES[colher - 1].toLowerCase()}` : `Sugestões para ${MESES[mesSol].toLowerCase()}`}${favs ? ' (favoritos)' : ''} · ${lista.length}</div>`;
   for (const g of GRUPOS_SUGESTAO) {
     const doGrupo = lista.filter(r => grupoDaPlanta(r.p) === g.id);
     if (!doGrupo.length) continue;
@@ -759,14 +779,14 @@ function renderPlantio(z) {
   $('zResumoArea').innerHTML = htmlResumoArea(z, info, st, cl);
 }
 
-function adicionarPlanta(entrada) {
+function adicionarPlanta(entrada, mes = null) {
   const z = zonaPorId(zonaAtiva);
   if (!z || (z.plantas || []).includes(entrada)) return;
   registrar();
   z.plantas = [...(z.plantas || []), entrada];
   const id = idDaEntrada(entrada);
-  // Mês de plantio: o mês planejado, ou o próximo mês bom para ela
-  if (id) z.plantio[entrada] = inicioPadrao(plantaPorId(id), mesSol + 1);
+  // Mês de plantio: o escolhido (ex.: para colher em tal mês), o mês planejado, ou o próximo mês bom para ela
+  if (id) z.plantio[entrada] = mes || inicioPadrao(plantaPorId(id), mesSol + 1);
   ultimaAdicionada = id ? { zona: z.id, id } : null;
   plantasAbertas.add(`${z.id}|${entrada}`);
   buscaPlanta = '';
@@ -793,7 +813,9 @@ function montarPlano() {
       return;
     }
     const add = ev.target.closest('[data-add-planta]');
-    if (add) { adicionarPlanta(add.dataset.addPlanta); return; }
+    if (add) { adicionarPlanta(add.dataset.addPlanta, Number(add.dataset.mes) || null); return; }
+    const por = ev.target.closest('[data-sug-por]');
+    if (por) { sugPor = por.dataset.sugPor; box.querySelector('[data-sugestoes]').innerHTML = htmlSugestoes(zonaPorId(zonaAtiva)); return; }
     const addT = ev.target.closest('[data-add-texto]');
     if (addT) { adicionarPlanta(addT.dataset.addTexto.trim()); return; }
     const rem = ev.target.closest('[data-remover-planta]');
@@ -867,5 +889,10 @@ function montarPlano() {
     if (ev.target.matches('[data-plantio]')) { definirPlantio(zonaAtiva, ev.target.dataset.plantio, ev.target.value); return; }
     if (ev.target.matches('[data-so-lista]')) { soListaPlano = ev.target.checked; renderPlantio(zonaPorId(zonaAtiva)); }
     if (ev.target.matches('[data-mes-plano]')) { mesSol = Number(ev.target.value); atualizarPaineis(); desenhar(); }
+    if (ev.target.matches('[data-sug-mes]')) {
+      const m = Number(ev.target.value);
+      if (sugPor === 'colher') { mesColher = m; box.querySelector('[data-sugestoes]').innerHTML = htmlSugestoes(zonaPorId(zonaAtiva)); }
+      else escolherMes(m - 1);   // "Plantar em": é o mês do mapa
+    }
   });
 }

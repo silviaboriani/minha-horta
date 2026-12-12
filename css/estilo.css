@@ -1430,3 +1430,8 @@ body.modo-minhas .painel, body.modo-minhas #abaEsq, body.modo-minhas #abaDir { d
 .dialogo-opcoes button:hover, .dialogo-opcoes li:first-child button { background: #f1f7ec; }
 .dialogo-opcoes .nota { padding: 7px 10px; }
 .dialogo-opcoes li.grupo { position: sticky; top: 0; background: #f7f5ef; color: var(--suave); font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; padding: 5px 10px; }
+/* Sugestões: "Plantar em | Colher em" + mês */
+.modo-sug { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; }
+.modo-sug .seg button { padding: 4px 10px; font-size: 12.5px; }
+.modo-sug select { flex: 1; min-width: 8em; }
+.por-plano button { padding: 4px 12px; font-size: 13px; }

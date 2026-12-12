@@ -38,7 +38,8 @@ const LIVRE_REPETIR = 0.5;  // só repete cultura de outro canteiro se este fica
 
 let propostaPlano = null;   // { escopo, zonas: [{ zona, atuais, novas, aplicar }], opcoes }
 const opcoesPlano = { manter: true, lista: true, repetir: true,
-  mesesSel: new Set(),   // meses (1–12) em que se planta; ao abrir, só o mês atual
+  por: 'plantar',        // 'plantar': mesesSel são os meses de plantar | 'colher': os meses em que se quer colher
+  mesesSel: new Set(),   // meses (1–12) escolhidos; ao abrir, só o mês atual (ou 3 meses depois, para colher)
   mesesAntes: null,      // meses marcados antes de "Ano todo" (para voltar a eles)
   sobra: 'outras',       // espaço que sobra depois das quantidades da casa: outras | livre | adubo
   grupos: new Set(['vegetais', 'frutas', 'ervas', 'graos', 'flores']) };
@@ -113,6 +114,18 @@ function gerarPlano(zonas, inicio) {
   }
 
   const candidatas = candidatasDoPlano();
+  // "Colher em": cada planta só entra no mês de plantar que dá colheita num mês escolhido (mês de plantar → mês de colher)
+  const colherEm = {};
+  if (opcoesPlano.por === 'colher') {
+    for (const p of candidatas) {
+      colherEm[p.id] = new Map();
+      for (const x of opcoesPlano.mesesSel) {
+        const m = mesDePlantarParaColher(p, x, inicio);
+        if (m && !colherEm[p.id].has(m)) colherEm[p.id].set(m, x);
+      }
+    }
+  }
+  const pode = (p, m) => (opcoesPlano.por === 'colher' ? colherEm[p.id].has(m) : mesesDeIrProCanteiro(p).includes(m));
   const casa = !semLimite();   // quantidades pelo perfil da horta (e não pelo espaço)
   const porMes = casa && opcoesPlano.sobra === 'outras' ? 8 : NOVAS_POR_MES;
   const adubos = todasPlantas().filter(p => ADUBOS_VERDES.includes(p.id) && !semPlano().has(p.id));
@@ -133,12 +146,12 @@ function gerarPlano(zonas, inicio) {
 
     for (let k = 0; k < 12; k++) {
       const m = mesMais(inicio, k);
-      if (!opcoesPlano.mesesSel.has(m)) continue;   // só nos meses escolhidos
+      if (opcoesPlano.por === 'plantar' && !opcoesPlano.mesesSel.has(m)) continue;   // só nos meses escolhidos
       for (let tentativa = 0; tentativa < porMes; tentativa++) {
         if (area - usoNoMes(m) < area * LIVRE_MIN) break;
         let melhor = null, melhorRepetida = null;
         for (const p of candidatas) {
-          if (!mesesDeIrProCanteiro(p).includes(m)) continue;
+          if (!pode(p, m)) continue;
           const ativos = mesesAtivos(p, m);
           if (p.geada && geada.some(g => ativos.has(g))) continue;
           if (sol(z.id, m) < p.sol - 0.5) continue;
@@ -188,6 +201,7 @@ function gerarPlano(zonas, inicio) {
         if (!melhor) break;
         const { p, ativos, janela, qtd, amigas, amigasViz, noGrande, trelica } = melhor;
         const motivos = [`época de plantar em ${MESES[m - 1].toLowerCase()}`, `${fmt(sol(z.id, m), 1)} h de sol`];
+        if (opcoesPlano.por === 'colher') motivos.unshift(`para ${ehFlor(p) ? 'ter flores' : 'colher'} em ${MESES[colherEm[p.id].get(m) - 1].toLowerCase()}`);
         if (noGrande) motivos.push('precisa de espaço: vai num canteiro grande');
         if (trelica) motivos.push('canteiro pequeno: conduza as ramas numa treliça ou cerca para economizar chão');
         if (amigas.length) motivos.push(`combina com ${amigas.map(nomePlanta).join(', ')}`);
@@ -230,7 +244,7 @@ function abrirSugestaoPlano(escopo) {
     : [zonaPorId(zonaAtiva)].filter(Boolean);
   if (!zonas.length) { avisarErro('Não há canteiros para planejar.'); return; }
   propostaPlano = { escopo, ids: zonas.map(z => z.id), inicio: mesSol + 1, semente: novaSemente(), editadas: {}, fora: new Set() };
-  opcoesPlano.mesesSel = new Set([mesSol + 1]);
+  opcoesPlano.mesesSel = new Set([opcoesPlano.por === 'colher' ? mesMais(mesSol + 1, 3) : mesSol + 1]);
   opcoesPlano.mesesAntes = null;
   regerarPlano();
   $('modalPlano').classList.remove('oculto');
@@ -353,7 +367,11 @@ function renderModalPlano() {
   // em ordem a partir do mês atual (novembro, dezembro, janeiro…)
   const escolhidos = [...sel].sort((a, b) => posNoPlano(a) - posNoPlano(b));
   const nomesMeses = l => l.map(m => MESES[m - 1].toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1');
-  const comNovas = new Set(pr.zonas.flatMap(r => r.novas.map(x => x.inicio)));
+  const colher = opcoesPlano.por === 'colher';
+  const novasTodas = pr.zonas.flatMap(r => r.novas);
+  // para colher em m: plantada antes de m na linha do tempo do plano (o 1º mês do plano, para colher, é o do ano que vem)
+  const antesDe = (x, m) => posNoPlano(x.inicio) < (posNoPlano(m) || 12);
+  const comNovas = new Set(colher ? escolhidos.filter(m => novasTodas.some(x => antesDe(x, m) && statusNoMes(x.p, x.inicio, m) === 'colher')) : novasTodas.map(x => x.inicio));
   const vazios = escolhidos.filter(m => !comNovas.has(m));
   const blocos = pr.zonas.map((r, i) => `
     <div class="bloco-plano">
@@ -374,16 +392,17 @@ function renderModalPlano() {
   const resumo = validas.length
     ? `<b>${validas.length}</b> ${plural(validas.length, 'plantio', 'plantios')} · <b>${nPlantas}</b> ${plural(nPlantas, 'planta', 'plantas diferentes')} · <b>${nMeses}</b> ${plural(nMeses, 'mês', 'meses')} com plantio`
     : 'Nenhum plantio novo.';
-  const corpo = vistaPlano === 'mes' ? vistaPorMes(pr, escolhidos) : vistaPlano === 'planta' ? vistaPorPlanta(pr) : blocos;
+  const corpo = vistaPlano === 'mes' ? vistaPorMes(pr, colher ? ordem.map(i => i + 1) : escolhidos) : vistaPlano === 'planta' ? vistaPorPlanta(pr) : blocos;
   const abas = [['canteiro', '🥬 Canteiro'], ['mes', '📅 Mês'], ['planta', '🌱 Planta']]
     .map(([v, t]) => `<button class="${vistaPlano === v ? 'on' : ''}" data-vista-plano="${v}">${t}</button>`).join('');
 
   $('modalPlanoCaixa').innerHTML = `
     <button class="fechar" data-plano="cancelar" title="Fechar">×</button>
     <h3>✨ Sugestão de plano ${pr.escopo === 'horta' ? 'para a horta toda' : `— ${escapar(pr.zonas[0].zona.nome)}`}</h3>
-    <p class="nota">O que plantar ${escolhidos.length ? `em <b>${nomesMeses(escolhidos)}</b>` : 'nos meses escolhidos'}: plantas na época certa, com sol suficiente, protegidas da geada e com boas vizinhas. Cada uma fica no canteiro até a colheita. ${TXT.passe} sobre uma planta para ver o motivo. Mude a quantidade na caixinha (0 = não plantar).</p>
+    <p class="nota">O que plantar ${colher ? (escolhidos.length ? `para colher em <b>${nomesMeses(escolhidos)}</b>` : 'para colher nos meses escolhidos') : escolhidos.length ? `em <b>${nomesMeses(escolhidos)}</b>` : 'nos meses escolhidos'}: plantas na época certa, com sol suficiente, protegidas da geada e com boas vizinhas. Cada uma fica no canteiro até a colheita. ${TXT.passe} sobre uma planta para ver o motivo. Mude a quantidade na caixinha (0 = não plantar).</p>
     <div class="opcoes-plano">
-      <span class="rot-meses">Plantar em:</span>
+      <div class="seg por-plano">${[['plantar', 'Plantar em'], ['colher', 'Colher em']].map(([v, txt]) =>
+        `<button class="${opcoesPlano.por === v ? 'ativa' : ''}" data-por-plano="${v}">${txt}</button>`).join('')}</div>
       <div class="meses-plano">${ordem.map(i => `${virada && i === 0 ? `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>` : ''}<button class="mes-plano ${sel.has(i + 1) ? 'on' : ''} ${i + 1 === pr.inicio ? 'agora' : ''}" data-mes-plano="${i + 1}" title="${MESES[i]}${i + 1 === pr.inicio ? ' (agora)' : ''}">${MESES_CURTOS[i]}</button>`).join('')}</div>
       <button class="mes-plano ano-todo ${sel.size === 12 ? 'on' : ''}" data-ano-todo title="${sel.size < 12 ? 'Marcar os 12 meses' : opcoesPlano.mesesAntes ? 'Voltar aos meses de antes' : 'Voltar a só este mês'}">${sel.size === 12 ? '✓ Ano todo' : 'Ano todo'}</button>
     </div>
@@ -403,7 +422,9 @@ function renderModalPlano() {
     </div>
     ${!sel.size ? '<p class="vazio">Escolha pelo menos um mês acima.</p>' : ''}
     ${!opcoesPlano.grupos.size ? '<p class="vazio">Escolha pelo menos um tipo de planta acima.</p>' : ''}
-    ${sel.size && opcoesPlano.grupos.size && vazios.length ? `<p class="nota aviso-meses">Nada novo em ${nomesMeses(vazios)} — fora de época para os tipos escolhidos, ou os canteiros já estão cheios.</p>` : ''}
+    ${sel.size && opcoesPlano.grupos.size && vazios.length ? `<p class="nota aviso-meses">${colher
+      ? `Nada novo para colher em ${nomesMeses(vazios)} — não dá tempo de plantar a partir de ${MESES[pr.inicio - 1].toLowerCase()}, é fora de época para os tipos escolhidos, ou os canteiros já estão cheios.`
+      : `Nada novo em ${nomesMeses(vazios)} — fora de época para os tipos escolhidos, ou os canteiros já estão cheios.`}</p>` : ''}
     <div class="topo-vista"><span class="resumo-plano">${resumo}</span><span class="abas-vista">Ver por ${abas}</span></div>
     ${vistaPlano !== 'canteiro' && pr.zonas.length > 1 && pr.zonas.some(r => !r.aplicar) ? '<p class="nota">Os canteiros desmarcados (na vista Canteiro) aparecem apagados e não entram no plano.</p>' : ''}
     <div class="blocos-plano vista-${vistaPlano}">${corpo || '<p class="vazio">Nada para mostrar.</p>'}</div>
@@ -478,6 +499,13 @@ function montarSugerir() {
     if (tirar) { tirarDoPlano(tirar.dataset.tirarPlanta, true); return; }
     const voltar = ev.target.closest('[data-voltar-planta]');
     if (voltar) { tirarDoPlano(voltar.dataset.voltarPlanta, false); return; }
+    const por = ev.target.closest('[data-por-plano]')?.dataset.porPlano;
+    if (por && por !== opcoesPlano.por) {
+      opcoesPlano.por = por;
+      opcoesPlano.mesesSel = new Set([por === 'colher' ? mesMais(propostaPlano.inicio, 3) : propostaPlano.inicio]);
+      opcoesPlano.mesesAntes = null;
+      regerarPlano(); return;
+    }
     const vb = ev.target.closest('[data-vista-plano]');
     if (vb) { vistaPlano = vb.dataset.vistaPlano; renderModalPlano(); return; }
     if (ev.target.closest('[data-ano-todo]')) {

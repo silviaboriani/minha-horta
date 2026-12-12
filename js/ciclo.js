@@ -75,6 +75,18 @@ const emBandeja = (p, inicio, m) => {
   return k >= 1 && k <= mesesBandeja(p);
 };
 
+// Para colher (ou ter flores) no mês "colher": em que mês plantar, a partir do mês "desde" (pura).
+// O último mês da época que ainda dá colheita nele — assim a colheita começa o mais perto possível do mês escolhido.
+// O próprio mês "desde" como mês de colher é o do ano que vem. null se não dá tempo (ou não é época).
+function mesDePlantarParaColher(p, colher, desde) {
+  const kColher = (colher - desde + 11) % 12 + 1, epoca = mesesDeIrProCanteiro(p);   // 1 a 12 meses à frente
+  for (let k = kColher - 1; k >= 0; k--) {
+    const m = mesMais(desde, k);
+    if (epoca.includes(m) && statusNoMes(p, m, colher) === 'colher') return m;
+  }
+  return null;
+}
+
 function mesesAtivos(p, inicio) {
   const s = new Set();
   for (let m = 1; m <= 12; m++) if (statusNoMes(p, inicio, m)) s.add(m);

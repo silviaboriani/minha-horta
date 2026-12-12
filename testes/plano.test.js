@@ -27,7 +27,7 @@
     estado = migrar(criarExemploHorta()); invalidarSol();   // sem isso, sobra a análise (em cache) da horta anterior
     estado.perfil = perfil;
     estado.semPlano = [];
-    Object.assign(opcoesPlano, { manter: true, repetir: true, sobra });
+    Object.assign(opcoesPlano, { manter: true, repetir: true, sobra, por: 'plantar' });
     opcoesPlano.grupos = new Set(['vegetais', 'frutas', 'ervas', 'graos', 'flores']);
     document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
     abrirSugestaoPlano('horta');
@@ -289,6 +289,50 @@
   });
 
   teste('migrar arruma semPlano inválido', () => igual(migrar({ ...criarExemploHorta(), semPlano: 'aveia' }).semPlano, []));
+
+  // ---------------------------------------------------------------- Colher em [mês]
+  teste('Colher em X → plantar em Y: o último mês da época que dá colheita em X, a partir de agora (pura)', () => {
+    const p = { col: [60, 90], sem: [9, 10, 11, 12, 1], tr: [], forma: 'direto', perene: false };   // colhe 2–3 meses depois
+    return igual([
+      mesDePlantarParaColher(p, 3, 12),   // dez → mar: plantar em jan (colhe mar–abr)
+      mesDePlantarParaColher(p, 2, 12),   // fev: plantar em dez
+      mesDePlantarParaColher(p, 1, 12),   // jan: não dá tempo
+      mesDePlantarParaColher(p, 12, 12),  // o próprio mês = o do ano que vem: plantar em out
+      mesDePlantarParaColher(p, 7, 12),   // jul: precisaria plantar em abr/mai, fora de época
+      mesDePlantarParaColher(p, 12, 9),   // a partir de set, para dez: out (colhe dez–jan)
+    ], [1, 12, null, 10, null, 10]);
+  });
+  teste('Sugestões do canteiro "Colher em": cada uma diz quando plantar e o + planta nesse mês', () => {
+    abrir(); document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
+    trocarModo('mapa');
+    const z = zonasPlantaveis().find(q => q.nome === 'Canteiro 4') || zonasPlantaveis()[0];
+    zonaAtiva = z.id; sugPor = 'plantar'; mesColher = null; atualizarPaineis();
+    clicar('[data-sug-por="colher"]');
+    mudar('[data-sug-mes]', String(mesMais(new Date().getMonth() + 1, 4)));
+    const alvo = mesColher, hoje = new Date().getMonth() + 1;
+    const lista = sugestoesPara(z, '', { colher: alvo });
+    const certas = lista.length > 0 && lista.every(r => r.inicio && r.inicio === mesDePlantarParaColher(r.p, alvo, hoje) && statusNoMes(r.p, r.inicio, alvo) === 'colher');
+    const rotulo = /Para colher em/i.test(document.querySelector('[data-sugestoes]').textContent);
+    const btn = document.querySelector('[data-sugestoes] [data-add-planta][data-mes]');
+    const id = btn?.dataset.addPlanta, mes = Number(btn?.dataset.mes);
+    btn?.click();
+    const plantou = !!id && zonaPorId(z.id).plantio[id] === mes;
+    sugPor = 'plantar'; zonaAtiva = null; atualizarPaineis();
+    return (certas && rotulo && plantou) || JSON.stringify({ certas, rotulo, plantou, n: lista.length });
+  });
+  teste('✨ Sugerir plano "Colher em": todos os plantios novos dão colheita num mês escolhido', () => {
+    abrir();
+    opcoesPlano.lista = false;
+    clicar('[data-por-plano="colher"]');
+    const alvo = [...opcoesPlano.mesesSel][0], inicio = propostaPlano.inicio;
+    const novas = propostaPlano.zonas.flatMap(r => r.novas);
+    const certas = novas.length > 0 && novas.every(x => statusNoMes(x.p, x.inicio, alvo) === 'colher' && x.inicio === mesDePlantarParaColher(x.p, alvo, inicio));
+    const texto = /para colher em/i.test(document.querySelector('#modalPlanoCaixa').textContent);
+    clicar('[data-por-plano="plantar"]');
+    const voltou = opcoesPlano.por === 'plantar' && [...opcoesPlano.mesesSel].join() === String(inicio);
+    fecharPlano();
+    return (certas && texto && voltou) || JSON.stringify({ certas, texto, voltou, alvo, n: novas.length });
+  });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
