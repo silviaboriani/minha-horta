@@ -92,11 +92,10 @@ function celulasAno(e, ordem, mostrar) {
     const m = i + 1;
     if (mostrar && !mostrar(i)) return `<td class="${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: fora do canteiro"></td>`;
     const st = e.p ? statusNoMes(e.p, e.inicio, m) : 'crescendo';
-    const band = e.p && e.comeco !== 'muda' && emBandeja(e.p, e.inicio, m);
-    const cls = (e.p ? statusVisto(e.p, st) : st) || (band ? 'bandeja' : '');
+    const cls = (e.p ? statusVisto(e.p, st) : st) || '';
     const vis = e.p ? statusVisto(e.p, st) : st;
-    const icone = st === 'plantar' ? '🌱' : vis === 'florindo' ? '🌸' : st === 'colher' ? '🧺' : band && mesSemear(e.p, e.inicio) === m ? '🌰' : '';
-    const titulo = st ? STATUS[e.p ? statusVisto(e.p, st) : st].nome : band ? STATUS.bandeja.nome : 'fora do canteiro';
+    const icone = st === 'plantar' ? '🌱' : vis === 'florindo' ? '🌸' : st === 'colher' ? '🧺' : '';
+    const titulo = st ? STATUS[e.p ? statusVisto(e.p, st) : st].nome : 'fora do canteiro';
     return `<td class="${cls} ${i === mesSol ? 'sel' : ''} ${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: ${titulo}">${icone}</td>`;
   }).join('');
 }
@@ -136,7 +135,7 @@ function renderAno() {
   $('areaAno').innerHTML = `
     <div class="ano-topo">
       <h3>O ano inteiro da horta <button class="pequeno" data-vista="mes" style="margin-left:8px">🗺 Voltar ao mapa do mês</button></h3>
-      <div class="legenda-st">${Object.entries(STATUS).map(([k, s]) => `<span><i class="${k}"></i>${s.icone} ${s.nome}</span>`).join('')}
+      <div class="legenda-st">${Object.entries(STATUS).filter(([k]) => k !== 'bandeja').map(([k, s]) => `<span><i class="${k}"></i>${s.icone} ${s.nome}</span>`).join('')}
         <span class="nota">% = espaço ocupado (plantas com quantidade)</span></div>
     </div>
     ${zonas.length ? tabelaAno(zonas, false) : '<p class="vazio">Nenhum canteiro com plantas ainda.</p>'}
@@ -171,10 +170,9 @@ function subTarefa(z, e, icone, texto, acao) {
 }
 
 // Texto curto da tarefa de plantar, conforme o jeito de plantar
-function textoPlantar(p) {
-  if (p.forma === 'muda') return 'transplantar as mudas';
-  if (p.forma === 'direto') return 'plantar (direto no canteiro)';
-  if (p.forma === 'ambos') return 'plantar (direto no canteiro ou começar bandeja)';
+function textoPlantar(p, comeco) {
+  if (comeco === 'muda') return 'plantar as mudas';
+  if (['muda', 'direto', 'ambos'].includes(p.forma)) return 'semear direto no canteiro';
   const f = FORMAS[p.forma];
   return f ? `plantar (${f.split(' (')[0].toLowerCase()})` : 'plantar';
 }
@@ -195,7 +193,7 @@ function renderPainelCalendario() {
       const subs = [];
       if (st === 'plantar') {
         conta.plantar++;
-        subs.push(subTarefa(z, e, STATUS.plantar.icone, textoPlantar(e.p), 'plantio'));
+        subs.push(subTarefa(z, e, STATUS.plantar.icone, textoPlantar(e.p, e.comeco), 'plantio'));
         if (!e.p.perene && !mesesDeIrProCanteiro(e.p).includes(m)) {
           conta.atencao++;
           subs.push(subTarefa(z, e, '📅', `fora da época de plantio (época: ${faixaMeses(mesesDeIrProCanteiro(e.p))})`));
@@ -234,7 +232,7 @@ function renderPainelCalendario() {
     ? `<details class="tarefas" data-chave="${chave}" ${estaAberto(chave, aberto) ? 'open' : ''}><summary>${titulo} <span class="qtd">${itens.length}</span></summary><ul>${itens.join('')}</ul></details>`
     : (vazio ? `<div class="tarefas vazio-t">${titulo}: <span class="nota">${vazio}</span></div>` : '');
 
-  const tb = tarefasDeBandeja(m, an);
+  const preparar = prepararCanteiros(m, an);
   const mesAtual = new Date().getMonth() === mesSol;
   $('painelCal').innerHTML = htmlClima() + `
     <section>
@@ -245,23 +243,8 @@ function renderPainelCalendario() {
         ${soCrescendo.length ? `<p class="nota">${STATUS.crescendo.icone} Só crescendo: ${soCrescendo.join(', ')}</p>` : ''}
       </details>` : '<div class="tarefas vazio-t">🥬 Canteiros: <span class="nota">nada a fazer</span></div>'}
       ${grupo('livres', `<span class="ic-sit">${SVG_SITUACAO.livre}</span> Áreas livres`, livres, '')}
-      ${(() => {
-        // Tudo da bandeja de mudas num grupo só
-        const partes = [
-          [mesAtual ? itensNaBandeja() : [], '🪴 Na bandeja agora'],
-          [tb.semearAgora, `${STATUS.bandeja.icone} Semear agora`],
-          [tb.preparar, '🧰 Preparar'],
-          [tb.proximos, '🗓️ Nos próximos meses'],
-          // sugestões separadas por tipo de planta, como nos canteiros
-          ...GRUPOS_SUGESTAO.map(g => [itensSugestaoBandeja(m, g.id), `${g.icone} ${g.nome.replace(' companheiras', '')}`]),
-        ].filter(([itens]) => itens.length);
-        if (!partes.length) return '';
-        const n = partes.reduce((s, [itens]) => s + itens.length, 0);
-        return `<details class="tarefas" data-chave="sugBandeja" ${estaAberto('sugBandeja', false) ? 'open' : ''}>
-          <summary>🌰 Bandeja de mudas <span class="qtd">${n}</span></summary>
-          ${partes.map(([itens, titulo]) => `<div class="tipo-t">${titulo}</div><ul>${itens.join('')}</ul>`).join('')}
-        </details>`;
-      })()}
+      ${grupo('preparar', '🧰 Preparar', preparar, '')}
+      ${mesAtual ? htmlEstufaResumo() : ''}
     </section>
     <section class="acoes-horta">
       <button class="btn-sugerir" data-sugerir-plano="horta">✨ Sugerir plano para a horta toda</button>

@@ -11,7 +11,6 @@ let periodoCompras = 3;   // meses a partir do mês escolhido
 
 // Como comprar/produzir cada forma de plantio
 const COMPRA = {
-  muda:      { grupo: 'Mudas',                    unidade: n => `${n} mudas`, extra: (n, p, e) => `ou semeie ~${Math.ceil(n * 1.5)} sementes na bandeja em ${MESES[mesSemear(p, e.inicio) - 1].toLowerCase()} (${diasBandeja(p).join('–')} dias até a muda)` },
   direto:    { grupo: 'Sementes',                 unidade: n => `~${n * 2} sementes`, extra: n => `para ${n} pés (2 por cova, depois desbaste)` },
   ambos:     { grupo: 'Sementes',                 unidade: n => `~${n * 2} sementes`, extra: n => `para ${n} pés — ou ${n} mudas` },
   rama:      { grupo: 'Ramas, bulbos e rizomas',  unidade: n => `${n} ramas`, extra: () => 'pedaços de 20–30 cm' },
@@ -20,7 +19,7 @@ const COMPRA = {
   rebento:   { grupo: 'Ramas, bulbos e rizomas',  unidade: n => `${n} rebentos`, extra: () => '' },
   estaca:    { grupo: 'Mudas',                    unidade: n => `${n} mudas ou estacas`, extra: () => '' },
   fruto:     { grupo: 'Ramas, bulbos e rizomas',  unidade: n => `${n} frutos brotados`, extra: () => '' },
-  comprada:  { grupo: 'Mudas',                    unidade: n => `${n} mudas`, extra: () => 'compradas prontas' },   // "🌱 vou comprar as mudas"
+  comprada:  { grupo: 'Mudas',                    unidade: n => `${n} mudas`, extra: () => 'compradas ou da Estufa' },   // "🌱 mudas"
 };
 
 function itensDeCompra(inicio, meses) {
@@ -30,12 +29,10 @@ function itensDeCompra(inicio, meses) {
   for (const z of estado.zonas) {
     for (const e of an.entradasPorZona[z.id] || []) {
       if (!e.p) continue;
-      // mudas: a compra/semeadura é no mês da bandeja; o resto, no mês de plantio
-      const mesCompra = vaiPraBandeja(e.p, e.comeco) ? mesSemear(e.p, e.inicio) : e.inicio;
-      if (!periodo.has(e.inicio) && !periodo.has(mesCompra)) continue;
+      if (!periodo.has(e.inicio)) continue;
       const x = an.porZona[z.id]?.plantas.find(q => q.entrada === e.entrada);
       const n = e.qtd || x?.sugestao || 0;
-      const forma = e.comeco === 'muda' ? 'comprada' : e.p.forma;
+      const forma = e.comeco === 'muda' ? 'comprada' : e.p.forma === 'muda' ? 'direto' : e.p.forma;   // semente de planta de muda: semeada direto
       const k = `${e.id}|${forma}`;
       const item = porPlanta[k] || (porPlanta[k] = { p: e.p, forma, total: 0, estimado: false, usos: [] });
       item.total += n;
@@ -96,7 +93,7 @@ function renderCompras() {
       <span class="nota">a partir de ${MESES[inicio - 1].toLowerCase()} (mude o mês na barra do mapa)</span>
     </div>
     ${vazio ? '<p class="vazio">Nada para plantar neste período. Escolha plantas e meses de plantio nos canteiros.</p>' : html}
-    <p class="nota">Sementes diretas: 2 por cova (depois desbaste). Mudas: compre prontas ou semeie ~50% a mais na bandeja.</p>
+    <p class="nota">Sementes diretas: 2 por cova (depois desbaste). Mudas: compre prontas ou faça na Estufa (semeie ~50% a mais).</p>
     <div class="acoes-plano">
       <button class="principal" data-geral="copiar" ${vazio ? 'disabled' : ''}>📋 Copiar lista</button>
       <button data-geral="imprimir" ${vazio ? 'disabled' : ''}>🖨 Imprimir</button>

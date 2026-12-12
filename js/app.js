@@ -187,7 +187,7 @@ function migrar(e) {
     if (!z.qtd || typeof z.qtd !== 'object') z.qtd = {};   // quantos pés de cada planta
     if (!z.plantio || typeof z.plantio !== 'object') z.plantio = {};
     if (!z.pos || typeof z.pos !== 'object') z.pos = {};
-    if (!z.comeco || typeof z.comeco !== 'object') z.comeco = {};   // 'muda' = vou comprar as mudas (sem nada: começa com sementes)
+    if (!z.comeco || typeof z.comeco !== 'object') z.comeco = {};   // 'muda' ou 'semente' (sem nada: plantas de muda vão como muda, as outras como semente)
     if (!z.origem || typeof z.origem !== 'object') z.origem = {};   // 'plano' = veio do Sugerir plano   // quadrados onde cada planta fica dentro do canteiro   // mês (1–12) em que cada planta vai para o canteiro
     if (z.nome === 'Bordadura de flores') z.nome = 'Flores e Temperos';
   }
@@ -1654,7 +1654,6 @@ montarNuvem();
 montarPerfil();
 montarToque();
 montarPaineis();
-montarBandeja();
 aplicarVisibilidadeModo();
 atualizarPaineis();
 atualizarBotoesHistorico();

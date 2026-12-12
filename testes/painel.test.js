@@ -7,13 +7,17 @@
 //  O resultado aparece no console e em window.resultadoTestes.
 //  Desliga o salvar() e usa a horta de exemplo: nada é gravado no navegador.
 // =====================================================================
-(() => {
+(async () => {
   window.salvar = () => {};
   const erros = [];
   window.addEventListener('error', ev => erros.push(ev.message));
 
   const resultados = [];
   const teste = (nome, fn) => {
+    if (fn.constructor.name === 'AsyncFunction') {   // testes que esperam (perguntas, por exemplo)
+      return fn().then(ok => resultados.push({ nome, ok: ok === true, detalhe: ok === true ? '' : String(ok) }),
+        e => resultados.push({ nome, ok: false, detalhe: 'erro: ' + e.message }));
+    }
     try { const ok = fn(); resultados.push({ nome, ok: ok === true, detalhe: ok === true ? '' : String(ok) }); }
     catch (e) { resultados.push({ nome, ok: false, detalhe: 'erro: ' + e.message }); }
   };
@@ -286,15 +290,20 @@
   });
 
   // ---------------------------------------------------------------- Minhas Plantas
-  teste('Minhas Plantas: passos de cada planta (semente, muda comprada, semear direto) — puras', () => {
+  teste('Minhas Plantas: passos de cada planta (semear direto, muda, sem bandeja) — puras', () => {
     const tom = plantaPorId('tomate'), cen = plantaPorId('cenoura');
     const ids = (p, c) => passosDaPlanta(p, 10, c).map(x => x.id).join(',');
     const comTutor = tom.tutor ? ',tutor' : '';
-    const semente = ids(tom, 'semente') === (cicloDe(tom).bandeja ? 'semear' : '') + (cicloDe(tom).bandeja ? ',' : '') + 'plantar' + comTutor + ',colher';
-    const muda = ids(tom, 'muda') === 'comprar,plantar' + comTutor + ',colher';
+    const semente = ids(tom, 'semente') === 'plantar' + comTutor + ',colher' && passosDaPlanta(tom, 10, 'semente')[0].texto === 'Semear no canteiro';
+    const muda = ids(tom, 'muda') === 'comprar,plantar' + comTutor + ',colher' && passosDaPlanta(tom, 10, 'muda')[1].texto === 'Plantar no canteiro';
     const direto = !aceitaMuda(cen) && ids(cen, 'muda') === 'plantar,colher' && passosDaPlanta(cen, 10, 'semente')[0].texto === 'Semear no canteiro';
-    const fase = cicloDe(tom).bandeja ? faseNoMes(tom, 10, 'semente', mesSemear(tom, 10)) === 'bandeja' && faseNoMes(tom, 10, 'muda', mesSemear(tom, 10)) === null : true;
-    return (semente && muda && direto && fase && faseNoMes(tom, 10, 'muda', 10) === 'plantar') || JSON.stringify({ semente, muda, direto, fase });
+    // começa no mês do plantio (nada antes): a linha do tempo nunca volta no tempo
+    const fase = faseNoMes(tom, 10, 9) === null && faseNoMes(tom, 10, 10) === 'plantar';
+    // sem escolha: planta de muda vai como muda; com escolha, vale a escolha
+    const padrao = comecoDe({}, 'tomate', tom) === 'muda' && comecoDe({ comeco: { tomate: 'semente' } }, 'tomate', tom) === 'semente'
+      && comecoDe({}, 'alface', plantaPorId('alface')) === (plantaPorId('alface').forma === 'muda' ? 'muda' : 'semente')
+      && comecoDe({ comeco: { cenoura: 'muda' } }, 'cenoura', cen) === 'semente';
+    return (semente && muda && direto && fase && padrao) || JSON.stringify({ semente, muda, direto, fase, padrao });
   });
   teste('Minhas Plantas: só conta o Diário deste ciclo; registro antigo sem "entrada" vale só para a planta principal (puras)', () => {
     const z = { id: 5 }, ps = { id: 'plantar', tipo: 'plantio', mes: 2 };
@@ -310,35 +319,74 @@
       && aceitaMuda(plantaPorId('calendula')) && !aceitaMuda(plantaPorId('cenoura')) && !aceitaMuda(plantaPorId('feijao'));
     const tom = plantaPorId('tomate'), ci = cicloDe(tom);
     const et = etapasDaPlanta(tom, 10, 'semente'), etMuda = etapasDaPlanta(tom, 10, 'muda');
-    const etapas = et.map(x => x.nome).join() === (ci.bandeja ? 'bandeja,' : '') + 'plantar,crescer,colher'
-      && et.find(x => x.nome === 'crescer').mes === null && et.find(x => x.nome === 'colher').mes === mesMais(10, ci.c0)
-      && etMuda[0].nome === 'plantar' && etapaDaFase(et, 'crescendo') === et.findIndex(x => x.nome === 'crescer')
+    const etapas = et.map(x => x.nome).join() === 'semear,crescer,colher' && etMuda.map(x => x.nome).join() === 'plantar,crescer,colher'
+      && et[1].mes === null && et[2].mes === mesMais(10, ci.c0) && et[0].mes === 10
+      && etapaDaFase(et, 'crescendo') === 1 && etapaDaFase(et, 'florindo') === 2
       && etapasDaPlanta(plantaPorId('calendula'), 10, 'semente').map(x => x.nome).join() === 'semear,crescer,florir';
-    if (!etapas) return 'etapas: ' + JSON.stringify(et);
-    if (ci.bandeja) {
-      const mb = mesesBandeja(tom);
-      const atrasada = atrasoBandeja(tom, 12, 'semente', 12);   // plantar em dez, hoje é dez: a bandeja devia ter começado antes
-      const emDia = atrasoBandeja(tom, mesMais(12, mb), 'semente', 12);
-      const ok = atrasada && atrasada.devia === mesSemear(tom, 12) && atrasada.novoInicio === mesMais(12, mb) && emDia === null && atrasoBandeja(tom, 12, 'muda', 12) === null;
-      if (!ok) return 'atraso da bandeja: ' + JSON.stringify({ atrasada, emDia });
-    }
-    return (ok && semEscolha) || JSON.stringify({ ok, semEscolha });
+    return (ok && semEscolha && etapas) || JSON.stringify({ ok, semEscolha, etapas: et });
   });
-  teste('Minhas Plantas: cartões por canteiro e por planta; 🌰/🌱 troca para muda comprada (sai da bandeja)', () => {
+  teste('Minhas Plantas: cartões por canteiro e por planta; 🌰/🌱 troca entre semear direto e muda', () => {
     abrir(); mesSol = 11; trocarModo('minhas');
+    lugarMinhas = 'horta'; renderMinhas();
     const porCanteiro = document.querySelectorAll('#areaMinhas .mp-cartao').length > 0 && /Minhas Plantas/.test($('areaMinhas').textContent);
+    const semBandeja = !$('areaMinhas').querySelector('.mp-bandeja, .mp-aviso-atraso') && !/bandeja/i.test($('areaMinhas').querySelector('.mp-grade').textContent);
     const chip = document.querySelector('#areaMinhas .mp-comeco[data-mp-comeco]');
     if (!chip) { trocarModo('mapa'); return 'nenhuma planta aceita muda'; }
-    const [zonaId, entrada] = chip.dataset.mpComeco.split('|'), z = zonaPorId(Number(zonaId));
+    const [zonaId, entrada] = partirChave(chip.dataset.mpComeco), z = zonaPorId(Number(zonaId)), p = plantaPorId(idDaEntrada(entrada));
+    const antes = comecoDe(z, entrada, p);
     chip.click();
-    const muda = z.comeco[entrada] === 'muda' && (analiseHorta().entradasPorZona[z.id] || []).find(e => e.entrada === entrada).comeco === 'muda';
-    const semBandeja = !tarefasDeBandeja(mesSemear(plantaPorId(idDaEntrada(entrada)), inicioDe(z, entrada, plantaPorId(idDaEntrada(entrada)))), analiseHorta())
-      .semearAgora.some(h => h.includes(`data-zona-sel="${z.id}"`) && h.includes(escapar(rotuloEntrada(z, entrada))));
+    const trocou = comecoDe(z, entrada, p) !== antes && (analiseHorta().entradasPorZona[z.id] || []).find(e => e.entrada === entrada).comeco === comecoDe(z, entrada, p);
     document.querySelector('#areaMinhas [data-mp-vista="planta"]').click();
-    const porPlanta = vistaMinhas === 'planta' && [...document.querySelectorAll('#areaMinhas .mp-cartao h3')].some(h => h.textContent.includes(plantaPorId(idDaEntrada(entrada)).nome));
+    const porPlanta = vistaMinhas === 'planta' && [...document.querySelectorAll('#areaMinhas .mp-cartao h3')].some(h => h.textContent.includes(p.nome));
     document.querySelector('#areaMinhas [data-mp-vista="canteiro"]').click();
     trocarModo('mapa');
-    return (porCanteiro && muda && semBandeja && porPlanta) || JSON.stringify({ porCanteiro, muda, semBandeja, porPlanta });
+    return (porCanteiro && semBandeja && trocou && porPlanta) || JSON.stringify({ porCanteiro, semBandeja, trocou, porPlanta });
+  });
+  teste('Estufa: bandejas do Diário, etapa pela semana, sugestões do mês (puras)', () => {
+    const tom = plantaPorId('tomate'), [d0] = diasBandeja(tom);
+    const diario = [
+      { id: 'a', tipo: 'semeadura', planta: 'tomate', data: '2026-12-01', qtd: 12 },
+      { id: 'b', tipo: 'semeadura', planta: 'alface', data: '2026-12-05', fim: '2026-12-06' },                 // tirada
+      { id: 'c', tipo: 'semeadura', planta: 'couve', data: '2026-01-02' },                                     // antiga demais
+      { id: 'd', tipo: 'semeadura', planta: 'pimentao', zona: 3, data: '2026-11-01' },                         // de um canteiro…
+      { id: 'e', tipo: 'plantio', planta: 'pimentao', zona: 3, data: '2026-12-02' },                           // …e já plantada nele
+    ];
+    const lista = bandejasNaEstufa(diario, '2026-12-11').map(r => r.id).join();
+    const etapas = estadoDaBandeja(tom, 3).etapa === 'semente' && estadoDaBandeja(tom, 14).etapa === (14 >= d0 - 7 ? 'aclimatar' : 'broto')
+      && estadoDaBandeja(tom, d0 - 3).etapa === 'aclimatar' && estadoDaBandeja(tom, d0).etapa === 'pronta' && estadoDaBandeja(tom, 15).semana === 3;
+    const sug = bomParaSemear(9);
+    const sugOk = sug.length > 0 && sug.every(p => (p.forma === 'muda' || p.forma === 'ambos') && !p.perene && p.sem.includes(9));
+    return (lista === 'a' && etapas && sugOk) || JSON.stringify({ lista, etapas, sugOk });
+  });
+  await teste('Estufa: semear uma bandeja, ver na prateleira e levar ao canteiro (vai como muda, neste mês, com plantio no Diário)', async () => {
+    abrir(); estado.diario = []; trocarModo('minhas');
+    const perguntarOrig = window.perguntar;
+    window.perguntar = async () => '8';   // "quantas células?" → 8
+    document.querySelector('#areaMinhas [data-mp-lugar="estufa"]').click();
+    const vazia = lugarMinhas === 'estufa' && !!$('areaMinhas').querySelector('.es-vazia') && !!$('areaMinhas').querySelector('[data-es-semear]');
+    const id = $('areaMinhas').querySelector('[data-es-semear]').dataset.esSemear;
+    await semearNaEstufa(id);
+    window.perguntar = perguntarOrig;
+    const r = estado.diario[0];
+    const semeou = estado.diario.length === 1 && r.tipo === 'semeadura' && r.planta === id && r.qtd === 8 && r.estufa === true && !r.zona;
+    const naPrateleira = $('areaMinhas').querySelectorAll('.es-bandeja').length === 1 && $('areaMinhas').querySelectorAll('.es-celulas span').length === 8;
+    const z = zonasPlantaveis()[0], sel = $('areaMinhas').querySelector('[data-es-zona]');
+    sel.value = String(z.id);
+    $('areaMinhas').querySelector('[data-es-levar]').click();
+    const entrada = z.plantas[z.plantas.length - 1], mes = new Date().getMonth() + 1;
+    const levou = idDaEntrada(entrada) === id && z.plantio[entrada] === mes && z.comeco[entrada] === 'muda' && !!r.fim
+      && estado.diario.some(x => x.tipo === 'plantio' && x.zona === z.id && x.entrada === entrada)
+      && bandejasNaEstufa().length === 0 && !!$('areaMinhas').querySelector('.es-vazia');
+    desfazer();
+    const desfez = !estado.diario.find(x => x.id === r.id)?.fim && !zonaPorId(z.id).plantas.includes(entrada);
+    // semeadura antiga, feita para um canteiro onde a planta já está: não duplica a planta
+    const z2 = zonasPlantaveis().find(q => (q.plantas || []).length), e2 = z2.plantas[0], qtos = z2.plantas.length;
+    estado.diario.push({ id: 'velha', tipo: 'semeadura', planta: idDaEntrada(e2), zona: z2.id, entrada: e2, data: hojeISO() });
+    levarAoCanteiro('velha', z2.id);
+    const semDuplicar = z2.plantas.length === qtos && z2.comeco[e2] === 'muda' && estado.diario.some(x => x.tipo === 'plantio' && x.entrada === e2 && x.zona === z2.id);
+    lugarMinhas = 'horta'; trocarModo('mapa');
+    if (!semDuplicar) return 'duplicou a planta da semeadura antiga';
+    return (vazia && semeou && naPrateleira && levou && desfez) || JSON.stringify({ vazia, semeou, naPrateleira, levou, desfez });
   });
   teste('Minhas Plantas: abrir a planta mostra foto e checklist; marcar registra no Diário, desmarcar tira', () => {
     abrir(); mesSol = 11; estado.diario = []; trocarModo('minhas');

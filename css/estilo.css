@@ -1389,3 +1389,34 @@ body.modo-minhas .painel, body.modo-minhas #abaEsq, body.modo-minhas #abaDir { d
 .mp-aviso-atraso { grid-column: 1 / 3; background: #fff4e6; border: 1px solid #ffc078; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; color: #8a4b00; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .mp-aviso-atraso .nota { color: #8a4b00; }
 .mp-etapa.atrasada .ponto { border-color: #e8590c; background: #fff; } .mp-etapa.atrasada .nome, .mp-etapa.atrasada .mes { color: #b35900; }   /* bandeja que já devia ter começado */
+
+/* ===================== Minhas Plantas › Estufa (as bandejas de mudas) ===================== */
+.mp-lugar button { padding: 5px 14px; }
+.estufa { position: relative; border-radius: 16px; padding: 48px 16px 16px; background: #eef6e6; border: 1.5px solid #97c459; }
+.es-teto { position: absolute; left: -1.5px; right: -1.5px; top: -1.5px; height: 40px; border-radius: 16px 16px 0 0; border: 1.5px solid #97c459;
+  background: repeating-linear-gradient(90deg, #c0dd97 0 2px, #eef6e6 2px 48px); display: flex; align-items: center; justify-content: center;
+  color: #27500a; font-weight: 650; font-size: 15px; }
+.es-frio { margin: 4px 0 8px; font-size: 12.5px; color: #1e4ea8; background: #e7f0ff; border-radius: 8px; padding: 6px 10px; }
+.es-prateleira { background: #faeeda; border-bottom: 7px solid #ba7517; border-radius: 10px; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.es-vazia { grid-column: 1 / -1; text-align: center; color: #8a5a1a; margin: 18px 0; }
+.es-bandeja { background: #fff; border: 1px solid #efc58a; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.es-bandeja.pronta { border-color: #97c459; box-shadow: 0 0 0 2px #e6f4e2; }
+.es-cab { display: flex; align-items: center; gap: 6px; }
+.es-cab b { flex: 1; }
+.es-tirar { border: 0; background: none; color: var(--suave); font-size: 16px; padding: 0 4px; cursor: pointer; }
+.es-celulas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin: 8px 0 6px; }
+.es-celulas span { aspect-ratio: 1; border-radius: 5px; background: #8a5a2b; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1; }
+.es-celulas span.mais { background: #f3e2c7; color: #8a5a1a; font-size: 11px; }
+.es-bandeja .sub { color: var(--suave); font-size: 12px; }
+.es-tag { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; }
+.es-tag.pronta { background: #e6f4e2; color: #2b6e21; }
+.es-tag.aclimatar { background: #fff4e6; color: #8a4b00; }
+.es-levar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.es-levar select { flex: 1 1 9em; min-width: 0; }
+.es-levar button { flex: 1 0 auto; }
+.es-semear { margin-top: 14px; background: #fff; border: 1px dashed var(--borda); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+.es-semear .sub { color: var(--suave); }
+.es-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.es-chips button { border-radius: 99px; padding: 4px 12px; font-size: 13px; }
+.es-chips .es-outra { border-style: dashed; color: var(--suave); }
+#painelCal li[data-abrir-estufa] { cursor: pointer; }
