@@ -537,7 +537,7 @@ function plantarDeNovo(entrada) {
   const mesmas = entradasDaZona(z).filter(e => e.id === id);
   const ocupados = new Set(mesmas.flatMap(e => [...e.ativos]));
   const ultima = mesmas.find(e => e.entrada === entrada) || mesmas[mesmas.length - 1];
-  const fim = mesMais(ultima.inicio, cicloDe(p).c1);
+  const fim = mesMais(ultima.inicio, cicloDe(ultima.p).c1);   // a última pode ter sido semeada direto (ciclo mais longo)
   const bons = mesesDeIrProCanteiro(p);
   let mes = null;
   for (let k = 1; k <= 12 && !mes; k++) {

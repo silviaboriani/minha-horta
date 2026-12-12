@@ -305,6 +305,20 @@
       && comecoDe({ comeco: { cenoura: 'muda' } }, 'cenoura', cen) === 'semente';
     return (semente && muda && direto && fase && padrao) || JSON.stringify({ semente, muda, direto, fase, padrao });
   });
+  teste('Planta de muda semeada direto: ciclo inteiro (colhe mais tarde) e época de semear; como muda, desconta a bandeja', () => {
+    const tom = plantaPorId('tomate'), dir = comoVaiProCanteiro(tom, 'semente');
+    const mb = mesesBandeja(tom), a = cicloDe(tom), b = cicloDe(dir);
+    const ok = tom.forma === 'muda' && mb >= 1 && mesesBandeja(dir) === 0 && b.c0 === Math.min(11, Math.max(1, Math.round(tom.col[0] / 30))) && b.c0 > a.c0
+      && comoVaiProCanteiro(tom, 'muda') === tom && comoVaiProCanteiro(plantaPorId('cenoura'), 'semente') === plantaPorId('cenoura')
+      && igual(mesesDeIrProCanteiro(dir), [...tom.sem, ...tom.tr]) === true && !tom.semeadaDireto;
+    // no canteiro: a entrada com 🌰 colhe mais tarde que a com 🌱
+    const z = { id: 999, plantas: ['tomate', 'tomate#2'], plantio: { tomate: 10, 'tomate#2': 10 }, comeco: { tomate: 'semente', 'tomate#2': 'muda' } };
+    const [s, m] = entradasDaZona(z);
+    const primeiraColheita = e => [...Array(12)].map((_, k) => mesMais(10, k)).find(mm => statusNoMes(e.p, e.inicio, mm) === 'colher');
+    const canteiro = s.comeco === 'semente' && m.comeco === 'muda' && s.p.semeadaDireto && !m.p.semeadaDireto
+      && primeiraColheita(s) === mesMais(primeiraColheita(m), b.c0 - a.c0);
+    return (ok && canteiro) || JSON.stringify({ ok, canteiro, a, b, mb });
+  });
   teste('Minhas Plantas: só conta o Diário deste ciclo; registro antigo sem "entrada" vale só para a planta principal (puras)', () => {
     const z = { id: 5 }, ps = { id: 'plantar', tipo: 'plantio', mes: 2 };
     const velho = { id: 'a', zona: 5, planta: 'alface', entrada: 'alface', tipo: 'plantio', data: '2026-02-10' };

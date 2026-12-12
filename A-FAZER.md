@@ -152,7 +152,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [x] (Silvia, 11/12) Escolher o que começar na bandeja (não só o que vai para o canteiro agora): hoje o plano é do canteiro, e uma planta de muda sem muda pronta não tem como ir para o canteiro. Ideia: uma "estufinha" (greenhouse) para começar as mudas — aba própria, sub-aba de Minhas Plantas ou de Horta; com um visual bem fofinho. Conversar antes de fazer.
   - (Silvia, 11/12) Proposta: em Minhas Plantas, a escolha fica só "semente ou muda", sem pensar na bandeja (semente = semear direto no canteiro, até tomate); a linha do tempo sempre começa no mês de agora. A bandeja fica toda na estufinha. Conversar antes de mudar.
   - Feito (11/12): aba Minhas Plantas › Horta | Estufa; o plano dos canteiros não conta mais a bandeja.
-  - [ ] Falta: planta de muda (tomate, pimentão…) semeada direto no canteiro aparece com a colheita 1–2 meses cedo demais (o ciclo desconta os meses da bandeja). Contar o ciclo inteiro quando for "🌰 sementes".
+  - [x] Feito (11/12): planta de muda (tomate, pimentão…) semeada direto no canteiro aparece com a colheita 1–2 meses cedo demais (o ciclo desconta os meses da bandeja). Contar o ciclo inteiro quando for "🌰 sementes".
 - [ ] (Silvia, 11/12) Sugestões (✨ Sugerir e sugestões do canteiro): separar em "Plantar agora" e "Colher em [mês]" (o texto da Silvia foi cortado depois de "colher em [mes" — confirmar o resto).
 - [ ] Nomes como "Tomate (outros tipos)" e "Pimentas (outros tipos)" em vez de só "Tomate".
 - [ ] Nomes cortados na janela de sugestões ("Pimentas (o…").

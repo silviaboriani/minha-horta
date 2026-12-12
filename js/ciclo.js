@@ -19,7 +19,7 @@ const STATUS = {
 const mesMais = (m, k) => ((m - 1 + k) % 12 + 12) % 12 + 1;
 
 // Meses em que a planta pode ir para o canteiro (mudas: meses de transplante)
-const mesesDeIrProCanteiro = p => (p.forma === 'muda' && p.tr.length ? p.tr : [...p.sem, ...p.tr]);
+const mesesDeIrProCanteiro = p => (p.forma === 'muda' && !p.semeadaDireto && p.tr.length ? p.tr : [...p.sem, ...p.tr]);
 // Os melhores meses para ir ao canteiro (se não informado, todos os possíveis são bons)
 const mesesBons = p => (p.melhor && p.melhor.length ? p.melhor : mesesDeIrProCanteiro(p));
 const temMelhor = p => !!(p.melhor && p.melhor.length);
@@ -41,7 +41,10 @@ function inicioDe(z, entrada, p) {
 const DIAS_BANDEJA_PADRAO = [30, 40];
 const diasBandeja = p => p.diasBandeja || DIAS_BANDEJA_PADRAO;
 // ...e quantos meses do calendário isso ocupa (mín. 1)
-const mesesBandeja = p => (p.forma === 'muda' ? Math.max(1, Math.round((diasBandeja(p)[0] + diasBandeja(p)[1]) / 60 - 0.1)) : 0);
+const mesesBandeja = p => (p.forma === 'muda' && !p.semeadaDireto ? Math.max(1, Math.round((diasBandeja(p)[0] + diasBandeja(p)[1]) / 60 - 0.1)) : 0);
+
+// Planta de muda semeada direto no canteiro (🌰): a época é a de semear e o ciclo conta inteiro, sem descontar a bandeja
+const comoVaiProCanteiro = (p, comeco) => (p && p.forma === 'muda' && comeco === 'semente' ? { ...p, semeadaDireto: true } : p);
 
 // Meses (contados a partir do plantio) em que começa e termina a colheita
 function cicloDe(p) {
@@ -86,14 +89,16 @@ const mesesGeada = () => (estado.local.lat < 0 ? [6, 7, 8] : [12, 1, 2]);
 function entradasDaZona(z) {
   return (z.plantas || []).map(entrada => {
     const id = idDaEntrada(entrada);
-    const p = id ? plantaPorId(id) : null;
+    const doCatalogo = id ? plantaPorId(id) : null;
+    const comeco = doCatalogo ? comecoDe(z, entrada, doCatalogo) : 'semente';
+    const p = comoVaiProCanteiro(doCatalogo, comeco);
     const inicio = inicioDe(z, entrada, p);
     const ativos = p ? mesesAtivos(p, inicio) : new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     // Onde a planta fica dentro do canteiro (quadrados), se foi marcado — só vale o que ainda é deste canteiro
     const pos = (z.pos?.[entrada] || []).filter(i => estado.celulas[i] === z.id);
     const lado = estado.tamanhoCelulaCm / 100;
     return { entrada, id, p, inicio, ativos, qtd: z.qtd?.[entrada] > 0 ? z.qtd[entrada] : 0, pos, posArea: pos.length * lado * lado,
-      comeco: comecoDe(z, entrada, p) };   // 'semente' (semeada direto) ou 'muda' (comprada ou da Estufa)
+      comeco };   // 'semente' (semeada direto) ou 'muda' (comprada ou da Estufa)
   });
 }
 

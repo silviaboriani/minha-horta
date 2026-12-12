@@ -153,7 +153,8 @@ async function marcarPasso(zonaId, entrada, passoId) {
   const z = zonaPorId(zonaId), p = plantaPorId(idDaEntrada(entrada));
   if (!z || !p) return;
   const e = (analiseHorta().entradasPorZona[z.id] || []).find(x => x.entrada === entrada);
-  const passos = passosDaPlanta(p, e ? e.inicio : inicioDe(z, entrada, p), comecoDe(z, entrada, p));
+  const comeco = comecoDe(z, entrada, p), pv = comoVaiProCanteiro(p, comeco);
+  const passos = passosDaPlanta(pv, e ? e.inicio : inicioDe(z, entrada, pv), comeco);
   const passo = passos.find(x => x.id === passoId);
   if (!passo) return;
   const r = registroDoPasso(z, entrada, passo, undefined, undefined, passos[0].mes);
@@ -260,7 +261,7 @@ function htmlQuadroPlanta(z, e, comeco) {
       ${aceitaMuda(p) ? `<div class="mp-comeco-escolha">Vai para o canteiro como:
         <button class="${comeco === 'semente' ? 'ativo' : ''}" data-mp-comeco="${chave}" data-valor="semente">🌰 Sementes</button>
         <button class="${comeco === 'muda' ? 'ativo' : ''}" data-mp-comeco="${chave}" data-valor="muda">🌱 Mudas</button></div>
-        ${comeco === 'semente' && p.forma === 'muda' ? '<p class="nota">Esta planta costuma começar em bandeja; semeada direto, demora um pouco mais. Para fazer mudas, use a <button class="link" data-mp-estufa>Estufa</button>.</p>' : ''}` : ''}
+        ${comeco === 'semente' && p.forma === 'muda' ? '<p class="nota">Esta planta costuma começar em bandeja; semeada direto no canteiro, a colheita fica mais para frente. Para fazer mudas, use a <button class="link" data-mp-estufa>Estufa</button>.</p>' : ''}` : ''}
       <dl>${info.map(([k, v]) => `<dt>${k}</dt><dd>${escapar(v)}</dd>`).join('')}</dl>
       ${p.dica ? `<p class="nota">${escapar(p.dica)}</p>` : ''}
     </div>
