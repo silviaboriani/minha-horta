@@ -9,6 +9,7 @@
 //  → true/false, ou o texto digitado (null se cancelar)
 //  Com campo.opcoes = [{ valor, texto }], embaixo do campo aparecem as opções que combinam
 //  com o que foi digitado (no texto ou em o.tambem, ex.: outros nomes); clicar numa (ou Enter, na primeira) devolve o valor dela.
+//  Com o.grupo, a lista ganha um título a cada grupo novo (na ordem em que as opções vêm).
 // =====================================================================
 
 let respostaDialogo = null;
@@ -33,16 +34,17 @@ function perguntar({ titulo, texto = '', ok = 'OK', cancelar = 'Cancelar', perig
   });
 }
 
-// As opções que combinam com o texto do campo (cada palavra digitada aparece no nome), no máximo 8
+// As opções que combinam com o texto do campo (cada palavra digitada aparece no nome)
 function opcoesDoCampo(opcoes, texto) {
   const palavras = normalizar(texto).split(' ').filter(Boolean);
-  return opcoes.filter(o => palavras.every(p => o.busca.includes(p))).slice(0, 8);
+  return opcoes.filter(o => palavras.every(p => o.busca.includes(p)));
 }
 function mostrarOpcoes() {
   const lista = $('dialogoCaixa').querySelector('.dialogo-opcoes');
   if (!lista || !respostaDialogo?.opcoes) return;
   const achadas = opcoesDoCampo(respostaDialogo.opcoes, $('dialogoCaixa').querySelector('.dialogo-campo').value);
-  lista.innerHTML = achadas.length ? achadas.map(o => `<li><button data-opcao="${escapar(o.valor)}">${escapar(o.texto)}</button></li>`).join('')
+  lista.innerHTML = achadas.length ? achadas.map((o, i) => (o.grupo && o.grupo !== achadas[i - 1]?.grupo ? `<li class="grupo">${escapar(o.grupo)}</li>` : '')
+    + `<li><button data-opcao="${escapar(o.valor)}">${escapar(o.texto)}</button></li>`).join('')
     : '<li class="nota">Nada parecido no Catálogo.</li>';
 }
 

@@ -119,6 +119,20 @@ function bomParaSemear(m) {
   return todasPlantas().filter(p => (p.forma === 'muda' || p.forma === 'ambos') && !p.perene && p.sem.includes(m))
     .sort((a, b) => (naLista(b.id) - naLista(a.id)) || a.nome.localeCompare(b.nome, 'pt'));
 }
+// O próximo mês bom para semear a planta, a contar do mês de agora (ou null, sem época no Catálogo)
+function proximoMesDeSemear(p, mesHoje) {
+  for (let k = 0; k < 12; k++) if ((p.sem || []).includes(mesMais(mesHoje, k))) return mesMais(mesHoje, k);
+  return null;
+}
+// As plantas que nascem de semente, para "+ outra planta": pelo próximo mês bom (a começar de agora), depois pelo nome (pura)
+function opcoesParaSemear(mesHoje, plantas = todasPlantas()) {
+  const distancia = p => { const m = proximoMesDeSemear(p, mesHoje); return m == null ? 99 : (m - mesHoje + 12) % 12; };
+  return plantas.filter(p => ['muda', 'ambos', 'direto'].includes(p.forma))
+    .map(p => ({ p, d: distancia(p) }))
+    .sort((a, b) => a.d - b.d || a.p.nome.localeCompare(b.p.nome, 'pt'))
+    .map(({ p, d }) => ({ valor: p.id, texto: `${p.emoji || '🌱'} ${p.nome}`, tambem: (p.alias || []).join(' '),
+      grupo: d === 99 ? 'Sem época no Catálogo' : MESES[mesMais(mesHoje, d) - 1] + (d === 0 ? ' (agora)' : '') }));
+}
 const ICONE_BANDEJA = { semente: '🌰', broto: '🌱', aclimatar: '🌱', pronta: '🪴' };
 
 // ---------------------------------------------------------------------
@@ -185,9 +199,9 @@ async function semearNaEstufa(id) {
   avisarOk(`🌰 ${p.nome}: ${n} células na Estufa. Fica pronta em ${diasBandeja(p).join('–')} dias. (Ctrl+Z desfaz)`);
 }
 async function semearOutra() {
-  const opcoes = todasPlantas().filter(p => ['muda', 'ambos', 'direto'].includes(p.forma))   // as que nascem de semente
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt')).map(p => ({ valor: p.id, texto: `${p.emoji || '🌱'} ${p.nome}`, tambem: (p.alias || []).join(' ') }));
-  const v = await perguntar({ titulo: 'Semear outra planta', texto: 'Qual planta você vai semear? Escreva e escolha na lista do Catálogo.', ok: 'Escolher', campo: { placeholder: 'ex.: pimentão', opcoes } });
+  const opcoes = opcoesParaSemear(new Date().getMonth() + 1);
+  const v = await perguntar({ titulo: 'Semear outra planta', ok: 'Escolher', campo: { placeholder: 'Buscar no Catálogo… ex.: pimentão', opcoes },
+    texto: 'Qual planta você vai semear? As plantas estão separadas pelo melhor mês para semear, a começar por agora.' });
   if (!v) return;
   const id = plantaPorId(v) ? v : encontrarPlanta(v);
   if (!id) { avisarErro(`Não achei “${v}” no Catálogo.`); return; }

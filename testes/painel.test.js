@@ -411,6 +411,13 @@
     return igual([nomes('tomat'), nomes('cereja tom'), nomes('pimentao'), nomes('PIMENTO'), nomes('xyz'), opcoesDoCampo(ops, '').length],
       ['🍅 Tomate italiano|🍅 Tomate-cereja', '🍅 Tomate-cereja', '🫑 Pimentão', '🫑 Pimentão', '', 4]);
   });
+  teste('Estufa: a lista de "+ outra planta" vem pelo próximo mês bom de semear, a começar de agora (pura)', () => {
+    const ps = [{ id: 'a', nome: 'Alface', forma: 'ambos', sem: [3, 4] }, { id: 'b', nome: 'Beterraba', forma: 'direto', sem: [12] },
+      { id: 'c', nome: 'Couve', forma: 'muda', sem: [1, 12] }, { id: 'd', nome: 'Dente', forma: 'bulbo', sem: [12] }, { id: 'e', nome: 'Erva', forma: 'muda', sem: [] }];
+    const ops = opcoesParaSemear(12, ps);
+    return igual([...ops.map(o => `${o.valor}:${o.grupo}`), proximoMesDeSemear(ps[0], 12), proximoMesDeSemear(ps[0], 4), proximoMesDeSemear(ps[4], 4)],
+      ["b:Dezembro (agora)", "c:Dezembro (agora)", "a:Março", "e:Sem época no Catálogo", 3, 4, null]);
+  });
   await teste('Estufa: "+ outra planta" mostra a lista do Catálogo; clicar numa semeia; a que já está na estufa fica marcada', async () => {
     abrir(); estado.diario = []; lugarMinhas = 'estufa'; trocarModo('minhas');
     semearOutra();
