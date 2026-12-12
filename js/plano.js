@@ -414,11 +414,16 @@ function linhaSugestao(r) {
 }
 
 // "Plantar em [mês]" | "Colher em [mês]"
+// "Colher em": os 12 meses a partir do que vem (o mês de agora é o do ano que vem), com o ano
+const anoDeColher = m => new Date().getFullYear() + (m <= new Date().getMonth() + 1 ? 1 : 0);
 function htmlModoSugestoes() {
-  const mes = sugPor === 'colher' ? mesDeColher() : mesSol + 1;
+  const mes = sugPor === 'colher' ? mesDeColher() : mesSol + 1, hoje = new Date().getMonth() + 1;
+  const opcoes = sugPor === 'colher'
+    ? Array.from({ length: 12 }, (_, k) => mesMais(hoje, k + 1)).map(m => [m, `${MESES[m - 1]} de ${anoDeColher(m)}`])
+    : MESES.map((n, i) => [i + 1, n + (i + 1 === hoje ? ' (agora)' : '')]);
   return `<div class="modo-sug"><div class="seg">${[['plantar', 'Plantar em'], ['colher', 'Colher em']].map(([v, txt]) =>
     `<button class="${sugPor === v ? 'ativa' : ''}" data-sug-por="${v}">${txt}</button>`).join('')}</div>
-    <select data-sug-mes aria-label="Mês">${MESES.map((n, i) => `<option value="${i + 1}" ${i + 1 === mes ? 'selected' : ''}>${n}${i === new Date().getMonth() ? ' (agora)' : ''}</option>`).join('')}</select></div>`;
+    <select data-sug-mes aria-label="Mês">${opcoes.map(([m, n]) => `<option value="${m}" ${m === mes ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
 }
 
 function htmlSugestoes(z) {
@@ -435,7 +440,7 @@ function htmlSugestoes(z) {
     return `${htmlModoSugestoes()}<p class="nota">${favs ? 'Nenhum favorito serve aqui. Desmarque “Só favoritos” para ver outras.'
       : colher ? `Nada que, plantado a partir de agora, dê colheita em ${MESES[colher - 1].toLowerCase()} neste canteiro.` : 'Nenhuma planta serve aqui neste mês.'}</p>`;
   }
-  let html = `${htmlModoSugestoes()}<div class="rotulo">${colher ? `Para colher em ${MESES[colher - 1].toLowerCase()}` : `Sugestões para ${MESES[mesSol].toLowerCase()}`}${favs ? ' (favoritos)' : ''} · ${lista.length}</div>`;
+  let html = `${htmlModoSugestoes()}<div class="rotulo">${colher ? `Para colher em ${MESES[colher - 1].toLowerCase()} de ${anoDeColher(colher)}` : `Sugestões para ${MESES[mesSol].toLowerCase()}`}${favs ? ' (favoritos)' : ''} · ${lista.length}</div>`;
   for (const g of GRUPOS_SUGESTAO) {
     const doGrupo = lista.filter(r => grupoDaPlanta(r.p) === g.id);
     if (!doGrupo.length) continue;

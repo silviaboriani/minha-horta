@@ -291,6 +291,23 @@
   teste('migrar arruma semPlano inválido', () => igual(migrar({ ...criarExemploHorta(), semPlano: 'aveia' }).semPlano, []));
 
   // ---------------------------------------------------------------- Colher em [mês]
+  teste('✨ "Colher em": o mês de agora fica desligado e entra o mesmo mês do ano que vem; Ano todo marca esses 12', () => {
+    abrir(); opcoesPlano.lista = false;
+    clicar('[data-por-plano="colher"]');
+    const inicio = propostaPlano.inicio;
+    const agora = document.querySelector(`[data-mes-plano="${inicio}"]`), proximo = document.querySelector('[data-mes-plano="13"]');
+    const fichas = !!agora?.disabled && !!proximo && proximo.textContent === MESES_CURTOS[inicio - 1];
+    clicar('[data-ano-todo]');
+    const ano = opcoesPlano.mesesSel.size === 12 && !opcoesPlano.mesesSel.has(inicio) && opcoesPlano.mesesSel.has(13);
+    clicar('[data-ano-todo]');
+    // só o mesmo mês do ano que vem: tudo o que entra dá colheita nele
+    opcoesPlano.mesesSel = new Set([13]); regerarPlano();
+    const novas = propostaPlano.zonas.flatMap(r => r.novas);
+    const certas = novas.length > 0 && novas.every(x => statusNoMes(x.p, x.inicio, inicio) === 'colher' && x.inicio === mesDePlantarParaColher(x.p, inicio, inicio));
+    const texto = new RegExp(`para colher em ${MESES[inicio - 1].toLowerCase()} de \\d{4}`, 'i').test(document.querySelector('#modalPlanoCaixa').textContent);
+    clicar('[data-por-plano="plantar"]'); fecharPlano();
+    return (fichas && ano && certas && texto) || JSON.stringify({ fichas, ano, certas, texto, n: novas.length });
+  });
   teste('Colher em X → plantar em Y: o último mês da época que dá colheita em X, a partir de agora (pura)', () => {
     const p = { col: [60, 90], sem: [9, 10, 11, 12, 1], tr: [], forma: 'direto', perene: false };   // colhe 2–3 meses depois
     return igual([

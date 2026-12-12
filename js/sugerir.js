@@ -26,11 +26,16 @@ const SOBE_NA_TRELICA = ['abobora', 'abobora-menina', 'abobora-moranga', 'abobor
 const podeTrelica = p => SOBE_NA_TRELICA.includes(p.id) || !!p.tutor;
 const marcaTrelica = x => x.trelica ? '<span class="trelica-pl" title="Canteiro pequeno: conduza as ramas numa treliça ou cerca">🪜</span>' : '';
 
-// "Ano todo": marca os 12 meses guardando os de antes; desmarcar volta a eles
-function alternarAnoTodo(sel, antes, inicio) {
-  if (sel.size < 12) return { sel: new Set(Array.from({ length: 12 }, (_, i) => i + 1)), antes: new Set(sel) };
-  return { sel: antes && antes.size && antes.size < 12 ? new Set(antes) : new Set([inicio]), antes: null };
+// "Ano todo": marca os 12 meses (ou os de "todos") guardando os de antes; desmarcar volta a eles (ou ao mês "padrao")
+function alternarAnoTodo(sel, antes, padrao, todos = Array.from({ length: 12 }, (_, i) => i + 1)) {
+  if (sel.size < todos.length) return { sel: new Set(todos), antes: new Set(sel) };
+  return { sel: antes && antes.size && antes.size < todos.length ? new Set(antes) : new Set([padrao]), antes: null };
 }
+// "Colher em": o mês de começo do plano não dá (não há tempo); no lugar dele, o mesmo mês do ano que vem (valor 13)
+const ANO_QUE_VEM = 13;
+const mesDoColher = (x, inicio) => (x === ANO_QUE_VEM ? inicio : x);
+const posDoColher = x => (x === ANO_QUE_VEM ? 12 : posNoPlano(x));
+const mesesDeColher = inicio => [...Array.from({ length: 11 }, (_, k) => mesMais(inicio, k + 1)), ANO_QUE_VEM];
 const LIVRE_MIN = 0.2;      // só procura nova planta se sobrar 20% da área
 const NOVAS_POR_MES = 2;
 const MAX_NO_CANTEIRO = 2;  // a mesma cultura no máximo 2 vezes por ano no mesmo canteiro
@@ -120,7 +125,7 @@ function gerarPlano(zonas, inicio) {
     for (const p of candidatas) {
       colherEm[p.id] = new Map();
       for (const x of opcoesPlano.mesesSel) {
-        const m = mesDePlantarParaColher(p, x, inicio);
+        const m = mesDePlantarParaColher(p, mesDoColher(x, inicio), inicio);
         if (m && !colherEm[p.id].has(m)) colherEm[p.id].set(m, x);
       }
     }
@@ -201,7 +206,10 @@ function gerarPlano(zonas, inicio) {
         if (!melhor) break;
         const { p, ativos, janela, qtd, amigas, amigasViz, noGrande, trelica } = melhor;
         const motivos = [`época de plantar em ${MESES[m - 1].toLowerCase()}`, `${fmt(sol(z.id, m), 1)} h de sol`];
-        if (opcoesPlano.por === 'colher') motivos.unshift(`para ${ehFlor(p) ? 'ter flores' : 'colher'} em ${MESES[colherEm[p.id].get(m) - 1].toLowerCase()}`);
+        if (opcoesPlano.por === 'colher') {
+          const x = colherEm[p.id].get(m);
+          motivos.unshift(`para ${ehFlor(p) ? 'ter flores' : 'colher'} em ${MESES[mesDoColher(x, inicio) - 1].toLowerCase()}${x === ANO_QUE_VEM ? ' do ano que vem' : ''}`);
+        }
         if (noGrande) motivos.push('precisa de espaço: vai num canteiro grande');
         if (trelica) motivos.push('canteiro pequeno: conduza as ramas numa treliça ou cerca para economizar chão');
         if (amigas.length) motivos.push(`combina com ${amigas.map(nomePlanta).join(', ')}`);
@@ -365,13 +373,14 @@ function renderModalPlano() {
   const rotAno = (i, k) => k === 0 ? `<small class="ano">${ano}</small>` : virada && i === 0 ? `<small class="ano">${ano + 1}</small>` : '';
   const cab = `<tr><th></th>${ordem.map((i, k) => `<th class="${sel.has(i + 1) ? 'janela' : ''} ${virada && i === 0 ? 'virada' : ''}">${rotAno(i, k)}${MESES_CURTOS[i]}</th>`).join('')}</tr>`;
   // em ordem a partir do mês atual (novembro, dezembro, janeiro…)
-  const escolhidos = [...sel].sort((a, b) => posNoPlano(a) - posNoPlano(b));
-  const nomesMeses = l => l.map(m => MESES[m - 1].toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' e $1');
   const colher = opcoesPlano.por === 'colher';
+  const escolhidos = [...sel].sort((a, b) => posDoColher(a) - posDoColher(b));
+  const nomeMes = m => (m === ANO_QUE_VEM ? `${MESES[pr.inicio - 1].toLowerCase()} de ${ano + 1}` : MESES[m - 1].toLowerCase());
+  const nomesMeses = l => l.map(nomeMes).join(', ').replace(/, ([^,]*)$/, ' e $1');
   const novasTodas = pr.zonas.flatMap(r => r.novas);
   // para colher em m: plantada antes de m na linha do tempo do plano (o 1º mês do plano, para colher, é o do ano que vem)
-  const antesDe = (x, m) => posNoPlano(x.inicio) < (posNoPlano(m) || 12);
-  const comNovas = new Set(colher ? escolhidos.filter(m => novasTodas.some(x => antesDe(x, m) && statusNoMes(x.p, x.inicio, m) === 'colher')) : novasTodas.map(x => x.inicio));
+  const antesDe = (x, m) => posNoPlano(x.inicio) < posDoColher(m);
+  const comNovas = new Set(colher ? escolhidos.filter(m => novasTodas.some(x => antesDe(x, m) && statusNoMes(x.p, x.inicio, mesDoColher(m, pr.inicio)) === 'colher')) : novasTodas.map(x => x.inicio));
   const vazios = escolhidos.filter(m => !comNovas.has(m));
   const blocos = pr.zonas.map((r, i) => `
     <div class="bloco-plano">
@@ -403,7 +412,8 @@ function renderModalPlano() {
     <div class="opcoes-plano">
       <div class="seg por-plano">${[['plantar', 'Plantar em'], ['colher', 'Colher em']].map(([v, txt]) =>
         `<button class="${opcoesPlano.por === v ? 'ativa' : ''}" data-por-plano="${v}">${txt}</button>`).join('')}</div>
-      <div class="meses-plano">${ordem.map(i => `${virada && i === 0 ? `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>` : ''}<button class="mes-plano ${sel.has(i + 1) ? 'on' : ''} ${i + 1 === pr.inicio ? 'agora' : ''}" data-mes-plano="${i + 1}" title="${MESES[i]}${i + 1 === pr.inicio ? ' (agora)' : ''}">${MESES_CURTOS[i]}</button>`).join('')}</div>
+      <div class="meses-plano">${ordem.map(i => `${virada && i === 0 ? `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>` : ''}<button class="mes-plano ${sel.has(i + 1) ? 'on' : ''} ${i + 1 === pr.inicio ? 'agora' : ''}" data-mes-plano="${i + 1}"${colher && i + 1 === pr.inicio ? ` disabled title="Não dá tempo de plantar e colher ainda em ${MESES[i].toLowerCase()} — escolha ${MESES[i].toLowerCase()} de ${ano + 1}, no fim"` : ` title="${MESES[i]}${i + 1 === pr.inicio ? ' (agora)' : ''}"`}>${MESES_CURTOS[i]}</button>`).join('')}${colher
+        ? `${virada ? '' : `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>`}<button class="mes-plano ${sel.has(ANO_QUE_VEM) ? 'on' : ''}" data-mes-plano="${ANO_QUE_VEM}" title="${MESES[pr.inicio - 1]} de ${ano + 1}">${MESES_CURTOS[pr.inicio - 1]}</button>` : ''}</div>
       <button class="mes-plano ano-todo ${sel.size === 12 ? 'on' : ''}" data-ano-todo title="${sel.size < 12 ? 'Marcar os 12 meses' : opcoesPlano.mesesAntes ? 'Voltar aos meses de antes' : 'Voltar a só este mês'}">${sel.size === 12 ? '✓ Ano todo' : 'Ano todo'}</button>
     </div>
     <div class="opcoes-plano perfil-plano">
@@ -509,7 +519,9 @@ function montarSugerir() {
     const vb = ev.target.closest('[data-vista-plano]');
     if (vb) { vistaPlano = vb.dataset.vistaPlano; renderModalPlano(); return; }
     if (ev.target.closest('[data-ano-todo]')) {
-      const r = alternarAnoTodo(opcoesPlano.mesesSel, opcoesPlano.mesesAntes, propostaPlano.inicio);
+      const inicio = propostaPlano.inicio, colher = opcoesPlano.por === 'colher';
+      const r = colher ? alternarAnoTodo(opcoesPlano.mesesSel, opcoesPlano.mesesAntes, mesMais(inicio, 3), mesesDeColher(inicio))
+        : alternarAnoTodo(opcoesPlano.mesesSel, opcoesPlano.mesesAntes, inicio);
       opcoesPlano.mesesSel = r.sel; opcoesPlano.mesesAntes = r.antes;
       regerarPlano(); return;
     }
