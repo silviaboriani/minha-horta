@@ -152,6 +152,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [x] (Silvia, 11/12) Escolher o que começar na bandeja (não só o que vai para o canteiro agora): hoje o plano é do canteiro, e uma planta de muda sem muda pronta não tem como ir para o canteiro. Ideia: uma "estufinha" (greenhouse) para começar as mudas — aba própria, sub-aba de Minhas Plantas ou de Horta; com um visual bem fofinho. Conversar antes de fazer.
   - (Silvia, 11/12) Proposta: em Minhas Plantas, a escolha fica só "semente ou muda", sem pensar na bandeja (semente = semear direto no canteiro, até tomate); a linha do tempo sempre começa no mês de agora. A bandeja fica toda na estufinha. Conversar antes de mudar.
   - Feito (11/12): aba Minhas Plantas › Horta | Estufa; o plano dos canteiros não conta mais a bandeja.
+- [x] (Silvia, 12/12) Minhas sementes: na Estufa, lateral com as sementes (🌰 Tenho · ★ Favoritos · Todos, busca), pelo melhor mês de semear, dizendo se vai na estufa ou direto no canteiro; nas tarefas do mês, "Semear X — você tem as sementes".
   - [x] Feito (11/12): planta de muda (tomate, pimentão…) semeada direto no canteiro aparece com a colheita 1–2 meses cedo demais (o ciclo desconta os meses da bandeja). Contar o ciclo inteiro quando for "🌰 sementes".
 - [x] (Silvia, 11/12) Sugestões (✨ Sugerir e sugestões do canteiro): "Plantar em [mês]" ou "Colher em [mês]". Feito 12/12.
 - [ ] Nomes como "Tomate (outros tipos)" e "Pimentas (outros tipos)" em vez de só "Tomate".
@@ -180,6 +181,7 @@ Reconstruir do zero: registrar o que foi feito, registros automáticos, encontra
 Lembretes, horta compartilhada, cópia de segurança.
 - [ ] Lembretes / avisos (hoje: arquivo .ics para o calendário).
 - [ ] (Silvia, 11/12) Notificações: avisar quando uma planta na bandeja da Estufa está pronta para ir ao canteiro.
+- [ ] (12/12) Notificações das sementes: avisar quando chega a época de semear uma semente que você tem.
 - [ ] **Primeiro desta seção (decidido em 30/11): login obrigatório com Google e todas as hortas guardadas na conta**, aparecendo em
       qualquer aparelho onde a pessoa entrar. Resolve de uma vez o aparelho novo e a cópia de segurança (hoje uma horta não compartilhada
       só existe naquele navegador). Precisa: regras do Firebase para hortas não compartilhadas; subir as hortas deste computador no

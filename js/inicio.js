@@ -17,7 +17,7 @@ function estadoVazio({ nome = 'Minha Horta', largura = 10, comprimento = 10, loc
     zonas: [], proximoId: 1, objetos: [], proximoObjId: 1,
     local: local || { nome: '', lat: -23.55, lon: -46.63, definido: false },
     norteGraus: 0, norteDefinido: false,
-    plantasEditadas: {}, minhaLista: [], grupos: [], proximoGrupoId: 1, diario: [],
+    plantasEditadas: {}, minhaLista: [], sementes: [], grupos: [], proximoGrupoId: 1, diario: [],
     inicio: { passos: true, semArvores: false },
     perfil: { pessoas: 2, objetivo: 'fresco' },
   };

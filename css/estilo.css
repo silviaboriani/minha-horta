@@ -1414,24 +1414,27 @@ body.modo-minhas .painel, body.modo-minhas #abaEsq, body.modo-minhas #abaDir { d
 .es-levar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .es-levar select { flex: 1 1 9em; min-width: 0; }
 .es-levar button { flex: 1 0 auto; }
-.es-semear { margin-top: 14px; background: #fff; border: 1px dashed var(--borda); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
-.es-semear .sub { color: var(--suave); }
-.es-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.es-chips button { border-radius: 99px; padding: 4px 12px; font-size: 13px; }
-.es-chips .es-outra { border-style: dashed; color: var(--suave); }
 #painelCal li[data-abrir-estufa] { cursor: pointer; }
-.es-chips .na-estufa { background: #e6f4e2; border-color: #97c459; color: #2b6e21; }
-.es-chips .na-estufa small { color: #4d7f3a; }
-/* Diálogo: sugestões embaixo do campo */
-.dialogo-opcoes { list-style: none; margin: 6px 0 14px; padding: 0; max-height: min(420px, 55vh); overflow-y: auto; border: 1px solid var(--borda); border-radius: 8px; }
-.dialogo-opcoes:empty { display: none; }
-.dialogo-opcoes li + li { border-top: 1px solid var(--borda); }
-.dialogo-opcoes button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 7px 10px; font-size: 14px; }
-.dialogo-opcoes button:hover, .dialogo-opcoes li:first-child button { background: #f1f7ec; }
-.dialogo-opcoes .nota { padding: 7px 10px; }
-.dialogo-opcoes li.grupo { position: sticky; top: 0; background: #f7f5ef; color: var(--suave); font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; padding: 5px 10px; }
 /* Sugestões: "Plantar em | Colher em" + mês */
 .modo-sug { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; }
 .modo-sug .seg button { padding: 4px 10px; font-size: 12.5px; }
 .modo-sug select { flex: 1; min-width: 8em; }
 .por-plano button { padding: 4px 12px; font-size: 13px; }
+/* Estufa: lateral com as sementes */
+.es-layout { display: grid; grid-template-columns: 290px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .es-layout { grid-template-columns: 1fr; } .es-lateral { position: static; max-height: 60vh; } }
+.es-lateral { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; font-size: 13px;
+  position: sticky; top: 8px; max-height: calc(100vh - 140px); display: flex; flex-direction: column; gap: 8px; }
+.es-filtro button { flex: 1; padding: 4px 6px; font-size: 12.5px; }
+.es-busca { width: 100%; }
+.es-lateral .nota { margin: 0; }
+.es-lista { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.es-lista .es-mes { position: sticky; top: 0; background: #f7f5ef; color: var(--suave); font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; margin-top: 4px; }
+.es-item { display: flex; align-items: center; gap: 6px; padding: 5px 2px; border-bottom: 1px solid #f0ede4; }
+.es-item .e { width: 20px; text-align: center; }
+.es-item .n { flex: 1; min-width: 0; }
+.es-item .n small { display: block; color: var(--suave); font-size: 11.5px; }
+.es-tenho { border: 1px solid var(--borda); background: #fff; border-radius: 99px; padding: 2px 6px; filter: grayscale(1); opacity: .45; cursor: pointer; }
+.es-tenho.on { filter: none; opacity: 1; background: #faeeda; border-color: #efc58a; }
+.es-mais { border-radius: 99px; width: 26px; height: 26px; padding: 0; font-weight: 700; color: var(--verde); }
+.es-sem-mais { width: 26px; }

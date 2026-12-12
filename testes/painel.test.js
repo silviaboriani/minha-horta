@@ -368,9 +368,7 @@
     const lista = bandejasNaEstufa(diario, '2026-12-11').map(r => r.id).join();
     const etapas = estadoDaBandeja(tom, 3).etapa === 'semente' && estadoDaBandeja(tom, 14).etapa === (14 >= d0 - 7 ? 'aclimatar' : 'broto')
       && estadoDaBandeja(tom, d0 - 3).etapa === 'aclimatar' && estadoDaBandeja(tom, d0).etapa === 'pronta' && estadoDaBandeja(tom, 15).semana === 3;
-    const sug = bomParaSemear(9);
-    const sugOk = sug.length > 0 && sug.every(p => (p.forma === 'muda' || p.forma === 'ambos') && !p.perene && p.sem.includes(9));
-    return (lista === 'a' && etapas && sugOk) || JSON.stringify({ lista, etapas, sugOk });
+    return (lista === 'a' && etapas) || JSON.stringify({ lista, etapas });
   });
   await teste('Estufa: semear uma bandeja, ver na prateleira e levar ao canteiro (vai como muda, neste mês, com plantio no Diário)', async () => {
     abrir(); estado.diario = []; trocarModo('minhas');
@@ -418,46 +416,38 @@
     return (marcou && riscado && desmarcou) || JSON.stringify({ marcou, riscado, desmarcou, diario: estado.diario.length });
   });
 
-  teste('Estufa: busca no Catálogo ao semear outra planta (cada palavra, sem acento, outros nomes) — pura', () => {
-    const ops = [{ texto: '🍅 Tomate italiano' }, { texto: '🍅 Tomate-cereja' }, { texto: '🫑 Pimentão', tambem: 'pimento' }, { texto: '🥬 Alface' }]
-      .map(o => ({ ...o, busca: normalizar(`${o.texto} ${o.tambem || ''}`) }));
-    const nomes = s => opcoesDoCampo(ops, s).map(o => o.texto).join('|');
-    return igual([nomes('tomat'), nomes('cereja tom'), nomes('pimentao'), nomes('PIMENTO'), nomes('xyz'), opcoesDoCampo(ops, '').length],
-      ['🍅 Tomate italiano|🍅 Tomate-cereja', '🍅 Tomate-cereja', '🫑 Pimentão', '🫑 Pimentão', '', 4]);
-  });
-  teste('Estufa: a lista de "+ outra planta" vem pelo próximo mês bom de semear, a começar de agora (pura)', () => {
+  teste('Sementes: onde semear, filtro (tenho/favoritos/todos), busca e ordem pelo próximo mês bom (puras)', () => {
     const ps = [{ id: 'a', nome: 'Alface', forma: 'ambos', sem: [3, 4] }, { id: 'b', nome: 'Beterraba', forma: 'direto', sem: [12] },
-      { id: 'c', nome: 'Couve', forma: 'muda', sem: [1, 12] }, { id: 'd', nome: 'Dente', forma: 'bulbo', sem: [12] }, { id: 'e', nome: 'Erva', forma: 'muda', sem: [] }];
-    const ops = opcoesParaSemear(12, ps);
-    return igual([...ops.map(o => `${o.valor}:${o.grupo}`), proximoMesDeSemear(ps[0], 12), proximoMesDeSemear(ps[0], 4), proximoMesDeSemear(ps[4], 4)],
-      ["b:Dezembro (agora)", "c:Dezembro (agora)", "a:Março", "e:Sem época no Catálogo", 3, 4, null]);
+      { id: 'c', nome: 'Couve', forma: 'muda', sem: [1, 12], alias: ['couve-manteiga'] }, { id: 'd', nome: 'Dente', forma: 'bulbo', sem: [12] },
+      { id: 'e', nome: 'Erva', forma: 'muda', sem: [] }];
+    const e = { sementes: ['c', 'a'], minhaLista: ['b'] };
+    const ids = (filtro, busca = '') => listaDeSementes(filtro, busca, 12, ps, e).map(x => `${x.p.id}:${x.grupo}`).join(' ');
+    return igual([ids('todos'), ids('tenho'), ids('favoritos'), ids('todos', 'manteiga'), ids('todos', 'xyz'),
+      ondeSemear(ps[0]), ondeSemear(ps[1]), ondeSemear(ps[2]), ondeSemear(ps[3]), proximoMesDeSemear(ps[0], 12), proximoMesDeSemear(ps[4], 4)],
+      ['b:Dezembro (agora) c:Dezembro (agora) a:Março e:Sem época no Catálogo', 'c:Dezembro (agora) a:Março', 'b:Dezembro (agora)', 'c:Dezembro (agora)', '',
+        'ambos', 'canteiro', 'estufa', null, 3, null]);
   });
-  await teste('Estufa: "+ outra planta" mostra a lista do Catálogo; clicar numa semeia; a que já está na estufa fica marcada', async () => {
-    abrir(); estado.diario = []; lugarMinhas = 'estufa'; trocarModo('minhas');
-    semearOutra();
-    await new Promise(r => setTimeout(r, 50));
-    const campo = document.querySelector('#dialogoCaixa .dialogo-campo');
-    campo.value = 'tomate ital'; campo.dispatchEvent(new Event('input', { bubbles: true }));
-    const opcoes = [...document.querySelectorAll('#dialogoCaixa [data-opcao]')];
-    const achou = opcoes.length >= 1 && opcoes.every(b => /tomate/i.test(b.textContent));
-    const id = opcoes[0]?.dataset.opcao;
-    opcoes[0]?.click();
-    await new Promise(r => setTimeout(r, 50));
-    const perguntouCelulas = /Semear/.test(document.querySelector('#dialogoCaixa h3')?.textContent || '');
-    document.querySelector('#dialogoCaixa .dialogo-campo').value = '6';
-    document.querySelector('#dialogoCaixa [data-resp="sim"]').click();
-    await new Promise(r => setTimeout(r, 50));
-    const semeou = estado.diario.length === 1 && estado.diario[0].planta === id && estado.diario[0].qtd === 6;
-    // uma das sugestões do mês, já na estufa: fica marcada e vai para o fim
-    const sug = bomParaSemear(new Date().getMonth() + 1)[0];
-    let marcada = true;
-    if (sug) {
-      estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: sug.id, qtd: 4, estufa: true })); renderMinhas();
-      const chips = [...document.querySelectorAll('#areaMinhas .es-chips [data-es-semear]')];
-      marcada = chips.at(-1)?.dataset.esSemear === sug.id && chips.at(-1).classList.contains('na-estufa') && /na estufa/.test(chips.at(-1).textContent);
-    }
-    lugarMinhas = 'horta'; trocarModo('mapa');
-    return (achou && perguntouCelulas && semeou && marcada) || JSON.stringify({ achou, perguntouCelulas, semeou, marcada, n: opcoes.length });
+  teste('Sementes: a lateral da Estufa marca 🌰 "tenho", filtra, busca sem perder o foco e a tarefa do mês lembra de semear', () => {
+    abrir(); estado.diario = []; estado.sementes = []; filtroSementes = null; buscaSementes = '';
+    lugarMinhas = 'estufa'; trocarModo('minhas');
+    const caixa = () => $('areaMinhas');
+    const todosPadrao = caixa().querySelector('[data-es-filtro="todos"]').classList.contains('ativa');
+    const m = new Date().getMonth() + 1;
+    const p = todasPlantas().find(q => ondeSemear(q) && (q.sem || []).includes(m));
+    caixa().querySelector(`[data-es-tenho="${p.id}"]`).click();
+    const marcou = estado.sementes.includes(p.id) && caixa().querySelector(`[data-es-tenho="${p.id}"]`).classList.contains('on')
+      && caixa().querySelector('[data-es-filtro="todos"]').classList.contains('ativa');   // continua em Todos para marcar mais
+    caixa().querySelector('[data-es-filtro="tenho"]').click();
+    const soTenho = [...caixa().querySelectorAll('[data-es-tenho]')].map(b => b.dataset.esTenho).join() === p.id;
+    caixa().querySelector('[data-es-filtro="todos"]').click();
+    const busca = caixa().querySelector('[data-es-busca]');
+    busca.focus(); busca.value = p.nome; busca.dispatchEvent(new Event('input', { bubbles: true }));
+    const achou = [...caixa().querySelectorAll('.es-item b')].some(b => b.textContent === p.nome) && document.activeElement === busca;
+    const tarefa = /Semear/.test(htmlEstufaResumo()) && htmlEstufaResumo().includes(escapar(p.nome));
+    caixa().querySelector(`[data-es-tenho="${p.id}"]`).click();
+    const tirou = !estado.sementes.includes(p.id);
+    buscaSementes = ''; filtroSementes = null; lugarMinhas = 'horta'; trocarModo('mapa');
+    return (todosPadrao && marcou && soTenho && achou && tarefa && tirou) || JSON.stringify({ todosPadrao, marcou, soTenho, achou, tarefa, tirou });
   });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));

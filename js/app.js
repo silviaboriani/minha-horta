@@ -164,6 +164,7 @@ function migrar(e) {
   for (const z of e.zonas) if (z.tipo === 'bordadura') z.tipo = 'canteiro';
   if (!Array.isArray(e.diario)) e.diario = [];
   if (!e.perfil) e.perfil = { pessoas: 2, objetivo: 'fresco' };   // quem come da horta (quantidades)
+  if (!Array.isArray(e.sementes)) e.sementes = [];                  // plantas de que tenho sementes (Estufa › lateral)
   if (!Array.isArray(e.semPlano)) e.semPlano = [];                  // plantas tiradas do ✨ Sugerir plano
   if (e.local.definido === undefined) e.local.definido = true;
   if (!e.inicio) e.inicio = { passos: false, semArvores: false };   // hortas antigas: sem checklist
