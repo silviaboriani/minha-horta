@@ -191,18 +191,20 @@ function gerarPlano(zonas, inicio) {
           // rotação: mesma família logo depois, ou no histórico do diário
           const rotacao = conflitoRotacao(z.id, p, m, ativos, plantios.map(x => ({ ...x, entrada: x.entrada || '' })), null);
           // Mesma cultura em outro canteiro, nos mesmos meses: evitar ao máximo
-          const emOutros = Object.entries(plantiosPorZona).filter(([zid, lista]) =>
+          // (flores companheiras podem estar em vários canteiros: não contam como repetidas)
+          const emOutros = p.cat === 'flores' ? 0 : Object.entries(plantiosPorZona).filter(([zid, lista]) =>
             Number(zid) !== z.id && lista.some(x => x.id === p.id && seCruzam(janela, x.janela))).length;
           const pontos = 2 * amigas.length + 0.5 * Math.min(3, amigasViz.length) + (naLista(p.id) ? 1 : 0)
             + (categoriaNova ? 1.5 : 0) - 3 * vezesAqui - 2 * emOutros - (rotacao ? 4 : 0) + (mesesBons(p).includes(m) ? 2 : 0) + sorte(`${z.id}|${p.id}|${m}`) * 2
             + (grande ? 9 * rel - 5 : 0);   // espaçosa: prefere os canteiros grandes, evita os pequenos
           const noGrande = grande && 9 * rel - 5 > 0;
           const opcao = { p, ativos, janela, qtd, fatia, amigas, amigasViz, pontos, noGrande, trelica: grande && !noGrande && podeTrelica(p) };
-          if (emOutros) { if (!melhorRepetida || pontos > melhorRepetida.pontos) melhorRepetida = opcao; }
+          // repetida só como último recurso, e espaçosa repetida só em canteiro grande
+          if (emOutros) { if (!(grande && !noGrande) && (!melhorRepetida || pontos > melhorRepetida.pontos)) melhorRepetida = opcao; }
           else if (!melhor || pontos > melhor.pontos) melhor = opcao;
         }
         // Cultura que já está em outro canteiro só entra se não houver alternativa e o canteiro ficaria muito vazio
-        if (!casa && !melhor && melhorRepetida && opcoesPlano.repetir && area - usoNoMes(m) >= area * LIVRE_REPETIR) melhor = melhorRepetida;
+        if (!melhor && melhorRepetida && opcoesPlano.repetir && area - usoNoMes(m) >= area * LIVRE_REPETIR) melhor = melhorRepetida;
         if (!melhor) break;
         const { p, ativos, janela, qtd, amigas, amigasViz, noGrande, trelica } = melhor;
         const motivos = [`época de plantar em ${MESES[m - 1].toLowerCase()}`, `${fmt(sol(z.id, m), 1)} h de sol`];
@@ -428,7 +430,7 @@ function renderModalPlano() {
     <div class="opcoes-plano">
       <label class="check"><input type="checkbox" data-op="manter" ${opcoesPlano.manter ? 'checked' : ''}> Manter as plantas que já estão</label>
       ${temFavoritos() ? `<label class="check"><input type="checkbox" data-op="lista" ${opcoesPlano.lista ? 'checked' : ''}> Só favoritos ★</label>` : ''}
-      ${semLimite() ? `<label class="check" title="Só quando não há outra planta que sirva e o canteiro ficaria vazio. Com quantidades para a casa, a mesma planta nunca fica em dois canteiros ao mesmo tempo."><input type="checkbox" data-op="repetir" ${opcoesPlano.repetir ? 'checked' : ''}> Pode repetir a mesma planta em dois canteiros (para não sobrar espaço)</label>` : ''}
+      <label class="check" title="Só quando não há outra planta que sirva e o canteiro ficaria vazio. Desmarque para a mesma planta nunca ficar em dois canteiros ao mesmo tempo (flores companheiras podem sempre)."><input type="checkbox" data-op="repetir" ${opcoesPlano.repetir ? 'checked' : ''}> Pode repetir a mesma planta em dois canteiros (para não sobrar espaço)</label>
     </div>
     ${!sel.size ? '<p class="vazio">Escolha pelo menos um mês acima.</p>' : ''}
     ${!opcoesPlano.grupos.size ? '<p class="vazio">Escolha pelo menos um tipo de planta acima.</p>' : ''}

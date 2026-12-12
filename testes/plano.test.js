@@ -272,12 +272,23 @@
     return (igual(janela, [ultimo]) === true && !cheio) || `janela ${janela}, passou de 100%: ${cheio}`;
   });
 
-  teste('"Pode repetir…" só aparece em "Usar todo o espaço"', () => {
+  teste('"Pode repetir…" aparece sempre; com quantidades para a casa, um canteiro que ficaria vazio recebe planta que já está em outro', () => {
     abrir({ pessoas: 2, objetivo: 'fresco' });
-    const naCasa = !!document.querySelector('[data-op="repetir"]');
+    const naCasa = document.querySelector('[data-op="repetir"]');
     abrir({ pessoas: 2, objetivo: 'espaco' });
     const semLimite = document.querySelector('[data-op="repetir"]');
-    return (!naCasa && semLimite && semLimite.checked) || `casa=${naCasa} semLimite=${!!semLimite}`;
+    // um canteiro só, para colher logo: o que serve já está nos outros canteiros (rabanete, rúcula…)
+    const conta = repetir => {
+      abrir({ pessoas: 5, objetivo: 'conservar' }); fecharPlano(); mesSol = 11;   // plano a partir de dezembro: colher em janeiro
+      zonaAtiva = zonasPlantaveis().find(z => z.nome === 'Canteiro 2').id;
+      abrirSugestaoPlano('canteiro');
+      Object.assign(opcoesPlano, { lista: false, manter: false, repetir, por: 'colher' });
+      opcoesPlano.mesesSel = new Set([mesMais(propostaPlano.inicio, 1)]); regerarPlano();
+      const n = propostaPlano.zonas[0].novas.length; fecharPlano(); zonaAtiva = null; return n;
+    };
+    const com = conta(true), sem = conta(false);
+    opcoesPlano.repetir = true; mesSol = new Date().getMonth();
+    return (!!naCasa?.checked && !!semLimite?.checked && com > sem) || JSON.stringify({ casa: !!naCasa, semLimite: !!semLimite, com, sem });
   });
 
   teste('Ctrl+Z com a janela do plano aberta não mexe na horta', () => {
