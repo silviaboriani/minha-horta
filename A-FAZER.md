@@ -143,13 +143,13 @@ Canteiros, caminhos, muros, árvores, construções.
 ### 4. O que plantar — [ ] fechada
 Escolher plantas, ver sugestões, saber o próximo passo.
 - (Silvia, 10/12) Menu de cima novo: **Horta · Plantas · Catálogo · Diário** (Sol e sombra deixa de ser aba).
-  - [ ] "Plantas" (nova): as plantas que estão plantadas — conversar sobre o layout antes de criar.
-  - [ ] "Catálogo": a aba Plantas de hoje (todas as plantas do app), com o nome novo.
-  - [ ] Sol e sombra vira um filtro ligar/desligar na aba Horta ("☀️ Mostrar sol e sombra"), com o mapa como na aba de hoje
+  - [x] "Plantas" (nova): as plantas que estão plantadas — feito como "Minhas Plantas" (v20).
+  - [x] "Catálogo": a aba Plantas de hoje (todas as plantas do app), com o nome novo.
+  - [x] Sol e sombra vira um filtro ligar/desligar na aba Horta ("☀️ Mostrar sol e sombra"), com o mapa como na aba de hoje
         e um quadro num canto com: lugar; onde fica o norte (menor); sol em cada área (Silvia quer acrescentar algo — conversar).
-  - [ ] "Medidas do terreno" vão para o menu ☰, junto com as informações da horta (embaixo de "Quem come").
-  - [ ] Trocar o nome "Quem come" (feio): algo como "Uso" ou "Propósito".
-- [ ] (Silvia, 11/12) Escolher o que começar na bandeja (não só o que vai para o canteiro agora): hoje o plano é do canteiro, e uma planta de muda sem muda pronta não tem como ir para o canteiro. Ideia: uma "estufinha" (greenhouse) para começar as mudas — aba própria, sub-aba de Minhas Plantas ou de Horta; com um visual bem fofinho. Conversar antes de fazer.
+  - [x] "Medidas do terreno" vão para o menu ☰, junto com as informações da horta (embaixo de "Quem come").
+  - [x] Trocar o nome "Quem come" (feio): algo como "Uso" ou "Propósito".
+- [x] (Silvia, 11/12) Escolher o que começar na bandeja (não só o que vai para o canteiro agora): hoje o plano é do canteiro, e uma planta de muda sem muda pronta não tem como ir para o canteiro. Ideia: uma "estufinha" (greenhouse) para começar as mudas — aba própria, sub-aba de Minhas Plantas ou de Horta; com um visual bem fofinho. Conversar antes de fazer.
   - (Silvia, 11/12) Proposta: em Minhas Plantas, a escolha fica só "semente ou muda", sem pensar na bandeja (semente = semear direto no canteiro, até tomate); a linha do tempo sempre começa no mês de agora. A bandeja fica toda na estufinha. Conversar antes de mudar.
   - Feito (11/12): aba Minhas Plantas › Horta | Estufa; o plano dos canteiros não conta mais a bandeja.
   - [ ] Falta: planta de muda (tomate, pimentão…) semeada direto no canteiro aparece com a colheita 1–2 meses cedo demais (o ciclo desconta os meses da bandeja). Contar o ciclo inteiro quando for "🌰 sementes".
