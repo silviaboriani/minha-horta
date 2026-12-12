@@ -179,6 +179,7 @@ Reconstruir do zero: registrar o que foi feito, registros automáticos, encontra
 ### 7. Avisos e compartilhamento — [ ] fechada
 Lembretes, horta compartilhada, cópia de segurança.
 - [ ] Lembretes / avisos (hoje: arquivo .ics para o calendário).
+- [ ] (Silvia, 11/12) Notificações: avisar quando uma planta na bandeja da Estufa está pronta para ir ao canteiro.
 - [ ] **Primeiro desta seção (decidido em 30/11): login obrigatório com Google e todas as hortas guardadas na conta**, aparecendo em
       qualquer aparelho onde a pessoa entrar. Resolve de uma vez o aparelho novo e a cópia de segurança (hoje uma horta não compartilhada
       só existe naquele navegador). Precisa: regras do Firebase para hortas não compartilhadas; subir as hortas deste computador no
