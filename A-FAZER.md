@@ -155,6 +155,15 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [x] (Silvia, 12/12) Minhas sementes: na Estufa, lateral com as sementes (🌰 Tenho · ★ Favoritos · Todos, busca), pelo melhor mês de semear, dizendo se vai na estufa ou direto no canteiro; nas tarefas do mês, "Semear X — você tem as sementes".
 - [x] (Silvia, 14/12) Estufa virou aba no menu do alto (Horta · Estufa · Minhas Plantas · Catálogo · Diário); Minhas Plantas mostra tudo o que está crescendo, com a Estufa como um cartão igual aos canteiros. A lista da Estufa só tem plantas de bandeja; 🌰 Tenho semente também no Catálogo.
 - [x] (Silvia, 14/12) **Estufa: ✨ Sugestão** — filtros na ordem Todos · Tenho · Favoritos · ✨ Sugestão. A Sugestão não depende de ter a semente: cada planta diz "semear agora · plantar em … · colher em …" e o canteiro. Primeiro as mudas que o plano dos canteiros pede (agora e mais adiante, com as células), depois as boas da época. Botão **✨ Planejar mudas**: a janela do Sugerir da Horta só com plantas de bandeja, plantando depois do tempo de bandeja; aplicar põe nos canteiros como muda. Levar a bandeja ao canteiro usa a planta já planejada lá.
+- [ ] (Silvia, 14/12) **Repensar a sugestão: uma só para Horta e Estufa** — hoje dá para planejar uma coisa na Estufa e outra na Horta sem perceber que se sobrepõem. A sugestão do canteiro ("Combinam com o que já está aqui") também confunde: em dezembro mostra plantas de janeiro.
+- [ ] (Silvia, 14/12) **Guardado para a janela de mudas (opção 2, "cara de estufa")**, a aplicar no que vier do item acima:
+  - em vez de "plantar em", escrever "transplantar para a horta em";
+  - a quantidade é a caixinha, sem repetir o número: [6] células;
+  - em linhas: semear: X · transplantar: X · colher: X · canteiro: X;
+  - lixinho no canto superior direito de cada bandeja (em vez do × para zerar);
+  - clicar numa sugestão mostra as informações da planta (abaixo dela ou no painel da direita);
+  - na Estufa, uma barra de meses para ver o planejamento do ano;
+  - nesse planejamento, poder mudar o canteiro e a quantidade.
 - [ ] (Silvia, 14/12) **Ao fechar esta seção:** teste de quem nunca viu com a pergunta "o que aqui é repetido ou confunde?" — muitas visualizações para coisas parecidas (ex.: Minhas Plantas por planta × Catálogo; linhas do tempo × visão do ano; sugestões no canteiro × ✨ Sugerir plano). Decidir juntas o que juntar ou tirar.
   - [x] Feito (11/12): planta de muda (tomate, pimentão…) semeada direto no canteiro aparece com a colheita 1–2 meses cedo demais (o ciclo desconta os meses da bandeja). Contar o ciclo inteiro quando for "🌰 sementes".
 - [x] (Silvia, 11/12) Sugestões (✨ Sugerir e sugestões do canteiro): "Plantar em [mês]" ou "Colher em [mês]". Feito 12/12.
