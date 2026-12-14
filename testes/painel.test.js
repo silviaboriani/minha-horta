@@ -453,6 +453,19 @@
     return (todosPadrao && marcou && soTenho && achou && tarefa && tirou) || JSON.stringify({ todosPadrao, marcou, soTenho, achou, tarefa, tirou });
   });
 
+  teste('Painéis: arrastar a borda muda a largura (entre 200 px e meia janela); duplo clique volta ao normal', () => {
+    const limites = igual([limitarLargura(120, 1400), limitarLargura(350.4, 1400), limitarLargura(900, 1400), limitarLargura(500, 300)], [200, 350, 700, 200]);
+    if (limites !== true) return limites;
+    const antes = { ...largurasPaineis }, gravar = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {};   // não grava a largura de verdade
+    largurasPaineis = { dir: 380 }; aplicarLarguras();
+    const largou = document.body.style.getPropertyValue('--larg-dir') === `${limitarLargura(380, window.innerWidth)}px`;   // (o painel anima 0,2 s até chegar lá)
+    $('puxaDir').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    const voltou = !largurasPaineis.dir && !document.body.style.getPropertyValue('--larg-dir');
+    largurasPaineis = antes; aplicarLarguras(); Storage.prototype.setItem = gravar;
+    return (largou && voltou) || JSON.stringify({ largou, voltou, largura: document.querySelector('.painel.direita').offsetWidth });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);
