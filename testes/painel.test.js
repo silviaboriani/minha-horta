@@ -595,6 +595,28 @@
     return (largou && voltou) || JSON.stringify({ largou, voltou, largura: document.querySelector('.painel.direita').offsetWidth });
   });
 
+  teste('Canteiro: "Plantas desta área" e "Combinam" só com o mês escolhido; as dos outros meses ficam separadas', () => {
+    estado = migrar(criarExemploHorta()); trocarModo('mapa');
+    const z = zonasPlantaveis().find(q => q.tipo === 'canteiro');
+    const mesAntes = mesSol;
+    mesSol = 5; invalidarSol();
+    const p1 = todasPlantas().find(p => !p.perene && mesesDeIrProCanteiro(p).includes(6));
+    // uma no mês (jun) e outra só no fim do ano (nov)
+    const p2 = todasPlantas().find(p => p.id !== p1.id && !p.perene && !mesesAtivos(p, 11).has(6) && mesesDeIrProCanteiro(p).includes(11));
+    z.plantas = [p1.id, p2.id]; z.qtd = {}; z.plantio = { [p1.id]: 6, [p2.id]: 11 };
+    zonaAtiva = z.id; outrosMesesAbertos.delete(z.id); mudou();
+    const box = $('zPlantio');
+    const doMes = [...box.querySelectorAll('.plantas-area:not(.outros-meses) > li b')].map(b => b.textContent);
+    const botao = box.querySelector('[data-outros-meses]')?.textContent || '';
+    const comp = [...box.querySelectorAll('[data-filtro-comp]')].map(b => b.dataset.filtroComp);
+    box.querySelector('[data-outros-meses]')?.click();
+    const outros = [...$('zPlantio').querySelectorAll('.outros-meses > li b')].map(b => b.textContent);
+    outrosMesesAbertos.delete(z.id); mesSol = mesAntes; invalidarSol();
+    const ok = doMes.length === 1 && doMes[0].includes(p1.nome) && botao.includes('(1)') && outros.length === 1 && outros[0].includes(p2.nome)
+      && comp.join() === p1.id;
+    return ok || JSON.stringify({ doMes, botao, outros, comp });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);

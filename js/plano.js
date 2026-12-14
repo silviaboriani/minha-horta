@@ -458,11 +458,13 @@ function htmlSugestoes(z) {
 const compDesligadas = new Set();
 const COMP_INICIAIS = 8;          // companheiras mostradas antes do "ver mais"
 const compTodas = new Set();      // canteiros com todas as companheiras à mostra
+const outrosMesesAbertos = new Set();   // canteiros com "Nos outros meses" aberto
 const plantasAbertas = new Set(); // "zona|entrada" das plantas abertas (com todos os controles)
 
 // Companheiras com base em TODAS as plantas da área (as ligadas no filtro)
 function htmlCompanheiras(z) {
-  const ids = idsDaZona(z);
+  // só o que está no canteiro no mês escolhido
+  const ids = [...new Set((analiseHorta().porZona[z.id]?.plantas || []).filter(x => x.id && plantaPorId(x.id) && x.status).map(x => x.id))];
   if (!ids.length) return '';
   const ativos = ids.filter(id => !compDesligadas.has(`${z.id}:${id}`));
   const mes = mesSol + 1;
@@ -716,7 +718,11 @@ function renderPlantio(z) {
   const st = an.sol[z.id];
   const cl = st ? classeSol(st.media) : null;
 
-  const linhas = (info?.plantas || []).map(x => {
+  // só as que estão no canteiro no mês escolhido; as dos outros meses ficam separadas (fechadas)
+  const noMes = x => !x.id || !plantaPorId(x.id) || !!x.status;
+  const daquiA = x => (x.inicio - (mesSol + 1) + 12) % 12;   // próximos meses primeiro
+  const outras = (info?.plantas || []).filter(x => !noMes(x)).sort((a, b) => daquiA(a) - daquiA(b));
+  const linhaPlanta = x => {
     const p = x.id && plantaPorId(x.id);
     const nivel = x.problemas.some(q => q.nivel === 'mal') ? 'mal' : x.problemas.some(q => q.nivel === 'atencao') ? 'atencao' : '';
     const e = escapar(x.entrada);
@@ -765,7 +771,11 @@ function renderPlantio(z) {
       ${p ? `<button class="ver" data-ver-planta="${escapar(p.id)}" title="Ver no catálogo">ⓘ</button>` : ''}
       <button class="x" data-remover-planta="${escapar(x.entrada)}" title="Tirar desta área">×</button>
     </li>`;
-  }).join('');
+  };
+  const linhas = (info?.plantas || []).filter(noMes).map(linhaPlanta).join('');
+  const verOutras = outrosMesesAbertos.has(z.id);
+  const htmlOutras = outras.length ? `<button class="ver-outros-meses" data-outros-meses>${verOutras ? '▾' : '▸'} Nos outros meses (${outras.length})</button>
+      ${verOutras ? `<ul class="plantas-area outros-meses">${outras.map(linhaPlanta).join('')}</ul>` : ''}` : '';
 
   box.innerHTML = `
     <div class="plantio">
@@ -773,7 +783,8 @@ function renderPlantio(z) {
         <h4>Plantas desta área</h4>
         <span class="mes-plano">em ${MESES[mesSol].toLowerCase()}</span>
       </div>
-      ${linhas ? `<ul class="plantas-area">${linhas}</ul>` : '<p class="nota">Nenhuma planta ainda. Escolha nas sugestões abaixo.</p>'}
+      ${linhas ? `<ul class="plantas-area">${linhas}</ul>` : `<p class="nota">${outras.length ? `Nada no canteiro em ${MESES[mesSol].toLowerCase()}.` : 'Nenhuma planta ainda. Escolha nas sugestões abaixo.'}</p>`}
+      ${htmlOutras}
       <div class="adicionar">
         ${htmlCompanheiras(z)}
         <input type="search" class="busca-planta" data-busca-planta placeholder="🔍 Buscar planta…" value="${escapar(buscaPlanta)}" autocomplete="off">
@@ -809,6 +820,11 @@ function montarPlano() {
     if (ab) {
       const k = `${zonaAtiva}|${ab.dataset.abrirPlanta}`;
       if (plantasAbertas.has(k)) plantasAbertas.delete(k); else plantasAbertas.add(k);
+      renderPlantio(zonaPorId(zonaAtiva));
+      return;
+    }
+    if (ev.target.closest('[data-outros-meses]')) {
+      if (outrosMesesAbertos.has(zonaAtiva)) outrosMesesAbertos.delete(zonaAtiva); else outrosMesesAbertos.add(zonaAtiva);
       renderPlantio(zonaPorId(zonaAtiva));
       return;
     }

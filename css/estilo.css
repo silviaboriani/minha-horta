@@ -421,6 +421,8 @@ h3.grupo span { font-size: 11px; color: var(--suave); font-weight: 500; backgrou
 .sol-area .nota { margin: 3px 0 0; }
 
 .plantas-area { list-style: none; padding: 0; margin: 0 0 10px; }
+.ver-outros-meses { display: block; width: 100%; text-align: left; border: 1px dashed var(--borda, #ccc); background: #fafaf7; border-radius: 8px; padding: 6px 10px; margin: 0 0 10px; color: var(--suave); font-size: 13px; cursor: pointer; }
+.plantas-area.outros-meses li { opacity: .75; }
 .plantas-area li {
   display: flex; align-items: flex-start; gap: 7px; padding: 6px 4px 6px 7px; font-size: 13px;
   border-left: 3px solid #b2e2b9; border-radius: 4px; margin-bottom: 3px; background: #fafaf6;
