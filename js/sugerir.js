@@ -406,28 +406,40 @@ function mostrarMes(x, i) {
 function blocoEstufa(pr, cab) {
   const l = todasNovas(pr).filter(({ x, r }) => x.como === 'estufa' && x.qtd > 0 && r.aplicar)
     .sort((a, b) => posNoPlano(a.x.semear) - posNoPlano(b.x.semear) || a.x.p.nome.localeCompare(b.x.p.nome, 'pt'));
-  // a mesma planta, semeada e transplantada nos mesmos meses para vários canteiros: uma bandeja só
-  const juntas = new Map();
+  // uma bandeja = a mesma planta semeada e transplantada nos mesmos meses (junta os canteiros)
+  const bandejas = new Map();
   for (const { x, r } of l) {
     const k = x.id + '|' + x.semear + '|' + x.inicio;
-    const j = juntas.get(k) || { x, pes: 0, zonas: [] };
-    j.pes += x.qtd; j.zonas.push(r.zona.nome); juntas.set(k, j);
+    const b = bandejas.get(k) || { x, pes: 0, zonas: [] };
+    b.pes += x.qtd; b.zonas.push(r.zona.nome); bandejas.set(k, b);
   }
-  const linha = ({ x, pes, zonas }) => {
-    const r = { zona: { nome: zonas.join(', ') } };
-    const naBandeja = m => (m - x.semear + 12) % 12 < (x.inicio - x.semear + 12) % 12;
+  // uma linha por planta, com todas as vezes que ela passa pela estufa (na ordem da primeira semeadura)
+  const linhas = new Map();
+  for (const b of bandejas.values()) {
+    if (!linhas.has(b.x.id)) linhas.set(b.x.id, []);
+    linhas.get(b.x.id).push(b);
+  }
+  const naBandeja = (x, m) => (m - x.semear + 12) % 12 < (x.inicio - x.semear + 12) % 12;
+  const linha = bs => {
+    const p = bs[0].x.p;
     const tds = pr.ordem.map(i => {
       const m = i + 1, virada = pr.ordem[0] !== 0 && i === 0 ? ' virada' : '';
-      if (m === x.inicio) return `<td class="plantar${virada}" title="${MESES[i]}: transplantar para ${escapar(r.zona.nome)}">➜</td>`;
-      if (naBandeja(m)) return `<td class="bandeja${virada}" title="${MESES[i]}: ${m === x.semear ? 'semear na bandeja' : 'crescendo na bandeja'}">${m === x.semear ? '🌰' : ''}</td>`;
+      const semeia = bs.filter(b => b.x.semear === m), vai = bs.filter(b => b.x.inicio === m);
+      const dicas = [...semeia.map(b => `semear ${celulasPara(b.pes)} células`),
+        ...vai.map(b => `transplantar para ${b.zonas.join(', ')}`)];
+      const dica = `${MESES[i]}: ${dicas.join(' · ') || 'crescendo na bandeja'}`;
+      if (semeia.length) return `<td class="bandeja${virada}" title="${escapar(dica)}">🌰<small class="cel-es">${semeia.reduce((s, b) => s + celulasPara(b.pes), 0)}</small></td>`;
+      if (vai.length) return `<td class="plantar${virada}" title="${escapar(dica)}">➜</td>`;
+      if (bs.some(b => naBandeja(b.x, m))) return `<td class="bandeja${virada}" title="${escapar(dica)}"></td>`;
       return `<td class="${virada.trim()}"></td>`;
     }).join('');
-    return `<tr class="nova"><th><div class="linha-pl"><span class="nome-pl" title="${escapar(x.p.nome)}: semear em ${MESES[x.semear - 1].toLowerCase()}, transplantar em ${MESES[x.inicio - 1].toLowerCase()}">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span>
-      <small class="cel-es">${celulasPara(pes)} cél.</small><span class="quando" title="vai para ${escapar(r.zona.nome)}">➜ ${escapar(zonas[0])}${zonas.length > 1 ? ` +${zonas.length - 1}` : ''}</span></div></th>${tds}</tr>`;
+    const zonas = [...new Set(bs.flatMap(b => b.zonas))];
+    return `<tr class="nova"><th><div class="linha-pl"><span class="nome-pl" title="${escapar(p.nome)}">${escapar(p.emoji)} ${escapar(p.nome)}</span>
+      <span class="quando" title="vai para ${escapar(zonas.join(', '))}">➜ ${escapar(zonas[0])}${zonas.length > 1 ? ` +${zonas.length - 1}` : ''}</span></div></th>${tds}</tr>`;
   };
   return `<div class="bloco-plano bloco-estufa">
-      <div class="bloco-topo"><b>🪴 Estufa</b><span class="nota">${l.length ? `${juntas.size} ${plural(juntas.size, 'bandeja', 'bandejas')} — 🌰 semeie no mês marcado; ➜ a muda vai para o canteiro` : 'nada começa na estufa nesta sugestão'}</span></div>
-      ${l.length ? `<table class="gantt compacta preview">${cab}${[...juntas.values()].map(linha).join('')}</table>` : ''}
+      <div class="bloco-topo"><b>🪴 Estufa</b><span class="nota">${l.length ? `${bandejas.size} ${plural(bandejas.size, 'bandeja', 'bandejas')} — 🌰 semeie no mês marcado (o número é de células); ➜ a muda vai para o canteiro` : 'nada começa na estufa nesta sugestão'}</span></div>
+      ${l.length ? `<table class="gantt compacta preview">${cab}${[...linhas.values()].map(linha).join('')}</table>` : ''}
     </div>`;
 }
 function linhaPreview(x, nova, chave) {

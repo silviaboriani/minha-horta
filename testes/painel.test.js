@@ -539,7 +539,10 @@
     const abreNosCanteiros = vistaPlano === 'canteiro';
     const blocoEs = document.querySelector('#modalPlano .bloco-estufa');
     const linhasEs = blocoEs ? blocoEs.querySelectorAll('tr.nova').length : -1;
-    const estufaNoPlano = new Set(todasNovas(propostaPlano).filter(({ x, r }) => x.como === 'estufa' && x.qtd > 0 && r.aplicar).map(({ x }) => x.id + '|' + x.semear + '|' + x.inicio)).size;   // juntas por planta e meses
+    const sementesEs = blocoEs ? [...blocoEs.querySelectorAll('td')].filter(td => td.textContent.includes('🌰')).length : -1;
+    const doEs = todasNovas(propostaPlano).filter(({ x, r }) => x.como === 'estufa' && x.qtd > 0 && r.aplicar);
+    const estufaNoPlano = new Set(doEs.map(({ x }) => x.id)).size;   // uma linha por planta
+    const semeaduras = new Set(doEs.map(({ x }) => x.id + '|' + x.semear)).size;   // um 🌰 por planta e mês de semear
     const emoji = !!document.querySelector('#modalPlano .bloco-plano:not(.bloco-estufa) .da-estufa') === estufaNoPlano > 0;
     vistaPlano = 'planta'; renderModalPlano();
     const cartoes = document.querySelectorAll('#modalPlano .cartao-pl').length;
@@ -562,8 +565,8 @@
     const muda = !!chave && zz.comeco?.[chave] === 'muda';
     const naSugestao = !!document.querySelector(`#painelMinhas .es-lista [data-es-semear="${alvo.x.id}"][data-celulas]`);
     trocarModo('mapa');
-    const estufaOk = abreNosCanteiros && linhasEs === estufaNoPlano && emoji;
-    return (cartoes > 0 && certo && zerou && voltou && moveu && muda && naSugestao && estufaOk) || JSON.stringify({ cartoes, certo, zerou, voltou, moveu, muda, naSugestao, abreNosCanteiros, linhasEs, estufaNoPlano, emoji });
+    const estufaOk = abreNosCanteiros && linhasEs === estufaNoPlano && sementesEs === semeaduras && emoji;
+    return (cartoes > 0 && certo && zerou && voltou && moveu && muda && naSugestao && estufaOk) || JSON.stringify({ cartoes, certo, zerou, voltou, moveu, muda, naSugestao, abreNosCanteiros, linhasEs, estufaNoPlano, sementesEs, semeaduras, emoji });
   });
   teste('Catálogo: "🌰 Tenho semente" marca e desmarca (também as de semear direto); planta sem semente não tem o botão', () => {
     abrir(); estado.sementes = []; trocarModo('plantas');
