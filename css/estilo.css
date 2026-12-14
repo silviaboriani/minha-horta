@@ -1456,3 +1456,7 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 .es-tenho { border: 1px solid var(--borda); background: #fff; border-radius: 99px; padding: 2px 6px; filter: grayscale(1); opacity: .45; cursor: pointer; }
 .es-tenho.on { filter: none; opacity: 1; background: #faeeda; border-color: #efc58a; }
 .es-mais { border-radius: 99px; width: 26px; height: 26px; padding: 0; font-weight: 700; color: var(--verde); }
+/* Estufa: sugestão atrasada (o plantio é neste mês) */
+.es-item.atrasada small { color: #a24b00; }
+.es-filtro { display: grid; grid-template-columns: repeat(4, auto); }
+.es-filtro button { padding: 4px 3px; font-size: 12px; white-space: nowrap; }
