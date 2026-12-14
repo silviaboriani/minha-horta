@@ -1022,7 +1022,7 @@ function trocarModo(m) {
   tracado = null;
   ferramentaPorModo[modo] = ferramenta;
   modo = m;
-  if (m === 'minhas') { filtroSementes = null; buscaSementes = ''; plantaMinhas = null; }   // painel: volta ao padrão
+  if (m === 'minhas' || m === 'estufa') { filtroSementes = null; buscaSementes = ''; plantaMinhas = null; }   // painel: volta ao padrão
   fecharPaineisPorCima('esq', 'dir');   // tela estreita: a aba nova aparece inteira
   ferramenta = ferramentaPorModo[m];
   aplicarVisibilidadeModo();

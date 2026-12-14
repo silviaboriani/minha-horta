@@ -2,7 +2,7 @@
 
 // =====================================================================
 //  Minha Horta — utilidades das mudas (células, datas) e "preparar os canteiros".
-//  As bandejas de mudas em si ficam na Estufa (aba Minhas Plantas → Estufa, em minhas.js).
+//  As bandejas de mudas em si ficam na Estufa (aba Estufa, em minhas.js).
 // =====================================================================
 const CELULAS_POR_BANDEJA = 128;
 const SOBRA_SEMENTES = 1.5;   // semeie ~50% a mais (nem toda semente vinga)

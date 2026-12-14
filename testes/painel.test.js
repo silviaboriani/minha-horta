@@ -9,6 +9,8 @@
 // =====================================================================
 (async () => {
   window.salvar = () => {};
+  const gravarOrig = Storage.prototype.setItem;
+  Storage.prototype.setItem = () => {};   // nada de preferências gravadas (vista, larguras…)
   const erros = [];
   window.addEventListener('error', ev => erros.push(ev.message));
 
@@ -341,7 +343,7 @@
   });
   teste('Minhas Plantas: cartões por canteiro e por planta; 🌰/🌱 troca entre semear direto e muda', () => {
     abrir(); mesSol = 11; trocarModo('minhas');
-    lugarMinhas = 'horta'; renderMinhas();
+    renderMinhas();
     const porCanteiro = document.querySelectorAll('#areaMinhas .mp-cartao').length > 0 && /Minhas Plantas/.test($('areaMinhas').textContent);
     const semBandeja = !$('areaMinhas').querySelector('.mp-bandeja, .mp-aviso-atraso') && !/bandeja/i.test($('areaMinhas').querySelector('.mp-grade').textContent);
     const chip = document.querySelector('#areaMinhas .mp-comeco[data-mp-comeco]');
@@ -374,8 +376,8 @@
     abrir(); estado.diario = []; trocarModo('minhas');
     const perguntarOrig = window.perguntar;
     window.perguntar = async () => '8';   // "quantas células?" → 8
-    document.querySelector('#areaMinhas [data-mp-lugar="estufa"]').click();
-    const vazia = lugarMinhas === 'estufa' && !!$('areaMinhas').querySelector('.es-vazia') && !!$('painelMinhas').querySelector('[data-es-semear]');
+    document.querySelector('[data-aba="estufa"]').click();
+    const vazia = modo === 'estufa' && !!$('areaMinhas').querySelector('.es-vazia') && !!$('painelMinhas').querySelector('[data-es-semear]');
     const id = $('painelMinhas').querySelector('[data-es-semear]').dataset.esSemear;
     await semearNaEstufa(id);
     window.perguntar = perguntarOrig;
@@ -396,7 +398,7 @@
     estado.diario.push({ id: 'velha', tipo: 'semeadura', planta: idDaEntrada(e2), zona: z2.id, entrada: e2, data: hojeISO() });
     levarAoCanteiro('velha', z2.id);
     const semDuplicar = z2.plantas.length === qtos && z2.comeco[e2] === 'muda' && estado.diario.some(x => x.tipo === 'plantio' && x.entrada === e2 && x.zona === z2.id);
-    lugarMinhas = 'horta'; trocarModo('mapa');
+    trocarModo('mapa');
     if (!semDuplicar) return 'duplicou a planta da semeadura antiga';
     return (vazia && semeou && naPrateleira && levou && desfez) || JSON.stringify({ vazia, semeou, naPrateleira, levou, desfez });
   });
@@ -419,7 +421,7 @@
     return (marcou && riscado && desmarcou) || JSON.stringify({ marcou, riscado, desmarcou, diario: estado.diario.length });
   });
 
-  teste('Sementes: onde semear, filtro (tenho/favoritos/todos), busca e ordem pelo próximo mês bom (puras)', () => {
+  teste('Sementes da Estufa: só as de bandeja; onde semear, filtro (tenho/favoritos/todos), busca e ordem pelo próximo mês bom (puras)', () => {
     const ps = [{ id: 'a', nome: 'Alface', forma: 'ambos', sem: [3, 4] }, { id: 'b', nome: 'Beterraba', forma: 'direto', sem: [12] },
       { id: 'c', nome: 'Couve', forma: 'muda', sem: [1, 12], alias: ['couve-manteiga'] }, { id: 'd', nome: 'Dente', forma: 'bulbo', sem: [12] },
       { id: 'e', nome: 'Erva', forma: 'muda', sem: [] }];
@@ -427,16 +429,18 @@
     const ids = (filtro, busca = '') => listaDeSementes(filtro, busca, 12, ps, e).map(x => `${x.p.id}:${x.grupo}`).join(' ');
     return igual([ids('todos'), ids('tenho'), ids('favoritos'), ids('todos', 'manteiga'), ids('todos', 'xyz'),
       ondeSemear(ps[0]), ondeSemear(ps[1]), ondeSemear(ps[2]), ondeSemear(ps[3]), proximoMesDeSemear(ps[0], 12), proximoMesDeSemear(ps[4], 4)],
-      ['b:Dezembro (agora) c:Dezembro (agora) a:Março e:Sem época no Catálogo', 'c:Dezembro (agora) a:Março', 'b:Dezembro (agora)', 'c:Dezembro (agora)', '',
+      ['c:Dezembro (agora) a:Março e:Sem época no Catálogo', 'c:Dezembro (agora) a:Março', '', 'c:Dezembro (agora)', '',
         'ambos', 'canteiro', 'estufa', null, 3, null]);
   });
   teste('Sementes: a lateral da Estufa marca 🌰 "tenho", filtra, busca sem perder o foco e a tarefa do mês lembra de semear', () => {
-    abrir(); estado.diario = []; estado.sementes = []; filtroSementes = null; buscaSementes = '';
-    lugarMinhas = 'estufa'; trocarModo('minhas');
+    abrir(); estado.diario = []; estado.sementes = [todasPlantas().find(q => ondeSemear(q) === 'canteiro').id]; filtroSementes = null; buscaSementes = '';   // só uma de semear direto: abre em Todos
+    trocarModo('estufa');
     const caixa = () => $('painelMinhas');
     const todosPadrao = caixa().querySelector('[data-es-filtro="todos"]').classList.contains('ativa');
     const m = new Date().getMonth() + 1;
-    const p = todasPlantas().find(q => ondeSemear(q) && (q.sem || []).includes(m));
+    const p = todasPlantas().find(q => comecaNaBandeja(q) && (q.sem || []).includes(m));
+    const direta = todasPlantas().find(q => ondeSemear(q) === 'canteiro');
+    if (caixa().querySelector(`[data-es-tenho="${direta.id}"]`)) return 'planta de semear direto apareceu na lista da Estufa';
     caixa().querySelector(`[data-es-tenho="${p.id}"]`).click();
     const marcou = estado.sementes.includes(p.id) && caixa().querySelector(`[data-es-tenho="${p.id}"]`).classList.contains('on')
       && caixa().querySelector('[data-es-filtro="todos"]').classList.contains('ativa');   // continua em Todos para marcar mais
@@ -449,10 +453,40 @@
     const tarefa = /Semear/.test(htmlEstufaResumo()) && htmlEstufaResumo().includes(escapar(p.nome));
     caixa().querySelector(`[data-es-tenho="${p.id}"]`).click();
     const tirou = !estado.sementes.includes(p.id);
-    buscaSementes = ''; filtroSementes = null; lugarMinhas = 'horta'; trocarModo('mapa');
+    buscaSementes = ''; filtroSementes = null; trocarModo('mapa');
     return (todosPadrao && marcou && soTenho && achou && tarefa && tirou) || JSON.stringify({ todosPadrao, marcou, soTenho, achou, tarefa, tirou });
   });
 
+  teste('Minhas Plantas: as bandejas da Estufa aparecem como um cartão "Estufa" (e com o lugar "Estufa" por planta); clicar mostra a bandeja no painel', () => {
+    abrir(); estado.diario = []; mesSol = new Date().getMonth();
+    const p = todasPlantas().find(q => comecaNaBandeja(q));
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: p.id, qtd: 6, estufa: true }));
+    trocarModo('minhas');
+    const cartao = document.querySelector('#areaMinhas .mp-bandeja');
+    const noCartao = !!cartao && /Estufa/.test(cartao.querySelector('h3').textContent) && cartao.textContent.includes(p.nome);
+    cartao.querySelector('[data-mp-abrir]').click();
+    const painel = !!document.querySelector('#painelMinhas .es-bandeja [data-es-levar]') && document.querySelector('#painelMinhas h3').textContent === p.nome;
+    document.querySelector('#areaMinhas [data-mp-vista="planta"]').click();
+    const porPlanta = [...document.querySelectorAll('#areaMinhas .mp-nome')].some(n => n.textContent === 'Estufa');
+    document.querySelector('#areaMinhas [data-mp-vista="canteiro"]').click();
+    const semSeletor = !document.querySelector('[data-mp-lugar]');
+    plantaMinhas = null; trocarModo('mapa');
+    return (noCartao && painel && porPlanta && semSeletor) || JSON.stringify({ noCartao, painel, porPlanta, semSeletor });
+  });
+  teste('Catálogo: "🌰 Tenho semente" marca e desmarca (também as de semear direto); planta sem semente não tem o botão', () => {
+    abrir(); estado.sementes = []; trocarModo('plantas');
+    const cen = todasPlantas().find(q => ondeSemear(q) === 'canteiro');
+    plantaAtiva = cen.id; renderDetalhe();
+    document.querySelector('#detalhePlanta [data-acao="semente"]').click();
+    const marcou = temSemente(cen.id) && document.querySelector('#detalhePlanta [data-acao="semente"]').classList.contains('on');
+    document.querySelector('#detalhePlanta [data-acao="semente"]').click();
+    const tirou = !temSemente(cen.id);
+    const sem = todasPlantas().find(q => !ondeSemear(q));
+    plantaAtiva = sem.id; renderDetalhe();
+    const semBotao = !document.querySelector('#detalhePlanta [data-acao="semente"]');
+    trocarModo('mapa');
+    return (marcou && tirou && semBotao) || JSON.stringify({ marcou, tirou, semBotao });
+  });
   teste('Painéis: arrastar a borda muda a largura (entre 200 px e meia janela); duplo clique volta ao normal', () => {
     const limites = igual([limitarLargura(120, 1400), limitarLargura(350.4, 1400), limitarLargura(900, 1400), limitarLargura(500, 300)], [200, 350, 700, 200]);
     if (limites !== true) return limites;
@@ -471,5 +505,6 @@
   const falhas = resultados.filter(r => !r.ok);
   console.log(`painel: ${resultados.length - falhas.length}/${resultados.length} ok`);
   for (const f of falhas) console.warn('FALHOU:', f.nome, '—', f.detalhe);
+  Storage.prototype.setItem = gravarOrig;
   window.resultadoTestes = { total: resultados.length, falhas: falhas.length, resultados };
 })();

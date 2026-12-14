@@ -293,7 +293,8 @@ function renderDetalhe() {
       </div>
     </div>
     ${htmlFoto(p)}
-    <button class="d-lista ${naLista(p.id) ? 'on' : ''}" data-acao="lista">${naLista(p.id) ? '★ Favorito' : '☆ Marcar como favorito'}</button>
+    <div class="d-botoes"><button class="d-lista ${naLista(p.id) ? 'on' : ''}" data-acao="lista">${naLista(p.id) ? '★ Favorito' : '☆ Marcar como favorito'}</button>
+      ${ondeSemear(p) ? `<button class="d-semente ${temSemente(p.id) ? 'on' : ''}" data-acao="semente" title="As sementes que você tem aparecem na Estufa e nas tarefas do mês, na época de semear">${temSemente(p.id) ? '🌰 Tenho semente' : '🌰 Tenho semente?'}</button>` : ''}</div>
 
     ${calendarioDetalhe(p)}
 
@@ -506,7 +507,9 @@ function montarDetalhe() {
     }
 
     const acao = ev.target.closest('[data-acao]')?.dataset.acao;
-    if (acao === 'lista') alternarLista(plantaAtiva);
+    // redesenha aqui: o botão clicado fica com o foco, e o detalhe não se redesenha sozinho com o foco dentro
+    if (acao === 'lista') { alternarLista(plantaAtiva); renderDetalhe(); }
+    else if (acao === 'semente') { alternarSemente(plantaAtiva); renderDetalhe(); }
     else if (acao === 'editar') { editandoPlanta = !editandoPlanta; renderDetalhe(); }
     else if (acao === 'restaurar') {
       if (!(await perguntar({ titulo: 'Restaurar o original?', texto: 'Suas mudanças nesta planta serão perdidas (dá para desfazer com Ctrl+Z).', ok: 'Restaurar', perigo: true }))) return;

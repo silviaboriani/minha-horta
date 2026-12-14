@@ -106,8 +106,8 @@ let estado = migrar(estadoSalvo || { ...estadoVazio(), provisoria: true });
 let historico = [];
 let futuro = [];
 const vista = { zoom: 14, ox: 50, oy: 40 };
-let modo = 'mapa';                       // 'mapa', 'minhas' (Minhas Plantas), 'plantas' (Catálogo) ou 'diario'
-const ferramentaPorModo = { mapa: 'selecionar', minhas: null, plantas: null, diario: null };
+let modo = 'mapa';                       // 'mapa', 'estufa', 'minhas' (Minhas Plantas), 'plantas' (Catálogo) ou 'diario'
+const ferramentaPorModo = { mapa: 'selecionar', estufa: null, minhas: null, plantas: null, diario: null };
 let editandoDesenho = false;              // aba Horta: false = planejar, true = ferramentas de desenho
 let ferramenta = 'selecionar';
 let tamPincel = 1;
@@ -948,7 +948,7 @@ document.addEventListener('keydown', ev => {
   if (mod && tecla === 'z' && !ev.shiftKey && tracado) { ev.preventDefault(); desfazerPontoTracado(); return; }
   if (mod && tecla === 'z') { ev.preventDefault(); if (!planoAberto) ev.shiftKey ? refazer() : desfazer(); return; }
   if (mod && tecla === 'y') { ev.preventDefault(); if (!planoAberto) refazer(); return; }
-  if (mod || modo === 'plantas' || modo === 'diario' || modo === 'minhas') return;
+  if (mod || modo === 'plantas' || modo === 'diario' || modo === 'minhas' || modo === 'estufa') return;
   if (ev.code === 'Space') {
     ev.preventDefault();
     if (!espaco) { espaco = true; canvas.classList.add('mover'); desenhar(); }
@@ -1009,7 +1009,7 @@ function atualizarBotaoDesenho() {
 }
 
 function ferramentasAtuais() {
-  return modo === 'plantas' || modo === 'diario' || modo === 'minhas' ? [] : editandoDesenho ? ferramentasDoDesenho() : FERRAMENTAS_CAL;
+  return modo === 'plantas' || modo === 'diario' || modo === 'minhas' || modo === 'estufa' ? [] : editandoDesenho ? ferramentasDoDesenho() : FERRAMENTAS_CAL;
 }
 
 // Mostra só os elementos marcados com data-modo do modo atual

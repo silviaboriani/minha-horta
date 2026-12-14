@@ -369,8 +369,9 @@ h3.grupo span { font-size: 11px; color: var(--suave); font-weight: 500; backgrou
 .d-emoji { font-size: 38px; line-height: 1; }
 .d-topo h3 { margin: 0; font-size: 19px; }
 .d-cat { font-size: 12px; color: var(--suave); margin-top: 2px; }
-.d-lista { width: 100%; margin-bottom: 12px; }
-.d-lista.on { background: #fff8e6; border-color: #f5c35b; color: #8a5a00; }
+.d-botoes { display: flex; gap: 8px; margin-bottom: 12px; }
+.d-botoes button { flex: 1; }
+.d-lista.on, .d-semente.on { background: #fff8e6; border-color: #f5c35b; color: #8a5a00; }
 
 .cal-planta { width: 100%; border-collapse: separate; border-spacing: 2px; margin-bottom: 12px; table-layout: fixed; }
 .cal-planta th { font-size: 11px; font-weight: 500; color: var(--suave); text-align: left; width: 76px; }
@@ -881,7 +882,7 @@ body.fecha-esq .painel.esquerda, body.fecha-dir .painel.direita { visibility: hi
 .puxador:hover, body.arrastando-painel .puxador { background: linear-gradient(90deg, transparent 3px, #b9d4a8 3px, #b9d4a8 5px, transparent 5px); }
 body.arrastando-painel { cursor: col-resize; user-select: none; }
 body.arrastando-painel .layout, body.arrastando-painel .aba-painel { transition: none; }
-body.fecha-esq .puxador.esq, body.fecha-dir .puxador.dir, body.modo-minhas .puxador.esq { display: none; }
+body.fecha-esq .puxador.esq, body.fecha-dir .puxador.dir, body.modo-minhas .puxador.esq, body.modo-estufa .puxador.esq { display: none; }
 @media (max-width: 1000px) { .puxador { display: none; } }
 
 /* Bandeja: nomes de canteiro clicáveis */
@@ -1339,9 +1340,9 @@ button.ver-sol.ativo { background: #fcc419; border-color: #f59f00; color: #5c3d0
 .invisivel { visibility: hidden; }
 
 /* ===================== Aba Minhas Plantas ===================== */
-/* Minhas Plantas: sem o painel da esquerda; o da direita mostra a planta escolhida ou as sementes */
+/* Minhas Plantas e Estufa: sem o painel da esquerda; o da direita mostra a planta escolhida ou as sementes */
 .layout > .area-minhas { grid-column: 1 / 3; grid-row: 1; }
-body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq { display: none; }
+body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .painel.esquerda, body.modo-estufa #abaEsq { display: none; }
 #painelMinhas { border-bottom: 0; }
 .area-minhas { overflow-y: auto; padding: 18px 24px 40px; min-width: 0; max-width: 1200px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 .mp-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -1354,7 +1355,7 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq { display: none; }
 .mp-cartao h3 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: baseline; gap: 8px; }
 .mp-cartao .mp-cab { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--suave); white-space: nowrap; }
 .mp-cartao ul { list-style: none; margin: 0; padding: 0; }
-.mp-bandeja { margin-top: 14px; background: #faf8ff; border-color: #ddd3f7; }
+.mp-bandeja { background: #faf8ff; border-color: #ddd3f7; }
 .mp-item { border-top: 1px solid #f0efe8; padding: 6px 0; }
 .mp-linha { display: flex; align-items: center; gap: 6px; }
 .mp-abrir { flex: 1; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 2px 0; text-align: left; cursor: pointer; min-width: 0; }
@@ -1404,7 +1405,6 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq { display: none; }
 .mp-etapa.atrasada .ponto { border-color: #e8590c; background: #fff; } .mp-etapa.atrasada .nome, .mp-etapa.atrasada .mes { color: #b35900; }   /* bandeja que já devia ter começado */
 
 /* ===================== Minhas Plantas › Estufa (as bandejas de mudas) ===================== */
-.mp-lugar button { padding: 5px 14px; }
 .estufa { position: relative; border-radius: 16px; padding: 48px 16px 16px; background: #eef6e6; border: 1.5px solid #97c459; }
 .es-teto { position: absolute; left: -1.5px; right: -1.5px; top: -1.5px; height: 40px; border-radius: 16px 16px 0 0; border: 1.5px solid #97c459;
   background: repeating-linear-gradient(90deg, #c0dd97 0 2px, #eef6e6 2px 48px); display: flex; align-items: center; justify-content: center;
@@ -1447,4 +1447,3 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq { display: none; }
 .es-tenho { border: 1px solid var(--borda); background: #fff; border-radius: 99px; padding: 2px 6px; filter: grayscale(1); opacity: .45; cursor: pointer; }
 .es-tenho.on { filter: none; opacity: 1; background: #faeeda; border-color: #efc58a; }
 .es-mais { border-radius: 99px; width: 26px; height: 26px; padding: 0; font-weight: 700; color: var(--verde); }
-.es-sem-mais { width: 26px; }

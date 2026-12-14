@@ -36,6 +36,7 @@
     </div>
     <nav class="abas">
       <button data-aba="mapa" class="ativa">Horta</button>
+      <button data-aba="estufa">Estufa</button>
       <button data-aba="minhas">Minhas Plantas</button>
       <button data-aba="plantas">Catálogo</button>
       <button data-aba="diario">Diário</button>
@@ -177,7 +178,7 @@
 
     <div class="area-plantas" id="areaPlantas" data-modo="plantas"></div>
     <div class="area-diario" id="areaDiario" data-modo="diario"></div>
-    <div class="area-minhas" id="areaMinhas" data-modo="minhas"></div>
+    <div class="area-minhas" id="areaMinhas" data-modo="minhas estufa"></div>
 
     <div class="area-ano oculto" id="areaAno" data-modo="mapa"></div>
 
@@ -233,8 +234,8 @@
       <!-- ======== Modo Diário ======== -->
       <section data-modo="diario" id="formDiario"></section>
 
-      <!-- ======== Modo Minhas Plantas: a planta escolhida (Horta) ou as sementes (Estufa) ======== -->
-      <section data-modo="minhas" class="sec-planta" id="painelMinhas"></section>
+      <!-- ======== Minhas Plantas: a planta escolhida · Estufa: as sementes ======== -->
+      <section data-modo="minhas estufa" class="sec-planta" id="painelMinhas"></section>
 
       <!-- ======== Modo Plantas (aba Catálogo) ======== -->
       <section data-modo="plantas" class="sec-planta">
