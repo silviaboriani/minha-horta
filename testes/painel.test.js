@@ -382,7 +382,7 @@
     await semearNaEstufa(id);
     window.perguntar = perguntarOrig;
     const r = estado.diario[0];
-    const semeou = estado.diario.length === 1 && r.tipo === 'semeadura' && r.planta === id && r.qtd === 8 && r.estufa === true && !r.zona;
+    const semeou = estado.diario.length === 1 && r.tipo === 'semeadura' && r.planta === id && r.qtd === 8 && r.estufa === true && !r.zona && temSemente(id);   // semear marca que tem a semente
     const naPrateleira = $('areaMinhas').querySelectorAll('.es-bandeja').length === 1 && $('areaMinhas').querySelectorAll('.es-celulas span').length === 8;
     const z = zonasPlantaveis()[0], sel = $('areaMinhas').querySelector('[data-es-zona]');
     sel.value = String(z.id);

@@ -208,6 +208,7 @@ async function semearNaEstufa(id) {
   if (!(n > 0)) { avisarErro('Escreva quantas células, por exemplo 12.'); return; }
   registrar();
   estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: p.id, qtd: n, unidade: 'células', estufa: true }));
+  if (!temSemente(p.id)) estado.sementes = [...(estado.sementes || []), p.id];   // semeou: tem a semente
   mudou();
   avisarOk(`🌰 ${p.nome}: ${n} células na Estufa. Fica pronta em ${diasBandeja(p).join('–')} dias. (Ctrl+Z desfaz)`);
 }
