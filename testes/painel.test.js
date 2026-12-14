@@ -487,11 +487,11 @@
       3: [{ entrada: 'alf', p: alf, comeco: 'muda', inicio: 3, qtd: 10 }, { entrada: 'tom', p: tom, comeco: 'muda', inicio: 12, qtd: 3 }],
     };
     const ver = (naEstufa = new Set(), diario = []) => semearParaOPlano([z1, z2, z3], ent, 12, naEstufa, diario, '2026-12-14')
-      .map(x => `${x.p.id}:${x.zonas.map(z => z.id).join('+')}:${x.celulas}:${x.atrasada ? 'atrasada' : x.mesPlantar}`).join(' ');
+      .filter(x => x.agora).map(x => `${x.p.id}:${x.zonas.map(z => z.id).join('+')}:${x.celulas}:${x.atrasada ? 'atrasada' : x.mesPlantar}`).join(' ');
     const plantou = [{ tipo: 'plantio', planta: 'tom', zona: 3, entrada: 'tom', data: '2026-12-05' }];
-    // dez: tomate (2 meses de bandeja) para fev em C1+C2 (6 pés → 9 células) e atrasado em C3; alface (1 mês) para jan; a de mar ainda não; cenoura nunca
+    // dez: tomate (2 meses de bandeja) para fev em C1+C2 (6 pés → 9 células) e, noutra linha, atrasado em C3; alface (1 mês) para jan; a de mar ainda não; cenoura nunca
     return igual([ver(), ver(new Set(['tom'])), ver(new Set(), plantou)],
-      ['tom:1+2+3:14:atrasada alf:1:15:1', 'alf:1:15:1', 'alf:1:15:1 tom:1+2:9:2']);
+      ['tom:3:5:atrasada alf:1:15:1 tom:1+2:9:2', 'alf:1:15:1', 'alf:1:15:1 tom:1+2:9:2']);
   });
   await teste('Estufa: "✨ O que semear agora" aparece e "+ Semear" já traz as células sugeridas', async () => {
     abrir(); estado.diario = [];
@@ -513,6 +513,40 @@
     const tarefa = htmlEstufaResumo().includes(`Semear ${escapar(plano[0].p.nome)} na bandeja`);
     trocarModo('mapa');
     return (valor === String(plano[0].celulas) && tarefa) || JSON.stringify({ valor, esperado: plano[0].celulas, tarefa });
+  });
+  teste('Estufa: boas para semear agora não dependem de ter a semente; favoritas primeiro; mês de plantar depois da bandeja (pura)', () => {
+    const tom = { id: 'tom', nome: 'Tomate', forma: 'muda', sem: [12], tr: [2, 3], diasBandeja: [45, 60] };
+    const alf = { id: 'alf', nome: 'Alface', forma: 'ambos', sem: [12], tr: [], diasBandeja: [25, 35] };
+    const fora = { id: 'fora', nome: 'Pimenta', forma: 'muda', sem: [8], tr: [10], diasBandeja: [50, 60] };
+    const e = { sementes: [], minhaLista: ['tom'] };
+    const r = boasParaSemearAgora(12, new Set(), [alf, tom, fora], e).map(x => `${x.p.id}:${x.mesPlantar}`).join(' ');
+    return igual(r, 'tom:2 alf:1');
+  });
+  await teste('Estufa: ✨ Planejar mudas abre a janela do Sugerir só com mudas de bandeja, depois do tempo de bandeja, e aplica como muda', async () => {
+    abrir(); estado.diario = []; trocarModo('estufa');
+    filtroSementes = 'sugestao'; renderMinhas();
+    opcoesPlano.por = 'plantar'; opcoesPlano.manter = false;   // mesmo assim, mudas não apagam os canteiros
+    const antes = zonasPlantaveis().reduce((s, z) => s + (z.plantas || []).length, 0);
+    document.querySelector('#painelMinhas [data-sugerir-plano="mudas"]').click();
+    const pr = propostaPlano, m = new Date().getMonth() + 1;
+    const padrao = [...opcoesPlano.mesesSel].join() === String(mesMais(m, 2));
+    document.querySelector('#modalPlanoCaixa [data-ano-todo]').click(); document.querySelector('#modalPlanoCaixa [data-ano-todo]').click();
+    const volta = [...opcoesPlano.mesesSel].join() === String(mesMais(m, 2));   // "Ano todo" e de volta: não cai no mês desligado
+    opcoesPlano.mesesSel = new Set([mesMais(m, 2), mesMais(m, 3)]); regerarPlano();
+    const novas = pr.zonas.flatMap(r => r.novas.map(x => ({ x, z: r.zona })));
+    const so = novas.every(({ x }) => comecaNaBandeja(x.p) && (x.inicio - m + 12) % 12 >= mesesNaBandeja(x.p));
+    const titulo = $('modalPlanoCaixa').querySelector('h3').textContent.includes('Planejar mudas');
+    const desligado = $('modalPlanoCaixa').querySelector(`[data-mes-plano="${m}"]`)?.disabled;
+    if (!novas.length) { fecharPlano(); trocarModo('mapa'); return 'a janela não sugeriu nenhuma muda'; }
+    aplicarPlano();
+    const manteve = zonasPlantaveis().reduce((s, z) => s + (z.plantas || []).length, 0) === antes + novas.filter(({ x }) => x.qtd > 0).length;
+    opcoesPlano.manter = true;
+    const { x, z } = novas[0], zz = zonaPorId(z.id);
+    const chave = zz.plantas.find(k => idDaEntrada(k) === x.id && zz.plantio[k] === x.inicio);
+    const muda = chave && zz.comeco?.[chave] === 'muda';
+    const naSugestao = !!document.querySelector(`#painelMinhas .es-lista [data-es-semear="${x.id}"][data-celulas]`);
+    trocarModo('mapa');
+    return (so && titulo && desligado && muda && naSugestao && padrao && volta && manteve) || JSON.stringify({ so, titulo, desligado, muda, naSugestao, padrao, volta, manteve });
   });
   teste('Catálogo: "🌰 Tenho semente" marca e desmarca (também as de semear direto); planta sem semente não tem o botão', () => {
     abrir(); estado.sementes = []; trocarModo('plantas');
