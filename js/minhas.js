@@ -8,7 +8,7 @@
 //  • Estufa: as bandejas de mudas — semear, acompanhar as semanas, aclimatar
 //    e levar ao canteiro quando a muda fica pronta. As bandejas são as
 //    semeaduras do Diário que ainda não foram para um canteiro.
-//    Na lateral, as sementes (as que tenho, os favoritos ou todas), pelo mês
+//    No painel da direita, as sementes (as que tenho, os favoritos ou todas), pelo mês
 //    de semear, com onde semear (estufa ou direto no canteiro).
 //  O plano dos canteiros não conta mais a bandeja: a planta vai para o
 //  canteiro como semente (semeada direto) ou como muda (comprada ou da Estufa).
@@ -18,7 +18,7 @@ let vistaMinhas = (() => { try { return localStorage.getItem('horta.vistaMinhas'
 let lugarMinhas = 'horta';         // 'horta' (os canteiros) ou 'estufa' (as bandejas de mudas)
 let filtroSementes = null;         // lateral da Estufa: 'tenho' | 'favoritos' | 'todos' (null: decide ao abrir — 'tenho' se marcou alguma)
 let buscaSementes = '';
-const abertasMinhas = new Set();   // plantas com o quadro aberto ("zonaId|entrada")
+let plantaMinhas = null;           // planta escolhida, mostrada no painel da direita ("zonaId|entrada")
 
 // ---------------------------------------------------------------------
 //  Lógica (puras sobre os dados)
@@ -195,6 +195,7 @@ function abrirNaHorta(zonaId) {
 function abrirEstufa() {
   lugarMinhas = 'estufa';
   if (modo !== 'minhas') trocarModo('minhas'); else renderMinhas();
+  abrirPainelDetalhe();   // tela estreita: mostra a lista de sementes
 }
 
 // Estufa: semear uma bandeja (vira uma semeadura no Diário)
@@ -266,7 +267,9 @@ function htmlQuadroPlanta(z, e, comeco) {
   if (p.tutor) info.push(['Tutor', '🪜 precisa de tutor ou treliça']);
   if (p.geada) info.push(['Geada', '❄️ sensível — proteja nas noites frias']);
   const chave = escapar(`${z.id}|${e.entrada}`);
-  return `<div class="mp-quadro">
+  return `<div class="d-topo"><span class="d-emoji">${escapar(p.emoji || '🌱')}</span>
+      <div><h3>${escapar(rotuloEntrada(z, e.entrada))}</h3><div class="d-cat">${escapar(z.nome)}${e.qtd ? ` · ${e.qtd} pés` : ''}</div></div></div>
+    <div class="mp-quadro">
     ${foto ? `<img class="mp-foto" src="${foto.arquivo}" alt="${escapar(p.nome)}" loading="lazy" title="Foto: ${escapar(foto.autor)} (${escapar(foto.licenca)})">` : ''}
     <div class="mp-info">
       ${aceitaMuda(p) ? `<div class="mp-comeco-escolha">Vai para o canteiro como:
@@ -291,13 +294,13 @@ function htmlQuadroPlanta(z, e, comeco) {
 
 // Uma linha de planta (rotulo: o nome da planta na vista por canteiro, o canteiro na vista por planta)
 function htmlItemPlanta({ z, e, comeco, fase }, rotulo) {
-  const p = e.p, k = `${z.id}|${e.entrada}`, chave = escapar(k), aberto = abertasMinhas.has(k);
+  const p = e.p, k = `${z.id}|${e.entrada}`, chave = escapar(k), aberto = plantaMinhas === k;
   const passos = passosDaPlanta(p, e.inicio, comeco);
   const proximo = passos.find(ps => !registroDoPasso(z, e.entrada, ps, undefined, undefined, passos[0].mes));
   const sub = `${e.qtd ? `${e.qtd} pés · ` : ''}${proximo ? `próximo: ${escapar(proximo.texto.toLowerCase())} (${MESES_CURTOS[proximo.mes - 1]})` : 'tudo feito ✓'}`;
-  return `<li class="mp-item ${aberto ? 'aberto' : ''}">
+  return `<li class="mp-item ${aberto ? 'escolhida' : ''}">
     <div class="mp-linha">
-      <button class="mp-abrir" data-mp-abrir="${chave}" aria-expanded="${aberto}">
+      <button class="mp-abrir" data-mp-abrir="${chave}" aria-pressed="${aberto}" title="Ver os detalhes ao lado">
         <span class="mp-ic">${p.emoji || '🌱'}</span>
         <span class="mp-texto"><span class="mp-nome">${escapar(rotulo)}</span><span class="mp-sub">${sub}</span></span>
         <span class="mp-fase f-${fase}">${TXT_FASE[fase]}</span>
@@ -305,7 +308,6 @@ function htmlItemPlanta({ z, e, comeco, fase }, rotulo) {
       ${aceitaMuda(p) ? `<button class="mp-comeco" data-mp-comeco="${chave}" title="${comeco === 'muda' ? 'Vai como muda (clique para semear direto)' : 'Vou semear direto (clique para ir como muda)'}">${comeco === 'muda' ? '🌱' : '🌰'}</button>` : '<span class="mp-comeco vazio"></span>'}
     </div>
     ${htmlEtapas(p, e.inicio, comeco, fase)}
-    ${aberto ? htmlQuadroPlanta(z, e, comeco) : ''}
   </li>`;
 }
 
@@ -385,26 +387,26 @@ function htmlListaSementes() {
 }
 function htmlLateralSementes() {
   const filtro = filtroSementes ||= (estado.sementes?.length ? 'tenho' : 'todos');
-  return `<aside class="es-lateral">
-    <b>🌰 Sementes</b>
+  return `<div class="d-topo"><span class="d-emoji">🌰</span><div><h3>Sementes</h3><div class="d-cat">${
+      estado.sementes?.length ? `você tem ${estado.sementes.length}` : 'marque 🌰 as que você tem'}</div></div></div>
+    <div class="es-lateral">
     <div class="seg es-filtro">${[['tenho', '🌰 Tenho'], ['favoritos', '★ Favoritos'], ['todos', 'Todos']].map(([v, txt]) =>
       `<button class="${filtro === v ? 'ativa' : ''}" data-es-filtro="${v}">${txt}</button>`).join('')}</div>
     <input class="es-busca" data-es-busca type="search" placeholder="Buscar…" value="${escapar(buscaSementes)}" aria-label="Buscar semente">
     <p class="nota">Pelo melhor mês de semear, a começar por agora. <b>+</b> começa uma bandeja.</p>
     <ul class="es-lista">${htmlListaSementes()}</ul>
-  </aside>`;
+  </div>`;
 }
 
 function htmlEstufa() {
   const hoje = hojeISO(), m = new Date().getMonth() + 1, bandejas = bandejasNaEstufa(estado.diario, hoje);
   const frio = mesesFrioBandeja().includes(m);
-  return `<div class="es-layout">${htmlLateralSementes()}
-    <div class="estufa">
+  return `<div class="estufa">
       <div class="es-teto">🪴 Minha estufa</div>
       ${frio && bandejas.length ? '<p class="es-frio">❄️ Noites frias: guarde as bandejas em lugar protegido (dentro de casa ou numa estufinha) — no frio as mudas podem levar 1–2 semanas a mais.</p>' : ''}
       <div class="es-prateleira">${bandejas.length ? bandejas.map(r => htmlBandeja(r, hoje)).join('')
-        : '<p class="es-vazia">A estufa está vazia. Escolha na lista ao lado o que semear 🌰</p>'}</div>
-    </div></div>`;
+        : '<p class="es-vazia">A estufa está vazia. Escolha na lista de sementes, ao lado, o que semear 🌰</p>'}</div>
+    </div>`;
 }
 
 // Resumo da Estufa no painel de tarefas da aba Horta
@@ -433,9 +435,21 @@ function htmlEstufaResumo() {
 //  Tela da aba
 // ---------------------------------------------------------------------
 
+// Painel da direita: na Horta, a planta escolhida; na Estufa, as sementes
+function htmlPainelMinhas() {
+  if (lugarMinhas === 'estufa') return htmlLateralSementes();
+  const x = plantaMinhas && plantacoes(mesSol + 1).find(q => q.fase && `${q.z.id}|${q.e.entrada}` === plantaMinhas);
+  if (!x) return `<h2>Planta</h2><p class="vazio">${TXT.clique} numa planta para ver os detalhes: o que fazer, a época e as dicas.</p>`;
+  return htmlQuadroPlanta(x.z, x.e, x.comeco) + htmlEtapas(x.e.p, x.e.inicio, x.comeco, x.fase);
+}
+
 function renderMinhas() {
   const box = $('areaMinhas');
   if (!box || modo !== 'minhas') return;
+  const painel = $('painelMinhas');
+  const buscando = painel.contains(document.activeElement) && document.activeElement.matches('[data-es-busca]');
+  if (!buscando) painel.innerHTML = htmlPainelMinhas();
+  else painel.querySelector('.es-lista').innerHTML = htmlListaSementes();   // não tira o foco de quem está digitando na busca
   const naHorta = lugarMinhas === 'horta';
   box.innerHTML = `<div class="mp-topo">
       <h2>Minhas Plantas</h2>
@@ -449,13 +463,20 @@ function renderMinhas() {
 // "12|alface#2" → [12, "alface#2"] (só o primeiro "|" separa: o nome pode ter outro)
 const partirChave = k => { const i = k.indexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
 function montarMinhas() {
-  $('areaMinhas').addEventListener('click', ev => {
+  for (const lugar of [$('areaMinhas'), $('painelMinhas')]) montarEventosMinhas(lugar);
+  // "Abrir a Estufa" no painel de tarefas da aba Horta
+  document.addEventListener('click', ev => { if (ev.target.closest('[data-abrir-estufa]')) abrirEstufa(); });
+}
+function montarEventosMinhas(lugar) {
+  lugar.addEventListener('click', ev => {
     const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-lugar], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar]');
     if (!b) return;
     const d = b.dataset;
     if (d.mpAbrir) {
-      if (abertasMinhas.has(d.mpAbrir)) abertasMinhas.delete(d.mpAbrir); else abertasMinhas.add(d.mpAbrir);
+      plantaMinhas = plantaMinhas === d.mpAbrir ? null : d.mpAbrir;
       renderMinhas();
+      if (plantaMinhas) abrirPainelDetalhe();   // tela estreita: o painel abre por cima
+      else if (telaEstreita.matches) definirPainel('dir', true);
     } else if (d.mpComeco) {
       const [zonaId, entrada] = partirChave(d.mpComeco), z = zonaPorId(Number(zonaId));
       if (d.valor && z && comecoDe(z, entrada, plantaPorId(idDaEntrada(entrada))) === d.valor) return;   // já está assim
@@ -464,27 +485,25 @@ function montarMinhas() {
       vistaMinhas = d.mpVista;
       try { localStorage.setItem('horta.vistaMinhas', vistaMinhas); } catch { /* só nesta sessão */ }
       renderMinhas();
-    } else if (d.mpLugar) { lugarMinhas = d.mpLugar; renderMinhas(); }
+    } else if (d.mpLugar) { lugarMinhas = d.mpLugar; renderMinhas(); if (lugarMinhas === 'estufa') abrirPainelDetalhe(); }
     else if (d.mpEstufa !== undefined) abrirEstufa();
     else if (d.mpMes) escolherMes(mesSol + Number(d.mpMes));
     else if (d.mpHorta) abrirNaHorta(Number(d.mpHorta));
     else if (d.esSemear) semearNaEstufa(d.esSemear);
     else if (d.esTenho) alternarSemente(d.esTenho);
-    else if (d.esFiltro) { filtroSementes = d.esFiltro; renderMinhas(); }
+    else if (d.esFiltro) { filtroSementes = d.esFiltro; $('painelMinhas').innerHTML = htmlPainelMinhas(); }
     else if (d.esLevar) levarAoCanteiro(d.esLevar, Number($('areaMinhas').querySelector(`[data-es-zona="${CSS.escape(d.esLevar)}"]`)?.value));
     else if (d.esTirar) tirarDaEstufa(d.esTirar);
   });
-  $('areaMinhas').addEventListener('input', ev => {
+  lugar.addEventListener('input', ev => {
     if (!ev.target.matches('[data-es-busca]')) return;
     buscaSementes = ev.target.value;
-    $('areaMinhas').querySelector('.es-lista').innerHTML = htmlListaSementes();   // só a lista: a busca continua com o foco
+    $('painelMinhas').querySelector('.es-lista').innerHTML = htmlListaSementes();   // só a lista: a busca continua com o foco
   });
-  $('areaMinhas').addEventListener('change', ev => {
+  lugar.addEventListener('change', ev => {
     const c = ev.target.closest('[data-mp-passo]');
     if (!c) return;
     const [zonaId, entrada] = partirChave(c.dataset.mpPasso);
     marcarPasso(Number(zonaId), entrada, c.dataset.passo);
   });
-  // "Abrir a Estufa" no painel de tarefas da aba Horta
-  document.addEventListener('click', ev => { if (ev.target.closest('[data-abrir-estufa]')) abrirEstufa(); });
 }

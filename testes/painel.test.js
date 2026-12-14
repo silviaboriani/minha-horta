@@ -375,8 +375,8 @@
     const perguntarOrig = window.perguntar;
     window.perguntar = async () => '8';   // "quantas células?" → 8
     document.querySelector('#areaMinhas [data-mp-lugar="estufa"]').click();
-    const vazia = lugarMinhas === 'estufa' && !!$('areaMinhas').querySelector('.es-vazia') && !!$('areaMinhas').querySelector('[data-es-semear]');
-    const id = $('areaMinhas').querySelector('[data-es-semear]').dataset.esSemear;
+    const vazia = lugarMinhas === 'estufa' && !!$('areaMinhas').querySelector('.es-vazia') && !!$('painelMinhas').querySelector('[data-es-semear]');
+    const id = $('painelMinhas').querySelector('[data-es-semear]').dataset.esSemear;
     await semearNaEstufa(id);
     window.perguntar = perguntarOrig;
     const r = estado.diario[0];
@@ -404,15 +404,18 @@
     abrir(); mesSol = 11; estado.diario = []; trocarModo('minhas');
     const abrirBtn = document.querySelector('#areaMinhas [data-mp-abrir]');
     const chave = abrirBtn.dataset.mpAbrir; abrirBtn.click();
-    const quadro = document.querySelector('#areaMinhas .mp-item.aberto .mp-quadro');
+    const quadro = document.querySelector('#areaMinhas .mp-item.escolhida') && document.querySelector('#painelMinhas .mp-quadro') && getComputedStyle(document.querySelector('.painel.direita')).display !== 'none' && document.querySelector('#painelMinhas .mp-quadro');
     const passo = quadro?.querySelector('[data-mp-passo][data-passo="plantar"]');
     if (!passo) { trocarModo('mapa'); return 'sem o passo plantar'; }
     passo.click();
     const marcou = estado.diario.length === 1 && estado.diario[0].passo === 'plantar' && estado.diario[0].tipo === 'plantio' && estado.diario[0].entrada === chave.split('|')[1];
-    const riscado = !!document.querySelector('#areaMinhas .mp-item.aberto .mp-passo.feito');
-    document.querySelector('#areaMinhas .mp-item.aberto [data-passo="plantar"]').click();
+    const riscado = !!document.querySelector('#painelMinhas .mp-passo.feito');
+    document.querySelector('#painelMinhas [data-passo="plantar"]').click();
     const desmarcou = estado.diario.length === 0;
-    abertasMinhas.clear(); trocarModo('mapa');
+    document.querySelector(`#areaMinhas [data-mp-abrir="${CSS.escape(chave)}"]`).click();   // clicar de novo fecha
+    const fechou = plantaMinhas === null && !document.querySelector('#painelMinhas .mp-quadro');
+    plantaMinhas = null; trocarModo('mapa');
+    if (!fechou) return 'clicar de novo não fechou o painel';
     return (marcou && riscado && desmarcou) || JSON.stringify({ marcou, riscado, desmarcou, diario: estado.diario.length });
   });
 
@@ -430,7 +433,7 @@
   teste('Sementes: a lateral da Estufa marca 🌰 "tenho", filtra, busca sem perder o foco e a tarefa do mês lembra de semear', () => {
     abrir(); estado.diario = []; estado.sementes = []; filtroSementes = null; buscaSementes = '';
     lugarMinhas = 'estufa'; trocarModo('minhas');
-    const caixa = () => $('areaMinhas');
+    const caixa = () => $('painelMinhas');
     const todosPadrao = caixa().querySelector('[data-es-filtro="todos"]').classList.contains('ativa');
     const m = new Date().getMonth() + 1;
     const p = todasPlantas().find(q => ondeSemear(q) && (q.sem || []).includes(m));
