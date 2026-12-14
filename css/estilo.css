@@ -1488,5 +1488,6 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 .cartao-pl .nao-sugerir { margin-top: 6px; font-size: 11.5px; padding: 2px 8px; }
 /* Sugestão: bloco Estufa (como um canteiro) */
 .bloco-plano.bloco-estufa { background: #eef6e6; border-color: #97c459; }
+.bloco-estufa tr.mesma-planta th, .bloco-estufa tr.mesma-planta td { border-top-color: transparent; }
 .bloco-estufa .cel-es { color: #3b6d11; font-size: 11px; white-space: nowrap; }
 .linha-pl .da-estufa { font-size: 11px; }

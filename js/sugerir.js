@@ -413,33 +413,29 @@ function blocoEstufa(pr, cab) {
     const b = bandejas.get(k) || { x, pes: 0, zonas: [] };
     b.pes += x.qtd; b.zonas.push(r.zona.nome); bandejas.set(k, b);
   }
-  // uma linha por planta, com todas as vezes que ela passa pela estufa (na ordem da primeira semeadura)
+  // as bandejas da mesma planta ficam juntas: a 1ª linha com o nome, as outras logo abaixo, sem repetir o nome
   const linhas = new Map();
   for (const b of bandejas.values()) {
     if (!linhas.has(b.x.id)) linhas.set(b.x.id, []);
     linhas.get(b.x.id).push(b);
   }
   const naBandeja = (x, m) => (m - x.semear + 12) % 12 < (x.inicio - x.semear + 12) % 12;
-  const linha = bs => {
-    const p = bs[0].x.p;
+  const linha = (b, primeira) => {
+    const { x, pes, zonas } = b, cel = celulasPara(pes);
     const tds = pr.ordem.map(i => {
       const m = i + 1, virada = pr.ordem[0] !== 0 && i === 0 ? ' virada' : '';
-      const semeia = bs.filter(b => b.x.semear === m), vai = bs.filter(b => b.x.inicio === m);
-      const dicas = [...semeia.map(b => `semear ${celulasPara(b.pes)} células`),
-        ...vai.map(b => `transplantar para ${b.zonas.join(', ')}`)];
-      const dica = `${MESES[i]}: ${dicas.join(' · ') || 'crescendo na bandeja'}`;
-      if (semeia.length) return `<td class="bandeja${virada}" title="${escapar(dica)}">🌰<small class="cel-es">${semeia.reduce((s, b) => s + celulasPara(b.pes), 0)}</small></td>`;
-      if (vai.length) return `<td class="plantar${virada}" title="${escapar(dica)}">➜</td>`;
-      if (bs.some(b => naBandeja(b.x, m))) return `<td class="bandeja${virada}" title="${escapar(dica)}"></td>`;
+      if (m === x.semear) return `<td class="bandeja${virada}" title="${MESES[i]}: semear ${cel} células na bandeja">🌰<small class="cel-es">${cel}</small></td>`;
+      if (m === x.inicio) return `<td class="plantar${virada}" title="${MESES[i]}: transplantar para ${escapar(zonas.join(', '))}">➜</td>`;
+      if (naBandeja(x, m)) return `<td class="bandeja${virada}" title="${MESES[i]}: crescendo na bandeja"></td>`;
       return `<td class="${virada.trim()}"></td>`;
     }).join('');
-    const zonas = [...new Set(bs.flatMap(b => b.zonas))];
-    return `<tr class="nova"><th><div class="linha-pl"><span class="nome-pl" title="${escapar(p.nome)}">${escapar(p.emoji)} ${escapar(p.nome)}</span>
+    const nome = primeira ? `<span class="nome-pl" title="${escapar(x.p.nome)}">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span>` : '<span class="nome-pl"></span>';
+    return `<tr class="nova ${primeira ? '' : 'mesma-planta'}"><th><div class="linha-pl">${nome}
       <span class="quando" title="vai para ${escapar(zonas.join(', '))}">➜ ${escapar(zonas[0])}${zonas.length > 1 ? ` +${zonas.length - 1}` : ''}</span></div></th>${tds}</tr>`;
   };
   return `<div class="bloco-plano bloco-estufa">
       <div class="bloco-topo"><b>🪴 Estufa</b><span class="nota">${l.length ? `${bandejas.size} ${plural(bandejas.size, 'bandeja', 'bandejas')} — 🌰 semeie no mês marcado (o número é de células); ➜ a muda vai para o canteiro` : 'nada começa na estufa nesta sugestão'}</span></div>
-      ${l.length ? `<table class="gantt compacta preview">${cab}${[...linhas.values()].map(linha).join('')}</table>` : ''}
+      ${l.length ? `<table class="gantt compacta preview">${cab}${[...linhas.values()].map(bs => bs.map((b, k) => linha(b, k === 0)).join('')).join('')}</table>` : ''}
     </div>`;
 }
 function linhaPreview(x, nova, chave) {
@@ -556,7 +552,7 @@ function aplicarPlano() {
   }
   const naEstufa = pr.zonas.some(r => r.aplicar && r.novas.some(x => x.qtd > 0 && x.como === 'estufa'));
   fecharPlano();
-  if (document.body.classList.contains('modo-estufa')) filtroSementes = 'sugestao';
+  if (naEstufa) filtroSementes = 'sugestao';   // na aba Estufa, a lista já abre no que o plano pede
   mudou();
   avisarOk(`${n} ${plural(n, 'plantio adicionado', 'plantios adicionados')}.${naEstufa ? ' As que começam na estufa aparecem na aba Estufa, em ✨ Sugestão.' : ''} Ctrl+Z desfaz.`);
 }
