@@ -410,10 +410,10 @@ function htmlListaSementes() {
       : filtro === 'favoritos' ? 'Nenhum favorito que começa em bandeja. Marque ★ no Catálogo.' : 'Nada aqui.'}</p>`;
   }
   return lista.map(({ p, grupo }, i) => `${grupo !== lista[i - 1]?.grupo ? `<li class="es-mes">${escapar(grupo)}</li>` : ''}
-    <li class="es-item">
+    <li class="es-item${naEstufa.has(p.id) ? ' na-estufa' : ''}">
       <span class="e">${escapar(p.emoji || '🌱')}</span>
-      <span class="n"><b>${escapar(p.nome)}</b>${naLista(p.id) ? ' <span class="estrela">★</span>' : ''}
-        <small>${TXT_ONDE[ondeSemear(p)]}${p.sem?.length ? ` · ${faixaMeses(p.sem)}` : ''}${naEstufa.has(p.id) ? ' · ✓ na estufa' : ''}</small></span>
+      <span class="n"><b>${escapar(p.nome)}</b>${naLista(p.id) ? ' <span class="estrela">★</span>' : ''}${naEstufa.has(p.id) ? '  <span class="es-ja" title="Já tem uma bandeja na estufa — + começa outra leva">✓ na estufa</span>' : ''}
+        <small>${TXT_ONDE[ondeSemear(p)]}${p.sem?.length ? ` · ${faixaMeses(p.sem)}` : ''}</small></span>
       <button class="es-tenho ${temSemente(p.id) ? 'on' : ''}" data-es-tenho="${escapar(p.id)}" title="${temSemente(p.id) ? 'Tenho sementes (clique para tirar)' : 'Marcar que tenho sementes'}" aria-pressed="${temSemente(p.id)}">🌰</button>
       <button class="es-mais" data-es-semear="${escapar(p.id)}" title="Começar uma bandeja na estufa${(p.sem || []).includes(m) ? '' : ' (fora da época de semear)'}">+</button>
     </li>`).join('');
