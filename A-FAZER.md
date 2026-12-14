@@ -156,6 +156,9 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [x] (Silvia, 14/12) Estufa virou aba no menu do alto (Horta · Estufa · Minhas Plantas · Catálogo · Diário); Minhas Plantas mostra tudo o que está crescendo, com a Estufa como um cartão igual aos canteiros. A lista da Estufa só tem plantas de bandeja; 🌰 Tenho semente também no Catálogo.
 - [x] (Silvia, 14/12) **Estufa: ✨ Sugestão** — filtros na ordem Todos · Tenho · Favoritos · ✨ Sugestão. A Sugestão não depende de ter a semente: cada planta diz "semear agora · plantar em … · colher em …" e o canteiro. Primeiro as mudas que o plano dos canteiros pede (agora e mais adiante, com as células), depois as boas da época. Botão **✨ Planejar mudas**: a janela do Sugerir da Horta só com plantas de bandeja, plantando depois do tempo de bandeja; aplicar põe nos canteiros como muda. Levar a bandeja ao canteiro usa a planta já planejada lá.
 - [ ] (Silvia, 14/12) **Repensar a sugestão: uma só para Horta e Estufa** — hoje dá para planejar uma coisa na Estufa e outra na Horta sem perceber que se sobrepõem. A sugestão do canteiro ("Combinam com o que já está aqui") também confunde: em dezembro mostra plantas de janeiro.
+  - [x] Parte 1 (14/12): um só ✨ Sugerir plano, aberto da Horta ou da Estufa, com cartões: semear · transplantar · colher · canteiro (trocável), 🗑️ zera e ↺ volta, clicar mostra os motivos. O app decide se começa na estufa, direto no canteiro ou com muda comprada.
+  - [ ] Parte 2: barra de meses na Estufa (planejamento do ano; mudar canteiro e quantidade ali).
+  - [ ] Parte 3: no canteiro, "Combinam com o que já está aqui" só com o mês escolhido.
 - [ ] (Silvia, 14/12) **Guardado para a janela de mudas (opção 2, "cara de estufa")**, a aplicar no que vier do item acima:
   - em vez de "plantar em", escrever "transplantar para a horta em";
   - a quantidade é a caixinha, sem repetir o número: [6] células;

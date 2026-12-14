@@ -487,7 +487,7 @@ function htmlListaSugestao(m, naEstufa) {
   const palavras = normalizar(buscaSementes || '').split(' ').filter(Boolean);
   const casa = p => palavras.every(w => normalizar(`${p.nome} ${(p.alias || []).join(' ')}`).includes(w));
   const pl = plano.filter(x => casa(x.p)), bo = boas.filter(x => casa(x.p));
-  const botao = '<li class="es-planejar"><button class="btn-sugerir" data-sugerir-plano="mudas">✨ Planejar mudas</button><small>escolha o que plantar, quando e onde — como no ✨ Sugerir da Horta</small></li>';
+  const botao = '<li class="es-planejar"><button class="btn-sugerir" data-sugerir-plano="horta">✨ Sugerir plano</button><small>o mesmo da Horta: decide o que começa na estufa e o que vai direto ao canteiro</small></li>';
   if (!pl.length && !bo.length) {
     return botao + `<p class="nota">${buscaSementes ? 'Nada com esse nome nas sugestões.' : 'Nada para semear em bandeja neste mês.'}</p>`;
   }
@@ -498,7 +498,7 @@ function htmlListaSugestao(m, naEstufa) {
     + grupo('Para o seu plano — semear agora', pl.filter(x => x.agora))
     + grupo('Para o seu plano — mais adiante', pl.filter(x => !x.agora))
     + (bo.length ? `<li class="es-mes">Boas para semear agora</li>${bo.map(x => htmlItemSemente(x.p, m, naEstufa,
-        htmlQuandoSugestao(x.p, x.mesPlantar) + '<span class="es-onde sem">sem canteiro ainda</span>')).join('')}` : '');
+        htmlQuandoSugestao(x.p, x.mesPlantar) + '<span class="es-onde sem">sem canteiro ainda — use ✨ Sugerir plano</span>')).join('')}` : '');
 }
 function htmlListaSementes() {
   const m = new Date().getMonth() + 1, naEstufa = new Set(bandejasNaEstufa().map(r => r.planta));

@@ -64,9 +64,7 @@ const botaoTirar = p => `<button class="tirar-pl" data-tirar-planta="${escapar(p
 // Plantas que podem entrar no plano com as opções atuais (sem olhar época, sol ou espaço)
 function candidatasDoPlano() {
   const fora = semPlano();
-  const mudas = propostaPlano?.mudas;   // ✨ Planejar mudas (Estufa): só as que começam em bandeja
   return todasPlantas().filter(p => !fora.has(p.id) && !p.perene && mesesDeIrProCanteiro(p).length && !(p.adubo && p.id !== 'aveia')
-    && (!mudas || comecaNaBandeja(p))
     && (!opcoesPlano.lista || !temFavoritos() || naLista(p.id))
     && opcoesPlano.grupos.has(grupoDaPlanta(p)));
 }
@@ -99,6 +97,15 @@ function sorte(chave) {
   return ((h >>> 0) % 10000) / 10000;
 }
 
+// Como a planta começa, para ir ao canteiro no mês m (pura): na bandeja da estufa (se dá tempo a partir de mesHoje),
+// muda comprada (as de muda sem tempo de bandeja) ou semeada direto no canteiro. semear = mês de semear.
+function comoComeca(p, m, mesHoje) {
+  const mb = mesesNaBandeja(p);
+  if (comecaNaBandeja(p) && (m - mesHoje + 12) % 12 >= mb) return { como: 'estufa', semear: mesMais(m, -mb) };
+  if (p.forma === 'muda' && !p.semeadaDireto) return { como: 'comprada', semear: null };
+  return { como: 'direto', semear: m };
+}
+
 function gerarPlano(zonas, inicio) {
   const an = analiseHorta();
   const sol = solMedioPorMes();
@@ -110,7 +117,7 @@ function gerarPlano(zonas, inicio) {
   // Plantios que já existem em cada área (ou só nas que não serão replanejadas)
   const plantiosPorZona = {};
   for (const z of estado.zonas) {
-    const replanejar = zonas.includes(z) && !opcoesPlano.manter && !propostaPlano?.mudas;   // mudas: sempre mantém
+    const replanejar = zonas.includes(z) && !opcoesPlano.manter;
     plantiosPorZona[z.id] = replanejar ? [] : (an.entradasPorZona[z.id] || []).filter(e => e.p).map(e => {
       const x = an.porZona[z.id]?.plantas.find(q => q.entrada === e.entrada);
       const qtd = e.qtd || x?.sugestao || 0;
@@ -132,11 +139,10 @@ function gerarPlano(zonas, inicio) {
       }
     }
   }
-  const pode = (p, m) => (opcoesPlano.por === 'colher' ? colherEm[p.id].has(m) : mesesDeIrProCanteiro(p).includes(m))
-    && (!propostaPlano?.mudas || (m - inicio + 12) % 12 >= mesesNaBandeja(p));   // mudas: só depois do tempo de bandeja
+  const pode = (p, m) => (opcoesPlano.por === 'colher' ? colherEm[p.id].has(m) : mesesDeIrProCanteiro(p).includes(m));
   const casa = !semLimite();   // quantidades pelo perfil da horta (e não pelo espaço)
   const porMes = casa && opcoesPlano.sobra === 'outras' ? 8 : NOVAS_POR_MES;
-  const adubos = propostaPlano?.mudas ? [] : todasPlantas().filter(p => ADUBOS_VERDES.includes(p.id) && !semPlano().has(p.id));
+  const adubos = todasPlantas().filter(p => ADUBOS_VERDES.includes(p.id) && !semPlano().has(p.id));
 
 
   // O maior canteiro da horta serve de régua; os maiores são planejados primeiro,
@@ -219,7 +225,7 @@ function gerarPlano(zonas, inicio) {
         if (trelica) motivos.push('canteiro pequeno: conduza as ramas numa treliça ou cerca para economizar chão');
         if (amigas.length) motivos.push(`combina com ${amigas.map(nomePlanta).join(', ')}`);
         if (amigasViz.length) motivos.push(`vizinha de ${amigasViz.slice(0, 3).map(nomePlanta).join(', ')}`);
-        const nova = { id: p.id, p, inicio: m, ativos, janela, area: qtd * areaDePe(p), qtd, motivos, trelica };
+        const nova = { id: p.id, p, inicio: m, ativos, janela, area: qtd * areaDePe(p), qtd, motivos, trelica, ...comoComeca(p, m, new Date().getMonth() + 1) };
         plantios.push(nova);
         novas.push(nova);
         usadasNoPlano[p.id] = (usadasNoPlano[p.id] || 0) + 1;
@@ -235,7 +241,7 @@ function gerarPlano(zonas, inicio) {
           const qtd = Math.floor(livre / areaDePe(p) + 1e-9);
           if (qtd < 1 || livre < area * LIVRE_MIN) continue;
           const nova = { id: p.id, p, inicio: m, ativos, janela, area: qtd * areaDePe(p), qtd, adubo: true,
-            motivos: ['adubação verde no espaço que sobrou', 'corte na floração e deixe a palha sobre o solo'] };
+            motivos: ['adubação verde no espaço que sobrou', 'corte na floração e deixe a palha sobre o solo'], como: 'direto', semear: m };
           plantios.push(nova);
           novas.push(nova);
           break;
@@ -252,24 +258,23 @@ function gerarPlano(zonas, inicio) {
 // ---------------------------------------------------------------------
 
 function abrirSugestaoPlano(escopo) {
-  const mudas = escopo === 'mudas';   // da Estufa: a horta toda, só mudas de bandeja, a partir de hoje
-  const zonas = escopo === 'horta' || mudas
+  const zonas = escopo === 'horta'
     ? estado.zonas.filter(z => TIPOS_PLANO.includes(z.tipo)).sort(ordemNome)
     : [zonaPorId(zonaAtiva)].filter(Boolean);
   if (!zonas.length) { avisarErro('Não há canteiros para planejar.'); return; }
-  const inicio = mudas ? new Date().getMonth() + 1 : mesSol + 1;
-  propostaPlano = { escopo, mudas, ids: zonas.map(z => z.id), inicio, semente: novaSemente(), editadas: {}, fora: new Set() };
+  const inicio = mesSol + 1;
+  propostaPlano = { escopo, ids: zonas.map(z => z.id), inicio, semente: novaSemente(), editadas: {}, fora: new Set(), movidas: {}, abertos: new Set(), antesDeZerar: {} };
+  vistaPlano = 'planta';   // abre nos cartões
   opcoesPlano.mesesSel = new Set([mesPadraoDoPlano(opcoesPlano.por)]);
   opcoesPlano.mesesAntes = null;
   regerarPlano();
   $('modalPlano').classList.remove('oculto');
 }
 
-// Mês marcado ao abrir (e ao voltar de "Ano todo"): plantar agora / colher daqui a 3 meses;
-// nas mudas, 2 meses depois (o tempo de bandeja do tomate, do pimentão…)
-const mesPadraoDoPlano = por => mesMais(propostaPlano.inicio, (por === 'colher' ? 3 : 0) + (propostaPlano.mudas ? 2 : 0));
+// Mês marcado ao abrir (e ao voltar de "Ano todo"): plantar agora / colher daqui a 3 meses
+const mesPadraoDoPlano = por => mesMais(propostaPlano.inicio, por === 'colher' ? 3 : 0);
 const novaSemente = () => Math.floor(Math.random() * 1e9);
-const chaveEditada = (r, x) => `${r.zona.id}|${x.id}|${x.inicio}`;
+const chaveEditada = (r, x) => `${x.zonaOrig ?? r.zona.id}|${x.id}|${x.inicio}`;   // a do canteiro sugerido, mesmo se trocado
 
 function regerarPlano() {
   const zonas = propostaPlano.ids.map(zonaPorId).filter(Boolean);
@@ -279,14 +284,27 @@ function regerarPlano() {
     r.novas.sort((a, b) => posNoPlano(a.inicio) - posNoPlano(b.inicio));
     r.aplicar = !propostaPlano.fora.has(r.zona.id);
     for (const x of r.novas) {
+      x.zonaOrig = r.zona.id; x.qtdOrig = x.qtd;
       const q = propostaPlano.editadas[chaveEditada(r, x)];
       if (q !== undefined) { x.qtd = q; x.area = q * areaDePe(x.p); }
+    }
+  }
+  // canteiros trocados nos cartões
+  for (const r of propostaPlano.zonas) {
+    for (const x of [...r.novas]) {
+      const para = propostaPlano.movidas[chaveEditada(r, x)];
+      const destino = para && para !== r.zona.id && propostaPlano.zonas.find(q => q.zona.id === para);
+      if (!destino) continue;
+      r.novas.splice(r.novas.indexOf(x), 1);
+      const igual = destino.novas.find(q => q.id === x.id && q.inicio === x.inicio);
+      if (igual) { igual.qtd += x.qtd; igual.area = igual.qtd * areaDePe(igual.p); }   // a mesma planta, no mesmo mês: junta
+      else { x.motivos = ['canteiro escolhido por você', ...x.motivos.filter(m => !/h de sol|combina|vizinha/.test(m))]; destino.novas.push(x); }
     }
   }
   renderModalPlano();
 }
 
-let vistaPlano = 'canteiro';   // 'canteiro' (padrão) | 'mes' | 'planta'
+let vistaPlano = 'planta';   // 'planta' (cartões, padrão) | 'canteiro' | 'mes'
 
 // Caixinha de quantidade (0 = não plantar) — a mesma em todas as vistas
 const caixaQtd = (x, chave) => `<input type="number" class="qtd-plano" min="0" step="1" value="${x.qtd}" data-qtd-plano="${chave}" title="Quantos pés (0 = não plantar)">`;
@@ -314,17 +332,29 @@ function vistaPorMes(pr, escolhidos) {
 }
 
 // Vista por planta: mostra quando uma planta volta (replantio) e onde
-function vistaPorPlanta(pr) {
-  const grupos = {};
-  for (const n of todasNovas(pr)) (grupos[n.x.p.id] = grupos[n.x.p.id] || []).push(n);
-  const ordem = posNoPlano;
-  for (const l of Object.values(grupos)) l.sort((a, b) => ordem(a.x.inicio) - ordem(b.x.inicio) || a.r.zona.nome.localeCompare(b.r.zona.nome, 'pt', { numeric: true }));
-  return Object.values(grupos)
-    .sort((a, b) => (b.length - a.length) || a[0].x.p.nome.localeCompare(b[0].x.p.nome, 'pt'))
-    .map(lista => `<div class="planta-linha"><span class="quem">${escapar(lista[0].x.p.emoji)} <b>${escapar(lista[0].x.p.nome)}</b>
-        ${lista.length > 1 ? `<span class="vezes" title="Replantada ao longo do período">🔁 ${lista.length}×</span>` : ''}${botaoTirar(lista[0].x.p)}</span>
-      <span class="itens">${lista.map(({ x, r, chave }) => `<span class="item-plano ${x.qtd ? '' : 'zerada'} ${r.aplicar ? '' : 'fora'}" title="${escapar(x.motivos.join(' · '))}">
-        ${escapar(r.zona.nome)} · ${MESES_CURTOS[x.inicio - 1]}${marcaTrelica(x)} ${caixaQtd(x, chave)}</span>`).join('<span class="seta-pl">→</span>')}</span></div>`).join('');
+// Vista "Plantas": um cartão por plantio novo — semear, transplantar, colher e canteiro
+const TXT_COMO = { estufa: '🪴 começa na estufa', direto: '🌱 direto no canteiro', comprada: '🛒 muda comprada' };
+function cartaoDoPlano({ x, r, chave }) {
+  const zerada = !(x.qtd > 0), aberto = propostaPlano.abertos.has(chaveEditada(r, x)), mes = m => MESES_CURTOS[m - 1].toLowerCase();
+  const colher = colheitaAoPlantar(x.p, x.inicio);
+  const semeia = x.como !== 'direto' || semeiaNoCanteiro(x.p, 'semente');   // alho, batata, estaca: "plantar"
+  const semear = x.como === 'estufa' ? `${mes(x.semear)} (na estufa)` : x.como === 'direto' ? `${mes(x.semear)} (no canteiro)` : 'compre as mudas';
+  const canteiros = propostaPlano.zonas.map(q => `<option value="${q.zona.id}" ${q.zona.id === r.zona.id ? 'selected' : ''}>${escapar(q.zona.nome)}</option>`).join('');
+  return `<div class="cartao-pl ${x.como}${zerada ? ' zerada' : ''}${r.aplicar ? '' : ' fora'}${aberto ? ' aberto' : ''}" data-cartao-plano="${chave}">
+    <button class="lixo-pl" data-zerar-plano="${chave}" title="${zerada ? 'Voltar a plantar' : 'Não plantar esta (quantidade 0)'}">${zerada ? '↺' : '🗑️'}</button>
+    <div class="cab-pl"><b>${escapar(x.p.emoji)} ${escapar(x.p.nome)}</b>${marcaTrelica(x)}<span class="como-pl">${TXT_COMO[x.como]}</span></div>
+    <div class="qtd-linha">${caixaQtd(x, chave)} ${plural(x.qtd, 'pé', 'pés')}${x.como === 'estufa' && !zerada ? ` · ${celulasPara(x.qtd)} células na bandeja` : ''}</div>
+    <dl><dt>${semeia ? 'semear' : 'plantar'}</dt><dd>${semear}</dd>
+      <dt>transplantar</dt><dd>${x.como === 'direto' ? '—' : mes(x.inicio)}</dd>
+      <dt>${ehFlor(x.p) ? 'flores' : 'colher'}</dt><dd>${colher || '—'}</dd>
+      <dt>canteiro</dt><dd><select data-mover-plano="${chave}" aria-label="Canteiro">${canteiros}</select></dd></dl>
+    ${aberto ? `<ul class="motivos-pl">${x.motivos.map(m => `<li>${escapar(m)}</li>`).join('')}</ul>
+      <button class="nao-sugerir" data-tirar-planta="${escapar(x.p.id)}">Não sugerir mais ${escapar(x.p.nome)}</button>` : ''}
+  </div>`;
+}
+function vistaCartoes(pr) {
+  const l = todasNovas(pr).sort((a, b) => posNoPlano(a.x.inicio) - posNoPlano(b.x.inicio) || a.x.p.nome.localeCompare(b.x.p.nome, 'pt'));
+  return l.length ? `<div class="cartoes-pl">${l.map(cartaoDoPlano).join('')}</div>` : '';
 }
 
 // Barrinha de espaço ocupado por mês (prévia por canteiro)
@@ -411,19 +441,18 @@ function renderModalPlano() {
   const resumo = validas.length
     ? `<b>${validas.length}</b> ${plural(validas.length, 'plantio', 'plantios')} · <b>${nPlantas}</b> ${plural(nPlantas, 'planta', 'plantas diferentes')} · <b>${nMeses}</b> ${plural(nMeses, 'mês', 'meses')} com plantio`
     : 'Nenhum plantio novo.';
-  const corpo = vistaPlano === 'mes' ? vistaPorMes(pr, colher ? ordem.map(i => i + 1) : escolhidos) : vistaPlano === 'planta' ? vistaPorPlanta(pr) : blocos;
-  const abas = [['canteiro', '🥬 Canteiro'], ['mes', '📅 Mês'], ['planta', '🌱 Planta']]
+  const corpo = vistaPlano === 'mes' ? vistaPorMes(pr, colher ? ordem.map(i => i + 1) : escolhidos) : vistaPlano === 'planta' ? vistaCartoes(pr) : blocos;
+  const abas = [['planta', '🌱 Plantas'], ['canteiro', '🥬 Canteiro'], ['mes', '📅 Mês']]
     .map(([v, t]) => `<button class="${vistaPlano === v ? 'on' : ''}" data-vista-plano="${v}">${t}</button>`).join('');
 
   $('modalPlanoCaixa').innerHTML = `
     <button class="fechar" data-plano="cancelar" title="Fechar">×</button>
-    <h3>${pr.mudas ? '✨ Planejar mudas da estufa' : `✨ Sugestão de plano ${pr.escopo === 'horta' ? 'para a horta toda' : `— ${escapar(pr.zonas[0].zona.nome)}`}`}</h3>
-    ${pr.mudas ? '<p class="nota"><b>Só plantas que começam em bandeja.</b> O mês de plantar já conta o tempo da muda na bandeja: semeie agora na estufa e leve ao canteiro no mês do plano. Ao aplicar, elas entram nos canteiros como muda e aparecem em ✨ Sugestão, com as células para semear.</p>' : ''}
-    <p class="nota">O que plantar ${colher ? (escolhidos.length ? `para colher em <b>${nomesMeses(escolhidos)}</b>` : 'para colher nos meses escolhidos') : escolhidos.length ? `em <b>${nomesMeses(escolhidos)}</b>` : 'nos meses escolhidos'}: plantas na época certa, com sol suficiente, protegidas da geada e com boas vizinhas. Cada uma fica no canteiro até a colheita. ${TXT.passe} sobre uma planta para ver o motivo. Mude a quantidade na caixinha (0 = não plantar).</p>
+    <h3>✨ Sugestão de plano ${pr.escopo === 'horta' ? 'para a horta toda' : `— ${escapar(pr.zonas[0].zona.nome)}`}</h3>
+    <p class="nota">O que plantar ${colher ? (escolhidos.length ? `para colher em <b>${nomesMeses(escolhidos)}</b>` : 'para colher nos meses escolhidos') : escolhidos.length ? `em <b>${nomesMeses(escolhidos)}</b>` : 'nos meses escolhidos'}: plantas na época certa, com sol suficiente, protegidas da geada e com boas vizinhas. As verdes começam na estufa (semeie na bandeja e transplante depois). Cada uma fica no canteiro até a colheita. Clique num cartão (ou ${TXT.passe.toLowerCase()} sobre uma planta) para ver o motivo. Mude a quantidade na caixinha (0 = não plantar).</p>
     <div class="opcoes-plano">
       <div class="seg por-plano">${[['plantar', 'Plantar em'], ['colher', 'Colher em']].map(([v, txt]) =>
         `<button class="${opcoesPlano.por === v ? 'ativa' : ''}" data-por-plano="${v}">${txt}</button>`).join('')}</div>
-      <div class="meses-plano">${ordem.map(i => `${virada && i === 0 ? `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>` : ''}<button class="mes-plano ${sel.has(i + 1) ? 'on' : ''} ${i + 1 === pr.inicio ? 'agora' : ''}" data-mes-plano="${i + 1}"${pr.mudas && !colher && i + 1 === pr.inicio ? ` disabled title="Em ${MESES[i].toLowerCase()} é hora de semear na bandeja; a muda vai ao canteiro depois"` : colher && i + 1 === pr.inicio ? ` disabled title="Não dá tempo de plantar e colher ainda em ${MESES[i].toLowerCase()} — escolha ${MESES[i].toLowerCase()} de ${ano + 1}, no fim"` : ` title="${MESES[i]}${i + 1 === pr.inicio ? ' (agora)' : ''}"`}>${MESES_CURTOS[i]}</button>`).join('')}${colher
+      <div class="meses-plano">${ordem.map(i => `${virada && i === 0 ? `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>` : ''}<button class="mes-plano ${sel.has(i + 1) ? 'on' : ''} ${i + 1 === pr.inicio ? 'agora' : ''}" data-mes-plano="${i + 1}"${colher && i + 1 === pr.inicio ? ` disabled title="Não dá tempo de plantar e colher ainda em ${MESES[i].toLowerCase()} — escolha ${MESES[i].toLowerCase()} de ${ano + 1}, no fim"` : ` title="${MESES[i]}${i + 1 === pr.inicio ? ' (agora)' : ''}"`}>${MESES_CURTOS[i]}</button>`).join('')}${colher
         ? `${virada ? '' : `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>`}<button class="mes-plano ${sel.has(ANO_QUE_VEM) ? 'on' : ''}" data-mes-plano="${ANO_QUE_VEM}" title="${MESES[pr.inicio - 1]} de ${ano + 1}">${MESES_CURTOS[pr.inicio - 1]}</button>` : ''}</div>
       <button class="mes-plano ano-todo ${sel.size === 12 ? 'on' : ''}" data-ano-todo title="${sel.size < 12 ? 'Marcar os 12 meses' : opcoesPlano.mesesAntes ? 'Voltar aos meses de antes' : 'Voltar a só este mês'}">${sel.size === 12 ? '✓ Ano todo' : 'Ano todo'}</button>
     </div>
@@ -437,7 +466,7 @@ function renderModalPlano() {
     ${foraDoPlano.length ? `<div class="fora-plano">Fora do plano: ${foraDoPlano
         .map(p => `<button data-voltar-planta="${escapar(p.id)}" title="Voltar a sugerir ${escapar(p.nome)}">${escapar(p.emoji)} ${escapar(p.nome)} ↺</button>`).join('')}</div>` : ''}
     <div class="opcoes-plano">
-      ${pr.mudas ? '' : `<label class="check"><input type="checkbox" data-op="manter" ${opcoesPlano.manter ? 'checked' : ''}> Manter as plantas que já estão</label>`}
+      <label class="check"><input type="checkbox" data-op="manter" ${opcoesPlano.manter ? 'checked' : ''}> Manter as plantas que já estão</label>
       ${temFavoritos() ? `<label class="check"><input type="checkbox" data-op="lista" ${opcoesPlano.lista ? 'checked' : ''}> Só favoritos ★</label>` : ''}
       <label class="check" title="Só quando não há outra planta que sirva e o canteiro ficaria vazio. Desmarque para a mesma planta nunca ficar em dois canteiros ao mesmo tempo (flores companheiras podem sempre)."><input type="checkbox" data-op="repetir" ${opcoesPlano.repetir ? 'checked' : ''}> Pode repetir a mesma planta em dois canteiros (para não sobrar espaço)</label>
     </div>
@@ -463,7 +492,7 @@ function aplicarPlano() {
   for (const r of pr.zonas) {
     if (!r.aplicar) continue;
     const z = r.zona;
-    if (!opcoesPlano.manter && !pr.mudas) { z.plantas = []; z.qtd = {}; z.plantio = {}; z.pos = {}; z.origem = {}; z.comeco = {}; }
+    if (!opcoesPlano.manter) { z.plantas = []; z.qtd = {}; z.plantio = {}; z.pos = {}; z.origem = {}; z.comeco = {}; }
     for (const x of r.novas) {
       if (!(x.qtd > 0)) continue;   // a pessoa zerou: não planta
       let chave = x.id, k = 2;
@@ -473,16 +502,15 @@ function aplicarPlano() {
       z.qtd[chave] = x.qtd;
       z.origem = z.origem || {};
       z.origem[chave] = 'plano';
-      if (pr.mudas) z.comeco = { ...(z.comeco || {}), [chave]: 'muda' };   // vem da estufa
-      else if (z.comeco) delete z.comeco[chave];
+      z.comeco = { ...(z.comeco || {}), [chave]: x.como === 'direto' ? 'semente' : 'muda' };   // estufa ou comprada = muda
       n++;
     }
   }
+  const naEstufa = pr.zonas.some(r => r.aplicar && r.novas.some(x => x.qtd > 0 && x.como === 'estufa'));
   fecharPlano();
-  if (pr.mudas) filtroSementes = 'sugestao';
+  if (document.body.classList.contains('modo-estufa')) filtroSementes = 'sugestao';
   mudou();
-  avisarOk(pr.mudas ? `${n} ${plural(n, 'muda planejada', 'mudas planejadas')} nos canteiros. Em ✨ Sugestão, veja o que semear agora. (Ctrl+Z desfaz)`
-    : `${n} ${plural(n, 'plantio adicionado', 'plantios adicionados')}. Veja a ordem em 📅 Ano — e Ctrl+Z desfaz, se quiser.`);
+  avisarOk(`${n} ${plural(n, 'plantio adicionado', 'plantios adicionados')}.${naEstufa ? ' As que começam na estufa aparecem na aba Estufa, em ✨ Sugestão.' : ''} Ctrl+Z desfaz.`);
 }
 
 function fecharPlano() {
@@ -520,6 +548,22 @@ function montarSugerir() {
   modal.addEventListener('click', ev => {
     if (ev.target === modal) { fecharPlano(); return; }
     const acao = ev.target.closest('[data-plano]')?.dataset.plano;
+    const zerar = ev.target.closest('[data-zerar-plano]');
+    if (zerar) {
+      const [zi, j] = zerar.dataset.zerarPlano.split(':').map(Number), r = propostaPlano.zonas[zi], x = r.novas[j];
+      const ck = chaveEditada(r, x), antes = propostaPlano.antesDeZerar;
+      if (x.qtd > 0) antes[ck] = x.qtd;   // ↺ volta ao que estava (até o número digitado)
+      x.qtd = x.qtd > 0 ? 0 : (antes[ck] || x.qtdOrig || 1); x.area = x.qtd * areaDePe(x.p);
+      propostaPlano.editadas[ck] = x.qtd;
+      renderModalPlano(); return;
+    }
+    const cartao = ev.target.closest('[data-cartao-plano]');
+    if (cartao && !ev.target.closest('input, select, button')) {
+      const [zi, j] = cartao.dataset.cartaoPlano.split(':').map(Number), r = propostaPlano.zonas[zi];
+      const k = chaveEditada(r, r.novas[j]), ab = propostaPlano.abertos;
+      if (ab.has(k)) ab.delete(k); else ab.add(k);
+      renderModalPlano(); return;
+    }
     const tirar = ev.target.closest('[data-tirar-planta]');
     if (tirar) { tirarDoPlano(tirar.dataset.tirarPlanta, true); return; }
     const voltar = ev.target.closest('[data-voltar-planta]');
@@ -553,7 +597,7 @@ function montarSugerir() {
       regerarPlano(); return;
     }
     if (acao === 'cancelar') fecharPlano();
-    else if (acao === 'outra') { propostaPlano.semente = novaSemente(); propostaPlano.editadas = {}; regerarPlano(); }
+    else if (acao === 'outra') { propostaPlano.semente = novaSemente(); propostaPlano.editadas = {}; propostaPlano.movidas = {}; propostaPlano.antesDeZerar = {}; propostaPlano.abertos.clear(); regerarPlano(); }
     else if (acao === 'aplicar') aplicarPlano();
   });
   modal.addEventListener('change', ev => {
@@ -566,6 +610,11 @@ function montarSugerir() {
       // só muda a quantidade (não sorteia de novo)
       guardarQtd(ev.target);
       redesenharQtd();
+    }
+    else if (ev.target.dataset.moverPlano !== undefined) {
+      const [zi, j] = ev.target.dataset.moverPlano.split(':').map(Number), r = propostaPlano.zonas[zi];
+      propostaPlano.movidas[chaveEditada(r, r.novas[j])] = Number(ev.target.value);
+      regerarPlano();
     }
     else if (ev.target.dataset.aplicarZona !== undefined) {
       const r = propostaPlano.zonas[Number(ev.target.dataset.aplicarZona)];

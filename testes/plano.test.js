@@ -31,6 +31,7 @@
     opcoesPlano.grupos = new Set(['vegetais', 'frutas', 'ervas', 'graos', 'flores']);
     document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
     abrirSugestaoPlano('horta');
+    vistaPlano = 'canteiro';   // estes testes olham a linha do tempo dos canteiros (a vista Plantas tem os seus)
     document.querySelector('[data-ano-todo]').click();
   }
   const foto = () => propostaPlano.zonas.map(r => r.zona.nome + ':' + r.novas.map(x => `${x.id}@${x.inicio}x${x.qtd}`).join(',')).join(' / ');
@@ -236,11 +237,11 @@
     return (nova !== caixa && nova.value === '4') || 'não redesenhou';
   });
 
-  teste('× aparece nas três vistas', () => {
+  teste('× aparece nas vistas Mês e Canteiro (nos cartões é o 🗑️)', () => {
     abrir();
     const n = {};
-    for (const v of ['mes', 'planta', 'canteiro']) { clicar(`[data-vista-plano="${v}"]`); n[v] = document.querySelectorAll('#modalPlano [data-tirar-planta]').length; }
-    return (n.mes > 0 && n.planta > 0 && n.canteiro > 0) || JSON.stringify(n);
+    for (const v of ['mes', 'canteiro']) { clicar(`[data-vista-plano="${v}"]`); n[v] = document.querySelectorAll('#modalPlano [data-tirar-planta]').length; }
+    return (n.mes > 0 && n.canteiro > 0) || JSON.stringify(n);
   });
 
   teste('vista Canteiro: ×, quantidade e mês sempre visíveis (nomes longos encurtam)', () => {
