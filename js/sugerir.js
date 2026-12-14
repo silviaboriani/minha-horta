@@ -36,6 +36,7 @@ const ANO_QUE_VEM = 13;
 const mesDoColher = (x, inicio) => (x === ANO_QUE_VEM ? inicio : x);
 const posDoColher = x => (x === ANO_QUE_VEM ? 12 : posNoPlano(x));
 const mesesDeColher = inicio => [...Array.from({ length: 11 }, (_, k) => mesMais(inicio, k + 1)), ANO_QUE_VEM];
+const BONUS_ESTUFA = 2;     // na escolha, as que dá para começar na bandeja ganham pontos (a estufa sempre tem o que semear)
 const LIVRE_MIN = 0.2;      // só procura nova planta se sobrar 20% da área
 const NOVAS_POR_MES = 2;
 const MAX_NO_CANTEIRO = 2;  // a mesma cultura no máximo 2 vezes por ano no mesmo canteiro
@@ -121,13 +122,13 @@ function gerarPlano(zonas, inicio) {
     plantiosPorZona[z.id] = replanejar ? [] : (an.entradasPorZona[z.id] || []).filter(e => e.p).map(e => {
       const x = an.porZona[z.id]?.plantas.find(q => q.entrada === e.entrada);
       const qtd = e.qtd || x?.sugestao || 0;
-      const pl = { id: e.id, p: e.p, inicio: e.inicio, ativos: e.ativos, area: qtd * areaDePe(e.p), atual: true, entrada: e.entrada, qtd: e.qtd };
+      const pl = { id: e.id, p: e.p, inicio: e.inicio, ativos: e.ativos, area: e.pos?.length ? e.posArea : qtd * areaDePe(e.p), atual: true, entrada: e.entrada, qtd: e.qtd };
       pl.janela = naJanela(pl);
       return pl;
     });
   }
 
-  const candidatas = candidatasDoPlano();
+  const candidatas = candidatasDoPlano(), mesHoje = new Date().getMonth() + 1;
   // "Colher em": cada planta só entra no mês de plantar que dá colheita num mês escolhido (mês de plantar → mês de colher)
   const colherEm = {};
   if (opcoesPlano.por === 'colher') {
@@ -156,12 +157,17 @@ function gerarPlano(zonas, inicio) {
     const plantios = plantiosPorZona[z.id];
     const vizinhas = [...(an.viz[z.id] || [])];
     const novas = [];
-    const usoNoMes = m => plantios.reduce((s, x) => s + (x.janela.has(m) ? x.area : 0), 0);
+    // espaço e vizinhas contam o ano que se repete (como o aviso de "plantas demais" do canteiro): o que vai
+    // ao canteiro em out ainda ocupa jan; a janela (x.janela) é só para desenhar a linha do tempo
+    const usoNoMes = m => plantios.reduce((s, x) => s + (x.ativos.has(m) ? x.area : 0), 0);
 
-    for (let k = 0; k < 12; k++) {
+    // Duas voltas pelo ano: primeiro poucas por mês (o ano todo tem vez — também as mudas da estufa, que só
+    // dá para plantar uns meses à frente); depois, se é para preencher, completa o espaço que sobrou
+    const voltas = porMes > NOVAS_POR_MES ? [NOVAS_POR_MES, porMes] : [porMes];
+    for (const [volta, limite] of voltas.entries()) for (let k = 0; k < 12; k++) {
       const m = mesMais(inicio, k);
       if (opcoesPlano.por === 'plantar' && !opcoesPlano.mesesSel.has(m)) continue;   // só nos meses escolhidos
-      for (let tentativa = 0; tentativa < porMes; tentativa++) {
+      for (let tentativa = novas.filter(x => x.inicio === m && !x.adubo).length; tentativa < limite; tentativa++) {
         if (area - usoNoMes(m) < area * LIVRE_MIN) break;
         let melhor = null, melhorRepetida = null;
         for (const p of candidatas) {
@@ -170,12 +176,12 @@ function gerarPlano(zonas, inicio) {
           if (p.geada && geada.some(g => ativos.has(g))) continue;
           if (sol(z.id, m) < p.sol - 0.5) continue;
           const janela = naJanela({ p, inicio: m, ativos });
-          const junto = plantios.filter(x => seCruzam(janela, x.janela));
+          const junto = plantios.filter(x => seCruzam(ativos, x.ativos));
           if (junto.some(x => x.id === p.id || saoInimigas(p.id, x.id))) continue;
-          const juntoViz = vizinhas.flatMap(v => plantiosPorZona[v] || []).filter(x => seCruzam(janela, x.janela));
+          const juntoViz = vizinhas.flatMap(v => plantiosPorZona[v] || []).filter(x => seCruzam(ativos, x.ativos));
           if (juntoViz.some(x => saoInimigas(p.id, x.id))) continue;
           // espaço livre em todos os meses em que ela fica no canteiro
-          const livre = Math.min(...[...janela].map(mm => area - usoNoMes(mm)));
+          const livre = Math.min(...[...ativos].map(mm => area - usoNoMes(mm)));
           const grande = precisaEspaco(p);
           let fatia = Math.min(livre, area * (grande ? FATIA_MAX_GRANDE : FATIA_MAX)), qtd;
           if (casa) {
@@ -202,10 +208,11 @@ function gerarPlano(zonas, inicio) {
           // Mesma cultura em outro canteiro, nos mesmos meses: evitar ao máximo
           // (flores companheiras podem estar em vários canteiros: não contam como repetidas)
           const emOutros = p.cat === 'flores' ? 0 : Object.entries(plantiosPorZona).filter(([zid, lista]) =>
-            Number(zid) !== z.id && lista.some(x => x.id === p.id && seCruzam(janela, x.janela))).length;
+            Number(zid) !== z.id && lista.some(x => x.id === p.id && seCruzam(ativos, x.ativos))).length;
           const pontos = 2 * amigas.length + 0.5 * Math.min(3, amigasViz.length) + (naLista(p.id) ? 1 : 0)
             + (categoriaNova ? 1.5 : 0) - 3 * vezesAqui - 2 * emOutros - (rotacao ? 4 : 0) + (mesesBons(p).includes(m) ? 2 : 0) + sorte(`${z.id}|${p.id}|${m}`) * 2
-            + (grande ? 9 * rel - 5 : 0);   // espaçosa: prefere os canteiros grandes, evita os pequenos
+            + (grande ? 9 * rel - 5 : 0)   // espaçosa: prefere os canteiros grandes, evita os pequenos
+            + (comoComeca(p, m, mesHoje).como === 'estufa' ? BONUS_ESTUFA : 0);   // sempre ter o que começar na estufa
           const noGrande = grande && 9 * rel - 5 > 0;
           const opcao = { p, ativos, janela, qtd, fatia, amigas, amigasViz, pontos, noGrande, trelica: grande && !noGrande && podeTrelica(p) };
           // repetida só como último recurso, e espaçosa repetida só em canteiro grande
@@ -225,19 +232,19 @@ function gerarPlano(zonas, inicio) {
         if (trelica) motivos.push('canteiro pequeno: conduza as ramas numa treliça ou cerca para economizar chão');
         if (amigas.length) motivos.push(`combina com ${amigas.map(nomePlanta).join(', ')}`);
         if (amigasViz.length) motivos.push(`vizinha de ${amigasViz.slice(0, 3).map(nomePlanta).join(', ')}`);
-        const nova = { id: p.id, p, inicio: m, ativos, janela, area: qtd * areaDePe(p), qtd, motivos, trelica, ...comoComeca(p, m, new Date().getMonth() + 1) };
+        const nova = { id: p.id, p, inicio: m, ativos, janela, area: qtd * areaDePe(p), qtd, motivos, trelica, ...comoComeca(p, m, mesHoje) };
         plantios.push(nova);
         novas.push(nova);
         usadasNoPlano[p.id] = (usadasNoPlano[p.id] || 0) + 1;
       }
-      if (casa && opcoesPlano.sobra === 'adubo' && area - usoNoMes(m) >= area * LIVRE_MIN) {
+      if (volta === voltas.length - 1 && casa && opcoesPlano.sobra === 'adubo' && area - usoNoMes(m) >= area * LIVRE_MIN) {
         for (const p of adubos) {
           if (!mesesDeIrProCanteiro(p).includes(m) || sol(z.id, m) < p.sol - 0.5) continue;
           const ativos = mesesAtivos(p, m);
           if (p.geada && geada.some(g => ativos.has(g))) continue;
           const janela = naJanela({ p, inicio: m, ativos });
-          if (plantios.some(x => x.id === p.id && seCruzam(janela, x.janela))) continue;
-          const livre = Math.min(...[...janela].map(mm => area - usoNoMes(mm)));
+          if (plantios.some(x => x.id === p.id && seCruzam(ativos, x.ativos))) continue;
+          const livre = Math.min(...[...ativos].map(mm => area - usoNoMes(mm)));
           const qtd = Math.floor(livre / areaDePe(p) + 1e-9);
           if (qtd < 1 || livre < area * LIVRE_MIN) continue;
           const nova = { id: p.id, p, inicio: m, ativos, janela, area: qtd * areaDePe(p), qtd, adubo: true,
@@ -416,7 +423,7 @@ function blocoEstufa(pr, cab) {
       return `<td class="${virada.trim()}"></td>`;
     }).join('');
     return `<tr class="nova"><th><div class="linha-pl"><span class="nome-pl" title="${escapar(x.p.nome)}: semear em ${MESES[x.semear - 1].toLowerCase()}, transplantar em ${MESES[x.inicio - 1].toLowerCase()}">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span>
-      <small class="cel-es">${celulasPara(pes)} cél.</small><span class="quando" title="vai para ${escapar(r.zona.nome)}">➜ ${escapar(r.zona.nome)}</span></div></th>${tds}</tr>`;
+      <small class="cel-es">${celulasPara(pes)} cél.</small><span class="quando" title="vai para ${escapar(r.zona.nome)}">➜ ${escapar(zonas[0])}${zonas.length > 1 ? ` +${zonas.length - 1}` : ''}</span></div></th>${tds}</tr>`;
   };
   return `<div class="bloco-plano bloco-estufa">
       <div class="bloco-topo"><b>🪴 Estufa</b><span class="nota">${l.length ? `${juntas.size} ${plural(juntas.size, 'bandeja', 'bandejas')} — 🌰 semeie no mês marcado; ➜ a muda vai para o canteiro` : 'nada começa na estufa nesta sugestão'}</span></div>

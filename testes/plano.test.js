@@ -112,6 +112,13 @@
   teste('espaçosa de rama em canteiro pequeno ganha a dica de treliça (e só ela)', () => {
     abrir();
     const pequenos = estado.zonas.filter(z => z.tipo === 'canteiro' && /^Canteiro \d/.test(z.nome));
+    // horta vazia: o espaço do ano todo conta, e abóbora/melancia já plantadas em outro canteiro não se repetem
+    for (const z of zonasPlantaveis()) { z.plantas = []; z.qtd = {}; z.plantio = {}; }
+    invalidarSol();
+    opcoesPlano.mesesSel = new Set([9, 10, 11]);   // a época das abóboras (o ano todo enche os pequenos antes)
+    const gruposAntes = opcoesPlano.grupos;   // só o grupo das ramas: as de bandeja têm preferência e tomariam o lugar
+    opcoesPlano.grupos = new Set(todasPlantas().filter(p => precisaEspaco(p) && podeTrelica(p)).map(grupoDaPlanta));
+    try {
     let comDica = 0;
     for (let k = 0; k < 10; k++) {
       propostaPlano.semente = k + 1;
@@ -125,6 +132,7 @@
     const maior = estado.zonas.filter(z => z.tipo === 'canteiro').sort((a, b) => (contarCelulas()[b.id] || 0) - (contarCelulas()[a.id] || 0))[0];
     for (const r of gerarPlano([maior], propostaPlano.inicio)) for (const x of r.novas) if (x.trelica) return `${x.id} com treliça no maior canteiro`;
     return comDica > 0 || 'nenhuma dica de treliça em 10 sugestões';
+    } finally { opcoesPlano.grupos = gruposAntes; }
   });
 
   teste('🪜 aparece na linha da planta com a dica; não nas outras', () => {
@@ -251,6 +259,18 @@
     const ruins = ths.filter(th => !['.tirar-pl', 'input.qtd-plano', '.quando'].every(s => dentro(th.querySelector(s), th)));
     const semEstrela = ths.every(th => !th.querySelector('.quando').textContent.includes('✨'));
     return (ths.length > 0 && !ruins.length && semEstrela) || `${ruins.length} de ${ths.length} linhas cortadas`;
+  });
+
+  teste('aplicar o ano todo não passa do espaço de nenhum canteiro (o ano se repete: o de out ainda ocupa jan)', () => {
+    for (const vazio of [true, false]) {
+      abrir();
+      if (vazio) { for (const z of zonasPlantaveis()) { z.plantas = []; z.qtd = {}; z.plantio = {}; z.comeco = {}; } invalidarSol(); regerarPlano(); }
+      aplicarPlano(); invalidarSol();
+      const an = analiseHorta();
+      const ruins = zonasPlantaveis().filter(z => an.porZona[z.id]?.mesesExcesso?.length).map(z => z.nome + ': ' + an.porZona[z.id].mesesExcesso.join(','));
+      if (ruins.length) return (vazio ? 'horta vazia — ' : 'horta de exemplo — ') + ruins.join(' · ');
+    }
+    return true;
   });
 
   teste('fechar e abrir de novo não leva o estado da janela anterior', () => {
