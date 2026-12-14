@@ -529,13 +529,19 @@
       .map(x => `${x.como}:${x.semear}`);
     return igual(r, ['estufa:12', 'comprada:null', 'estufa:12', 'direto:12', 'direto:1']);
   });
-  await teste('Sugerir (um só, também na Estufa): abre nos cartões; o 🗑️ zera e volta; trocar o canteiro; aplicar marca muda e vai para a ✨ Sugestão', async () => {
+  await teste('Sugerir (um só, também na Estufa): abre nos canteiros, com o bloco 🪴 Estufa; cartões: o 🗑️ zera e volta; trocar o canteiro; aplicar marca muda e vai para a ✨ Sugestão', async () => {
     abrir(); estado.diario = []; trocarModo('estufa');
     filtroSementes = 'sugestao'; renderMinhas();
     Object.assign(opcoesPlano, { por: 'plantar', manter: true });
     document.querySelector('#painelMinhas [data-sugerir-plano="horta"]').click();
     const m = new Date().getMonth() + 1;
     opcoesPlano.mesesSel = new Set([mesMais(m, 2), mesMais(m, 3)]); regerarPlano();
+    const abreNosCanteiros = vistaPlano === 'canteiro';
+    const blocoEs = document.querySelector('#modalPlano .bloco-estufa');
+    const linhasEs = blocoEs ? blocoEs.querySelectorAll('tr.nova').length : -1;
+    const estufaNoPlano = new Set(todasNovas(propostaPlano).filter(({ x, r }) => x.como === 'estufa' && x.qtd > 0 && r.aplicar).map(({ x }) => x.id + '|' + x.semear + '|' + x.inicio)).size;   // juntas por planta e meses
+    const emoji = !!document.querySelector('#modalPlano .bloco-plano:not(.bloco-estufa) .da-estufa') === estufaNoPlano > 0;
+    vistaPlano = 'planta'; renderModalPlano();
     const cartoes = document.querySelectorAll('#modalPlano .cartao-pl').length;
     const todas = todasNovas(propostaPlano);
     const certo = todas.every(({ x }) => x.como !== 'estufa' || (comecaNaBandeja(x.p) && x.semear === mesMais(x.inicio, -mesesNaBandeja(x.p))));
@@ -556,7 +562,8 @@
     const muda = !!chave && zz.comeco?.[chave] === 'muda';
     const naSugestao = !!document.querySelector(`#painelMinhas .es-lista [data-es-semear="${alvo.x.id}"][data-celulas]`);
     trocarModo('mapa');
-    return (cartoes > 0 && certo && zerou && voltou && moveu && muda && naSugestao) || JSON.stringify({ cartoes, certo, zerou, voltou, moveu, muda, naSugestao });
+    const estufaOk = abreNosCanteiros && linhasEs === estufaNoPlano && emoji;
+    return (cartoes > 0 && certo && zerou && voltou && moveu && muda && naSugestao && estufaOk) || JSON.stringify({ cartoes, certo, zerou, voltou, moveu, muda, naSugestao, abreNosCanteiros, linhasEs, estufaNoPlano, emoji });
   });
   teste('Catálogo: "🌰 Tenho semente" marca e desmarca (também as de semear direto); planta sem semente não tem o botão', () => {
     abrir(); estado.sementes = []; trocarModo('plantas');

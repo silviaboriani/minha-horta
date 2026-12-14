@@ -247,7 +247,7 @@
   teste('vista Canteiro: ×, quantidade e mês sempre visíveis (nomes longos encurtam)', () => {
     abrir({ pessoas: 4, objetivo: 'espaco' });
     const dentro = (el, th) => { const b = el.getBoundingClientRect(), t = th.getBoundingClientRect(); return b.width > 0 && b.left >= t.left - 1 && b.right <= t.right + 1; };
-    const ths = [...document.querySelectorAll('#modalPlano tr.nova th')];
+    const ths = [...document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa) tr.nova th')];   // a Estufa só mostra os meses
     const ruins = ths.filter(th => !['.tirar-pl', 'input.qtd-plano', '.quando'].every(s => dentro(th.querySelector(s), th)));
     const semEstrela = ths.every(th => !th.querySelector('.quando').textContent.includes('✨'));
     return (ths.length > 0 && !ruins.length && semEstrela) || `${ruins.length} de ${ths.length} linhas cortadas`;
