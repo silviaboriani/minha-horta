@@ -304,9 +304,10 @@ function htmlItemBandeja(r, rotulo, hoje = hojeISO()) {
         <span class="mp-fase f-bandeja">${ICONE_BANDEJA[st.etapa]} ${TXT_ETAPA_BANDEJA[st.etapa]}</span>
       </button><span class="mp-comeco vazio"></span></div></li>`;
 }
+// Seção "Estufa" (em cima, na largura toda, a lista em colunas)
 function htmlCartaoEstufa(bandejas) {
-  return `<section class="mp-cartao mp-bandeja"><h3>🪴 Estufa<span class="mp-cab">${bandejas.length} ${bandejas.length === 1 ? 'bandeja' : 'bandejas'} · <button class="link" data-mp-estufa>abrir ›</button></span></h3>
-    <ul>${bandejas.map(r => htmlItemBandeja(r, plantaPorId(r.planta).nome)).join('')}</ul></section>`;
+  return `<div class="mp-secao"><h3>🪴 Estufa</h3><span class="mp-cab">${bandejas.length} ${bandejas.length === 1 ? 'bandeja' : 'bandejas'} · <button class="link" data-mp-estufa>abrir a Estufa ›</button></span></div>
+    <section class="mp-cartao mp-bandeja"><ul>${bandejas.map(r => htmlItemBandeja(r, plantaPorId(r.planta).nome)).join('')}</ul></section>`;
 }
 // A bandeja escolhida, no painel da direita: a própria bandeja (levar ao canteiro, tirar)
 function htmlPainelBandeja(r) {
@@ -343,7 +344,7 @@ function htmlHorta() {
   // as bandejas são de agora: aparecem no mês de agora
   const bandejas = m === new Date().getMonth() + 1 ? bandejasNaEstufa().filter(r => plantaPorId(r.planta)) : [];
   const sol = solPorZona();
-  let corpo;
+  let corpo, estufa = '';
   if (!todas.length && !bandejas.length) {
     corpo = `<p class="mp-vazio">Ainda não há plantas nos canteiros. Na aba <b>Horta</b>, ${TXT.clique.toLowerCase()} num canteiro para escolher o que plantar — ou use ✨ Sugerir plano.</p>`;
   } else if (vistaMinhas === 'canteiro') {
@@ -354,7 +355,7 @@ function htmlHorta() {
       return `<section class="mp-cartao"><h3>${escapar(z.nome)}<span class="mp-cab">${h != null ? `☀ ${fmt(h, 1)} h` : ''}${s ? ` · ${s.icone} ${s.nome}` : ''}</span></h3>
         <ul>${itens.map(x => htmlItemPlanta(x, rotuloEntrada(z, x.e.entrada))).join('')}</ul></section>`;
     }).join('');
-    if (bandejas.length) corpo = htmlCartaoEstufa(bandejas) + corpo;
+    if (bandejas.length) estufa = htmlCartaoEstufa(bandejas) + '<div class="mp-secao"><h3>🌱 Horta</h3></div>';
   } else {
     const porPlanta = new Map();
     for (const x of noCanteiro) (porPlanta.get(x.e.p.id) || porPlanta.set(x.e.p.id, []).get(x.e.p.id)).push(x);
@@ -369,7 +370,7 @@ function htmlHorta() {
   }
   if (todas.length && !noCanteiro.length) corpo = `<p class="mp-vazio">Nada nos canteiros em ${MESES[mesSol].toLowerCase()}.</p>` + corpo;
   const livres = todas.length ? zonasPlantaveis().filter(z => !noCanteiro.some(x => x.z === z)).sort(ordemNome) : [];
-  return `<div class="mp-grade">${corpo}</div>
+  return `${estufa}<div class="mp-grade">${corpo}</div>
     ${livres.length ? `<p class="mp-livres">○ Livres em ${MESES[mesSol].toLowerCase()}: ${livres.map(z => `<button class="link" data-mp-horta="${z.id}">${escapar(z.nome)}</button>`).join(', ')} — ${TXT.clique.toLowerCase()} para ver o que plantar.</p>` : ''}`;
 }
 

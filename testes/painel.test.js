@@ -463,7 +463,8 @@
     estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: p.id, qtd: 6, estufa: true }));
     trocarModo('minhas');
     const cartao = document.querySelector('#areaMinhas .mp-bandeja');
-    const noCartao = !!cartao && /Estufa/.test(cartao.querySelector('h3').textContent) && cartao.textContent.includes(p.nome);
+    const titulos = [...document.querySelectorAll('#areaMinhas .mp-secao h3')].map(h => h.textContent).join('|');
+    const noCartao = !!cartao && /Estufa/.test(titulos) && /Horta/.test(titulos) && cartao.textContent.includes(p.nome);
     cartao.querySelector('[data-mp-abrir]').click();
     const painel = !!document.querySelector('#painelMinhas .es-bandeja [data-es-levar]') && document.querySelector('#painelMinhas h3').textContent === p.nome;
     document.querySelector('#areaMinhas [data-mp-vista="planta"]').click();

@@ -294,7 +294,7 @@ function renderDetalhe() {
     </div>
     ${htmlFoto(p)}
     <div class="d-botoes"><button class="d-lista ${naLista(p.id) ? 'on' : ''}" data-acao="lista">${naLista(p.id) ? '★ Favorito' : '☆ Marcar como favorito'}</button>
-      ${ondeSemear(p) ? `<button class="d-semente ${temSemente(p.id) ? 'on' : ''}" data-acao="semente" title="As sementes que você tem aparecem na Estufa e nas tarefas do mês, na época de semear">${temSemente(p.id) ? '🌰 Tenho semente' : '🌰 Tenho semente?'}</button>` : ''}</div>
+      ${ondeSemear(p) ? `<button class="d-semente ${temSemente(p.id) ? 'on' : ''}" data-acao="semente" title="As sementes que você tem aparecem na Estufa e nas tarefas do mês, na época de semear">🌰 Tenho semente</button>` : ''}</div>
 
     ${calendarioDetalhe(p)}
 
