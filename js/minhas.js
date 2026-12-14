@@ -298,7 +298,7 @@ function htmlItemBandeja(r, rotulo, hoje = hojeISO()) {
   const p = plantaPorId(r.planta), k = `estufa|${r.id}`, st = estadoDaBandeja(p, diasEntre(r.data, hoje));
   const sub = `${r.qtd || 12} células · ${st.etapa === 'semente' ? `semeado ${diaMes(r.data)}` : `semana ${st.semana} de ~${st.semanas}`}`;
   return `<li class="mp-item ${plantaMinhas === k ? 'escolhida' : ''}"><div class="mp-linha">
-      <button class="mp-abrir" data-mp-abrir="${escapar(k)}" aria-pressed="${plantaMinhas === k}" title="Ver os detalhes ao lado">
+      <button class="mp-abrir" data-mp-abrir="${escapar(k)}"  aria-pressed="${plantaMinhas === k}">
         <span class="mp-ic">${escapar(p.emoji || '🌱')}</span>
         <span class="mp-texto"><span class="mp-nome">${escapar(rotulo)}</span><span class="mp-sub">${sub}</span></span>
         <span class="mp-fase f-bandeja">${ICONE_BANDEJA[st.etapa]} ${TXT_ETAPA_BANDEJA[st.etapa]}</span>
@@ -327,7 +327,7 @@ function htmlItemPlanta({ z, e, comeco, fase }, rotulo) {
   const sub = `${e.qtd ? `${e.qtd} pés · ` : ''}${proximo ? `próximo: ${escapar(proximo.texto.toLowerCase())} (${MESES_CURTOS[proximo.mes - 1]})` : 'tudo feito ✓'}`;
   return `<li class="mp-item ${aberto ? 'escolhida' : ''}">
     <div class="mp-linha">
-      <button class="mp-abrir" data-mp-abrir="${chave}" aria-pressed="${aberto}" title="Ver os detalhes ao lado">
+      <button class="mp-abrir" data-mp-abrir="${chave}"  aria-pressed="${aberto}">
         <span class="mp-ic">${p.emoji || '🌱'}</span>
         <span class="mp-texto"><span class="mp-nome">${escapar(rotulo)}</span><span class="mp-sub">${sub}</span></span>
         <span class="mp-fase f-${fase}">${TXT_FASE[fase]}</span>

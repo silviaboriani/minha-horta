@@ -1364,7 +1364,8 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 .mp-item { border-top: 1px solid #f0efe8; padding: 6px 0; }
 .mp-linha { display: flex; align-items: center; gap: 6px; }
 .mp-abrir { flex: 1; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 2px 0; text-align: left; cursor: pointer; min-width: 0; }
-.mp-abrir:hover .mp-nome { text-decoration: underline; }
+.mp-item { border-radius: 8px; padding-left: 6px; padding-right: 6px; }
+.mp-item:hover { background: #f6faf2; }
 .mp-ic { font-size: 18px; width: 24px; text-align: center; flex: none; }
 .mp-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .mp-nome { font-weight: 600; font-size: 13.5px; }

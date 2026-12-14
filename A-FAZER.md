@@ -211,7 +211,7 @@ Só depois das seções 1 a 7 no computador.
 ### 9. Outros
 - [ ] Tutorial geral do app (por último: explica as telas quando estiverem prontas).
 - [ ] (Silvia, 11/12) Mais para frente: uma aba inteira sobre doenças e pragas e como controlar cada uma.
-- [ ] (Silvia, 11/12) Estufa com um visual ainda mais bonitinho: pesquisar referências (jogos de horta/fazenda com visual fofinho).
+- [ ] (Silvia, 11/12 e 14/12) **Refazer o visual do app como um todo** (não só a Estufa): pesquisar referências bem bonitinhas — jogos de horta/fazenda com visual fofinho, apps de jardinagem, ilustração — e propor um estilo único (cores, ícones, cartões, botões, estados de passar o mouse) para todas as abas.
 
 ## Caixa de entrada
 Ideias e problemas que aparecerem no caminho e ainda não têm seção.
