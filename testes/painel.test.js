@@ -619,6 +619,66 @@
     return ok || JSON.stringify({ doMes, botao, outros, comp });
   });
 
+  teste('planoDaEstufa (puro): só as de muda que começam na bandeja; semear = transplantar − meses na bandeja', () => {
+    const alface = plantaPorId('alface'), cenoura = plantaPorId('cenoura');
+    const z = { id: 1, nome: 'C1' };
+    const ents = { 1: [{ p: alface, entrada: 'alface', inicio: 3, comeco: 'muda', qtd: 10 }, { p: alface, entrada: 'alface#2', inicio: 5, comeco: 'semente', qtd: 5 }, { p: cenoura, entrada: 'cenoura', inicio: 3, comeco: 'muda', qtd: 5 }] };
+    const l = planoDaEstufa([z], ents);
+    const esperado = comecaNaBandeja(cenoura) ? 2 : 1;
+    const x = l.find(q => q.e.entrada === 'alface');
+    return (l.length === esperado && x && x.semear === mesMais(3, -mesesNaBandeja(alface)) && x.celulas === celulasPara(10)) || JSON.stringify(l.map(q => [q.e.entrada, q.semear, q.celulas]));
+  });
+
+  teste('Estufa: barra de meses com o plano do ano; no mês, mudar a quantidade e o canteiro; em Ano, a tabela de bandejas', () => {
+    estado = migrar(criarExemploHorta()); mudou();
+    abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano();
+    trocarModo('estufa');
+    const an = analiseHorta(), plano = planoDaEstufa(zonasPlantaveis(), an.entradasPorZona, (e, z) => pesDaEntrada(an, z, e));
+    const mes = plano[0]?.semear;
+    if (!mes) return 'nada no plano da estufa';
+    document.querySelector(`[data-es-mes="${mes}"]`).click();
+    const noMes = plano.filter(x => x.semear === mes || x.inicio === mes).length;
+    const cartoes = document.querySelectorAll('.es-plano-cartao').length;
+    const inp = document.querySelector('[data-es-qtd]'); const [zid, ent] = partirChave(inp.dataset.esQtd);
+    inp.value = 7; inp.dispatchEvent(new Event('change', { bubbles: true }));
+    const qtd = zonaPorId(Number(zid)).qtd[ent] === 7;
+    const sel = document.querySelector('[data-es-mover]'); const [zid2, ent2] = partirChave(sel.dataset.esMover);
+    const destino = Number([...sel.options].find(o => Number(o.value) !== Number(zid2)).value);
+    sel.value = destino; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    const d = zonaPorId(destino), id = idDaEntrada(ent2);
+    const moveu = !zonaPorId(Number(zid2)).plantas.includes(ent2) && d.plantas.some(c => idDaEntrada(c) === id && d.comeco[c] === 'muda');
+    document.querySelector('[data-es-mes="ano"]').click();
+    const linhas = document.querySelectorAll('.es-plano tr.nova').length;
+    const an2 = analiseHorta(), bandejas = new Set(planoDaEstufa(zonasPlantaveis(), an2.entradasPorZona).map(x => x.p.id + '|' + x.semear + '|' + x.inicio)).size;
+    mesEstufa = null; trocarModo('mapa');
+    return (cartoes === noMes && qtd && moveu && linhas === bandejas) || JSON.stringify({ cartoes, noMes, qtd, moveu, linhas, bandejas });
+  });
+
+  teste('Estufa, plano do mês: 🌰 Semear cria a bandeja ligada ao canteiro (vira ✓ na estufa); Semear as N; mudar o canteiro leva o diário junto', () => {
+    estado = migrar(criarExemploHorta());
+    const hoje = new Date().getMonth() + 1;
+    const doPlano = todasPlantas().filter(p => comecaNaBandeja(p) && !p.perene).slice(0, 3);
+    const zs = zonasPlantaveis().filter(z => z.tipo === 'canteiro').slice(0, 2);
+    for (const z of zs) { z.plantas = []; z.qtd = {}; z.plantio = {}; z.comeco = {}; }
+    doPlano.forEach((p, i) => { const z = zs[0]; z.plantas.push(p.id); z.qtd[p.id] = 4 + i; z.plantio[p.id] = mesMais(hoje, mesesNaBandeja(p)); z.comeco[p.id] = 'muda'; });
+    estado.diario = []; mudou(); trocarModo('estufa'); mesEstufa = null; renderMinhas();
+    const botoes = () => [...document.querySelectorAll('.es-plano [data-es-semear-plano]')];
+    const todasAntes = botoes().find(b => b.closest('h4'))?.dataset.esSemearPlano.split('\n').length;
+    document.querySelector('.es-plano-cartao [data-es-semear-plano]').click();
+    const r1 = bandejasNaEstufa()[0];
+    const ligada = r1 && r1.zona === zs[0].id && r1.entrada && r1.qtd === celulasPara(zonaPorId(r1.zona).qtd[r1.entrada]);
+    const feito = document.querySelectorAll('.es-plano-cartao.feito').length === 1;
+    botoes().find(b => b.closest('h4'))?.click();
+    const tres = bandejasNaEstufa().length === 3 && !botoes().length;
+    // mudar o canteiro de um plantio já semeado: a bandeja vai junto
+    const sel = document.querySelector(`[data-es-mover="${zs[0].id}|${r1.entrada}"]`);
+    sel.value = zs[1].id; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    const r1d = estado.diario.find(r => r.id === r1.id);
+    const junto = r1d.zona === zs[1].id && zs[1].plantas.includes(r1d.entrada) && document.querySelectorAll('.es-plano-cartao.feito').length === 3;
+    mesEstufa = null; trocarModo('mapa');
+    return (todasAntes === 3 && ligada && feito && tres && junto) || JSON.stringify({ todasAntes, ligada, feito, tres, junto });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);

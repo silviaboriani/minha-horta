@@ -160,7 +160,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
   - [x] (14/12) A sugestão abre na vista dos canteiros, com um bloco 🪴 Estufa igual aos canteiros: em que mês semear cada bandeja (🌰), quantas células e para qual canteiro vai (➜). Nos canteiros, o que vem da estufa leva 🪴. Os cartões ficam em "Ver por 🌱 Plantas".
   - [x] (14/12) Corrigido: a sugestão enchia os canteiros ("plantas demais") porque não contava que o ano se repete — o que vai ao canteiro em outubro ainda ocupa janeiro.
   - [x] (14/12) Equilibrado: com "Espaço que sobra: Outras plantas" agora aparecem pelo menos tantas bandejas quanto com "Deixar livre" (o ano todo tem vez antes de completar o espaço, e as que dá para começar na estufa ganham preferência).
-  - [ ] Parte 2: barra de meses na Estufa (planejamento do ano; mudar canteiro e quantidade ali).
+  - [x] Parte 2 (14/12): na Estufa, 📅 Plano da estufa com barra de meses (o que semear e o que levar ao canteiro em cada mês; 📅 Ano = a mesma tabela da sugestão). Mudar pés e canteiro ali; 🌰 Semear (e "Semear as N") cria a bandeja já ligada ao canteiro. Mudar o canteiro leva o diário junto.
   - [x] Parte 3 (14/12): no canteiro, "Plantas desta área" e "Combinam com o que já está aqui" só com o mês escolhido; as dos outros meses ficam em "▸ Nos outros meses", fechado.
   - [x] (14/12) Bloco 🪴 Estufa: uma linha por planta, com todas as vezes que ela passa pela bandeja.
 - [ ] (Silvia, 14/12) **Estufa opcional** — nem todo mundo gosta de começar de semente. No começo, escolher "com estufa" ou "sem estufa", com uma explicação de para que serve a estufa; poder mudar depois nas informações da horta. Sem estufa: a aba Estufa some e a sugestão usa semente direto no canteiro ou muda comprada.

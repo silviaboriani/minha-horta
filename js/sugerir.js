@@ -403,17 +403,18 @@ function mostrarMes(x, i) {
 
 // Estufa na sugestão: como um canteiro — cada planta que começa na bandeja, com os meses na bandeja (🌰 semear)
 // e o mês de ir ao canteiro (➜). Só as que vão ser plantadas (quantidade > 0, canteiro marcado).
-function blocoEstufa(pr, cab) {
-  const l = todasNovas(pr).filter(({ x, r }) => x.como === 'estufa' && x.qtd > 0 && r.aplicar)
-    .sort((a, b) => posNoPlano(a.x.semear) - posNoPlano(b.x.semear) || a.x.p.nome.localeCompare(b.x.p.nome, 'pt'));
-  // uma bandeja = a mesma planta semeada e transplantada nos mesmos meses (junta os canteiros)
+// Tabela de bandejas (a mesma na sugestão e na aba Estufa). itens: [{ x: { id, p, semear, inicio }, qtd, zona }]
+// Uma bandeja = a mesma planta semeada e transplantada nos mesmos meses (junta os canteiros). As bandejas da mesma
+// planta ficam juntas: a 1ª linha com o nome, as outras logo abaixo, sem repetir o nome.
+function tabelaBandejas(itens, ordem, cab) {
+  const pos = m => ordem.indexOf(m - 1);
+  const l = [...itens].sort((a, b) => pos(a.x.semear) - pos(b.x.semear) || a.x.p.nome.localeCompare(b.x.p.nome, 'pt'));
   const bandejas = new Map();
-  for (const { x, r } of l) {
+  for (const { x, qtd, zona } of l) {
     const k = x.id + '|' + x.semear + '|' + x.inicio;
     const b = bandejas.get(k) || { x, pes: 0, zonas: [] };
-    b.pes += x.qtd; b.zonas.push(r.zona.nome); bandejas.set(k, b);
+    b.pes += qtd; b.zonas.push(zona); bandejas.set(k, b);
   }
-  // as bandejas da mesma planta ficam juntas: a 1ª linha com o nome, as outras logo abaixo, sem repetir o nome
   const linhas = new Map();
   for (const b of bandejas.values()) {
     if (!linhas.has(b.x.id)) linhas.set(b.x.id, []);
@@ -422,8 +423,8 @@ function blocoEstufa(pr, cab) {
   const naBandeja = (x, m) => (m - x.semear + 12) % 12 < (x.inicio - x.semear + 12) % 12;
   const linha = (b, primeira) => {
     const { x, pes, zonas } = b, cel = celulasPara(pes);
-    const tds = pr.ordem.map(i => {
-      const m = i + 1, virada = pr.ordem[0] !== 0 && i === 0 ? ' virada' : '';
+    const tds = ordem.map(i => {
+      const m = i + 1, virada = ordem[0] !== 0 && i === 0 ? ' virada' : '';
       if (m === x.semear) return `<td class="bandeja${virada}" title="${MESES[i]}: semear ${cel} células na bandeja">🌰<small class="cel-es">${cel}</small></td>`;
       if (m === x.inicio) return `<td class="plantar${virada}" title="${MESES[i]}: transplantar para ${escapar(zonas.join(', '))}">➜</td>`;
       if (naBandeja(x, m)) return `<td class="bandeja${virada}" title="${MESES[i]}: crescendo na bandeja"></td>`;
@@ -433,9 +434,14 @@ function blocoEstufa(pr, cab) {
     return `<tr class="nova ${primeira ? '' : 'mesma-planta'}"><th><div class="linha-pl">${nome}
       <span class="quando" title="vai para ${escapar(zonas.join(', '))}">➜ ${escapar(zonas[0])}${zonas.length > 1 ? ` +${zonas.length - 1}` : ''}</span></div></th>${tds}</tr>`;
   };
+  return { n: bandejas.size, html: l.length ? `<table class="gantt compacta preview">${cab}${[...linhas.values()].map(bs => bs.map((b, k) => linha(b, k === 0)).join('')).join('')}</table>` : '' };
+}
+function blocoEstufa(pr, cab) {
+  const itens = todasNovas(pr).filter(({ x, r }) => x.como === 'estufa' && x.qtd > 0 && r.aplicar).map(({ x, r }) => ({ x, qtd: x.qtd, zona: r.zona.nome }));
+  const t = tabelaBandejas(itens, pr.ordem, cab);
   return `<div class="bloco-plano bloco-estufa">
-      <div class="bloco-topo"><b>🪴 Estufa</b><span class="nota">${l.length ? `${bandejas.size} ${plural(bandejas.size, 'bandeja', 'bandejas')} — 🌰 semeie no mês marcado (o número é de células); ➜ a muda vai para o canteiro` : 'nada começa na estufa nesta sugestão'}</span></div>
-      ${l.length ? `<table class="gantt compacta preview">${cab}${[...linhas.values()].map(bs => bs.map((b, k) => linha(b, k === 0)).join('')).join('')}</table>` : ''}
+      <div class="bloco-topo"><b>🪴 Estufa</b><span class="nota">${t.n ? `${t.n} ${plural(t.n, 'bandeja', 'bandejas')} — 🌰 semeie no mês marcado (o número é de células); ➜ a muda vai para o canteiro` : 'nada começa na estufa nesta sugestão'}</span></div>
+      ${t.html}
     </div>`;
 }
 function linhaPreview(x, nova, chave) {
