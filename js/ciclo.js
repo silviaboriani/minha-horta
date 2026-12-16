@@ -110,7 +110,8 @@ function entradasDaZona(z) {
     const pos = (z.pos?.[entrada] || []).filter(i => estado.celulas[i] === z.id);
     const lado = estado.tamanhoCelulaCm / 100;
     return { entrada, id, p, inicio, ativos, qtd: z.qtd?.[entrada] > 0 ? z.qtd[entrada] : 0, pos, posArea: pos.length * lado * lado,
-      comeco };   // 'semente' (semeada direto) ou 'muda' (comprada ou da Estufa)
+      comeco,     // 'semente' (semeada direto) ou 'muda' (comprada ou da Estufa)
+      compra: comeco === 'muda' && !!z.compra?.[entrada] };   // muda comprada (o plano decidiu): não passa pela Estufa
   });
 }
 

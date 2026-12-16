@@ -65,7 +65,7 @@ function executarLimpar() {
   registrar();
   for (const { z, entrada } of lista) {
     z.plantas = z.plantas.filter(t => t !== entrada);
-    for (const k of ['qtd', 'plantio', 'pos', 'origem', 'comeco']) if (z[k]) delete z[k][entrada];
+    for (const k of ['qtd', 'plantio', 'pos', 'origem', 'comeco', 'compra']) if (z[k]) delete z[k][entrada];
   }
   posicionando = null;
   $('modalGeral').classList.add('oculto');

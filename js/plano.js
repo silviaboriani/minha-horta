@@ -850,6 +850,7 @@ function montarPlano() {
       if (z.pos) delete z.pos[rem.dataset.removerPlanta];
       if (z.origem) delete z.origem[rem.dataset.removerPlanta];
       if (z.comeco) delete z.comeco[rem.dataset.removerPlanta];
+      if (z.compra) delete z.compra[rem.dataset.removerPlanta];
       if (posicionando && posicionando.entrada === rem.dataset.removerPlanta) posicionando = null;
       if (ultimaAdicionada && ultimaAdicionada.id === idDaEntrada(rem.dataset.removerPlanta)) ultimaAdicionada = null;
       mudou();

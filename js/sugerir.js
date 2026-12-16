@@ -542,7 +542,7 @@ function aplicarPlano() {
   for (const r of pr.zonas) {
     if (!r.aplicar) continue;
     const z = r.zona;
-    if (!opcoesPlano.manter) { z.plantas = []; z.qtd = {}; z.plantio = {}; z.pos = {}; z.origem = {}; z.comeco = {}; }
+    if (!opcoesPlano.manter) { z.plantas = []; z.qtd = {}; z.plantio = {}; z.pos = {}; z.origem = {}; z.comeco = {}; z.compra = {}; }
     for (const x of r.novas) {
       if (!(x.qtd > 0)) continue;   // a pessoa zerou: não planta
       let chave = x.id, k = 2;
@@ -553,6 +553,7 @@ function aplicarPlano() {
       z.origem = z.origem || {};
       z.origem[chave] = 'plano';
       z.comeco = { ...(z.comeco || {}), [chave]: x.como === 'direto' ? 'semente' : 'muda' };   // estufa ou comprada = muda
+      if (x.como === 'comprada') z.compra = { ...(z.compra || {}), [chave]: true }; else if (z.compra) delete z.compra[chave];
       n++;
     }
   }

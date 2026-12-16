@@ -379,10 +379,11 @@
     document.querySelector('[data-aba="estufa"]').click();
     const vazia = modo === 'estufa' && !!$('areaMinhas').querySelector('.es-vazia') && !!$('painelMinhas').querySelector('[data-es-semear]');
     const id = $('painelMinhas').querySelector('[data-es-semear]').dataset.esSemear;
+    const destino = destinoDoPlano(id);   // se a planta está no plano, a bandeja nasce ligada ao canteiro dele
     await semearNaEstufa(id);
     window.perguntar = perguntarOrig;
     const r = estado.diario[0];
-    const semeou = estado.diario.length === 1 && r.tipo === 'semeadura' && r.planta === id && r.qtd === 8 && r.estufa === true && !r.zona && temSemente(id);   // semear marca que tem a semente
+    const semeou = estado.diario.length === 1 && r.tipo === 'semeadura' && r.planta === id && r.qtd === 8 && r.estufa === true && r.zona === destino.zona && temSemente(id);   // semear marca que tem a semente
     const naPrateleira = $('areaMinhas').querySelectorAll('.es-bandeja').length === 1 && $('areaMinhas').querySelectorAll('.es-celulas span').length === 8;
     const z = zonasPlantaveis()[0], sel = $('areaMinhas').querySelector('[data-es-zona]');
     sel.value = String(z.id);
@@ -685,6 +686,36 @@
     const junto = r1d.zona === zs[1].id && zs[1].plantas.includes(r1d.entrada) && vazias() === 0;
     trocarModo('mapa');
     return (todasAntes === 3 && ligada && feito && tres && volta && junto) || JSON.stringify({ todasAntes, ligada, feito, tres, volta, junto });
+  });
+
+  teste('Teste de uso (15/12): muda comprada no plano não vira bandeja; atrasadas na prateleira; + liga a bandeja ao canteiro do plano', () => {
+    estado = migrar(criarExemploHorta());
+    const hoje = new Date().getMonth() + 1;
+    const p = todasPlantas().find(q => comecaNaBandeja(q) && !q.perene && mesesNaBandeja(q) >= 1);
+    const zs = zonasPlantaveis().filter(z => z.tipo === 'canteiro').slice(0, 3);
+    for (const z of zonasPlantaveis()) { z.plantas = []; z.qtd = {}; z.plantio = {}; z.comeco = {}; z.compra = {}; }
+    estado.diario = []; mudou();
+    // 1. o plano escolheu "muda comprada": fica anotado e a Estufa não pede para semear
+    propostaPlano = { zonas: [{ aplicar: true, zona: zs[0], novas: [{ id: p.id, inicio: hoje, qtd: 4, como: 'comprada' }] }] };
+    aplicarPlano();
+    const an = analiseHorta();
+    const comprada = zs[0].compra?.[p.id] === true && !planoDaEstufa(zonasPlantaveis(), an.entradasPorZona).length && !sugestoesDaEstufa().plano.length;
+    // trocar à mão (semente ↔ muda) esquece a compra
+    trocarComeco(zs[0].id, p.id); trocarComeco(zs[0].id, p.id);
+    const esquece = !zs[0].compra?.[p.id];
+    // 2. atrasada (o mês de semear passou, vai ao canteiro este mês): aparece na prateleira de baixo e no painel da direita
+    vistaEstufa = 'mes'; mesSol = hoje - 1; trocarModo('estufa'); renderMinhas();
+    const naPrateleira = [...document.querySelectorAll('.es-bandeja.plano')].some(b => b.textContent.includes(p.nome) && b.querySelector('.es-tag.atrasada'));
+    const naDireita = sugestoesDaEstufa().plano.some(x => x.p.id === p.id && x.atrasada);
+    // 3. + da lista (sem passar pela prateleira): a bandeja vai para o canteiro do plano, não para o primeiro da lista
+    zs[0].plantas = []; zs[0].qtd = {}; zs[0].plantio = {}; zs[0].comeco = {};
+    const longe = mesMais(hoje, mesesNaBandeja(p) + 1);
+    zs[2].plantas = [p.id]; zs[2].qtd = { [p.id]: 5 }; zs[2].plantio = { [p.id]: longe }; zs[2].comeco = { [p.id]: 'muda' };
+    mudou();
+    const d = destinoDoPlano(p.id);
+    const ligada = d.zona === zs[2].id && d.entrada === p.id;
+    trocarModo('mapa'); mesSol = hoje - 1;
+    return (comprada && esquece && naPrateleira && naDireita && ligada) || JSON.stringify({ comprada, esquece, naPrateleira, naDireita, ligada });
   });
 
   teste('Estufa: a mesma planta em dois canteiros, no mesmo mês = uma bandeja; "Levar aos canteiros" planta nos dois', () => {
