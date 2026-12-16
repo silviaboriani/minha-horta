@@ -650,7 +650,7 @@
     const destino = Number([...sel.options].find(o => Number(o.value) !== Number(zid2)).value);
     sel.value = destino; sel.dispatchEvent(new Event('change', { bubbles: true }));
     const d = zonaPorId(destino), id = idDaEntrada(ent2);
-    const moveu = !zonaPorId(Number(zid2)).plantas.includes(ent2) && d.plantas.some(c => idDaEntrada(c) === id && d.comeco[c] === 'muda');
+    const moveu = !zonaPorId(Number(zid2)).plantas.includes(ent2) && d.plantas.some(c => idDaEntrada(c) === id && comecoDe(d, c, plantaPorId(id)) === 'muda');   // sem escolha anotada, planta de muda vai como muda
     document.querySelector('#areaMinhas [data-vista="ano"]').click();
     const linhas = document.querySelectorAll('.es-plano tr.nova').length;
     const an2 = analiseHorta(), bandejas = new Set(planoDaEstufa(zonasPlantaveis(), an2.entradasPorZona).map(x => x.p.id + '|' + x.semear + '|' + x.inicio)).size;
@@ -686,6 +686,22 @@
     const junto = r1d.zona === zs[1].id && zs[1].plantas.includes(r1d.entrada) && vazias() === 0;
     trocarModo('mapa');
     return (todasAntes === 3 && ligada && feito && tres && volta && junto) || JSON.stringify({ todasAntes, ligada, feito, tres, volta, junto });
+  });
+
+  teste('Teste de uso (15/12): trocar de aba volta ao mês de hoje; a ficha da planta é a do Catálogo (Minhas Plantas só leva até lá)', () => {
+    estado = migrar(criarExemploHorta()); mudou();
+    trocarModo('estufa'); document.querySelector('#areaMinhas [data-mes-cal="' + ((new Date().getMonth() + 3) % 12) + '"]').click();
+    const mudou1 = mesSol !== new Date().getMonth();
+    trocarModo('mapa'); const volta = mesSol === new Date().getMonth();
+    trocarModo('minhas'); vistaMinhas = 'canteiro'; renderMinhas();
+    document.querySelector('[data-mp-abrir]').click();
+    const painel = $('painelMinhas'), semFicha = !painel.querySelector('.mp-foto, dl') && !!painel.querySelector('[data-ver-planta]');
+    vistaMinhas = 'planta'; renderMinhas();
+    const cab = document.querySelector('.mp-cartao h3 [data-ver-planta]'), id = cab.dataset.verPlanta;
+    cab.click();
+    const abriu = modo === 'plantas' && plantaAtiva === id;
+    vistaMinhas = 'canteiro'; trocarModo('mapa');
+    return (mudou1 && volta && semFicha && abriu) || JSON.stringify({ mudou1, volta, semFicha, abriu });
   });
 
   teste('Teste de uso (15/12): muda comprada no plano não vira bandeja; atrasadas na prateleira; + liga a bandeja ao canteiro do plano', () => {

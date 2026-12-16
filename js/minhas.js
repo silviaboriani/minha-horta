@@ -434,28 +434,18 @@ async function tirarDaEstufa(rid) {
 const TXT_FASE = { plantar: 'plantar agora', crescendo: 'crescendo', colher: 'colher agora', florindo: 'florindo' };
 
 function htmlQuadroPlanta(z, e, comeco) {
-  const p = e.p, foto = FOTOS[e.entrada] || FOTOS[p.id];
+  const p = e.p;
   const passos = passosDaPlanta(p, e.inicio, comeco), primeiro = passos[0].mes;
-  const info = [
-    ['Sol', `${p.sol >= 6 ? '☀️ sol pleno' : p.sol >= 4 ? '🌤️ sol ou meia-sombra' : '⛅ meia-sombra'}`],
-    ['Espaço', `${p.esp[0]} × ${p.esp[1]} cm`],
-    ['Época de plantar', faixaMeses(mesesDeIrProCanteiro(p))],
-    ['Até colher', `${p.col[0]}–${p.col[1]} dias`],
-  ];
-  if (p.tutor) info.push(['Tutor', '🪜 precisa de tutor ou treliça']);
-  if (p.geada) info.push(['Geada', '❄️ sensível — proteja nas noites frias']);
   const chave = escapar(`${z.id}|${e.entrada}`);
   return `<div class="d-topo"><span class="d-emoji">${escapar(p.emoji || '🌱')}</span>
       <div><h3>${escapar(rotuloEntrada(z, e.entrada))}</h3><div class="d-cat">${escapar(z.nome)}${e.qtd ? ` · ${e.qtd} pés` : ''}</div></div></div>
     <div class="mp-quadro">
-    ${foto ? `<img class="mp-foto" src="${foto.arquivo}" alt="${escapar(p.nome)}" loading="lazy" title="Foto: ${escapar(foto.autor)} (${escapar(foto.licenca)})">` : ''}
     <div class="mp-info">
       ${aceitaMuda(p) ? `<div class="mp-comeco-escolha">Vai para o canteiro como:
         <button class="${comeco === 'semente' ? 'ativo' : ''}" data-mp-comeco="${chave}" data-valor="semente">🌰 Sementes</button>
         <button class="${comeco === 'muda' ? 'ativo' : ''}" data-mp-comeco="${chave}" data-valor="muda">🌱 Mudas</button></div>
         ${comeco === 'semente' && p.forma === 'muda' ? '<p class="nota">Esta planta costuma começar em bandeja; semeada direto no canteiro, a colheita fica mais para frente. Para fazer mudas, use a <button class="link" data-mp-estufa>Estufa</button>.</p>' : ''}` : ''}
-      <dl>${info.map(([k, v]) => `<dt>${k}</dt><dd>${escapar(v)}</dd>`).join('')}</dl>
-      ${p.dica ? `<p class="nota">${escapar(p.dica)}</p>` : ''}
+      <button class="link" data-ver-planta="${escapar(p.id)}">📖 Ficha de ${escapar(p.nome)} no Catálogo ›</button>
     </div>
     <div class="mp-checklist"><b>O que fazer</b>
       ${passos.map(ps => {
@@ -542,7 +532,7 @@ function htmlHorta() {
     corpo = [...porPlanta].sort((a, b) => plantaDe(a[1]).nome.localeCompare(plantaDe(b[1]).nome, 'pt')).map(([, itens]) => {
       const p = plantaDe(itens), nc = itens.filter(x => x.z).length, pes = itens.reduce((s, x) => s + (x.e?.qtd || 0), 0);
       const onde = [nc ? `${nc} ${nc === 1 ? 'canteiro' : 'canteiros'}` : '', itens.some(x => x.bandeja) ? 'estufa' : ''].filter(Boolean).join(' + ');
-      return `<section class="mp-cartao"><h3>${escapar(p.emoji || '🌱')} ${escapar(p.nome)}<span class="mp-cab">${onde}${pes ? ` · ${pes} pés` : ''}</span></h3>
+      return `<section class="mp-cartao"><h3><button class="link mp-ficha" data-ver-planta="${escapar(p.id)}" title="Ver a ficha no Catálogo">${escapar(p.emoji || '🌱')} ${escapar(p.nome)}</button><span class="mp-cab">${onde}${pes ? ` · ${pes} pés` : ''}</span></h3>
         <ul>${itens.map(x => x.bandeja ? htmlItemBandeja(x.bandeja, 'Estufa') : htmlItemPlanta(x, x.z.nome)).join('')}</ul></section>`;
     }).join('');
   }
@@ -785,9 +775,10 @@ function montarMinhas() {
 }
 function montarEventosMinhas(lugar) {
   lugar.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-semear-plano], [data-es-levar-todos], [data-es-abrir-plano], [data-mes-cal], [data-mes-passo], [data-vista]');
+    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-semear-plano], [data-es-levar-todos], [data-es-abrir-plano], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
     if (!b) return;
     const d = b.dataset;
+    if (d.verPlanta) { verNoCatalogo(d.verPlanta); return; }
     if (d.mpAbrir) {
       plantaMinhas = plantaMinhas === d.mpAbrir ? null : d.mpAbrir;
       renderMinhas();

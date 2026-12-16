@@ -708,6 +708,15 @@ function definirPlantio(zonaId, entrada, mes) {
   mudou();
 }
 
+// Abre a ficha da planta no Catálogo (a ficha fica só lá)
+function verNoCatalogo(id) {
+  plantaAtiva = id;
+  editandoPlanta = false;
+  const antes = modo;
+  trocarModo('plantas');
+  if (antes !== modo) ajustar();
+  selecionarPlanta(plantaAtiva);
+}
 function renderPlantio(z) {
   // trocou de canteiro (ou de aba): para de posicionar
   if (posicionando && (!z || posicionando.zona !== z.id || modo !== 'mapa' || editandoDesenho)) posicionando = null;
@@ -858,12 +867,7 @@ function montarPlano() {
     }
     const ver = ev.target.closest('[data-ver-planta]');
     if (ver) {
-      plantaAtiva = ver.dataset.verPlanta;
-      editandoPlanta = false;
-      const antes = modo;
-      trocarModo('plantas');
-      if (antes !== modo) ajustar();
-      selecionarPlanta(plantaAtiva);
+      verNoCatalogo(ver.dataset.verPlanta);
       return;
     }
     const pos = ev.target.closest('[data-posicionar]');

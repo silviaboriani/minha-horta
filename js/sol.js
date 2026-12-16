@@ -1022,6 +1022,7 @@ function trocarModo(m) {
   tracado = null;
   ferramentaPorModo[modo] = ferramenta;
   modo = m;
+  mesSol = new Date().getMonth();   // cada aba abre no mês de hoje (o mês escolhido não passa de uma aba para outra)
   if (m === 'minhas' || m === 'estufa') { filtroSementes = null; buscaSementes = ''; plantaMinhas = null; }   // painel: volta ao padrão
   fecharPaineisPorCima('esq', 'dir');   // tela estreita: a aba nova aparece inteira
   ferramenta = ferramentaPorModo[m];
