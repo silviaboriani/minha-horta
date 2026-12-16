@@ -1552,6 +1552,10 @@ h1, h2, h3, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .t
   font-family: var(--letra-titulo); font-size: var(--t-secao); color: var(--texto);
 }
 .modal h3, .mp-topo h2, .d-topo h3 { font-size: var(--t-titulo); }
+/* botões e etiquetas dentro de um título usam a letra do texto */
+:is(h1, h2, h3, h4, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary) :is(button, input, select, .pilula, .qtd) {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal;
+}
 h1.nome-horta, .nome-horta { font-size: var(--t-grande); }
 h4, h5, .rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel {   /* subtítulo */
   font-family: inherit; font-size: 12px; font-weight: 700 !important; font-style: italic; color: var(--texto);
