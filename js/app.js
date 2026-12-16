@@ -13,12 +13,34 @@ function corDe(nome) {
 }
 
 const TIPOS = {
-  canteiro:    { nome: 'Canteiro',            cor: '#d9ead3', icone: '🥬' },
-  caminho:     { nome: 'Caminho',             cor: '#d6bf95', icone: '👣' },
-  muro:        { nome: 'Muro / cerca',        cor: '#9e9e9e', icone: '🧱' },
-  composteira: { nome: 'Composteira',         cor: '#a1887f', icone: '🪱' },
-  outro:       { nome: 'Outro',               cor: '#ffe599', icone: '📦' },
+  canteiro:    { nome: 'Canteiro',            cor: '#d5e0bd', icone: '🥬' },
+  caminho:     { nome: 'Caminho',             cor: '#e3d2b8', icone: '👣' },
+  muro:        { nome: 'Muro / cerca',        cor: '#a39880', icone: '🧱' },
+  composteira: { nome: 'Composteira',         cor: '#a9825a', icone: '🪱' },
+  outro:       { nome: 'Outro',               cor: '#f3dfa2', icone: '📦' },
 };
+// As cores que uma área pode ter: só estas, que combinam com o Caderno de horta (mais a cor padrão do tipo)
+const CORES_AREA = [
+  { nome: 'sálvia', cor: '#d5e0bd' }, { nome: 'oliva', cor: '#b9c993' }, { nome: 'musgo', cor: '#9fb47e' },
+  { nome: 'terracota', cor: '#efc6a8' }, { nome: 'milho', cor: '#f3dfa2' }, { nome: 'rosa', cor: '#ecc8d1' },
+  { nome: 'céu', cor: '#c4d6e0' }, { nome: 'areia', cor: '#e3d2b8' },
+];
+const CORES_TIPO_ANTIGAS = { canteiro: '#d9ead3', caminho: '#d6bf95', muro: '#9e9e9e', composteira: '#a1887f', outro: '#ffe599' };
+function coresDoTipo(tipo) {
+  const padrao = TIPOS[tipo]?.cor;
+  return padrao && !CORES_AREA.some(c => c.cor === padrao) ? [...CORES_AREA, { nome: 'padrão', cor: padrao }] : CORES_AREA;
+}
+// Pura: a cor da paleta mais parecida (a padrão antiga do tipo vira a padrão nova)
+function corDaPaleta(cor, tipo) {
+  const opcoes = coresDoTipo(tipo), padrao = TIPOS[tipo]?.cor || CORES_AREA[0].cor;
+  const c = String(cor || '').toLowerCase();
+  if (opcoes.some(o => o.cor === c)) return c;
+  if (!/^#[0-9a-f]{6}$/.test(c) || c === CORES_TIPO_ANTIGAS[tipo]) return padrao;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [r, g, b] = rgb(c);
+  const dist = o => { const [r2, g2, b2] = rgb(o.cor); return (r - r2) ** 2 + (g - g2) ** 2 + (b - b2) ** 2; };
+  return opcoes.reduce((m, o) => dist(o) < dist(m) ? o : m).cor;
+}
 const TIPOS_COM_PLANTAS = ['canteiro', 'outro'];
 // Grupos criados sozinhos em toda horta (a pessoa pode renomear, apagar ou criar outros).
 // Cada área, árvore ou construção nova entra no grupo do seu tipo, se ele ainda existir.
@@ -197,6 +219,7 @@ function migrar(e) {
     if (!z.comeco || typeof z.comeco !== 'object') z.comeco = {};   // 'muda' ou 'semente' (sem nada: plantas de muda vão como muda, as outras como semente)
     if (!z.origem || typeof z.origem !== 'object') z.origem = {};   // 'plano' = veio do Sugerir plano   // quadrados onde cada planta fica dentro do canteiro   // mês (1–12) em que cada planta vai para o canteiro
     if (z.nome === 'Bordadura de flores') z.nome = 'Flores e Temperos';
+    z.cor = corDaPaleta(z.cor, z.tipo);   // Caderno de horta: cores livres viram a da paleta mais parecida
   }
   e.versao = 4;
   return e;
@@ -1354,6 +1377,10 @@ function atualizarListaZonas() {
 
 let formZonaId = null;   // qual área o formulário está mostrando
 let formDesenho = false; // e se estava desenhando (ao ligar/desligar o desenho, a edição abre/fecha)
+function htmlCoresArea(z) {
+  return coresDoTipo(z.tipo).map(c => `<button type="button" class="bolinha ${z.cor === c.cor ? 'on' : ''}" data-cor="${c.cor}"
+    style="background:${c.cor}" title="${c.nome}" aria-label="Cor ${c.nome}" aria-pressed="${z.cor === c.cor}"></button>`).join('');
+}
 function atualizarFormZona() {
   const z = zonaPorId(zonaAtiva);
   $('secZona').classList.toggle('oculto', !z);
@@ -1388,7 +1415,7 @@ function atualizarFormZona() {
   const ativo = document.activeElement;
   if (ativo !== $('zNome')) $('zNome').value = z.nome;
   if (ativo !== $('zTipo')) $('zTipo').value = z.tipo;
-  if (ativo !== $('zCor')) $('zCor').value = z.cor;
+  $('zCor').innerHTML = htmlCoresArea(z);
   $('zGrupo').innerHTML = `<option value="">Sem grupo</option>` +
     estado.grupos.filter(g => !g.tipoAuto || g.tipoAuto === z.tipo || g.id === z.grupo)
       .map(g => `<option value="${g.id}">${escapar(g.nome)}</option>`).join('') +
@@ -1495,7 +1522,11 @@ function montarFormularios() {
     $('zNome').focus({ preventScroll: true });
     $('secAreaDesenho').scrollIntoView({ block: 'nearest' });
   });
-  ligarCampo($('zCor'), v => { const z = zonaPorId(zonaAtiva); if (z) z.cor = v; });
+  $('zCor').onclick = e => {
+    const b = e.target.closest('[data-cor]'), z = zonaPorId(zonaAtiva);
+    if (!b || !z || z.cor === b.dataset.cor) return;
+    registrar(); z.cor = b.dataset.cor; mudou();
+  };
   ligarCampo($('zMaterial'), v => { const z = zonaPorId(zonaAtiva); if (z) z.material = v; });
   ligarCampo($('zAltura'), v => {
     const z = zonaPorId(zonaAtiva);
@@ -1509,7 +1540,8 @@ function montarFormularios() {
     if (z.cor === TIPOS[z.tipo]?.cor) z.cor = TIPOS[v].cor;
     if (z.grupo != null && z.grupo === grupoAutoDe(z.tipo)) z.grupo = grupoAutoDe(v);
     z.tipo = v;
-    $('zCor').value = z.cor;
+    z.cor = corDaPaleta(z.cor, v);
+    $('zCor').innerHTML = htmlCoresArea(z);
   });
 
   $('zExcluir').onclick = deletarZona;

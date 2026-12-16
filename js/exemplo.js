@@ -12,17 +12,17 @@ function criarExemploHorta() {
     }
   }
 
-  const VERDE = '#d9ead3';
+  const VERDE = '#d5e0bd';
   const zonas = [
-    { id: 1, nome: 'Muro', tipo: 'muro', cor: '#9e9e9e', plantas: [] },
+    { id: 1, nome: 'Muro', tipo: 'muro', cor: '#a39880', plantas: [] },
     {
-      id: 2, nome: 'Flores e Temperos', tipo: 'canteiro', cor: '#b4a7d6',
+      id: 2, nome: 'Flores e Temperos', tipo: 'canteiro', cor: '#ecc8d1',
       plantas: ['Tagetes', 'Capuchinha', 'Alecrim', 'Zínia', 'Cosmos', 'Vinca', 'Gengibre', 'Cúrcuma',
         'Girassol', 'Dália', 'Hibisco', 'Gladíolo', 'Alamanda', 'Flor de cardeal', 'Sálvia']
     },
-    { id: 3, nome: 'Batata-doce', tipo: 'canteiro', cor: '#d5a6bd', plantas: ['Batata-doce'] },
-    { id: 4, nome: 'Melancia', tipo: 'canteiro', cor: '#cfe2f3', plantas: ['Melancia'] },
-    { id: 5, nome: 'Abóbora', tipo: 'canteiro', cor: '#a4c2f4', plantas: ['Abóbora'] },
+    { id: 3, nome: 'Batata-doce', tipo: 'canteiro', cor: '#efc6a8', plantas: ['Batata-doce'] },
+    { id: 4, nome: 'Melancia', tipo: 'canteiro', cor: '#b9c993', plantas: ['Melancia'] },
+    { id: 5, nome: 'Abóbora', tipo: 'canteiro', cor: '#f3dfa2', plantas: ['Abóbora'] },
     { id: 6, nome: 'Canteiro 1', tipo: 'canteiro', cor: VERDE, plantas: ['Alface', 'Rabanete', 'Rúcula', 'Almeirão', 'Batata salsa'] },
     { id: 7, nome: 'Canteiro 2', tipo: 'canteiro', cor: VERDE, plantas: ['Tomate', 'Manjericão', 'Salsinha', 'Cebolinha', 'Tagete'] },
     { id: 8, nome: 'Canteiro 3', tipo: 'canteiro', cor: VERDE, plantas: ['Cenoura', 'Beterraba', 'Rabanete', 'Pimenta capsicum'] },

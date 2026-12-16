@@ -442,21 +442,21 @@ function desenharObjetosSol(g, v, soDentro = false) {
       const cx = sx(o.x), cy = sy(o.y), r = Math.max(5, sd(o.diametro / 2));
       g.beginPath();
       g.arc(cx, cy, r, 0, 2 * Math.PI);
-      g.fillStyle = o.folhas === 'caduca' ? 'rgba(140,165,60,.38)' : 'rgba(46,125,50,.38)';
+      g.fillStyle = o.folhas === 'caduca' ? 'rgba(185,201,147,.5)' : 'rgba(94,123,58,.38)';   // oliva / verde do Caderno
       g.fill();
-      g.strokeStyle = ativo ? corDe('terracota') : '#2e6b30';
+      g.strokeStyle = ativo ? corDe('terracota') : corDe('verde-escuro');
       g.stroke();
       g.setLineDash([]);
       g.beginPath();
       g.arc(cx, cy, Math.max(2.5, sd(0.15)), 0, 2 * Math.PI);
-      g.fillStyle = '#6d4c41';
+      g.fillStyle = corDe('terra-escuro');
       g.fill();
       if (comNome) rotuloObjeto(g, `🌳 ${o.nome} · ${fmt(o.altura, 1)} m`, cx, cy + r + 3);
     } else {
       const x = sx(o.x), y = sy(o.y), w = sd(o.largura), h = sd(o.profundidade);
-      g.fillStyle = 'rgba(121,85,72,.5)';
+      g.fillStyle = 'rgba(169,130,90,.45)';   // terra do Caderno
       g.fillRect(x, y, w, h);
-      g.strokeStyle = ativo ? corDe('terracota') : '#4e342e';
+      g.strokeStyle = ativo ? corDe('terracota') : corDe('terra-escuro');
       g.strokeRect(x, y, w, h);
       g.setLineDash([]);
       if (comNome) rotuloObjeto(g, `🏠 ${o.nome} · ${fmt(o.altura, 1)} m`, x + w / 2, y + h + 3);

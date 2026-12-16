@@ -1501,3 +1501,10 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 /* ===== Caderno de horta: letra de livro nos títulos e nomes ===== */
 h1, h3, .nome-horta, .modal.inicio h2, .mp-topo h2, .d-topo h3 { font-family: var(--letra-titulo); font-weight: 500; }
 h3.grupo { font-family: inherit; font-weight: 600; }
+
+/* Cores das áreas: bolinhas da paleta */
+.campo-cor { font-size: 12px; color: var(--suave); margin-bottom: 10px; }
+.cores-area { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cores-area .bolinha { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1px solid rgba(58,50,38,.18); }
+.cores-area .bolinha:hover { transform: scale(1.12); }
+.cores-area .bolinha.on { box-shadow: 0 0 0 2px var(--folha), 0 0 0 4px var(--verde); }

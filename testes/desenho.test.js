@@ -851,6 +851,30 @@
     return ok || `cabe ${cabe}, n ${fileira.n}`;
   });
 
+  teste('cores das áreas: cor livre vira a da paleta mais parecida; a padrão antiga do tipo vira a nova (pura)', () => {
+    const paleta = CORES_AREA.map(c => c.cor);
+    const azul = corDaPaleta('#a4c2f4', 'canteiro'), roxo = corDaPaleta('#b4a7d6', 'canteiro');
+    const velha = corDaPaleta('#d9ead3', 'canteiro'), muro = corDaPaleta('#9e9e9e', 'muro'), igual = corDaPaleta('#ecc8d1', 'canteiro');
+    const ok = azul === '#c4d6e0' && paleta.includes(roxo) && velha === TIPOS.canteiro.cor && muro === TIPOS.muro.cor
+      && igual === '#ecc8d1' && corDaPaleta(undefined, 'caminho') === TIPOS.caminho.cor;
+    const migrada = migrar({ ...criarExemploHorta(), zonas: [{ id: 1, nome: 'X', tipo: 'canteiro', cor: '#ff0000', plantas: [] }] });
+    return (ok && coresDoTipo(migrada.zonas[0].tipo).some(c => c.cor === migrada.zonas[0].cor)) || JSON.stringify({ azul, roxo, velha, muro, igual });
+  });
+
+  teste('cores das áreas: o painel mostra bolinhas da paleta; um clique troca a cor (e dá para desfazer)', () => {
+    estado = migrar(criarExemploHorta()); mudou(); alternarDesenho(true);
+    const z = estado.zonas.find(q => q.tipo === 'canteiro'); zonaAtiva = z.id; atualizarPaineis();
+    const bolas = [...$('zCor').querySelectorAll('[data-cor]')];
+    const semSeletor = !document.querySelector('#secAreaDesenho input[type=color]');
+    const outra = bolas.find(b => b.dataset.cor !== z.cor);
+    outra.click();
+    const trocou = zonaPorId(z.id).cor === outra.dataset.cor && $('zCor').querySelector('.on')?.dataset.cor === outra.dataset.cor;
+    desfazer();
+    const voltou = zonaPorId(z.id).cor !== outra.dataset.cor;
+    alternarDesenho(false);
+    return (bolas.length === CORES_AREA.length && semSeletor && trocou && voltou) || JSON.stringify({ n: bolas.length, semSeletor, trocou, voltou });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
   alternarDesenho(false);
 
