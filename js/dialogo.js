@@ -25,7 +25,8 @@ function perguntar({ titulo, texto = '', ok = 'OK', cancelar = 'Cancelar', perig
     </div>`;
   $('modalDialogo').classList.remove('oculto');
   const entrada = box.querySelector('.dialogo-campo');
-  setTimeout(() => (entrada ? (entrada.focus(), entrada.select()) : box.querySelector('[data-resp="sim"]').focus()), 30);
+  const primeiro = corpo && box.querySelector('input, select');
+  setTimeout(() => (entrada ? (entrada.focus(), entrada.select()) : primeiro ? primeiro.focus() : box.querySelector('[data-resp="sim"]').focus()), 30);
   return new Promise(resolve => { respostaDialogo = { resolve, campo: !!campo, ler }; });
 }
 
@@ -46,10 +47,10 @@ function montarDialogo() {
     const r = ev.target.closest('[data-resp]')?.dataset.resp;
     if (r) fecharDialogo(r === 'sim');
     const s = ev.target.closest('[data-semana-op]');   // quadradinhos de semana dentro de um diálogo
-    if (s) { const on = s.classList.contains('on'); s.parentElement.querySelectorAll('[data-semana-op]').forEach(x => x.classList.remove('on')); if (!on) s.classList.add('on'); }
+    if (s) { const on = s.classList.contains('on'); s.parentElement.querySelectorAll('[data-semana-op]').forEach(x => x.classList.remove('on')); if (!on) s.classList.add('on'); s.parentElement.querySelectorAll('[data-semana-op]').forEach(x => x.setAttribute('aria-pressed', x.classList.contains('on'))); }
   });
   m.addEventListener('keydown', ev => {
-    if (ev.key === 'Enter' && ev.target.matches('button:not([data-resp])')) return;   // ex.: "Baixar uma cópia antes"
+    if (ev.key === 'Enter' && ev.target.matches('button:not([data-resp]), input[list]')) return;   // botão próprio; busca com lista (o Enter escolhe da lista)   // ex.: "Baixar uma cópia antes"
     if (ev.key === 'Enter') { ev.preventDefault(); fecharDialogo(true); }
     if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharDialogo(false); }
   });

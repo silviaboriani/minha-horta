@@ -902,6 +902,27 @@
       || JSON.stringify({ pura, semPlanta, semCelulas, criou, desenho, tirouSemana, trocou, naTarefa, semeou, tirou, doPlano, doPlanoTira });
   });
 
+  await teste('Planejar semeadura: nome parcial ambíguo não escolhe; cancelar as células mantém; meses passados somem', async () => {
+    estado = migrar(criarExemploHorta()); mudou();
+    const hoje = new Date().getMonth() + 1, pausa = () => new Promise(r => setTimeout(r, 50));
+    mesSol = hoje - 1; vistaEstufa = 'mes'; trocarModo('estufa'); renderMinhas();
+    const plantas = todasPlantas().filter(comecaNaBandeja);
+    const termo = ['a', 'o', 'e'].find(l => plantas.filter(q => normalizar(q.nome).includes(l)).length > 1);
+    document.querySelector('[data-es-planejar]').click(); await pausa();
+    $('dialogoCaixa').querySelector('[data-pl-planta]').value = termo;
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    const ambiguo = estado.semearPlanejado.length === 0;
+    estado.semearPlanejado = [{ id: 'k1', planta: 'tagetes', mes: hoje, ano: anoDoMes(hoje), semana: null }]; mudou();
+    document.querySelector('[data-es-semear-planejada="k1"]').click(); await pausa();
+    $('dialogoCaixa').querySelector('[data-resp="nao"]').click(); await pausa();
+    const ficou = estado.semearPlanejado.length === 1 && !bandejasNaEstufa().length;
+    const d = new Date(2027, 5, 10);   // junho de 2027
+    const validas = planejadasValidas([{ id: 'v', mes: 5, ano: 2027 }, { id: 'w', mes: 6, ano: 2027 }, { id: 'x', mes: 1, ano: 2028 }], d).map(s => s.id).join() === 'w,x';
+    const ano = anoDoMes(5, d) === 2028 && anoDoMes(6, d) === 2027;
+    trocarModo('mapa');
+    return (ambiguo && ficou && validas && ano) || JSON.stringify({ termo, ambiguo, ficou, validas, ano });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);
