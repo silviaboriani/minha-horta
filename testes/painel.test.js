@@ -507,14 +507,14 @@
       .map(x => `${x.como}:${x.semear}`);
     return igual(r, ['estufa:12', 'comprada:null', 'estufa:12', 'direto:12', 'direto:1']);
   });
-  await teste('Sugerir (um só, também na Estufa): abre nos canteiros, com o bloco 🪴 Estufa; cartões: o 🗑️ zera e volta; trocar o canteiro; aplicar marca muda e vai para a ✨ Sugestão', async () => {
+  await teste('Sugerir (um só, também na Estufa): abre nos canteiros, com o bloco 🪴 Estufa; só a vista dos canteiros; a caixinha muda os pés; aplicar marca muda e vai para a ✨ Sugestão', async () => {
     abrir(); estado.diario = []; trocarModo('estufa');
     filtroSementes = 'sugestao'; renderMinhas();
     Object.assign(opcoesPlano, { por: 'plantar', manter: true });
     document.querySelector('#painelMinhas [data-sugerir-plano="horta"]').click();
     const m = new Date().getMonth() + 1;
     opcoesPlano.mesesSel = new Set([mesMais(m, 2), mesMais(m, 3)]); regerarPlano();
-    const abreNosCanteiros = vistaPlano === 'canteiro';
+    const abreNosCanteiros = !!document.querySelector('#modalPlano .bloco-plano');
     const blocoEs = document.querySelector('#modalPlano .bloco-estufa');
     const linhasEs = blocoEs ? blocoEs.querySelectorAll('tr.nova').length : -1;
     const nomesNoBloco = blocoEs ? [...blocoEs.querySelectorAll('tr.nova .nome-pl')].filter(s => s.textContent.trim()).length : -1;
@@ -524,29 +524,22 @@
     const semeaduras = estufaNoPlano;   // um 🌰 por bandeja
     const nomesEs = new Set(doEs.map(({ x }) => x.id)).size;   // o nome só na 1ª linha de cada planta
     const emoji = !!document.querySelector('#modalPlano .bloco-plano:not(.bloco-estufa) .da-estufa') === estufaNoPlano > 0;
-    vistaPlano = 'planta'; renderModalPlano();
-    const cartoes = document.querySelectorAll('#modalPlano .cartao-pl').length;
     const todas = todasNovas(propostaPlano);
     const certo = todas.every(({ x }) => x.como !== 'estufa' || (comecaNaBandeja(x.p) && x.semear === mesMais(x.inicio, -mesesNaBandeja(x.p))));
     const alvo = todas.find(({ x }) => x.como === 'estufa');
     if (!alvo) { fecharPlano(); trocarModo('mapa'); return 'nenhuma sugestão começa na estufa'; }
-    const k = alvo.chave, lixo = () => document.querySelector(`[data-cartao-plano="${k}"] [data-zerar-plano]`);
-    const caixa = document.querySelector(`[data-cartao-plano="${k}"] .qtd-plano`);
+    const soCanteiros = !document.querySelector('#modalPlano [data-vista-plano], #modalPlano .cartao-pl');   // só a vista dos canteiros (teste de uso, 15/12)
+    const caixa = document.querySelector(`#modalPlano [data-qtd-plano="${alvo.chave}"]`);
     caixa.value = '7'; caixa.dispatchEvent(new Event('input', { bubbles: true })); caixa.dispatchEvent(new Event('change', { bubbles: true }));
-    lixo().click(); const zerou = alvo.x.qtd === 0; lixo().click(); const voltou = alvo.x.qtd === 7;   // ↺ volta ao número digitado
-    const outro = propostaPlano.zonas.find(r => r !== alvo.r)?.zona;
-    if (!outro) { fecharPlano(); trocarModo('mapa'); return 'a horta de exemplo precisa de 2 canteiros'; }
-    const sel = document.querySelector(`[data-cartao-plano="${k}"] select`);
-    sel.value = String(outro.id); sel.dispatchEvent(new Event('change', { bubbles: true }));
-    const moveu = todasNovas(propostaPlano).some(({ x, r }) => x.id === alvo.x.id && x.inicio === alvo.x.inicio && x.zonaOrig === alvo.r.zona.id && r.zona === outro);
+    const outro = alvo.r.zona;
     aplicarPlano();
     const zz = zonaPorId(outro.id);
     const chave = zz.plantas.find(q => idDaEntrada(q) === alvo.x.id && zz.plantio[q] === alvo.x.inicio);
-    const muda = !!chave && zz.comeco?.[chave] === 'muda';
+    const muda = !!chave && zz.comeco?.[chave] === 'muda' && zz.qtd[chave] === 7;
     const naSugestao = !!document.querySelector(`#painelMinhas .es-lista [data-es-semear="${alvo.x.id}"][data-celulas]`);
     trocarModo('mapa');
     const estufaOk = abreNosCanteiros && linhasEs === estufaNoPlano && sementesEs === semeaduras && nomesNoBloco === nomesEs && emoji;
-    return (cartoes > 0 && certo && zerou && voltou && moveu && muda && naSugestao && estufaOk) || JSON.stringify({ cartoes, certo, zerou, voltou, moveu, muda, naSugestao, abreNosCanteiros, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
+    return (soCanteiros && certo && muda && naSugestao && estufaOk) || JSON.stringify({ soCanteiros, certo, muda, naSugestao, abreNosCanteiros, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
   });
   teste('Catálogo: "🌰 Tenho semente" marca e desmarca (também as de semear direto); planta sem semente não tem o botão', () => {
     abrir(); estado.sementes = []; trocarModo('plantas');
