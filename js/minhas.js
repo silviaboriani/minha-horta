@@ -107,7 +107,8 @@ function plantacoes(m) {
 
 // As bandejas na Estufa: semeaduras do Diário (até 150 dias) que ainda não foram para um canteiro nem foram tiradas
 // Já plantada no canteiro (zona) depois de semeada a bandeja r?
-const plantadaDepois = (r, zona, diario = estado.diario) => diario.some(q => q.tipo === 'plantio' && q.planta === r.planta && q.zona === zona && q.data >= r.data);
+// plantio vindo de OUTRA bandeja (q.bandeja) não conta: duas bandejas iguais para o mesmo canteiro vão cada uma na sua vez
+const plantadaDepois = (r, zona, diario = estado.diario) => diario.some(q => q.tipo === 'plantio' && q.planta === r.planta && q.zona === zona && q.data >= r.data && (!q.bandeja || q.bandeja === r.id));
 function bandejasNaEstufa(diario = estado.diario, hoje = hojeISO()) {
   return diario
     .filter(r => r.tipo === 'semeadura' && r.planta && !r.fim && diasEntre(r.data, hoje) >= 0 && diasEntre(r.data, hoje) <= 150)
@@ -463,7 +464,7 @@ function plantarDaBandeja(r, p, z, preferida) {
   z.comeco = z.comeco || {}; z.comeco[entrada] = 'muda';
   if (z.compra) delete z.compra[entrada];   // veio da Estufa
   estado.diario.push(novoRegistro({ tipo: 'nota', zona: z.id, planta: p.id, entrada, passo: 'comprar', texto: 'Mudas da Estufa.' }));
-  estado.diario.push(novoRegistro({ tipo: 'plantio', zona: z.id, planta: p.id, entrada, passo: 'plantar', qtd: z.qtd?.[entrada] || null, ...(r.variedade ? { variedade: r.variedade } : {}) }));
+  estado.diario.push(novoRegistro({ tipo: 'plantio', zona: z.id, planta: p.id, entrada, passo: 'plantar', qtd: z.qtd?.[entrada] || null, bandeja: r.id, ...(r.variedade ? { variedade: r.variedade } : {}) }));
 }
 function levarAoCanteiro(rid, zonaId) {
   const r = estado.diario.find(x => x.id === rid), z = zonaPorId(zonaId), p = r && plantaPorId(r.planta);
@@ -665,6 +666,7 @@ const filtroPadraoSementes = () => (sugestoesDaEstufa().plano.some(x => x.agora)
 
 // Uma linha da lista de sementes (detalhe e células: as da sugestão)
 function htmlItemSemente(p, m, naEstufa, detalheHtml = null, celulas = 0, atrasada = false, mesPlantar = null, planejadas = planejadasNaTela()) {
+  const nb = naEstufa.has(p.id) ? bandejasNaEstufa().filter(r => r.planta === p.id).length : 0;   // quantas bandejas já tem (pode pôr mais)
   const pl = planejadas.get(p.id), mesTela = MESES[mesSol].toLowerCase();
   return `<li class="es-item${naEstufa.has(p.id) ? ' na-estufa' : ''}${atrasada ? ' atrasada' : ''}"${naEstufa.has(p.id) ? ' title="Já tem bandeja na estufa"' : ''}>
       <span class="e">${escapar(p.emoji || '🌱')}</span>
@@ -672,7 +674,7 @@ function htmlItemSemente(p, m, naEstufa, detalheHtml = null, celulas = 0, atrasa
         <small>${detalheHtml != null ? detalheHtml : `${TXT_ONDE[ondeSemear(p)]}`}</small></span>
       <button class="es-tenho ${temSemente(p.id) ? 'on' : ''}" data-es-tenho="${escapar(p.id)}" title="${temSemente(p.id) ? 'Tenho sementes (clique para tirar)' : 'Marcar que tenho sementes'}" aria-label="Tenho sementes de ${escapar(p.nome)}" aria-pressed="${temSemente(p.id)}">${ICONE_SEMENTE}</button>
       <button class="es-mais es-plan${pl ? ' on' : ''}" data-es-planejar-planta="${escapar(p.id)}" title="${pl === 'mao' ? `Planejada para ${mesTela} (clique para tirar)` : pl ? `No plano de ${mesTela} (do ✨ Sugerir)` : `Planejar para ${mesTela}`}" aria-label="Planejar ${escapar(p.nome)} para ${mesTela}" aria-pressed="${!!pl}">${ICONE_PLANO}</button>
-      <button class="es-mais es-pl${naEstufa.has(p.id) ? ' on' : ''}" data-es-semear="${escapar(p.id)}" ${celulas ? `data-celulas="${celulas}"` : ''}${mesPlantar ? ` data-mes-plantar="${mesPlantar}"` : ''} aria-pressed="${naEstufa.has(p.id)}" title="${naEstufa.has(p.id) ? 'Já está na estufa (clique para outra bandeja)' : celulas ? `Pôr na estufa: bandeja com ${celulas} células` : `Pôr na estufa agora${(p.sem || []).includes(m) ? '' : ' (fora da época de semear)'}`}" aria-label="Pôr ${escapar(p.nome)} na estufa">${ICONE_ESTUFA}</button>
+      <button class="es-mais es-pl${naEstufa.has(p.id) ? ' on' : ''}" data-es-semear="${escapar(p.id)}" ${celulas ? `data-celulas="${celulas}"` : ''}${mesPlantar ? ` data-mes-plantar="${mesPlantar}"` : ''} aria-pressed="${naEstufa.has(p.id)}" title="${naEstufa.has(p.id) ? `Na estufa: ${nb} ${plural(nb, 'bandeja', 'bandejas')} — clique para pôr mais uma` : celulas ? `Pôr na estufa: bandeja com ${celulas} células` : `Pôr na estufa agora${(p.sem || []).includes(m) ? '' : ' (fora da época de semear)'}`}" aria-label="Pôr ${escapar(p.nome)} na estufa">${ICONE_ESTUFA}${nb ? `<span class="es-nb">${nb}</span>` : ''}</button>
     </li>`;
 }
 // ✨ Sugestão: o que semear agora para o plano dos canteiros, e as boas da época que você tem ou são favoritas
@@ -718,7 +720,7 @@ function htmlLateralSementes() {
     <div class="seg es-filtro">${[['todos', 'Todos'], ['tenho', '🌰 Tenho'], ['favoritos', '★ Favoritos'], ['sugestao', '✨ Sugestão']].map(([v, txt]) =>
       `<button class="${filtro === v ? 'ativa' : ''}" data-es-filtro="${v}">${txt}</button>`).join('')}</div>
     <input class="es-busca" data-es-busca type="search" placeholder="Buscar…" value="${escapar(buscaSementes)}" aria-label="Buscar semente">
-    <p class="nota">${filtro === 'sugestao' ? 'Primeiro o que o plano pede, depois as boas da época.<br>' : 'Plantas de bandeja.<br>'}${ICONE_PLANO} planejar · ${ICONE_ESTUFA} pôr na estufa</p>
+    <p class="nota">${filtro === 'sugestao' ? 'Primeiro o que o plano pede, depois as boas da época.<br>' : 'Plantas de bandeja.<br>'}${ICONE_PLANO} planejar · ${ICONE_ESTUFA} pôr na estufa (pode repetir)</p>
     <ul class="es-lista">${htmlListaSementes()}</ul>
   </div>`;
 }
@@ -784,7 +786,7 @@ function htmlAnoEstufa() {
 // Um plantio de uma bandeja: pés e canteiro trocáveis (mudar o canteiro leva o plantio e a bandeja junto)
 function htmlLinhaPlantio(zonaId, entrada, pes, canteiros) {
   const k = escapar(`${zonaId}|${entrada}`);
-  return `<div class="es-linha"><input type="number" min="1" step="1" value="${pes}" data-es-qtd="${k}" aria-label="Pés"> pés ➜
+  return `<div class="es-linha"><input type="number" min="1" step="1" value="${pes}" data-es-qtd="${k}" aria-label="Pés"> pés <span class="es-seta">➜</span>
     <select data-es-mover="${k}" aria-label="Canteiro">${canteiros.map(z => `<option value="${z.id}" ${z.id === zonaId ? 'selected' : ''}>${escapar(z.nome)}</option>`).join('')}</select></div>`;
 }
 // Quadradinhos 1–4 da semana do mês (clicar de novo tira)

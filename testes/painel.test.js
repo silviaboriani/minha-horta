@@ -1023,6 +1023,21 @@
     return (temOpcao && soMeus && comSug) || JSON.stringify({ sugAntes, temOpcao, soMeus, comSug });
   });
 
+  teste('Estufa: duas bandejas da mesma planta para o mesmo canteiro — levar uma não leva a outra; a plantinha mostra quantas há', () => {
+    estado = migrar(criarExemploHorta()); estado.diario = []; mudou();
+    const z = estado.zonas.find(x => TIPOS_PLANTAVEIS.includes(x.tipo));
+    const a = novoRegistro({ tipo: 'semeadura', planta: 'abobrinha', qtd: 6, unidade: 'células', estufa: true, zona: z.id, entrada: 'abobrinha' });
+    const b = novoRegistro({ tipo: 'semeadura', planta: 'abobrinha', qtd: 6, unidade: 'células', estufa: true, zona: z.id, entrada: 'abobrinha' });
+    estado.diario.push(a, b); mudou(); trocarModo('estufa'); renderMinhas();
+    const nb = document.querySelector('[data-es-semear="abobrinha"] .es-nb')?.textContent === '2';
+    levarAoCanteiro(a.id, z.id);
+    const ficou = bandejasNaEstufa().map(r => r.id).join() === b.id;
+    levarAoCanteiro(b.id, z.id);
+    const foi = bandejasNaEstufa().length === 0 && estado.diario.filter(r => r.tipo === 'plantio' && r.planta === 'abobrinha').length === 2;
+    trocarModo('mapa');
+    return (nb && ficou && foi) || JSON.stringify({ nb, ficou, foi });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);

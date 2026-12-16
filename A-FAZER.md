@@ -199,6 +199,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [ ] Ficha da planta: calendário e dica às vezes não batem (tomate: semear de ago a dez × "a época é de agosto a novembro"); "Endro (dill)" mistura inglês.
 - [ ] Revisar as fotos das plantas (Silvia).
 - [x] (Silvia, 16/12) **Planejar semeadura à mão na Estufa** — feito 16/12: no chão da Estufa, os cartões viraram pacotinhos de sementes (cor do tipo de planta; nome, "canteiro em …", Semana do mês 1–4). Planejar: 📋 (prancheta) na lista de sementes, para o mês da tela; 🌱 (plantinha) põe na estufa. Ao semear, sempre pergunta as células (do plano, já preenchidas: "Para seguir o plano: N células"); ✕ tira.
+- [ ] (Silvia, 16/12) Catálogo: **copiar uma planta que já existe** e mudar o nome e alguns dados (ex.: uma variedade nova). Ainda não existe.
 
 ### 5. Cuidar da horta — [ ] fechada
 Tarefas do mês, bandeja de mudas, preparar canteiros, colheita.
