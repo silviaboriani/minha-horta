@@ -927,6 +927,15 @@
     return (ambiguo && ficou && validas && ano) || JSON.stringify({ termo, ambiguo, ficou, validas, ano });
   });
 
+  teste('Bandeja de mudas: 8 células; menos de 8 espalhadas sempre no mesmo lugar; mais de 8, a última vira +N', () => {
+    const c3 = celulasDaBandeja(3, 'abc'), c3b = celulasDaBandeja(3, 'abc'), c3c = celulasDaBandeja(3, 'xyz9');
+    const tres = c3.length === 8 && c3.filter(x => x === 'muda').length === 3 && c3.join() === c3b.join();
+    const espalha = c3.join() !== 'muda,muda,muda,,,,,' || c3c.join() !== 'muda,muda,muda,,,,,';
+    const oito = celulasDaBandeja(8, 'a').every(x => x === 'muda');
+    const doze = celulasDaBandeja(12, 'a'); const mais = doze.slice(0, 7).every(x => x === 'muda') && doze[7] === '+5';
+    return (tres && espalha && oito && mais) || JSON.stringify({ c3, c3c, oito, doze });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);

@@ -1672,3 +1672,17 @@ body .es-pac-nome { font-weight: 700 !important; }
 /* marcados: cheios de cor, desenho branco */
 .es-tenho.on { background: var(--terracota); border-color: var(--terracota); color: #fff; }
 .es-plan.on, .es-pl.on { background: var(--verde-medio); border-color: var(--verde-medio); color: #fff; }
+/* Estufa: bandeja de mudas com plaquinha espetada */
+.es-bandeja.es-muda { position: relative; background: none; border: 0; border-radius: 0; padding: 0 4px; width: 196px; text-align: center; }
+.es-dentro .es-prateleira { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+.es-muda .es-plaquinha { position: relative; z-index: 1; margin: 0 auto 14px; width: 176px; min-height: 52px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; background: #fbf3df; border: 1px solid #d9c2a8; border-radius: 4px; padding: 4px 8px; }
+.es-muda .es-plaquinha::after { content: ""; position: absolute; left: 50%; bottom: -15px; width: 6px; height: 15px; background: #d9c2a8; transform: translateX(-50%); }
+.es-muda .es-tray { background: #5b4a3c; border-radius: 6px; padding: 6px; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 0 6px; }
+.es-muda .es-tray span { background: #7a5d45; border-radius: 3px; color: #b6d78f; }
+.es-muda.semente .es-tray span { color: #e9cfb3; }
+.es-muda .es-tray span .ico { width: 18px; height: 18px; }
+.es-muda .es-tray span.mais { background: #7a5d45; color: #fff; font-size: var(--t-corpo); }
+.es-muda .es-tirar { position: absolute; top: 0; right: 0; z-index: 2; }
+.es-muda > .es-tag { align-self: center; }
+.es-muda.pronta { border: 0; box-shadow: none; }
+.es-muda.pronta .es-tray { box-shadow: 0 0 0 3px var(--verde-claro); }

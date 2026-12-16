@@ -600,11 +600,21 @@ function htmlHorta() {
 //  Tela: Estufa
 // ---------------------------------------------------------------------
 
+// As 8 células desenhadas da bandeja (pura): 'muda', '' (vazia) ou '+N'. Menos de 8: espalhadas, sempre no mesmo lugar para a mesma bandeja (semente = id)
+function celulasDaBandeja(n, semente = '') {
+  if (n >= 8) return Array.from({ length: 8 }, (_, i) => (i === 7 && n > 8 ? `+${n - 7}` : 'muda'));
+  let h = [...String(semente)].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const ordem = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { h = (h * 1103515245 + 12345) >>> 0; return [h, i]; }).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const cheias = new Set(ordem.slice(0, Math.max(0, n)));
+  return Array.from({ length: 8 }, (_, i) => (cheias.has(i) ? 'muda' : ''));
+}
+const ICONE_BROTO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"/><path d="M12 14a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3"/><path d="M12 20V10"/></svg>';
 function htmlBandeja(r, hoje) {
   const p = plantaPorId(r.planta);
   if (!p) return '';
-  const st = estadoDaBandeja(p, diasEntre(r.data, hoje)), n = r.qtd || 12, mostrar = n > 12 ? 11 : n;   // no máximo 2 linhas: o 12º quadrado vira "+N"
-  const celulas = Array.from({ length: mostrar }, () => `<span>${ICONE_BANDEJA[st.etapa]}</span>`).join('') + (n > mostrar ? `<span class="mais">+${n - mostrar}</span>` : '');
+  const st = estadoDaBandeja(p, diasEntre(r.data, hoje)), n = r.qtd || 12;
+  const ico = st.etapa === 'semente' ? ICONE_SEMENTE : ICONE_BROTO;
+  const celulas = celulasDaBandeja(n, r.id).map(c => (c === 'muda' ? `<span>${ico}</span>` : c ? `<span class="mais">${c}</span>` : '<span class="vazia"></span>')).join('');
   const quando = st.etapa === 'semente' ? `germina em ~${Math.max(1, 7 - st.dias)} ${7 - st.dias === 1 ? 'dia' : 'dias'}`
     : st.semana > st.semanas ? `${st.semana}ª semana — leve logo ao canteiro` : `semana ${st.semana} de ~${st.semanas}`;
   const aviso = st.etapa === 'pronta' ? '<span class="es-tag pronta">✓ pronta para o canteiro</span>'
@@ -615,10 +625,11 @@ function htmlBandeja(r, hoje) {
     : canteiros.length ? `<div class="es-levar"><select data-es-zona="${escapar(r.id)}" aria-label="Canteiro">${canteiros.map(z =>
     `<option value="${z.id}" ${z.id === (destinos[0]?.zona ?? r.zona) ? 'selected' : ''}>${escapar(z.nome)}</option>`).join('')}</select>
     <button class="${st.etapa === 'pronta' ? 'principal' : ''}" data-es-levar="${escapar(r.id)}">Levar ao canteiro ›</button></div>` : '';
-  return `<div class="es-bandeja ${st.etapa}">
-    <div class="es-cab"><b>${escapar(p.emoji || '🌱')} ${escapar(p.nome)}</b><button class="es-tirar" data-es-tirar="${escapar(r.id)}" title="Tirar da Estufa">×</button></div>
-    <div class="es-celulas">${celulas}</div>
-    <div class="sub">semeado ${diaMes(r.data)} · ${n} células · ${quando}</div>
+  return `<div class="es-bandeja es-muda ${st.etapa}">
+    <button class="es-tirar" data-es-tirar="${escapar(r.id)}" title="Tirar da Estufa" aria-label="Tirar ${escapar(p.nome)} da Estufa">×</button>
+    <div class="es-plaquinha"><div class="es-pac-nome">${escapar(p.emoji || '🌱')} ${escapar(p.nome)}</div><div class="sub">semeado ${diaMes(r.data)}</div></div>
+    <div class="es-celulas es-tray">${celulas}</div>
+    <div class="sub">${n} células · ${quando}</div>
     ${aviso}${levar}
   </div>`;
 }
