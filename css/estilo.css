@@ -433,7 +433,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .fatos dd { margin: 0; }
 .fatos .nota { display: inline; margin: 0; }
 .dica-planta { background: var(--verde-fundo); border-radius: 6px; padding: 8px 10px; font-size: var(--t-nota); line-height: 1.45; margin: 0 0 12px; }
-.sec-planta h4, .d-form h4 { font-size: var(--t-mini);   color: var(--suave); margin: 12px 0 6px; }
+.sec-planta h4, .d-form h4 { font-size: var(--t-secao); color: var(--texto); margin: 12px 0 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { display: inline-flex; align-items: center; border-radius: 99px; border: 1px solid; font-size: var(--t-pequena); overflow: hidden; }
 .chip.bem { background: var(--verde-fundo); border-color: var(--verde-borda); }
@@ -631,7 +631,7 @@ body.editando [data-desenho="nao"] { display: none !important; }
 .editar-desenho { width: 100%; font-weight: 600; padding: 8px 10px; }
 body.editando .editar-desenho { background: var(--laranja); border-color: var(--laranja); color: #fff; }
 .sec-desenho .nota { margin: 6px 0 0; }
-#zAno h4 { font-size: var(--t-pequena);   color: var(--suave); margin: 4px 0 6px; }
+#zAno h4 { font-size: var(--t-secao); color: var(--texto); margin: 4px 0 6px; }
 #zAno { margin-bottom: 12px; }
 
 /* Sucessão de plantios */
@@ -674,7 +674,7 @@ body.editando .editar-desenho { background: var(--laranja); border-color: var(--
 
 /* Lista de compras */
 .btn-compras { width: 100%; margin-bottom: 10px; padding: 7px 10px; font-weight: 600; }
-.modal h4 { font-size: var(--t-nota); margin: 14px 0 6px; }
+.modal h4 { font-size: var(--t-secao); margin: 14px 0 6px; }
 .lista-compras { list-style: none; padding: 0; margin: 0; font-size: var(--t-nota); }
 .lista-compras li { padding: 5px 0; border-bottom: 1px solid var(--papel-escuro); }
 .lista-compras .check { align-items: flex-start !important; gap: 8px !important; }
@@ -1544,7 +1544,7 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 
 /* ===== Regras simples (16/12) =====
    Letra de livro (Palatino), sempre em itálico e sem negrito:
-     nome da horta 18 · título 16 (negrito) · subtítulo 14.
+     nome da horta 18 · título 16 (negrito) · subtítulo 14 (negrito).
    Texto: letra simples, 12, normal. O secundário vai na cor clara.
    Negrito: só quando algo precisa se destacar. */
 em, i, cite { font-style: normal; }
@@ -1559,6 +1559,7 @@ h4, h5, .tarefas > summary, body .mp-cartao h3, .z-titulo b, .c-nome, .bloco-top
 .rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot {
   font-family: var(--letra-titulo); font-size: var(--t-secao); font-style: italic; color: var(--texto);
 }
+body :is(h4, h5, .tarefas > summary, .mp-cartao h3, .z-titulo b, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .rotulo, .grupo-sug-titulo, .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot):not(.canteiro-t > summary) { font-weight: 700 !important; }   /* subtítulo: itálico e negrito */
 /* nome da horta */
 h1.nome-horta, .nome-horta { font-family: var(--letra-titulo); font-size: var(--t-grande); font-style: italic; }
 /* canteiros das tarefas: texto */
@@ -1609,3 +1610,4 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
   background: var(--folha) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6e5a' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E") no-repeat 9px center / 16px 16px;
 }
 .sugestoes > .tit, [data-sugestoes] > .tit { margin: 20px 0 6px; }   /* "Plantas de dezembro": respiro depois da busca */
+h3.grupo span { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-style: normal; font-weight: 400 !important; }   /* contagem ao lado do título */
