@@ -1420,22 +1420,23 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 .es-frio { margin: 4px 0 8px; font-size: 12.5px; color: #1e4ea8; background: #e7f0ff; border-radius: 8px; padding: 6px 10px; }
 .es-prateleira { background: #faeeda; border-bottom: 7px solid #ba7517; border-radius: 10px; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .faixa-meses.faixa-estufa { position: sticky; top: 0; left: auto; transform: none; margin: 0 auto 14px; width: fit-content; }
-.es-plano-cartao .es-cel { margin-left: auto; font-size: 12px; color: #3b6d11; white-space: nowrap; }
 .es-destinos { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #3b6d11; }
+.es-rot { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; color: #3b6d11; margin: 12px 2px 6px; }
+.es-rot:first-of-type { margin-top: 4px; }
+.es-rot button { font-size: 12.5px; padding: 3px 10px; }
+.es-prateleira.vazia { background: #fffaf0; border-bottom-style: dashed; }
+.es-bandeja.plano { border: 1.5px dashed #ba7517; background: transparent; cursor: pointer; }
+.es-bandeja.plano .es-celulas { max-width: 210px; }
+.es-bandeja.plano .es-celulas span { background: transparent; border: 1px dashed #e0a85a; }
+.es-bandeja.plano .es-celulas span.mais { border: 0; }
+.es-bandeja.plano.aberta { background: #fff; cursor: default; }
+.es-bandeja .es-cab button.principal { padding: 3px 10px; font-size: 12.5px; }
+.es-bandeja .es-linha { font-size: 12.5px; color: var(--suave); display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.es-bandeja .es-linha input { width: 48px; padding: 1px 4px; }
+.es-bandeja .es-linha select { max-width: 130px; font-size: 12.5px; }
+.es-vao { margin: 10px 2px 0; font-size: 13px; color: #3b6d11; }
 .es-plano { margin-top: 16px; border: 1.5px solid #97c459; background: #eef6e6; border-radius: 12px; padding: 10px 12px; }
 .es-plano-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
-.es-plano h4 { margin: 10px 0 6px; font-size: 13.5px; color: #3b6d11; }
-.es-plano-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.es-plano-cartao { background: #fff; border: 1px solid #c0dd97; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
-.es-plano-cartao .es-cab { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.es-plano-cartao .es-cab button { padding: 3px 10px; font-size: 12.5px; }
-.es-plano-cartao .es-linha { font-size: 12.5px; color: var(--suave); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.es-plano-cartao .es-linha input { width: 48px; padding: 1px 4px; }
-.es-plano-cartao select { max-width: 120px; font-size: 12.5px; }
-.es-plano-cartao.feito { opacity: .7; }
-.es-feito { color: #3b6d11; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.es-plano h4 { display: flex; align-items: center; gap: 10px; }
-.es-plano h4 button { font-size: 12.5px; padding: 3px 10px; }
 .es-plano .gantt { background: #fff; border-radius: 8px; }
 .es-vazia { grid-column: 1 / -1; text-align: center; color: #8a5a1a; margin: 18px 0; }
 .es-bandeja { background: #fff; border: 1px solid #efc58a; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
