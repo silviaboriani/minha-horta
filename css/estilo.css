@@ -45,10 +45,11 @@
   --perigo: var(--tijolo);
   --raio: 8px;
   /* tamanhos de letra: só estes */
-  --t-mini: 11px;      /* calendários, etiquetas pequenas */
+  /* na prática, o texto tem só dois tamanhos: 12 (pequeno) e 13 (normal) */
+  --t-mini: 12px;      /* calendários, etiquetas pequenas */
   --t-pequena: 12px;   /* dicas, notas */
   --t-nota: 13px;      /* textos de apoio, listas */
-  --t-corpo: 14px;     /* texto normal, nomes, títulos de seção */
+  --t-corpo: 13px;     /* texto normal, nomes, títulos de seção */
   --t-secao: 16px;     /* títulos de bloco */
   --t-titulo: 18px;    /* título de janela */
   --t-grande: 22px;    /* título de tela, nome da horta */
@@ -396,7 +397,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .c-estrela:hover { background: none; color: var(--amarelo); }
 .na-lista .c-estrela { color: var(--amarelo); }
 .c-info { display: flex; justify-content: space-between; font-size: var(--t-pequena); color: var(--suave); margin: 6px 0 7px; }
-.c-selos { letter-spacing: 2px; }
+.c-selos {  }
 .c-cal { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
 .c-cal span {
   font-size: 9px; text-align: center; color: var(--apagado); border-radius: 3px; padding: 2px 0;
@@ -420,7 +421,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .cal-planta th { font-size: var(--t-mini); font-weight: 500; color: var(--suave); text-align: left; width: 76px; }
 .cal-planta td { height: 14px; background: var(--papel-escuro); border-radius: 3px; }
 .cal-planta td.mes { background: none; height: auto; font-size: 10px; text-align: center; color: var(--suave); }
-.cal-planta td.mes.agora { color: var(--texto); font-weight: 700; }
+.cal-planta td.mes.agora { color: var(--texto); font-weight: 600; }
 .cal-planta td.agora:not(.mes) { outline: 1.5px solid var(--texto); outline-offset: -1px; }
 .cal-planta td.s { background: var(--verde-medio); }
 .cal-planta td.t { background: var(--verde-borda); }
@@ -431,13 +432,13 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .fatos dd { margin: 0; }
 .fatos .nota { display: inline; margin: 0; }
 .dica-planta { background: var(--verde-fundo); border-radius: 6px; padding: 8px 10px; font-size: var(--t-nota); line-height: 1.45; margin: 0 0 12px; }
-.sec-planta h4, .d-form h4 { font-size: var(--t-mini); text-transform: uppercase; letter-spacing: .05em; color: var(--suave); margin: 12px 0 6px; }
+.sec-planta h4, .d-form h4 { font-size: var(--t-mini);   color: var(--suave); margin: 12px 0 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { display: inline-flex; align-items: center; border-radius: 99px; border: 1px solid; font-size: var(--t-pequena); overflow: hidden; }
 .chip.bem { background: var(--verde-fundo); border-color: var(--verde-borda); }
 .chip.mal { background: var(--tijolo-fundo); border-color: var(--tijolo-claro); }
 .chip button { border: 0; background: none; border-radius: 0; padding: 2px 8px; font-size: var(--t-pequena); }
-.chip .x { padding: 2px 7px 2px 2px; color: var(--perigo); font-weight: 700; }
+.chip .x { padding: 2px 7px 2px 2px; color: var(--perigo); font-weight: 600; }
 .na-horta { list-style: none; padding: 0; margin: 0; font-size: var(--t-nota); }
 .na-horta li { padding: 5px 0; border-bottom: 1px solid var(--papel-escuro); }
 .na-horta .mal { color: var(--perigo); font-size: var(--t-pequena); }
@@ -486,7 +487,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 
 .busca-planta { width: 100%; padding: 7px 10px; border: 1px solid var(--borda); border-radius: 6px; margin-bottom: 6px; }
 .plantio .check { margin-bottom: 8px !important; }
-.sugestoes .rotulo { font-size: var(--t-mini); color: var(--suave); text-transform: uppercase; letter-spacing: .05em; margin: 4px 0 5px; }
+.sugestoes .rotulo { font-size: var(--t-mini); color: var(--suave);   margin: 4px 0 5px; }
 .sug {
   display: flex; align-items: flex-start; gap: 7px; width: 100%; text-align: left;
   padding: 6px 8px; margin-bottom: 3px; border-radius: 6px;
@@ -499,7 +500,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .sug .motivos .atencao { color: var(--terracota); }
 .sug .motivos .mal { color: var(--tijolo); }
 .sug .motivos .info { color: var(--suave); }
-.sug .mais { font-size: var(--t-secao); color: var(--verde); font-weight: 700; line-height: 1.1; }
+.sug .mais { font-size: var(--t-secao); color: var(--verde); font-weight: 600; line-height: 1.1; }
 .sug.ruim { background: var(--folha); }
 .sug.ruim .n b { color: var(--suave); }
 
@@ -512,7 +513,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .lista-zonas li .lixo:hover, .grupo-zonas .acao:hover { opacity: 1; background: none; }
 .grupo-zonas {
   margin-top: 8px; font-size: var(--t-pequena) !important; font-weight: 600; color: var(--suave);
-  text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--borda) !important;
+    border-bottom: 1px solid var(--borda) !important;
   border-radius: 0 !important; padding: 4px 4px !important;
 }
 .grupo-zonas:first-child { margin-top: 0; }
@@ -598,10 +599,10 @@ body.modo-mapa .aviso { top: 62px; }
 .gantt td.plantar, .legenda-st i.plantar { background: var(--verde-medio); }
 .gantt td.crescendo, .legenda-st i.crescendo { background: var(--verde-claro); }
 .gantt td.colher, .legenda-st i.colher { background: var(--terracota-medio); }
-.gantt .zona-linha th { font-weight: 700; padding-top: 10px; cursor: pointer; }
+.gantt .zona-linha th { font-weight: 600; padding-top: 10px; cursor: pointer; }
 .gantt .zona-linha th .amostra { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin-right: 6px; }
 .gantt .zona-linha td { background: none; color: var(--suave); font-size: var(--t-mini); height: auto; padding-top: 10px; }
-.gantt .zona-linha td.excesso { color: var(--tijolo); font-weight: 700; }
+.gantt .zona-linha td.excesso { color: var(--tijolo); font-weight: 600; }
 .gantt .nome-pl { display: inline-block; max-width: 140px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; padding-left: 16px; }
 .gantt select { font-size: var(--t-mini); padding: 1px 2px; border: 1px solid var(--borda); border-radius: 4px; margin-left: 4px; vertical-align: middle; }
 .gantt.compacta { padding: 0; font-size: var(--t-pequena); }
@@ -629,7 +630,7 @@ body.editando [data-desenho="nao"] { display: none !important; }
 .editar-desenho { width: 100%; font-weight: 600; padding: 8px 10px; }
 body.editando .editar-desenho { background: var(--laranja); border-color: var(--laranja); color: #fff; }
 .sec-desenho .nota { margin: 6px 0 0; }
-#zAno h4 { font-size: var(--t-pequena); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 4px 0 6px; }
+#zAno h4 { font-size: var(--t-pequena);   color: var(--suave); margin: 4px 0 6px; }
 #zAno { margin-bottom: 12px; }
 
 /* Sucessão de plantios */
@@ -731,7 +732,7 @@ body.editando .editar-desenho { background: var(--laranja); border-color: var(--
 .plantas-area .pos-linha button.pos-btn.on { background: var(--terra); border-color: var(--terra); color: #fff; }
 
 /* Tempo */
-.sec-clima h2 .nota { font-size: 10px; text-transform: none; letter-spacing: 0; margin: 0; }
+.sec-clima h2 .nota { font-size: 10px; text-transform: none;  margin: 0; }
 .alerta-clima { border-radius: 6px; padding: 7px 10px; font-size: var(--t-nota); margin-bottom: 6px; line-height: 1.45; }
 .alerta-clima.mal { background: var(--ceu-fundo); color: var(--ceu-escuro); border: 1px solid var(--ceu-claro); }
 .alerta-clima.atencao { background: var(--terracota-fundo); color: var(--terracota-escuro); }
@@ -742,7 +743,7 @@ body.editando .editar-desenho { background: var(--laranja); border-color: var(--
 .dias-clima .ic { font-size: var(--t-secao); }
 .dias-clima .max { font-weight: 600; }
 .dias-clima .min { color: var(--suave); }
-.dias-clima .min.frio { color: var(--ceu); font-weight: 700; }
+.dias-clima .min.frio { color: var(--ceu); font-weight: 600; }
 .dias-clima .mm { color: var(--ceu); font-size: 10px; }
 #painelCal .grade2 .btn-compras { margin-bottom: 10px; }
 
@@ -759,7 +760,7 @@ button.perigo-cheio:hover { background: var(--tijolo-escuro); }
 /* Limpar plantio */
 .btn-limpar { width: 100%; margin: 2px 0 10px; font-size: var(--t-nota); color: var(--perigo); }
 .grupo-op { display: grid; gap: 6px; margin: 10px 0; font-size: var(--t-nota); }
-.grupo-op .rotulo { font-size: var(--t-mini); text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.grupo-op .rotulo { font-size: var(--t-mini);   color: var(--suave); }
 .grupo-op .check { margin: 0 !important; }
 .resumo-limpar { background: var(--tijolo-fundo); border-radius: 6px; padding: 8px 10px; font-size: var(--t-nota); line-height: 1.5; margin-top: 8px; }
 .resumo-limpar.vazio { background: var(--papel); color: var(--suave); }
@@ -864,7 +865,7 @@ button.link:hover { background: none; color: var(--verde); }
 
 /* Origem e nativas */
 .c-origem { font-size: var(--t-mini); color: var(--suave); margin: -3px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.selo-nativa { display: inline-block; font-size: var(--t-mini); font-weight: 700; color: var(--verde-escuro); background: linear-gradient(90deg, var(--verde-claro), var(--amarelo-fundo)); border: 1px solid var(--verde-borda); border-radius: 99px; padding: 0 7px; }
+.selo-nativa { display: inline-block; font-size: var(--t-mini); font-weight: 600; color: var(--verde-escuro); background: linear-gradient(90deg, var(--verde-claro), var(--amarelo-fundo)); border: 1px solid var(--verde-borda); border-radius: 99px; padding: 0 7px; }
 .selo-nativa.mini { font-size: 9.5px; padding: 0 5px; }
 
 /* Flores (florir) e cuidados */
@@ -1018,7 +1019,7 @@ body { grid-template-columns: minmax(0, 1fr); }
 
 /* ⓘ: explicação de cada seção, aberta só quando a pessoa pede */
 .info-btn { border: 0; background: none; padding: 0 4px; margin-left: 2px; font-size: var(--t-corpo); line-height: 1; color: var(--suave);
-  cursor: pointer; vertical-align: middle; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  cursor: pointer; vertical-align: middle; text-transform: none;  font-weight: 400; }
 .info-btn:hover, .info-btn.on { color: var(--verde); background: none; }
 html.toque .info-btn { padding: 4px 8px; font-size: var(--t-secao); }
 .info-texto { display: none; font-size: var(--t-pequena); line-height: 1.45; color: var(--texto); background: var(--verde-fundo); border-radius: 6px; padding: 7px 10px; margin: 0 0 8px; }
@@ -1057,9 +1058,9 @@ html.toque .info-btn { padding: 4px 8px; font-size: var(--t-secao); }
 
 /* Lista de áreas: grupos */
 .novo-grupo { display: block; margin: 6px 0 0 2px; font-size: var(--t-nota); }
-.lista-zonas li.grupo-vazio { font-size: var(--t-pequena); color: var(--suave); font-style: italic; padding: 3px 8px 6px 24px; cursor: default; }
+.lista-zonas li.grupo-vazio { font-size: var(--t-pequena); color: var(--suave); font-style: normal; padding: 3px 8px 6px 24px; cursor: default; }
 .lista-zonas li.grupo-vazio:hover { background: none; }
-.grupo-zonas.auto .nome { text-transform: none; letter-spacing: 0; }
+.grupo-zonas.auto .nome { text-transform: none;  }
 .z-multi .mover-grupo { display: block; margin-top: 6px; font-size: var(--t-nota); }
 .z-multi .mover-grupo select { width: 100%; margin-top: 3px; }
 .lista-zonas li.alvo { background: var(--verde-claro) !important; outline: 1px dashed var(--verde); }
@@ -1114,12 +1115,12 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .perfil-plano input[type=number] { width: 54px; padding: 3px 6px; border: 1px solid var(--borda); border-radius: 6px; }
 
 /* Plano: calendário a partir do mês atual, com a virada do ano */
-.gantt.preview th small.ano { display: block; font-size: 9.5px; font-weight: 700; color: var(--suave); line-height: 1.1; }
+.gantt.preview th small.ano { display: block; font-size: 9.5px; font-weight: 600; color: var(--suave); line-height: 1.1; }
 .gantt .virada { border-left: 2px solid var(--apagado) !important; }
 .faixa-meses .ano-sep, .meses-plano .ano-sep { align-self: center; font-size: var(--t-mini); font-weight: 600; color: var(--suave); padding: 0 2px 0 6px; border-left: 2px solid var(--borda-forte); margin-left: 2px; }
 
 /* Plano: tirar uma planta ("não quero") */
-.tirar-pl { border: none; background: none; color: var(--suave); font-size: var(--t-secao); font-weight: 700; line-height: 1; padding: 0 3px; cursor: pointer; }
+.tirar-pl { border: none; background: none; color: var(--suave); font-size: var(--t-secao); font-weight: 600; line-height: 1; padding: 0 3px; cursor: pointer; }
 .tirar-pl:hover { color: var(--tijolo); }
 .fora-plano { margin: 6px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--t-nota); color: var(--suave); }
 .fora-plano button { font-size: var(--t-pequena); padding: 2px 8px; border-radius: 99px; background: var(--tijolo-fundo); border: 1px solid var(--tijolo-claro); color: var(--suave); text-decoration: line-through; }
@@ -1226,7 +1227,7 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .guia-desenho ol { list-style: none; padding: 0; margin: 8px 0 12px; }
 .guia-desenho li { padding: 5px 0; border-bottom: 1px solid var(--verde-claro); }
 .guia-desenho li button.link { text-decoration: none; color: var(--texto, var(--texto)); text-align: left; padding: 0; }
-.guia-desenho li.atual > button.link { font-weight: 700; }
+.guia-desenho li.atual > button.link { font-weight: 600; }
 .guia-desenho li.feito > button.link, .guia-desenho li.pulado > button.link { color: var(--suave); }
 .guia-desenho li .nota { margin: 4px 0 2px 24px; }
 .guia-desenho li > button.link + .nota + button.link, .guia-desenho li .nota + button.link { margin-left: 24px; font-size: var(--t-nota); color: var(--verde); text-decoration: underline; }
@@ -1476,7 +1477,7 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 .es-busca { width: 100%; }
 .es-lateral .nota { margin: 0; }
 .es-lista { list-style: none; margin: 0; padding: 0; }
-.es-lista .es-mes { background: var(--papel); color: var(--suave); font-size: var(--t-pequena); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; margin-top: 4px; }
+.es-lista .es-mes { background: var(--papel); color: var(--suave); font-size: var(--t-pequena); font-weight: 600;   padding: 4px 6px; margin-top: 4px; }
 .es-item { display: flex; align-items: center; gap: 6px; padding: 5px 2px; border-bottom: 1px solid var(--papel-escuro); }
 .es-item .e { width: 20px; text-align: center; }
 .es-item .n { flex: 1; min-width: 0; }
@@ -1486,12 +1487,12 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 .es-ja { font-size: var(--t-mini); white-space: nowrap; background: var(--folha); color: var(--verde-escuro); border: 1px solid var(--verde-borda); border-radius: 99px; padding: 1px 7px; }
 .es-tenho { border: 1px solid var(--borda); background: var(--folha); border-radius: 99px; padding: 2px 6px; filter: grayscale(1); opacity: .45; cursor: pointer; }
 .es-tenho.on { filter: none; opacity: 1; background: var(--terracota-fundo); border-color: var(--terracota-medio); }
-.es-mais { border-radius: 99px; width: 26px; height: 26px; padding: 0; font-weight: 700; color: var(--verde); }
+.es-mais { border-radius: 99px; width: 26px; height: 26px; padding: 0; font-weight: 600; color: var(--verde); }
 /* Estufa: sugestão atrasada (o plantio é neste mês) */
 .es-item .atraso { color: var(--terracota-escuro); font-weight: 600; }
 .es-quando, .es-onde { display: block; }
 .es-onde { color: var(--verde-escuro); }
-.es-onde.sem { color: var(--suave); font-style: italic; }
+.es-onde.sem { color: var(--suave); font-style: normal; }
 .es-planejar { list-style: none; padding: 6px 0 8px; }
 .es-planejar button { width: 100%; }
 .es-planejar small { display: block; color: var(--suave); font-size: var(--t-pequena); margin-top: 3px; text-align: center; }
@@ -1540,3 +1541,7 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 .sem-novidade { margin: 4px 2px 8px; }
 .acoes-plano .ver-meses { margin-left: auto; }
 .aviso-vazio { background: var(--amarelo-fundo); color: var(--amarelo-escuro); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: var(--t-nota); line-height: 1.5; }
+
+/* Uma letra só, sem itálico nem caixa-alta: <em>/<i> ficam normais */
+em, i, cite { font-style: normal; }
+b, strong, th { font-weight: 600; }

@@ -629,7 +629,7 @@ function desenharRotulos(g, s, X, Y, solZonas, calendario) {
     const sitEsp = calendario ? situacaoEspaco(z.id) : null;
     const nomeZona = (analise?.mal ? '⚠️ ' : '') + (sitEsp ? sitEsp.icone + ' ' : '') + z.nome;
 
-    g.font = `650 ${fs}px ${fonte}`;
+    g.font = `600 ${fs}px ${fonte}`;
     if (bw < fs * 2 || fs + 8 > bh) continue;   // estreito ou baixo demais até para uma letra
 
     g.save();
@@ -1634,7 +1634,7 @@ function montarArquivo() {
     off.width = W; off.height = H;
     const g = off.getContext('2d');
     desenharEm(g, W, H, 1, { zoom: s, ox: mx, oy: my }, false);
-    g.font = '700 20px system-ui, sans-serif';
+    g.font = '600 20px system-ui, sans-serif';
     g.fillStyle = corDe('texto');
     g.textBaseline = 'top';
     g.fillText(estado.nome || 'Minha Horta', mx, 12);
