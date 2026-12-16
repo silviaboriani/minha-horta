@@ -1423,20 +1423,17 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 
 /* ===================== Minhas Plantas › Estufa (as bandejas de mudas) ===================== */
 .estufa { position: relative; border-radius: 16px; padding: 48px 16px 16px; background: var(--verde-fundo); border: 1.5px solid var(--verde-medio); }
-/* telhado em ponta (frontão) com placa de madeira pendurada */
+/* telhado em ponta (frontão): viga, pontalete e a plaquinha do nome sobre a viga */
 .estufa { border: 0; background: none; isolation: isolate; padding-top: 116px; margin-top: 8px; }
 .estufa::before { content: ""; position: absolute; z-index: -1; inset: 100px 0 0; background: var(--verde-fundo); border: 1.5px solid var(--verde-medio); border-top: 0; border-radius: 0 0 16px 16px; }   /* paredes: só abaixo do telhado */
 .es-teto { position: absolute; left: 0; right: 0; top: 0; height: 100px; pointer-events: none; }
 .es-teto svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .es-teto .vidro { fill: var(--verde-fundo); stroke: var(--verde-medio); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .es-teto .caixilho { fill: none; stroke: var(--verde-borda); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.es-placa { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); padding: 7px 40px; white-space: nowrap;
-  background: linear-gradient(transparent 48%, rgba(0,0,0,.08) 48% 52%, transparent 52%), var(--terra); border: 1.5px solid var(--terra-escuro); border-radius: 6px;
-  font-family: var(--letra-titulo); font-size: var(--t-titulo); font-style: italic; color: var(--folha); box-shadow: 0 2px 0 var(--terra-escuro); }
+.es-placa { position: absolute; top: 41px; left: 50%; transform: translateX(-50%); padding: 6px 36px; white-space: nowrap; line-height: 1.3;
+  background: var(--folha); border: 1.5px solid var(--verde-medio); border-radius: 99px;
+  font-family: var(--letra-titulo); font-size: var(--t-titulo); font-style: italic; color: var(--verde-escuro); }
 body .es-placa { font-weight: 700 !important; }
-.es-placa::before, .es-placa::after { content: ''; position: absolute; bottom: 100%; width: 1.5px; height: 34px; background: var(--terra-escuro); }
-.es-placa::before { left: 22%; transform: rotate(12deg); transform-origin: bottom; }
-.es-placa::after { right: 22%; transform: rotate(-12deg); transform-origin: bottom; }
 .es-frio { margin: 4px 0 8px; font-size: var(--t-nota); color: var(--ceu-escuro); background: var(--ceu-fundo); border-radius: 8px; padding: 6px 10px; }
 .es-prateleira { background: var(--terracota-fundo); border-bottom: 7px solid var(--terracota); border-radius: 10px; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .faixa-meses.faixa-estufa { position: sticky; top: 0; left: auto; transform: none; margin: 0 auto 14px; width: fit-content; }
