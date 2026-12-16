@@ -195,7 +195,8 @@ function migrar(e) {
   if (!Array.isArray(e.sementes)) e.sementes = [];                  // plantas de que tenho sementes (Estufa › lateral)
   if (!Array.isArray(e.semPlano)) e.semPlano = [];                  // plantas tiradas do ✨ Sugerir plano
   e.semearPlanejado = planejadasValidas(Array.isArray(e.semearPlanejado) ? e.semearPlanejado : []);   // semeaduras planejadas à mão na Estufa: { id, planta, mes, semana } (as células, ao semear)
-  if (!e.semanas || typeof e.semanas !== 'object') e.semanas = {};  // semana do mês (1–4) das semeaduras do plano: 'planta|mês de ir ao canteiro' → n
+  if (!e.semanas || typeof e.semanas !== 'object') e.semanas = {};
+  if (!e.ordemEstufa || typeof e.ordemEstufa !== 'object') e.ordemEstufa = {};   // ordem arrastada à mão na Estufa: { bancada: [id da bandeja], chao: [chave do pacotinho] }  // semana do mês (1–4) das semeaduras do plano: 'planta|mês de ir ao canteiro' → n
   if (e.local.definido === undefined) e.local.definido = true;
   if (!e.inicio) e.inicio = { passos: false, semArvores: false };   // hortas antigas: sem checklist
   migrarGuia(e);   // guia começado antes dos passos de muros e composteiras: continua no mesmo passo

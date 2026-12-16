@@ -647,7 +647,7 @@ function htmlBandeja(r, hoje) {
     : canteiros.length ? `<div class="es-levar"><select data-es-zona="${escapar(r.id)}" aria-label="Canteiro">${canteiros.map(z =>
     `<option value="${z.id}" ${z.id === (destinos[0]?.zona ?? r.zona) ? 'selected' : ''}>${escapar(z.nome)}</option>`).join('')}</select>
     <button class="${st.etapa === 'pronta' ? 'principal' : ''}" data-es-levar="${escapar(r.id)}">Levar ao canteiro ›</button></div>` : '';
-  return `<div class="es-bandeja es-muda ${st.etapa}">
+  return `<div class="es-bandeja es-muda ${st.etapa}" draggable="true" data-arrastar="bancada|${escapar(r.id)}">
     <div class="es-plaquinha"><button class="es-tirar" data-es-tirar="${escapar(r.id)}" title="Tirar da Estufa" aria-label="Tirar ${escapar(p.nome)} da Estufa">×</button>
       <div class="es-pac-nome" title="${escapar(p.nome)}">${escapar(p.emoji || '🌱')} ${escapar(nome)}</div>
       <button class="es-variedade${r.variedade ? ' escrita' : detalhe ? '' : ' vazia'}" data-es-variedade="${escapar(r.id)}" title="Escrever o nome da variedade">${escapar(r.variedade || detalhe) || '✎ variedade'}</button>
@@ -741,10 +741,11 @@ function htmlEstufa() {
       <div class="es-vidro"><div class="es-placa">Minha estufa${agora ? '' : ` · ${nomeMes}`}</div></div>
       ${frio ? '<p class="es-frio">❄️ Noites frias: guarde as bandejas em lugar protegido (dentro de casa ou numa estufinha) — no frio as mudas podem levar 1–2 semanas a mais.</p>' : ''}
       ${agora ? `<div class="es-dentro"><div class="es-rot">${ICONE_ESTUFA} Na estufa${bandejas.length ? '<button class="link es-limpar" data-limpar-estufa>🧹 Limpar estufa</button>' : ''}</div>
-      <div class="es-prateleira">${bandejas.length ? bandejas.map(r => htmlBandeja(r, hoje)).join('')
+      <div class="es-prateleira">${bandejas.length ? naOrdem(bandejas, r => r.id, estado.ordemEstufa?.bancada).map(r => htmlBandeja(r, hoje)).join('')
         : '<p class="es-vazia">Nenhuma bandeja semeada. Semeie as de baixo, ou escolha na lista de sementes (painel da direita) 🌰</p>'}</div></div>` : ''}
       <div class="es-chao"><div class="es-rot">${ICONE_PLANO} Planejados para ${nomeMes}${todas}</div>
-      <div class="es-prateleira vazia">${paraSemear.map(g => htmlBandejaPlano(g, agora)).join('')}${mao.map(s => htmlPacotePlanejado(s, agora)).join('')}
+      <div class="es-prateleira vazia">${naOrdem([...paraSemear.map(g => ({ k: `${g.p.id}|${g.inicio}`, html: () => htmlBandejaPlano(g, agora) })), ...mao.map(s => ({ k: 'mao|' + s.id, html: () => htmlPacotePlanejado(s, agora) }))],
+        x => x.k, estado.ordemEstufa?.chao).map(x => x.html()).join('')}
         ${paraSemear.length || mao.length ? '' : `<p class="es-vazia">${semear.length ? '✓ Tudo semeado.' : `Nada para semear em ${nomeMes}.`} Use <b>✨ Sugerir plano</b> ou ${ICONE_PLANO} na lista ao lado.</p>`}</div>
       ${vaoHtml}</div>
     </div>`;
@@ -791,7 +792,7 @@ const htmlSemanas = (chave, semana) => `<div class="es-semana-rot">Semana do mê
   `<button class="${semana === n ? 'on' : ''}" data-es-semana="${escapar(chave)}" data-n="${n}" aria-label="${n}ª semana" aria-pressed="${semana === n}">${n}</button>`).join('')}</span>`;
 // Pacotinho de sementes (no chão da Estufa): emoji, nome, células, semana e Semear; a cor é a do tipo de planta
 function htmlPacote({ p, canteiroEm, semanaChave, semana, semearAttr = '', extra = '', attrs = '', tirar = '' }) {
-  return `<div class="es-bandeja plano es-pacote cat-${grupoDaPlanta(p)}" ${attrs}>
+  return `<div class="es-bandeja plano es-pacote cat-${grupoDaPlanta(p)}" draggable="true" data-arrastar="chao|${escapar(semanaChave)}" ${attrs}>
     <span class="es-aba"></span>${tirar}
     <div class="es-pac-emoji">${escapar(p.emoji || '🌱')}</div>
     <div class="es-pac-nome">${escapar(p.nome)}</div>
@@ -824,6 +825,27 @@ function htmlPacotePlanejado(s, podeSemear) {
 const anoDoMes = (mes, hoje = new Date()) => hoje.getFullYear() + (mes < hoje.getMonth() + 1 ? 1 : 0);
 // Tira as planejadas de meses que já passaram sem semear (pura)
 const planejadasValidas = (lista, hoje = new Date()) => (lista || []).filter(s => !s.ano || s.ano * 12 + s.mes >= hoje.getFullYear() * 12 + hoje.getMonth() + 1);
+// Ordem escolhida à mão (arrastando): quem está em "ordem" vem primeiro, nessa ordem; os outros depois, como vieram (pura)
+function naOrdem(lista, chave, ordem = []) {
+  const pos = new Map(ordem.map((k, i) => [k, i]));
+  return lista.map((x, i) => [x, pos.has(chave(x)) ? pos.get(chave(x)) : ordem.length + i]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+}
+// Nova ordem ao soltar "de" antes (ou depois) de "para"; chaves = as de agora, na ordem da tela (pura)
+function moverNaOrdem(chaves, de, para, depois = false) {
+  if (de === para || !chaves.includes(de) || !chaves.includes(para)) return chaves;
+  const l = chaves.filter(k => k !== de);
+  l.splice(l.indexOf(para) + (depois ? 1 : 0), 0, de);
+  return l;
+}
+// Arrastar um cartão da Estufa: onde = 'bancada' (bandejas) ou 'chao' (pacotinhos)
+function moverCartaoEstufa(onde, de, para, depois) {
+  const chaves = [...document.querySelectorAll(`#areaMinhas [data-arrastar^="${onde}|"]`)].map(el => el.dataset.arrastar.slice(onde.length + 1));
+  const nova = moverNaOrdem(chaves, de, para, depois);
+  if (nova === chaves) return;
+  registrar();
+  estado.ordemEstufa = { ...(estado.ordemEstufa || {}), [onde]: nova };
+  mudou();
+}
 // Plantas planejadas para o mês (1–12): id → 'mao' (à mão) ou 'plano' (do ✨ Sugerir)
 function planejadasNaTela(mes = mesSol + 1) {
   const r = new Map(planoDoMes(mes, bandejasNaEstufa()).semear.map(g => [g.p.id, 'plano']));
@@ -939,6 +961,37 @@ function montarEventosMinhas(lugar) {
     else if (d.mesPasso) { vistaEstufa = 'mes'; escolherMes(mesSol + Number(d.mesPasso)); }
     else if (d.vista) { vistaEstufa = d.vista; renderMinhas(); }
   });
+  // Arrastar cartões da Estufa (bancada ou chão); a linha verde mostra onde cai
+  let arrastando = null;
+  const limparAlvo = () => lugar.querySelectorAll('.soltar-antes, .soltar-depois').forEach(el => el.classList.remove('soltar-antes', 'soltar-depois'));
+  const alvo = ev => {
+    const el = ev.target.closest?.('.estufa [data-arrastar]');
+    if (!el || !arrastando || el.dataset.arrastar.split('|')[0] !== arrastando.split('|')[0]) return null;
+    const b = el.getBoundingClientRect();
+    return { el, depois: ev.clientX > b.left + b.width / 2 };
+  };
+  lugar.addEventListener('dragstart', ev => {
+    const el = ev.target.closest?.('.estufa [data-arrastar]');
+    if (!el) return;
+    arrastando = el.dataset.arrastar;
+    ev.dataTransfer.setData('text/plain', arrastando); ev.dataTransfer.effectAllowed = 'move';
+    el.classList.add('arrastando');
+  });
+  lugar.addEventListener('dragover', ev => {
+    const a = alvo(ev);
+    if (!a) return;
+    ev.preventDefault(); ev.dataTransfer.dropEffect = 'move';
+    limparAlvo(); if (a.el.dataset.arrastar !== arrastando) a.el.classList.add(a.depois ? 'soltar-depois' : 'soltar-antes');
+  });
+  lugar.addEventListener('drop', ev => {
+    const a = alvo(ev);
+    if (!a) return;
+    ev.preventDefault();
+    const [onde, ...de] = arrastando.split('|'), para = a.el.dataset.arrastar.slice(onde.length + 1);
+    limparAlvo(); arrastando = null;
+    moverCartaoEstufa(onde, de.join('|'), para, a.depois);
+  });
+  lugar.addEventListener('dragend', () => { arrastando = null; limparAlvo(); lugar.querySelectorAll('.arrastando').forEach(el => el.classList.remove('arrastando')); });
   lugar.addEventListener('input', ev => {
     if (!ev.target.matches('[data-es-busca]')) return;
     buscaSementes = ev.target.value;

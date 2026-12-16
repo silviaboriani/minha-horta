@@ -1690,3 +1690,8 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-muda .es-variedade { display: block; width: 100%; min-height: 17px; padding: 0; border: 0; background: none; font-family: var(--letra-titulo); font-style: italic; font-size: var(--t-corpo); color: var(--verde-medio); cursor: pointer; }
 .es-muda .es-variedade.vazia { font-family: inherit; font-style: normal; color: var(--suave); opacity: .55; }
 .es-muda .es-variedade:hover { text-decoration: underline; }
+/* Estufa: arrastar cartões */
+.estufa [data-arrastar] { cursor: grab; }
+.estufa [data-arrastar].arrastando { opacity: .45; }
+.estufa [data-arrastar].soltar-antes { box-shadow: -5px 0 0 -1px var(--verde-medio); }
+.estufa [data-arrastar].soltar-depois { box-shadow: 5px 0 0 -1px var(--verde-medio); }

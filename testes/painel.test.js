@@ -966,6 +966,39 @@
     return (duas && escapado && escreveu && noDiario && junto) || JSON.stringify({ duas, escapado, escreveu, noDiario, junto });
   });
 
+  teste('Estufa: arrastar muda a ordem das bandejas (bancada) e dos pacotinhos (chão); só dentro do mesmo lugar; Ctrl+Z volta', () => {
+    const pura = naOrdem(['a', 'b', 'c'], x => x, ['c', 'a']).join() === 'c,a,b'
+      && moverNaOrdem(['a', 'b', 'c'], 'c', 'a').join() === 'c,a,b' && moverNaOrdem(['a', 'b', 'c'], 'a', 'c', true).join() === 'b,c,a'
+      && moverNaOrdem(['a', 'b'], 'x', 'a').join() === 'a,b';
+    estado = migrar(criarExemploHorta()); estado.diario = []; mudou();
+    const hoje = new Date().getMonth() + 1;
+    ['alface', 'couve', 'tomate'].forEach(id => estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: id, qtd: 6, unidade: 'células', estufa: true })));
+    estado.semearPlanejado = ['tagetes', 'cosmos'].map((id, i) => ({ id: 'm' + i, planta: id, mes: hoje, ano: anoDoMes(hoje), semana: null }));
+    mesSol = hoje - 1; vistaEstufa = 'mes'; mudou(); trocarModo('estufa'); renderMinhas();
+    const bancada = () => [...document.querySelectorAll('#areaMinhas [data-arrastar^="bancada|"]')].map(el => plantaPorId(estado.diario.find(r => r.id === el.dataset.arrastar.slice(8)).planta).id).join();
+    const chao = () => [...document.querySelectorAll('#areaMinhas [data-arrastar^="chao|mao|"]')].map(el => el.dataset.arrastar).join();
+    const antes = bancada();
+    const arrastar = (de, para, depois) => {
+      const dt = new DataTransfer(), b = para.getBoundingClientRect(), x = depois ? b.right - 2 : b.left + 2;
+      de.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+      para.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x }));
+      para.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x }));
+      de.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+    };
+    const bs = () => [...document.querySelectorAll('#areaMinhas [data-arrastar^="bancada|"]')];
+    arrastar(bs()[2], bs()[0], false);   // a 3ª vai para o começo
+    const moveu = bancada() === 'tomate,alface,couve' && antes === 'alface,couve,tomate';
+    const ps = () => [...document.querySelectorAll('#areaMinhas [data-arrastar^="chao|mao|"]')];
+    arrastar(ps()[0], ps()[1], true);   // a 1ª depois da 2ª
+    const chaoMoveu = chao() === 'chao|mao|m1,chao|mao|m0';
+    arrastar(bs()[0], ps()[0], false);   // bandeja no chão: não muda nada
+    const separado = bancada() === 'tomate,alface,couve' && chao() === 'chao|mao|m1,chao|mao|m0';
+    desfazer(); renderMinhas();
+    const desfez = chao() === 'chao|mao|m0,chao|mao|m1';
+    trocarModo('mapa');
+    return (pura && moveu && chaoMoveu && separado && desfez) || JSON.stringify({ pura, antes, b: bancada(), c: chao(), moveu, chaoMoveu, separado, desfez });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);
