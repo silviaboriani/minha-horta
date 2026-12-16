@@ -95,7 +95,7 @@ function plantacoes(m) {
   for (const z of zonasPlantaveis().sort(ordemNome)) {
     for (const e of an.entradasPorZona[z.id] || []) {
       if (!e.p) continue;
-      lista.push({ z, e, comeco: comecoDe(z, e.entrada, e.p), fase: faseNoMes(e.p, e.inicio, m) });
+      lista.push({ z, e, comeco: comecoDe(z, e.entrada, e.p), fase: (st => (st ? statusVisto(e.p, st) : null))(statusNaFaixa(e, m)) });
     }
   }
   return lista;

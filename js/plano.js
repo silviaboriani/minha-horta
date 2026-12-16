@@ -155,7 +155,7 @@ function analiseHorta() {
       const { entrada, id, p, inicio, ativos } = e;
       const problemas = [];
       let pes = null, sugestao = null, maximo = null;
-      const status = p ? statusNoMes(p, inicio, mes) : null;
+      const status = statusNaFaixa(e, mes);
       if (p) {
         const ap = areaDePe(p);
         const ms = [...ativos];
@@ -562,7 +562,7 @@ function desenharPosicoes(g, s, X, Y) {
     const sel = selZona ? ents.find(e => e.entrada === posicionando.entrada) : null;
     for (const e of ents) {
       if (!e.p || !e.pos.length) continue;
-      const ativo = statusNoMes(e.p, e.inicio, m);
+      const ativo = statusNaFaixa(e, m);
       const eSel = sel && e.entrada === sel.entrada;
       // fora do mês: só aparece (bem clarinha) enquanto se posiciona outra planta da mesma época
       if (!ativo && !eSel && !(sel && seCruzam(sel.ativos, e.ativos))) continue;

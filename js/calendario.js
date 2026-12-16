@@ -19,7 +19,7 @@ function situacaoNoMes(m) {
   const res = {};
   for (const z of zonasPlantaveis()) {
     const ents = an.entradasPorZona[z.id] || [];
-    const ativas = ents.filter(e => e.p && statusNoMes(e.p, e.inicio, m)).map(e => ({ ...e, status: statusNoMes(e.p, e.inicio, m) }));
+    const ativas = ents.filter(e => statusNaFaixa(e, m)).map(e => ({ ...e, status: statusNaFaixa(e, m) }));
     res[z.id] = { ents, ativas, livre: !ativas.length && !ents.some(e => !e.p) };
   }
   return res;
@@ -95,7 +95,7 @@ function celulasAno(e, ordem, mostrar) {
   return (ordem || ordemMeses(1)).map(i => {
     const m = i + 1;
     if (mostrar && !mostrar(i)) return `<td class="${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: fora do canteiro"></td>`;
-    const st = e.p ? statusNoMes(e.p, e.inicio, m) : 'crescendo';
+    const st = e.p ? statusNaFaixa(e, m) : 'crescendo';
     const cls = (e.p ? statusVisto(e.p, st) : st) || '';
     const vis = e.p ? statusVisto(e.p, st) : st;
     const icone = st === 'plantar' ? '🌱' : vis === 'florindo' ? '🌸' : st === 'colher' ? '🧺' : '';
@@ -192,7 +192,7 @@ function renderPainelCalendario() {
     const porGrupo = {};   // grupo (vegetais, ervas, flores…) → linhas
     for (const e of ents) {
       if (!e.p) continue;
-      const st = statusNoMes(e.p, e.inicio, m);
+      const st = statusNaFaixa(e, m);
       if (st) ativas++;
       const subs = [];
       if (st === 'plantar') {

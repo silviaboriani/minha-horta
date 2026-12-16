@@ -60,7 +60,7 @@ function sensiveisAgora() {
   const res = [];
   for (const z of estado.zonas) {
     for (const e of an.entradasPorZona[z.id] || []) {
-      if (e.p && e.p.geada && statusNoMes(e.p, e.inicio, m)) res.push(`${e.p.nome} (${z.nome})`);
+      if (e.p && e.p.geada && statusNaFaixa(e, m)) res.push(`${e.p.nome} (${z.nome})`);
     }
   }
   return [...new Set(res)];

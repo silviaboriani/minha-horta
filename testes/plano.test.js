@@ -38,6 +38,30 @@
   const mudar = (sel, valor) => { const el = document.querySelector(sel); el.value = valor; el.dispatchEvent(new Event('change', { bubbles: true })); };
 
   // ---------------------------------------------------------------- unitários
+  teste('o que ainda vai ser plantado não aparece antes do mês de plantar (berinjela de setembro não colhe em dezembro deste ano); já plantado (Diário) segue o ciclo', () => {
+    const p = planta('berinjela'), e = { p, inicio: 9 };
+    const colhe = Array.from({ length: 12 }, (_, k) => mesMais(9, k)).find(m => statusNoMes(p, 9, m) === 'colher');
+    const antes = statusNaFaixa(e, colhe, colhe);              // hoje = mês da colheita, plantio ainda por vir: nada
+    const depois = statusNaFaixa(e, colhe, 9);                 // hoje = setembro: colhe no mês certo
+    const plantar = statusNaFaixa(e, 9, colhe);                // mais adiante, no mês de plantar: plantar
+    const naTerra = statusNaFaixa({ ...e, naTerra: true }, colhe, colhe);   // já plantada: colhe
+    return (antes === null && depois === 'colher' && plantar === 'plantar' && naTerra === 'colher') || JSON.stringify({ colhe, antes, depois, plantar, naTerra });
+  });
+
+  teste('horta de exemplo: neste mês só aparece o que se planta agora ou já está na terra; um plantio no Diário faz aparecer', () => {
+    window.salvar = () => {}; estado = migrar(criarExemploHorta()); cacheAnalise = null;
+    const m = new Date().getMonth() + 1, sit = situacaoNoMes(m);
+    const erradas = Object.values(sit).flatMap(s => s.ativas).filter(e => e.inicio !== m && !e.naTerra).map(e => e.p.nome);
+    const z = estado.zonas.find(q => entradasDaZona(q).some(e => e.p && e.inicio !== m && statusNoMes(e.p, e.inicio, m)));
+    if (!z) return erradas.length ? JSON.stringify(erradas) : true;
+    const e = entradasDaZona(z).find(x => x.p && x.inicio !== m && statusNoMes(x.p, x.inicio, m));
+    const antes = situacaoNoMes(m)[z.id].ativas.some(x => x.entrada === e.entrada);
+    estado.diario.push(novoRegistro({ tipo: 'plantio', zona: z.id, planta: e.id, entrada: e.entrada })); cacheAnalise = null;   // no app, mudou() limpa
+    const depois = situacaoNoMes(m)[z.id].ativas.some(x => x.entrada === e.entrada);
+    estado = migrar(criarExemploHorta()); cacheAnalise = null;
+    return (!erradas.length && !antes && depois) || JSON.stringify({ erradas, antes, depois });
+  });
+
   teste('ordemMeses começa no mês pedido', () => igual(ordemMeses(11), [10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]));
   teste('ordemMeses(1) é jan–dez', () => igual(ordemMeses(1), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]));
   teste('precisaEspaco: abóbora e batata-doce sim; alface e tomate não', () =>

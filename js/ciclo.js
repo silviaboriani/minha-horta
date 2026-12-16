@@ -64,6 +64,20 @@ function statusNoMes(p, inicio, m) {
   return null;
 }
 
+// Posição do mês m na faixa de 12 meses que começa no mês de hoje (0 = este mês, 11 = daqui a 11 meses)
+const posNaFaixa = (m, mesHoje = new Date().getMonth() + 1) => (m - mesHoje + 12) % 12;
+// O que um plantio faz no mês m da faixa (pura). O plano guarda só o mês de plantar: o que ainda vai ser plantado
+// não aparece antes desse mês (uma berinjela de setembro não colhe em dezembro deste ano). Já plantado (no Diário):
+// segue o ciclo de sempre.
+function statusNaFaixa(e, m, mesHoje = new Date().getMonth() + 1) {
+  if (!e.p) return null;
+  if (!e.naTerra && posNaFaixa(e.inicio, mesHoje) > posNaFaixa(m, mesHoje)) return null;
+  return statusNoMes(e.p, e.inicio, m);
+}
+// Já foi plantado neste canteiro (pura): um plantio desta planta no Diário, no último ano
+const plantadoNoDiario = (zonaId, id, entrada, diario = estado.diario || [], hoje = hojeISO()) => diario.some(r => r.tipo === 'plantio'
+  && r.planta === id && r.zona === zonaId && (r.entrada == null || r.entrada === entrada) && r.data && diasEntre(r.data, hoje) >= 0 && diasEntre(r.data, hoje) <= 365);
+
 // O que mostrar: flores não são colhidas, elas florescem
 const statusVisto = (p, st) => (st === 'colher' && ehFlor(p) ? 'florindo' : st);
 
@@ -111,7 +125,8 @@ function entradasDaZona(z) {
     const lado = estado.tamanhoCelulaCm / 100;
     return { entrada, id, p, inicio, ativos, qtd: z.qtd?.[entrada] > 0 ? z.qtd[entrada] : 0, pos, posArea: pos.length * lado * lado,
       comeco,     // 'semente' (semeada direto) ou 'muda' (comprada ou da Estufa)
-      compra: comeco === 'muda' && !!z.compra?.[entrada] };   // muda comprada (o plano decidiu): não passa pela Estufa
+      compra: comeco === 'muda' && !!z.compra?.[entrada],   // muda comprada (o plano decidiu): não passa pela Estufa
+      naTerra: plantadoNoDiario(z.id, id, entrada) };   // já plantado: aparece também nos meses antes do mês de plantar
   });
 }
 
