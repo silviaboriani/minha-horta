@@ -724,7 +724,7 @@ function renderPlantio(z) {
       ${htmlOutras}
       <div class="adicionar">
         ${TIPOS_PLANO.includes(z.tipo) ? '<button class="btn-sugerir" data-sugerir-plano="zona">✨ Sugerir o que plantar aqui</button>' : ''}
-        <input type="search" class="busca-planta" data-busca-planta placeholder="🔍 Pôr uma planta: buscar pelo nome…" value="${escapar(buscaPlanta)}" autocomplete="off">
+        <input type="search" class="busca-planta" data-busca-planta placeholder="Buscar planta pelo nome…" value="${escapar(buscaPlanta)}" autocomplete="off">
         <div class="sugestoes" data-sugestoes>${htmlSugestoes(z)}</div>
       </div>
     </div>`;

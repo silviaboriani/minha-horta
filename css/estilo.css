@@ -1603,3 +1603,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
 .rel.mal .chip-rel.aqui { background: var(--tijolo-fundo); color: var(--tijolo); }
 .sug-detalhe .principal { width: 100%; margin-top: 2px; }
 .es-rot .es-limpar { margin-left: auto; color: var(--suave); }
+/* Buscas: lupa de traço simples (como os ícones da lista de áreas) */
+.form input.busca-planta:not([type="color"]), .busca-planta, #pBusca {
+  padding-left: 30px !important;
+  background: var(--folha) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6e5a' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E") no-repeat 9px center / 16px 16px;
+}
