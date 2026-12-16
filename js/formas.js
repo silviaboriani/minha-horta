@@ -751,7 +751,7 @@ function duplicarZona() {
   if (!lugar) { avisarErro('Não há espaço livre do mesmo tamanho para a cópia.'); return; }
   registrar();
   const id = estado.proximoId++;
-  const nz = { ...JSON.parse(JSON.stringify(z)), id, nome: proximoNome(z.tipo), plantas: [], qtd: {}, plantio: {}, pos: {}, origem: {} };
+  const nz = { ...JSON.parse(JSON.stringify(z)), id, nome: proximoNome(z.tipo), plantas: [], qtd: {}, plantio: {}, pos: {}, origem: {}, comeco: {}, compra: {} };
   estado.zonas.push(nz);
   for (const [dc, dr] of formato) estado.celulas[(lugar[1] + dr) * cols + lugar[0] + dc] = id;
   limparSelecaoExtra();

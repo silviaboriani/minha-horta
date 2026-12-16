@@ -701,6 +701,7 @@ function adicionarPlanta(entrada, mes = null) {
   if (!z || (z.plantas || []).includes(entrada)) return;
   registrar();
   z.plantas = [...(z.plantas || []), entrada];
+  for (const k of ['comeco', 'compra', 'origem', 'pos', 'qtd']) if (z[k]) delete z[k][entrada];   // restos de uma planta antiga com o mesmo nome
   const id = idDaEntrada(entrada);
   // Mês de plantio: o escolhido (ex.: para colher em tal mês), o mês planejado, ou o próximo mês bom para ela
   if (id) z.plantio[entrada] = mes || inicioPadrao(plantaPorId(id), mesSol + 1);

@@ -440,18 +440,6 @@ h3.grupo span { font-size: 11px; color: var(--suave); font-weight: 500; backgrou
 .plantas-area button.x:hover { color: var(--perigo); background: none; }
 .plantas-area button.ver:hover { color: var(--verde); background: none; }
 
-.companheiras {
-  position: relative; background: #ebfbee; border: 1px solid #b2e2b9; border-radius: 8px;
-  padding: 9px 10px; margin-bottom: 10px; font-size: 12.5px;
-}
-.companheiras .titulo { margin-bottom: 6px; padding-right: 18px; }
-.companheiras .fechar { position: absolute; top: 4px; right: 4px; border: 0; background: none; font-size: 16px; color: var(--suave); padding: 0 6px; }
-.companheiras .chips { margin-bottom: 6px; }
-.chip-add { font-size: 12px; padding: 2px 8px; border-radius: 99px; border-color: #8fd19e; background: #fff; }
-.chip-add:hover { background: #d3f9d8; }
-.chip-add.fora { opacity: .5; border-style: dashed; }
-.companheiras .nota { margin: 4px 0 0; }
-.companheiras .evitar { color: #c92a2a; font-size: 12px; margin-top: 4px; }
 
 .busca-planta { width: 100%; padding: 7px 10px; border: 1px solid var(--borda); border-radius: 6px; margin-bottom: 6px; }
 .plantio .check { margin-bottom: 8px !important; }
@@ -489,11 +477,6 @@ h3.grupo span { font-size: 11px; color: var(--suave); font-weight: 500; backgrou
 .grupo-zonas.alvo { background: var(--verde-claro) !important; border: 1px dashed var(--verde) !important; }
 
 /* Filtro das companheiras */
-.filtros-comp { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #b2e2b9; }
-.filtro-comp { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: #fff; color: var(--suave); border-style: dashed; }
-.filtro-comp.on { background: var(--verde); border: 1px solid var(--verde); color: #fff; }
-.filtro-comp.on:hover { background: #356a42; }
-.chip-add .qtd { display: inline-block; min-width: 15px; padding: 0 4px; border-radius: 99px; background: #d3f9d8; color: #24502b; font-size: 10.5px; font-weight: 700; text-align: center; }
 
 /* Quantidade de pés e ocupação da área */
 .ocupacao { background: #f8f7f2; border-radius: 6px; padding: 7px 10px; font-size: 12px; margin-bottom: 8px; line-height: 1.45; }
@@ -817,9 +800,6 @@ button.link { border: 0; background: none; color: var(--suave); text-decoration:
 .sit-linha.livre { color: #1c7ed6; }
 
 /* Sugestões por grupo, com etiquetas */
-.grupo-sug { margin-bottom: 8px; }
-.grupo-sug-titulo { font-size: 12px; font-weight: 650; margin: 8px 0 4px; display: flex; align-items: center; gap: 6px; }
-.grupo-sug-titulo .qtd { font-size: 10.5px; font-weight: 500; color: var(--suave); background: #ecebe4; border-radius: 99px; padding: 0 7px; }
 .sug .etiquetas { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
 .tag-sug { font-size: 10.5px; font-weight: 600; border-radius: 99px; padding: 1px 7px; }
 .tag-sug.ruim { background: #ffe3e3; color: #c92a2a; }
@@ -953,7 +933,6 @@ body { grid-template-columns: minmax(0, 1fr); }
 .resumo-area.mal .barra span { background: #e03131; }
 .resumo-area .sit-linha { margin: 0; font-size: 12px; }
 .resumo-area button.pequeno { margin-top: 4px; }
-.btn-sugerir.mini { width: auto; margin: 0; padding: 3px 10px; font-size: 12px; white-space: nowrap; }
 /* Plantas: uma linha, abre ao tocar */
 .plantas-area li.fechada { padding-top: 4px; padding-bottom: 4px; }
 .plantas-area button.linha-planta { display: block; width: 100%; text-align: left; padding: 0; font-size: 13px; color: var(--texto, #222); }
@@ -1125,7 +1104,6 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .z-salvar { width: 100%; margin-top: 8px; }
 .sug.nao-cabe { background: #fff5f5; border-color: #ffc9c9; }
 .sug.nao-cabe .n b, .sug.nao-cabe .e { color: #c92a2a; }
-.chip-add.nao-cabe { border-color: #ffa8a8; background: #fff5f5; color: #c92a2a; }
 
 /* ===== Desenho: jeito de desenhar (retângulo, círculo, linha) ===== */
 .linha-forma { margin-top: 10px; font-size: 13px; color: var(--suave); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
@@ -1447,9 +1425,6 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 .es-levar button { flex: 1 0 auto; }
 #painelCal li[data-abrir-estufa] { cursor: pointer; }
 /* Sugestões: "Plantar em | Colher em" + mês */
-.modo-sug { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; }
-.modo-sug .seg button { padding: 4px 10px; font-size: 12.5px; }
-.modo-sug select { flex: 1; min-width: 8em; }
 .por-plano button { padding: 4px 12px; font-size: 13px; }
 /* Estufa: lateral com as sementes */
 .es-lateral { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }

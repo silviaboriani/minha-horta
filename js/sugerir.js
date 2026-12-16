@@ -270,7 +270,7 @@ function abrirSugestaoPlano(escopo) {
     : [zonaPorId(zonaAtiva)].filter(Boolean);
   if (!zonas.length) { avisarErro('Não há canteiros para planejar.'); return; }
   const inicio = mesSol + 1;
-  propostaPlano = { escopo, ids: zonas.map(z => z.id), inicio, semente: novaSemente(), editadas: {}, fora: new Set(), movidas: {} };
+  propostaPlano = { escopo, ids: zonas.map(z => z.id), inicio, semente: novaSemente(), editadas: {}, fora: new Set() };
   opcoesPlano.mesesSel = new Set([mesPadraoDoPlano(opcoesPlano.por)]);
   opcoesPlano.mesesAntes = null;
   regerarPlano();
@@ -293,18 +293,6 @@ function regerarPlano() {
       x.zonaOrig = r.zona.id;
       const q = propostaPlano.editadas[chaveEditada(r, x)];
       if (q !== undefined) { x.qtd = q; x.area = q * areaDePe(x.p); }
-    }
-  }
-  // canteiros trocados nos cartões
-  for (const r of propostaPlano.zonas) {
-    for (const x of [...r.novas]) {
-      const para = propostaPlano.movidas[chaveEditada(r, x)];
-      const destino = para && para !== r.zona.id && propostaPlano.zonas.find(q => q.zona.id === para);
-      if (!destino) continue;
-      r.novas.splice(r.novas.indexOf(x), 1);
-      const igual = destino.novas.find(q => q.id === x.id && q.inicio === x.inicio);
-      if (igual) { igual.qtd += x.qtd; igual.area = igual.qtd * areaDePe(igual.p); }   // a mesma planta, no mesmo mês: junta
-      else { x.motivos = ['canteiro escolhido por você', ...x.motivos.filter(m => !/h de sol|combina|vizinha/.test(m))]; destino.novas.push(x); }
     }
   }
   renderModalPlano();
@@ -577,7 +565,7 @@ function montarSugerir() {
       regerarPlano(); return;
     }
     if (acao === 'cancelar') fecharPlano();
-    else if (acao === 'outra') { propostaPlano.semente = novaSemente(); propostaPlano.editadas = {}; propostaPlano.movidas = {}; regerarPlano(); }
+    else if (acao === 'outra') { propostaPlano.semente = novaSemente(); propostaPlano.editadas = {}; regerarPlano(); }
     else if (acao === 'aplicar') aplicarPlano();
   });
   modal.addEventListener('change', ev => {

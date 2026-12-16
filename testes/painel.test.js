@@ -660,7 +660,9 @@
     estado = migrar(criarExemploHorta()); mudou();
     trocarModo('estufa'); document.querySelector('#areaMinhas [data-mes-cal="' + ((new Date().getMonth() + 3) % 12) + '"]').click();
     const mudou1 = mesSol !== new Date().getMonth();
-    trocarModo('mapa'); const volta = mesSol === new Date().getMonth();
+    document.querySelector('[data-aba="mapa"]').click(); const volta = mesSol === new Date().getMonth();
+    // um link para a Horta (não a aba de cima) leva o mês junto
+    mesSol = (new Date().getMonth() + 2) % 12; trocarModo('minhas'); trocarModo('mapa'); const linkLeva = mesSol === (new Date().getMonth() + 2) % 12;
     trocarModo('minhas'); vistaMinhas = 'canteiro'; renderMinhas();
     document.querySelector('[data-mp-abrir]').click();
     const painel = $('painelMinhas'), semFicha = !painel.querySelector('.mp-foto, dl') && !!painel.querySelector('[data-ver-planta]');
@@ -669,7 +671,7 @@
     cab.click();
     const abriu = modo === 'plantas' && plantaAtiva === id;
     vistaMinhas = 'canteiro'; trocarModo('mapa');
-    return (mudou1 && volta && semFicha && abriu) || JSON.stringify({ mudou1, volta, semFicha, abriu });
+    return (mudou1 && volta && linkLeva && semFicha && abriu) || JSON.stringify({ mudou1, volta, linkLeva, semFicha, abriu });
   });
 
   teste('Teste de uso (15/12): muda comprada no plano não vira bandeja; atrasadas na prateleira; + liga a bandeja ao canteiro do plano', () => {
@@ -698,8 +700,21 @@
     mudou();
     const d = destinoDoPlano(p.id);
     const ligada = d.zona === zs[2].id && d.entrada === p.id;
+    // revisão: o + de uma linha vai para o mês dela; um plantio já plantado à mão não recebe bandeja
+    zs[1].plantas = [p.id]; zs[1].qtd = { [p.id]: 3 }; zs[1].plantio = { [p.id]: mesMais(hoje, mesesNaBandeja(p)) }; zs[1].comeco = { [p.id]: 'muda' }; mudou();
+    const doMes = destinoDoPlano(p.id, longe).zona === zs[2].id && destinoDoPlano(p.id).zona === zs[1].id;
+    estado.diario.push(novoRegistro({ tipo: 'plantio', zona: zs[1].id, planta: p.id, entrada: p.id, passo: 'plantar' })); mudou();
+    const pulaPlantada = destinoDoPlano(p.id).zona === zs[2].id;
+    // revisão: a comprada do plano não volta como "boa para semear agora"
+    zs[0].plantas = [p.id]; zs[0].qtd = { [p.id]: 2 }; zs[0].plantio = { [p.id]: hoje }; zs[0].comeco = { [p.id]: 'muda' }; zs[0].compra = { [p.id]: true };
+    zs[1].plantas = []; zs[2].plantas = []; mudou();
+    const naoBoa = !sugestoesDaEstufa().boas.some(x => x.p.id === p.id);
+    // revisão: copiar um canteiro não leva a compra
+    zonaAtiva = zs[0].id; const antes = estado.zonas.length; duplicarZona?.(zs[0].id);
+    const copia = estado.zonas.length > antes ? estado.zonas.at(-1) : null;
+    const limpa = !copia || (!Object.keys(copia.compra || {}).length && !Object.keys(copia.comeco || {}).length);
     trocarModo('mapa'); mesSol = hoje - 1;
-    return (comprada && esquece && naPrateleira && naDireita && ligada) || JSON.stringify({ comprada, esquece, naPrateleira, naDireita, ligada });
+    return (comprada && esquece && naPrateleira && naDireita && ligada && doMes && pulaPlantada && naoBoa && limpa) || JSON.stringify({ comprada, esquece, naPrateleira, naDireita, ligada, doMes, pulaPlantada, naoBoa, limpa });
   });
 
   teste('Estufa: a mesma planta em dois canteiros, no mesmo mês = uma bandeja; "Levar aos canteiros" planta nos dois', () => {

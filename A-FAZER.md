@@ -173,7 +173,19 @@ Escolher plantas, ver sugestões, saber o próximo passo.
   - clicar numa sugestão mostra as informações da planta (abaixo dela ou no painel da direita);
   - na Estufa, uma barra de meses para ver o planejamento do ano;
   - nesse planejamento, poder mudar o canteiro e a quantidade.
-- [ ] (Silvia, 14/12) **Ao fechar esta seção:** teste de quem nunca viu com a pergunta "o que aqui é repetido ou confunde?" — muitas visualizações para coisas parecidas (ex.: Minhas Plantas por planta × Catálogo; linhas do tempo × visão do ano; sugestões no canteiro × ✨ Sugerir plano). Decidir juntas o que juntar ou tirar.
+- [x] (Silvia, 14/12) **Ao fechar esta seção:** teste de quem nunca viu com a pergunta "o que aqui é repetido ou confunde?" — muitas visualizações para coisas parecidas (ex.: Minhas Plantas por planta × Catálogo; linhas do tempo × visão do ano; sugestões no canteiro × ✨ Sugerir plano). Decidir juntas o que juntar ou tirar.
+  - Feito o teste (15/12). Decisões da Silvia:
+    - [x] Erros: muda comprada no plano não vira bandeja; a prateleira Para semear traz as atrasadas (igual ao painel da direita); o + liga a bandeja ao canteiro do plano; o nome da planta em Minhas Plantas abre a ficha; o Ano da Horta rola numa janela estreita.
+    - [x] Uma entrada só para sugestões: no canteiro, ✨ Sugerir o que plantar aqui (a mesma janela) + busca para pôr uma planta; saem Combinam e Sugestões do mês.
+    - [x] A ficha da planta fica só no Catálogo; Minhas Plantas leva até lá.
+    - [x] Janela do Sugerir: só a vista dos canteiros (saem Plantas e Mês). Trocar o canteiro de uma sugestão antes de aplicar não existe mais (era só nos cartões).
+    - [x] Trocar de aba volta ao mês de hoje.
+    - Canteiros com nome de planta: tudo bem, o nome é da pessoa.
+    - [ ] **Conversar antes de construir:** meses futuros — "próximo: …" aponta para o passado; nos meses que vêm, ações limitadas (ex.: comprar sementes).
+    - [ ] **Repensar a janela do Sugerir plano:** muita informação, difícil de ler, opções demais sem dizer o que é obrigatório. Junto: a sugestão de dezembro só muda se a pessoa quiser (hoje muda ao marcar Ano todo); sugestões mais concisas.
+    - [ ] Rever as legendas (📅 Ano da Estufa: ➜, 🌰, o que já está semeado).
+    - [ ] Explicar melhor "quatro linhas do tempo das mesmas plantas" (a da sugestão, Minhas Plantas, Ano da Horta, Ano da Estufa) — a Silvia não entendeu o item; mostrar com imagens.
+    - [ ] (seção 8) A barra de cima (Horta · Estufa · … · Diário) passa da tela numa janela de 1024 px.
   - [x] Feito (11/12): planta de muda (tomate, pimentão…) semeada direto no canteiro aparece com a colheita 1–2 meses cedo demais (o ciclo desconta os meses da bandeja). Contar o ciclo inteiro quando for "🌰 sementes".
 - [x] (Silvia, 11/12) Sugestões (✨ Sugerir e sugestões do canteiro): "Plantar em [mês]" ou "Colher em [mês]". Feito 12/12.
 - [ ] Nomes como "Tomate (outros tipos)" e "Pimentas (outros tipos)" em vez de só "Tomate".

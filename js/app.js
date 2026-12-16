@@ -1620,7 +1620,12 @@ $('btnAjustar').onclick = ajustar;
 $('btnEditarDesenho').onclick = () => alternarDesenho(!editandoDesenho);
 $('btnIrNorte').onclick = irParaNorte;
 document.querySelectorAll('[data-aba]').forEach(b => {
-  b.onclick = () => { const antes = modo; trocarModo(b.dataset.aba); if (antes !== modo) ajustar(); };
+  b.onclick = () => {
+    const antes = modo;
+    if (b.dataset.aba !== modo) mesSol = new Date().getMonth();   // cada aba abre no mês de hoje (o mês escolhido não passa de uma aba para outra)
+    trocarModo(b.dataset.aba);
+    if (antes !== modo) ajustar();
+  };
 });
 
 // ---------- Início ----------
