@@ -53,7 +53,7 @@
   --t-corpo: 12px;
   --t-secao: 14px;
   --t-titulo: 14px;
-  --t-grande: 14px;
+  --t-grande: 16px;   /* só o nome da horta */
   --letra-titulo: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--texto);
@@ -779,7 +779,7 @@ button.perigo-cheio:hover { background: var(--tijolo-escuro); }
 /* Boas-vindas */
 .modal.inicio { z-index: 70; background: rgba(40,60,40,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .modal.inicio .caixa { width: min(620px, 100%); padding: 26px 30px 22px; }
-.modal.inicio h2 { font-size: var(--t-grande); margin: 4px 0 8px; }
+.modal.inicio h2 { font-size: var(--t-titulo); margin: 4px 0 8px; }
 .modal.inicio p { font-size: var(--t-corpo); line-height: 1.55; color: var(--texto); margin: 0 0 12px; }
 .bv-logo { font-size: 54px; text-align: center; }
 .modal.inicio .caixa > h2:nth-child(2) { text-align: center; }
@@ -1544,7 +1544,7 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 
 /* ===== Regras simples (16/12) =====
    Texto: 12, sem negrito, sem itálico. O secundário vai na cor clara.
-   Subtítulo: 12 em negrito.  Título: letra de livro, 14. */
+   Subtítulo: 12 em negrito itálico.  Título: letra de livro, 14.  Nome da horta: 16. */
 em, i, cite { font-style: normal; }
 body *:not(svg):not(svg *) { font-weight: 400 !important; }
 h1, h2, h3, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary,
@@ -1552,9 +1552,9 @@ h1, h2, h3, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .t
   font-family: var(--letra-titulo); font-size: var(--t-secao); color: var(--texto);
 }
 .modal h3, .mp-topo h2, .d-topo h3 { font-size: var(--t-titulo); }
-h1.nome-horta, .nome-horta, .modal.inicio h2 { font-size: var(--t-grande); }
+h1.nome-horta, .nome-horta { font-size: var(--t-grande); }
 h4, h5, .rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel {   /* subtítulo */
-  font-family: inherit; font-size: 12px; font-weight: 700 !important; color: var(--texto);
+  font-family: inherit; font-size: 12px; font-weight: 700 !important; font-style: italic; color: var(--texto);
 }
 /* letras miúdas que sobraram: também 12 */
 .ferramentas button .tecla-x, .c-cal span, .cal-planta td.mes, .gantt.compacta td, .sec-clima h2 .nota, .dias-clima .mm,
