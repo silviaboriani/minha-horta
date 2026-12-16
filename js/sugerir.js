@@ -48,7 +48,6 @@ const opcoesPlano = { manter: true, lista: true, repetir: true,
   mesesSel: new Set(),   // meses (1–12) escolhidos; ao abrir, só o mês atual (ou 3 meses depois, para colher)
   mesesAntes: null,      // meses marcados antes de "Ano todo" (para voltar a eles)
   sobra: 'outras',       // espaço que sobra depois das quantidades da casa: outras | livre | adubo
-  maisOpcoes: false,     // "⚙ Mais opções" aberto
   verMeses: false,       // "📅 ver nos meses": a tabela de 12 meses de cada canteiro (e da estufa)
   grupos: new Set(['vegetais', 'frutas', 'ervas', 'graos', 'flores']) };
 
@@ -305,7 +304,7 @@ function abrirSugestaoPlano(escopo) {
   if (!zonas.length) { avisarErro('Não há canteiros para planejar.'); return; }
   const inicio = mesSol + 1;
   propostaPlano = { escopo, ids: zonas.map(z => z.id), inicio, editadas: {}, fora: new Set() };
-  opcoesPlano.verMeses = false; opcoesPlano.maisOpcoes = false;   // sempre abre na lista, com as opções recolhidas
+  opcoesPlano.verMeses = false;   // sempre abre na lista
   opcoesPlano.mesesSel = new Set([mesPadraoDoPlano(opcoesPlano.por)]);
   opcoesPlano.mesesAntes = null;
   regerarPlano();
@@ -474,7 +473,7 @@ function renderModalPlano() {
   const vazios = escolhidos.filter(m => !comNovas.has(m));
   const varios = pr.zonas.length > 1, mesHoje = new Date().getMonth() + 1, anoHoje = new Date().getFullYear();
   const anoDe = m => ano + (virada && m < pr.inicio ? 1 : 0);
-  const tituloMes = m => `<div class="mes-sug ${m === mesHoje ? 'agora' : ''}">Plantar em ${MESES[m - 1].toLowerCase()}${anoDe(m) !== anoHoje ? ` de ${anoDe(m)}` : ''}${m === mesHoje && anoDe(m) === anoHoje ? ' · agora' : ''}</div>`;
+  const tituloMes = m => `<div class="mes-sug ${m === mesHoje && anoDe(m) === anoHoje ? 'agora' : ''}">${MESES[m - 1]} de ${anoDe(m)}${m === mesHoje && anoDe(m) === anoHoje ? ' · agora' : ''}</div>`;
   const marcar = (r, i) => varios ? `<label class="check"><input type="checkbox" data-aplicar-zona="${i}" ${r.aplicar ? 'checked' : ''}> <b>${escapar(r.zona.nome)}</b></label>` : `<b>${escapar(r.zona.nome)}</b>`;
   const jaTem = r => r.atuais.length ? ` · já tem ${[...new Set(r.atuais.map(x => x.p.nome))].map(escapar).join(', ')}` : '';
 
@@ -498,13 +497,7 @@ function renderModalPlano() {
     </div>`).join('');
   const total = pr.zonas.reduce((s, r) => s + (r.aplicar ? r.novas.filter(x => x.qtd > 0).length : 0), 0);
 
-  // Resumo do que está valendo em "Mais opções"
   const perfil = perfilDaHorta();
-  const tipos = opcoesPlano.grupos.size === GRUPOS_SUGESTAO.length ? 'todos os tipos'
-    : GRUPOS_SUGESTAO.filter(g => opcoesPlano.grupos.has(g.id)).map(g => g.nome.replace(' companheiras', '').toLowerCase()).join(', ') || 'nenhum tipo';
-  const resumoOp = [`${perfil.pessoas} ${perfil.pessoas === 1 ? 'pessoa' : 'pessoas'}`, (OBJETIVOS[perfil.objetivo]?.nome || '').toLowerCase(), tipos,
-    opcoesPlano.manter ? 'manter o que já está' : 'replanejar do zero', colher ? 'pela colheita' : '', foraDoPlano.length ? `${foraDoPlano.length} fora do plano` : '']
-    .filter(Boolean).join(' · ');
   const titulo = colher ? (escolhidos.length ? `O que plantar para colher em ${nomesMeses(escolhidos)}` : 'O que plantar para colher')
     : sel.size === 12 ? 'O que plantar no ano' : escolhidos.length ? `O que plantar em ${nomesMeses(escolhidos)}` : 'O que plantar';
 
@@ -517,8 +510,7 @@ function renderModalPlano() {
         ? `${virada ? '' : `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>`}<button class="mes-plano ${sel.has(ANO_QUE_VEM) ? 'on' : ''}" data-mes-plano="${ANO_QUE_VEM}" title="${MESES[pr.inicio - 1]} de ${ano + 1}">${MESES_CURTOS[pr.inicio - 1]}</button>` : ''}</div>
       <button class="mes-plano ano-todo ${sel.size === 12 ? 'on' : ''}" data-ano-todo title="${sel.size < 12 ? 'Marcar os 12 meses' : opcoesPlano.mesesAntes ? 'Voltar aos meses de antes' : 'Voltar a só este mês'}">${sel.size === 12 ? '✓ Ano todo' : 'Ano todo'}</button>
     </div>
-    <details class="mais-opcoes" ${opcoesPlano.maisOpcoes ? 'open' : ''}>
-      <summary>⚙ Mais opções: <span class="resumo-op">${escapar(resumoOp)}</span></summary>
+    <div class="caixa-opcoes">
       <div class="opcoes-plano">
         <div class="seg por-plano">${[['plantar', 'Escolher pelo mês de plantar'], ['colher', 'pelo mês de colher']].map(([v, txt]) =>
           `<button class="${opcoesPlano.por === v ? 'ativa' : ''}" data-por-plano="${v}">${txt}</button>`).join('')}</div>
@@ -537,9 +529,9 @@ function renderModalPlano() {
         ${temFavoritos() ? `<label class="check"><input type="checkbox" data-op="lista" ${opcoesPlano.lista ? 'checked' : ''}> Só favoritos ★</label>` : ''}
         <label class="check" title="Só quando não há outra planta que sirva e o canteiro ficaria vazio. Desmarque para a mesma planta nunca ficar em dois canteiros ao mesmo tempo (flores companheiras podem sempre)."><input type="checkbox" data-op="repetir" ${opcoesPlano.repetir ? 'checked' : ''}> Pode repetir a mesma planta em dois canteiros (para não sobrar espaço)</label>
       </div>
-    </details>
+    </div>
     ${!sel.size ? '<p class="vazio">Escolha pelo menos um mês acima.</p>' : ''}
-    ${!opcoesPlano.grupos.size ? '<p class="vazio">Escolha pelo menos um tipo de planta em ⚙ Mais opções.</p>' : ''}
+    ${!opcoesPlano.grupos.size ? '<p class="vazio">Escolha pelo menos um tipo de planta acima.</p>' : ''}
     ${sel.size && opcoesPlano.grupos.size && vazios.length ? `<p class="nota aviso-meses">${colher
       ? `Nada novo para colher em ${nomesMeses(vazios)} — não dá tempo de plantar a partir de ${MESES[pr.inicio - 1].toLowerCase()}, é fora de época para os tipos escolhidos, ou os canteiros já estão cheios.`
       : `Nada novo em ${nomesMeses(vazios)} — fora de época para os tipos escolhidos, ou os canteiros já estão cheios.`}</p>` : ''}
@@ -689,7 +681,6 @@ function montarSugerir() {
       renderModalPlano();
     }
   });
-  modal.addEventListener('toggle', ev => { if (ev.target.matches?.('.mais-opcoes')) opcoesPlano.maisOpcoes = ev.target.open; }, true);
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && propostaPlano) fecharPlano(); });
   // Botões nos painéis (delegação: os painéis são redesenhados)
   document.addEventListener('click', ev => {

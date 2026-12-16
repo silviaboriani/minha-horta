@@ -1510,14 +1510,9 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 .cores-area .bolinha.on { box-shadow: 0 0 0 2px var(--folha), 0 0 0 4px var(--verde); }
 
 /* ✨ Sugerir: lista curta por canteiro (teste de uso 16/12) */
-.mais-opcoes { margin: 2px 0 12px; font-size: 13px; }
-.mais-opcoes > summary { cursor: pointer; color: var(--verde-escuro); list-style: none; }
-.mais-opcoes > summary::-webkit-details-marker { display: none; }
-.mais-opcoes > summary .resumo-op { color: var(--suave); }
-.mais-opcoes > summary::before { content: '▸ '; }
-.mais-opcoes[open] > summary::before { content: '▾ '; }
-.mais-opcoes[open] { background: var(--papel); border: 1px solid var(--borda); border-radius: 10px; padding: 8px 12px 2px; }
-.mais-opcoes[open] > summary { margin-bottom: 8px; }
+.caixa-opcoes { background: var(--papel); border: 1px solid var(--borda); border-radius: 10px; padding: 2px 12px; margin: 0 0 12px; font-size: 13px; }
+.caixa-opcoes .opcoes-plano { margin: 8px 0; }
+.caixa-opcoes .tipos-plano { margin: 8px 0; }
 .bloco-plano.desligado .linha-sug { opacity: .45; }
 .linha-sug { display: grid; grid-template-columns: minmax(0, 1fr) 56px 176px 84px 52px; gap: 8px; align-items: center;
   padding: 5px 0; border-top: 1px solid var(--papel-escuro); font-size: 13px; }

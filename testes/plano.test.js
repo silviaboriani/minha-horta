@@ -27,7 +27,7 @@
     estado = migrar(criarExemploHorta()); invalidarSol();   // sem isso, sobra a análise (em cache) da horta anterior
     estado.perfil = perfil;
     estado.semPlano = [];
-    Object.assign(opcoesPlano, { manter: true, repetir: true, sobra, por: 'plantar', verMeses: false, maisOpcoes: false });
+    Object.assign(opcoesPlano, { manter: true, repetir: true, sobra, por: 'plantar', verMeses: false });
     opcoesPlano.grupos = new Set(['vegetais', 'frutas', 'ervas', 'graos', 'flores']);
     document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
     abrirSugestaoPlano('horta');
@@ -255,7 +255,7 @@
     return (linhas.length > 0 && !ruins.length) || `${ruins.length} de ${linhas.length} linhas cortadas`;
   });
 
-  teste('lista: em cada canteiro, as plantas ficam sob o mês de plantar ("Plantar em …"); o mês de hoje diz "agora"', () => {
+  teste('lista: em cada canteiro, as plantas ficam sob o mês de plantar ("Março de 2027"); o mês de hoje diz "agora"', () => {
     abrir();
     let ok = true, n = 0;
     for (const bloco of document.querySelectorAll('#modalPlano .bloco-plano')) {
@@ -268,10 +268,10 @@
     const titulos = [...document.querySelectorAll('#modalPlano .mes-sug')].map(e => e.textContent);
     const hoje = MESES[new Date().getMonth()].toLowerCase();
     const agora = titulos.filter(s => s.includes('agora'));
-    const certos = agora.every(s => s.includes(hoje));
+    const certos = agora.every(s => s.toLowerCase().includes(hoje));
     const cada = propostaPlano.zonas.reduce((s, r) => s + new Set(r.novas.map(x => x.inicio)).size, 0) === titulos.length;   // um título por mês em cada canteiro
     fecharPlano();
-    return (ok && n > 0 && certos && cada && titulos.every(s => s.startsWith('Plantar em '))) || JSON.stringify({ ok, n, certos, cada, titulos: titulos.slice(0, 4) });
+    return (ok && n > 0 && certos && cada && titulos.every(s => /^[A-ZÇ][a-zç]+ de \d{4}( · agora)?$/.test(s))) || JSON.stringify({ ok, n, certos, cada, titulos: titulos.slice(0, 4) });
   });
 
   teste('📅 ver nos meses: as tabelas de 12 meses (canteiros e estufa) com ×, quantidade e mês', () => {
@@ -317,11 +317,11 @@
     return (sumiu && guardou && igual && esqueceu && resto) || JSON.stringify({ sumiu, guardou, igual, esqueceu, resto, mudou: antes.filter(l => !depois1.includes(l)) });
   });
 
-  teste('abrir de novo volta à lista com as opções recolhidas; desfazer não traz a sugestão de antes', () => {
+  teste('abrir de novo volta à lista; desfazer não traz a sugestão de antes', () => {
     abrir();
-    clicar('[data-plano="meses"]'); opcoesPlano.maisOpcoes = true; fecharPlano();
+    clicar('[data-plano="meses"]'); fecharPlano();
     abrirSugestaoPlano('horta');
-    const lista = !!document.querySelector('#modalPlano .linha-sug') && !document.querySelector('#modalPlano details.mais-opcoes').open;
+    const lista = !!document.querySelector('#modalPlano .linha-sug');
     registrar(); estado.semPlano = ['alface'];   // uma mudança qualquer, que dá para desfazer
     clicar('[data-plano="outra"]'); const nova = estado.sugestao.semente;
     desfazer();
@@ -338,17 +338,13 @@
     return ok || 'mostrou sem novidade';
   });
 
-  teste('⚙ Mais opções começa fechado, com o resumo do que está valendo; abrir fica aberto ao mudar uma opção', () => {
+  teste('as opções ficam sempre à mostra: modo, pessoas, tipos e caixinhas visíveis ao abrir (teste de uso 16/12)', () => {
     abrir();
-    const det = document.querySelector('#modalPlano details.mais-opcoes');
-    const fechado = det && !det.open;
-    const resumo = det?.querySelector('summary').textContent || '';
-    det.open = true; det.dispatchEvent(new Event('toggle'));
-    clicar('[data-op="manter"]');
-    const aberto = document.querySelector('#modalPlano details.mais-opcoes').open;
-    const resumo2 = document.querySelector('#modalPlano details.mais-opcoes summary').textContent;
-    clicar('[data-op="manter"]'); opcoesPlano.maisOpcoes = false; fecharPlano();
-    return (fechado && /2 pessoas/.test(resumo) && /manter o que já está/.test(resumo) && aberto && /replanejar/.test(resumo2)) || JSON.stringify({ fechado, resumo, aberto, resumo2 });
+    const visivel = s => { const el = document.querySelector('#modalPlano ' + s); return !!el && el.getBoundingClientRect().height > 0; };
+    const ok = ['[data-por-plano="colher"]', '[data-plano-pessoas]', '[data-tipo-plano="flores"]', '[data-op="manter"]', '[data-op="repetir"]'].every(visivel)
+      && !document.querySelector('#modalPlano details');
+    fecharPlano();
+    return ok || 'alguma opção escondida';
   });
 
   teste('aplicar o ano todo não passa do espaço de nenhum canteiro (o ano se repete: o de out ainda ocupa jan)', () => {
