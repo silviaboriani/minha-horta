@@ -699,6 +699,15 @@
     cartoes[0].querySelector('[data-es-semear-plano]').click();
     const bs = bandejasNaEstufa(), r = bs[0];
     const umaBandeja = bs.length === 1 && r.qtd === celulasPara(10) && r.destinos?.length === 2 && !document.querySelector('.es-bandeja.plano');
+    // já semeada: cada canteiro da bandeja ainda pode ser trocado; a bandeja vai junto
+    const terceiro = zonasPlantaveis().find(z => !zs.includes(z));
+    const selT = document.querySelector(`.es-prateleira:not(.vazia) [data-es-mover="${zs[1].id}|${p.id}"]`);
+    selT.value = terceiro.id; selT.dispatchEvent(new Event('change', { bubbles: true }));
+    const rr = estado.diario.find(q => q.id === r.id);
+    const trocou = rr.destinos.some(d => d.zona === terceiro.id) && !rr.destinos.some(d => d.zona === zs[1].id);
+    const selV = document.querySelector(`.es-prateleira:not(.vazia) [data-es-mover="${terceiro.id}|${rr.destinos.find(d => d.zona === terceiro.id).entrada}"]`);
+    selV.value = zs[1].id; selV.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!trocou) return 'trocar o canteiro da bandeja semeada não levou o destino';
     // uma parte plantada à mão: a bandeja continua, e Levar aos canteiros só planta a outra
     estado.diario.push(novoRegistro({ tipo: 'plantio', zona: zs[0].id, planta: p.id, entrada: p.id, passo: 'plantar' })); mudou();
     const continua = bandejasNaEstufa().some(b => b.id === r.id) && destinosDaBandeja(r).length === 1;

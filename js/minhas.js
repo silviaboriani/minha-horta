@@ -556,8 +556,7 @@ function htmlBandeja(r, hoje) {
   const aviso = st.etapa === 'pronta' ? '<span class="es-tag pronta">✓ pronta para o canteiro</span>'
     : st.etapa === 'aclimatar' ? `<span class="es-tag aclimatar">🌤️ aclimatar: algumas horas por dia ao sol e ao vento · pronta em ~${st.d0 - st.dias} dias</span>` : '';
   const canteiros = zonasPlantaveis().sort(ordemNome), destinos = destinosDaBandeja(r);
-  const levar = destinos.length > 1 ? `<div class="es-destinos">${destinos.map(d => { const z = zonaPorId(d.zona), q = z.qtd?.[d.entrada];
-      return `<span>${q ? `${q} ${q === 1 ? 'pé' : 'pés'} ` : ''}➜ ${escapar(z.nome)}</span>`; }).join('')}</div>
+  const levar = destinos.length > 1 ? `${destinos.map(d => htmlLinhaPlantio(d.zona, d.entrada, zonaPorId(d.zona).qtd?.[d.entrada] || 1, canteiros)).join('')}
     <div class="es-levar"><button class="${st.etapa === 'pronta' ? 'principal' : ''}" data-es-levar-todos="${escapar(r.id)}">Levar aos canteiros ›</button></div>`
     : canteiros.length ? `<div class="es-levar"><select data-es-zona="${escapar(r.id)}" aria-label="Canteiro">${canteiros.map(z =>
     `<option value="${z.id}" ${z.id === (destinos[0]?.zona ?? r.zona) ? 'selected' : ''}>${escapar(z.nome)}</option>`).join('')}</select>
@@ -682,6 +681,12 @@ function htmlAnoEstufa() {
   </div>`;
 }
 // Um plantio do plano: semear · transplantar · colher · canteiro, com quantidade e canteiro trocáveis
+// Um plantio de uma bandeja: pés e canteiro trocáveis (mudar o canteiro leva o plantio e a bandeja junto)
+function htmlLinhaPlantio(zonaId, entrada, pes, canteiros) {
+  const k = escapar(`${zonaId}|${entrada}`);
+  return `<div class="es-linha"><input type="number" min="1" step="1" value="${pes}" data-es-qtd="${k}" aria-label="Pés"> pés ➜
+    <select data-es-mover="${k}" aria-label="Canteiro">${canteiros.map(z => `<option value="${z.id}" ${z.id === zonaId ? 'selected' : ''}>${escapar(z.nome)}</option>`).join('')}</select></div>`;
+}
 // Bandeja vazia (do plano, ainda não semeada): tracejada; clicar abre pés e canteiro de cada plantio
 function htmlBandejaPlano(g, podeSemear) {
   const { p, inicio } = g, itens = g.falta.length ? g.falta : g.itens;
@@ -689,8 +694,7 @@ function htmlBandejaPlano(g, podeSemear) {
   const n = celulasPara(itens.reduce((s, x) => s + x.pes, 0)), mostrar = n > 12 ? 11 : n;
   const canteiros = zonasPlantaveis().sort(ordemNome);
   const destinos = aberta
-    ? itens.map(x => `<div class="es-linha"><input type="number" min="1" step="1" value="${x.pes}" data-es-qtd="${escapar(chaveDoPlantio(x))}" aria-label="Pés"> pés ➜
-        <select data-es-mover="${escapar(chaveDoPlantio(x))}" aria-label="Canteiro">${canteiros.map(z => `<option value="${z.id}" ${z.id === x.z.id ? 'selected' : ''}>${escapar(z.nome)}</option>`).join('')}</select></div>`).join('')
+    ? itens.map(x => htmlLinhaPlantio(x.z.id, x.e.entrada, x.pes, canteiros)).join('')
     : `<div class="es-destinos">${itens.map(x => `<span>${x.pes} ${x.pes === 1 ? 'pé' : 'pés'} ➜ ${escapar(x.z.nome)}</span>`).join('')}</div>`;
   const colher = colheitaAoPlantar(p, inicio);
   return `<div class="es-bandeja plano ${aberta ? 'aberta' : ''}" data-es-abrir-plano="${escapar(k)}" title="${aberta ? 'Fechar' : 'Clique para mudar os pés ou o canteiro'}">
