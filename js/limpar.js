@@ -77,7 +77,7 @@ function executarLimpar() {
   posicionando = null;
   $('modalGeral').classList.add('oculto');
   mudou();
-  avisarOk(`🧹 ${[lista.length ? `${lista.length} ${plural(lista.length, 'plantio', 'plantios')}` : '', bandejas.length ? `${bandejas.length} ${plural(bandejas.length, 'bandeja', 'bandejas')}` : ''].filter(Boolean).join(' e ')} ${lista.length + bandejas.length === 1 ? 'removido' : 'removidos'}. ↶ desfaz.`);
+  avisarOk(`🧹 ${[lista.length ? `${lista.length} ${plural(lista.length, 'plantio', 'plantios')}` : '', bandejas.length ? `${bandejas.length} ${plural(bandejas.length, 'bandeja', 'bandejas')}` : ''].filter(Boolean).join(' e ')} ${lista.length ? (lista.length + bandejas.length === 1 ? 'removido' : 'removidos') : (bandejas.length === 1 ? 'removida' : 'removidas')}. ↶ desfaz.`);
 }
 
 // Botão da aba Estufa: tira todas as bandejas (pergunta antes)

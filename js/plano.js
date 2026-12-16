@@ -405,6 +405,7 @@ function linhaSugestao(r, abrir = false) {
 const POR_GRUPO = 4;                 // quantas aparecem antes do "ver mais"
 const gruposAbertos = new Set();     // grupos com "ver mais" aberto
 let sugAberta = null;                // id da planta aberta na lista do canteiro
+let zonaDaSug = null;                // canteiro da lista (trocar de canteiro fecha a planta aberta)
 function htmlSugAberta(z, r) {
   const aqui = new Set(idsDaZona(z));
   const nomes = ids => ids.map(plantaPorId).filter(Boolean).sort((a, b) => aqui.has(b.id) - aqui.has(a.id) || a.nome.localeCompare(b.nome, 'pt'))
@@ -427,7 +428,7 @@ function htmlSugestoes(z) {
     for (const g of GRUPOS_SUGESTAO) {
       const doGrupo = lista.filter(r => grupoDaPlanta(r.p) === g.id);
       if (!doGrupo.length) continue;
-      const aberto = gruposAbertos.has(g.id) || doGrupo.slice(POR_GRUPO).some(r => r.p.id === sugAberta);
+      const aberto = gruposAbertos.has(g.id);
       const mostrar = aberto ? doGrupo : doGrupo.slice(0, POR_GRUPO);
       html += `<div class="grupo-sug"><div class="grupo-sug-titulo">${g.icone} ${g.nome} <span class="qtd">${doGrupo.length}</span></div>
         ${mostrar.map(r => linhaSugestao(r, true) + (sugAberta === r.p.id ? htmlSugAberta(z, r) : '')).join('')}
@@ -646,6 +647,7 @@ function verNoCatalogo(id) {
 function renderPlantio(z) {
   // trocou de canteiro (ou de aba): para de posicionar
   if (posicionando && (!z || posicionando.zona !== z.id || modo !== 'mapa' || editandoDesenho)) posicionando = null;
+  if (z?.id !== zonaDaSug) { sugAberta = null; gruposAbertos.clear(); zonaDaSug = z?.id; }   // outro canteiro: lista fechada
   const box = $('zPlantio');
   if (!z || !TIPOS_PLANTAVEIS.includes(z.tipo)) { box.innerHTML = ''; $('zResumoArea').innerHTML = ''; return; }
   const an = analiseHorta();
@@ -768,7 +770,7 @@ function montarPlano() {
     const abrirSug = ev.target.closest('[data-abrir-sug]');
     if (abrirSug) { sugAberta = sugAberta === abrirSug.dataset.abrirSug ? null : abrirSug.dataset.abrirSug; renderPlantio(zonaPorId(zonaAtiva)); return; }
     const verMais = ev.target.closest('[data-ver-mais]');
-    if (verMais) { const g = verMais.dataset.verMais; if (gruposAbertos.has(g)) gruposAbertos.delete(g); else gruposAbertos.add(g); renderPlantio(zonaPorId(zonaAtiva)); return; }
+    if (verMais) { const g = verMais.dataset.verMais; if (gruposAbertos.has(g)) gruposAbertos.delete(g); else gruposAbertos.add(g); renderPlantio(zonaPorId(zonaAtiva)); return; }   // planta aberta escondida: some junto
     const addT = ev.target.closest('[data-add-texto]');
     if (addT) { adicionarPlanta(addT.dataset.addTexto.trim()); return; }
     const rem = ev.target.closest('[data-remover-planta]');
@@ -820,7 +822,7 @@ function montarPlano() {
     box.querySelector('[data-sugestoes]').innerHTML = htmlSugestoes(zonaPorId(zonaAtiva));
   });
   box.addEventListener('keydown', ev => {
-    if (ev.target.matches('[data-busca-planta]') && ev.key === 'Enter') {
+    if (ev.target.matches('[data-busca-planta]') && ev.key === 'Enter' && buscaPlanta.trim()) {   // sem busca, Enter não abre nada
       const primeiro = box.querySelector('[data-sugestoes] .sug');
       if (primeiro) primeiro.click();
     }

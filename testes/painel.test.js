@@ -814,6 +814,20 @@
     return (naZona === 0 && temOpcao && sobrou === 0 && plantas === 0 && registro && voltou === 1) || JSON.stringify({ naZona, temOpcao, sobrou, plantas, registro, voltou });
   });
 
+  teste('Limpar plantio com "Limpar também a estufa" desmarcado: as bandejas ficam; Enter na busca vazia não abre planta', () => {
+    abrir();
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 12, unidade: 'células', estufa: true }));
+    Object.assign(opcoesLimpar, { escopo: 'horta', oque: 'tudo', perenes: true, estufa: false });
+    executarLimpar();
+    const ficou = bandejasNaEstufa().length;
+    opcoesLimpar.estufa = true;
+    abrir();
+    const busca = $('zPlantio').querySelector('[data-busca-planta]');
+    busca.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const abriu = !!$('zPlantio').querySelector('.sug-detalhe');
+    return (ficou === 1 && !abriu) || JSON.stringify({ ficou, abriu });
+  });
+
   await teste('🧹 Limpar estufa (aba Estufa): pergunta e tira as bandejas', async () => {
     abrir();
     estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 12, unidade: 'células', estufa: true }));
