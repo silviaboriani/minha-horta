@@ -650,7 +650,7 @@ function htmlBandeja(r, hoje) {
   return `<div class="es-bandeja es-muda ${st.etapa} cat-${grupoDaPlanta(p)}" draggable="true" data-arrastar="bancada|${escapar(r.id)}">
     <div class="es-plaquinha"><button class="es-tirar" data-es-tirar="${escapar(r.id)}" title="Tirar da Estufa" aria-label="Tirar ${escapar(p.nome)} da Estufa">×</button>
       <div class="es-pac-nome" title="${escapar(p.nome)}">${escapar(p.emoji || '🌱')} ${escapar(nome)}</div>
-      <button class="es-variedade${r.variedade ? ' escrita' : detalhe ? '' : ' vazia'}" data-es-variedade="${escapar(r.id)}" title="Escrever o nome da variedade">${escapar(r.variedade || detalhe) || '✎ variedade'}</button>
+      <button class="es-variedade${r.variedade ? ' escrita' : detalhe ? '' : ' vazia'}" data-es-variedade="${escapar(r.id)}" title="Escrever a variedade"${r.variedade || detalhe ? "" : " aria-label=\"Escrever a variedade\""}>${escapar(r.variedade || detalhe) || '✎'}</button>
       <div class="sub">semeado ${diaMes(r.data)}</div></div>
     <div class="es-celulas es-tray">${celulas}</div>
     <div class="sub">${n} células · ${quando}</div>
