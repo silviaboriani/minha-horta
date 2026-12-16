@@ -287,7 +287,7 @@
     const texto = document.querySelector('#modalPlano .aviso-vazio')?.textContent || '';
     opcoesPlano.grupos = new Set(GRUPOS_SUGESTAO.map(x => x.id)); fecharPlano();
     if (!achou) return true;   // nenhum mês vazio nesta horta: nada a conferir
-    return (msgs === 1 && repetidas === 0 && /Experimente/.test(texto)) || JSON.stringify({ msgs, repetidas, texto });
+    return (msgs === 1 && repetidas === 0 && /Tente/.test(texto)) || JSON.stringify({ msgs, repetidas, texto });
   });
 
   teste('📅 ver nos meses: as tabelas de 12 meses (canteiros e estufa) com ×, quantidade e mês', () => {

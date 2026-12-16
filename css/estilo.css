@@ -47,10 +47,10 @@
   /* tamanhos de letra: só estes */
   /* na prática, o texto tem só dois tamanhos: 12 (pequeno) e 13 (normal) */
   --t-mini: 12px;      /* calendários, etiquetas pequenas */
-  --t-pequena: 12px;   /* dicas, notas */
+  --t-pequena: 13px;   /* dicas, notas (= texto; o que é secundário vai na cor clara) */
   --t-nota: 13px;      /* textos de apoio, listas */
   --t-corpo: 13px;     /* texto normal, nomes, títulos de seção */
-  --t-secao: 16px;     /* títulos de bloco */
+  --t-secao: 15px;     /* títulos de parte e de cartão */
   --t-titulo: 18px;    /* título de janela */
   --t-grande: 22px;    /* título de tela, nome da horta */
   --letra-titulo: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
@@ -1544,6 +1544,30 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 .acoes-plano .ver-meses { margin-left: auto; }
 .aviso-vazio { background: var(--amarelo-fundo); color: var(--amarelo-escuro); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: var(--t-nota); line-height: 1.5; }
 
-/* Uma letra só, sem itálico nem caixa-alta: <em>/<i> ficam normais */
+/* ===== Regras simples (16/12) =====
+   Texto: uma letra, um tamanho (13), sem negrito, sem itálico. O secundário vai na cor clara.
+   Títulos: letra de livro, sem negrito, em dois tamanhos (18 tela/janela, 15 parte/cartão). */
 em, i, cite { font-style: normal; }
-b, strong, th { font-weight: 600; }
+body *:not(svg):not(svg *) { font-weight: 400 !important; }
+h1, h2, h3, h4, .painel h2, .c-nome, .plantio h4, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary,
+.mp-secao h3, .ano-topo h3, .modal.dialogo h3, h3.grupo {
+  font-family: var(--letra-titulo); font-size: var(--t-secao); color: var(--texto);
+}
+.modal h3, .mp-topo h2, .d-topo h3 { font-size: var(--t-titulo); }
+h1.nome-horta, .nome-horta, .modal.inicio h2 { font-size: var(--t-grande); }
+
+/* Caixinhas de opção viram botões (como Vegetais, Frutas): ✓ quando ligadas */
+.check:has(> input[type="checkbox"]):not(.lista-compras *):not(.bloco-topo *) {
+  display: inline-flex !important; width: auto; gap: 4px; padding: 3px 12px; margin: 0 6px 6px 0 !important;
+  border: 1px solid var(--borda-forte); border-radius: 99px; background: var(--folha); cursor: pointer; user-select: none;
+}
+.check:has(> input[type="checkbox"]):not(.lista-compras *):not(.bloco-topo *) > input { position: absolute; opacity: 0; width: 1px !important; height: 1px; pointer-events: none; }
+.check:has(> input[type="checkbox"]:checked):not(.lista-compras *):not(.bloco-topo *) { background: var(--verde-fundo); border-color: var(--verde-medio); color: var(--verde-escuro) !important; }
+.check:has(> input[type="checkbox"]:checked):not(.lista-compras *):not(.bloco-topo *)::before { content: '✓'; }
+.check:has(> input[type="checkbox"]:focus-visible) { outline: 2px solid var(--verde); outline-offset: 2px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
+
+/* Etiquetas: um estilo só (a cor diz o que é) */
+.pilula, .tag-sug, .selo-nativa, .tag-como, .tag-colhe:not(:empty), .es-tag, .es-ja, .r-qtd {
+  display: inline-block; font-size: var(--t-mini); line-height: 1.5; padding: 1px 8px; border-radius: 99px; border: 0; white-space: nowrap;
+}

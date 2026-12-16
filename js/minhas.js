@@ -138,13 +138,12 @@ const sementesDeBandeja = (e = estado) => (e.sementes || []).filter(id => comeca
 // em ordem do próximo mês bom de semear (a começar de agora), depois pelo nome; cada uma com o título do mês
 function listaDeSementes(filtro, busca, mesHoje, plantas = todasPlantas(), e = estado) {
   const palavras = normalizar(busca || '').split(' ').filter(Boolean);
-  const distancia = p => { const m = proximoMesDeSemear(p, mesHoje); return m == null ? 99 : (m - mesHoje + 12) % 12; };
+  const epoca = p => (p.sem || []).includes(mesHoje);   // boa para semear agora
   return plantas.filter(p => comecaNaBandeja(p)
       && (filtro === 'tenho' ? temSemente(p.id, e) : filtro === 'favoritos' ? (e.minhaLista || []).includes(p.id) : true)
       && palavras.every(w => normalizar(`${p.nome} ${(p.alias || []).join(' ')}`).includes(w)))
-    .map(p => ({ p, d: distancia(p) }))
-    .sort((a, b) => a.d - b.d || a.p.nome.localeCompare(b.p.nome, 'pt'))
-    .map(({ p, d }) => ({ p, grupo: d === 99 ? 'Sem época no Catálogo' : MESES[mesMais(mesHoje, d) - 1] + (d === 0 ? ' (agora)' : '') }));
+    .sort((a, b) => epoca(b) - epoca(a) || a.nome.localeCompare(b.nome, 'pt'))
+    .map(p => ({ p, grupo: epoca(p) ? 'Boas para esta época' : 'Outras' }));   // os meses de semear ficam só no Catálogo
 }
 // As sementes que tenho e que estão na época de semear no mês m (para as tarefas do mês)
 const sementesParaAgora = (m, e = estado) => todasPlantas(e).filter(p => temSemente(p.id, e) && ondeSemear(p) && (p.sem || []).includes(m));
@@ -287,7 +286,7 @@ function abrirEstufa() {
 async function semearNaEstufa(id, celulas, mesPlantar = null) {
   const p = plantaPorId(id);
   if (!p) return;
-  const v = await perguntar({ titulo: `Semear ${p.nome}`, texto: 'Quantas células (ou copinhos) você vai semear?', ok: '🌰 Semear', campo: { valor: String(celulas > 0 ? celulas : 12) } });
+  const v = await perguntar({ titulo: `Semear ${p.nome}`, texto: (mesPlantar || (p.sem || []).includes(new Date().getMonth() + 1) || !p.sem?.length ? '' : `⚠️ Melhor semear em ${faixaMeses(p.sem)}.<br>`) + 'Quantas células?', ok: '🌰 Semear', campo: { valor: String(celulas > 0 ? celulas : 12) } });
   if (v === null) return;
   const n = Math.round(Number(String(v).replace(',', '.')));
   if (!(n > 0)) { avisarErro('Escreva quantas células, por exemplo 12.'); return; }
@@ -581,10 +580,10 @@ const filtroPadraoSementes = () => (sugestoesDaEstufa().plano.some(x => x.agora)
 
 // Uma linha da lista de sementes (detalhe e células: as da sugestão)
 function htmlItemSemente(p, m, naEstufa, detalheHtml = null, celulas = 0, atrasada = false, mesPlantar = null) {
-  return `<li class="es-item${naEstufa.has(p.id) ? ' na-estufa' : ''}${atrasada ? ' atrasada' : ''}">
+  return `<li class="es-item${naEstufa.has(p.id) ? ' na-estufa' : ''}${atrasada ? ' atrasada' : ''}"${naEstufa.has(p.id) ? ' title="Já tem bandeja na estufa"' : ''}>
       <span class="e">${escapar(p.emoji || '🌱')}</span>
-      <span class="n"><b>${escapar(p.nome)}</b>${naLista(p.id) ? ' <span class="estrela">★</span>' : ''}${naEstufa.has(p.id) ? '  <span class="es-ja" title="Já tem uma bandeja na estufa — + começa outra leva">✓ na estufa</span>' : ''}
-        <small>${detalheHtml != null ? detalheHtml : `${TXT_ONDE[ondeSemear(p)]}${p.sem?.length ? ` · ${faixaMeses(p.sem)}` : ''}`}</small></span>
+      <span class="n"><b>${escapar(p.nome)}</b>${naLista(p.id) ? ' <span class="estrela">★</span>' : ''}
+        <small>${detalheHtml != null ? detalheHtml : `${TXT_ONDE[ondeSemear(p)]}`}</small></span>
       <button class="es-tenho ${temSemente(p.id) ? 'on' : ''}" data-es-tenho="${escapar(p.id)}" title="${temSemente(p.id) ? 'Tenho sementes (clique para tirar)' : 'Marcar que tenho sementes'}" aria-pressed="${temSemente(p.id)}">🌰</button>
       <button class="es-mais" data-es-semear="${escapar(p.id)}" ${celulas ? `data-celulas="${celulas}"` : ''}${mesPlantar ? ` data-mes-plantar="${mesPlantar}"` : ''} title="${celulas ? `Começar uma bandeja com ${celulas} células` : `Começar uma bandeja na estufa${(p.sem || []).includes(m) ? '' : ' (fora da época de semear)'}`}">+</button>
     </li>`;
@@ -629,8 +628,8 @@ function htmlLateralSementes() {
     <div class="seg es-filtro">${[['todos', 'Todos'], ['tenho', '🌰 Tenho'], ['favoritos', '★ Favoritos'], ['sugestao', '✨ Sugestão']].map(([v, txt]) =>
       `<button class="${filtro === v ? 'ativa' : ''}" data-es-filtro="${v}">${txt}</button>`).join('')}</div>
     <input class="es-busca" data-es-busca type="search" placeholder="Buscar…" value="${escapar(buscaSementes)}" aria-label="Buscar semente">
-    <p class="nota">${filtro === 'sugestao' ? 'O que semear na bandeja: primeiro as mudas que o plano dos canteiros pede (agora e mais adiante), depois as boas da época (favoritas ★ primeiro). <b>+</b> começa a bandeja.'
-      : 'Só as plantas que começam em bandeja, pelo melhor mês de semear. <b>+</b> começa uma bandeja. As de semear direto (cenoura, abóbora…) vão para o canteiro, na aba Horta; marque as sementes delas no Catálogo.'}</p>
+    <p class="nota">${filtro === 'sugestao' ? 'Primeiro o que o plano pede, depois as boas da época. <b>+</b> começa a bandeja.'
+      : 'Plantas de bandeja. <b>+</b> começa uma.'}</p>
     <ul class="es-lista">${htmlListaSementes()}</ul>
   </div>`;
 }

@@ -400,7 +400,7 @@
     return (marcou && riscado && desmarcou) || JSON.stringify({ marcou, riscado, desmarcou, diario: estado.diario.length });
   });
 
-  teste('Sementes da Estufa: só as de bandeja; onde semear, filtro (tenho/favoritos/todos), busca e ordem pelo próximo mês bom (puras)', () => {
+  teste('Sementes da Estufa: só as de bandeja; onde semear, filtro (tenho/favoritos/todos), busca; as da época primeiro, depois as outras (puras)', () => {
     const ps = [{ id: 'a', nome: 'Alface', forma: 'ambos', sem: [3, 4] }, { id: 'b', nome: 'Beterraba', forma: 'direto', sem: [12] },
       { id: 'c', nome: 'Couve', forma: 'muda', sem: [1, 12], alias: ['couve-manteiga'] }, { id: 'd', nome: 'Dente', forma: 'bulbo', sem: [12] },
       { id: 'e', nome: 'Erva', forma: 'muda', sem: [] }];
@@ -408,7 +408,7 @@
     const ids = (filtro, busca = '') => listaDeSementes(filtro, busca, 12, ps, e).map(x => `${x.p.id}:${x.grupo}`).join(' ');
     return igual([ids('todos'), ids('tenho'), ids('favoritos'), ids('todos', 'manteiga'), ids('todos', 'xyz'),
       ondeSemear(ps[0]), ondeSemear(ps[1]), ondeSemear(ps[2]), ondeSemear(ps[3]), proximoMesDeSemear(ps[0], 12), proximoMesDeSemear(ps[4], 4)],
-      ['c:Dezembro (agora) a:Março e:Sem época no Catálogo', 'c:Dezembro (agora) a:Março', '', 'c:Dezembro (agora)', '',
+      ['c:Boas para esta época a:Outras e:Outras', 'c:Boas para esta época a:Outras', '', 'c:Boas para esta época', '',
         'ambos', 'canteiro', 'estufa', null, 3, null]);
   });
   teste('Sementes: a lateral da Estufa marca 🌰 "tenho", filtra, busca sem perder o foco e a tarefa do mês lembra de semear', () => {

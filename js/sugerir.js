@@ -481,10 +481,10 @@ function renderModalPlano() {
   // Nada novo em nenhum canteiro: uma mensagem só (sem repetir "Sem novidade" e "Nada novo em…")
   const nadaNovo = sel.size && opcoesPlano.grupos.size && !novasTodas.length;
   const ocupados = opcoesPlano.manter && pr.zonas.some(r => r.atuais.length);
-  const msgNadaNovo = nadaNovo ? `<div class="aviso-vazio"><b>Nada novo para ${colher ? 'colher' : 'plantar'} em ${nomesMeses(escolhidos)}.</b> ${ocupados
-    ? 'Ou os canteiros já estão ocupados com o que você plantou, ou é fora de época para os tipos escolhidos. Experimente outro mês (ou “Ano todo”), mais tipos de planta, ou desmarcar “Manter as plantas que já estão”.'
-    : colher ? `Não dá tempo de plantar a partir de ${MESES[pr.inicio - 1].toLowerCase()}, ou é fora de época para os tipos escolhidos. Experimente outro mês.`
-    : 'É fora de época para os tipos escolhidos, ou falta sol nos canteiros. Experimente outro mês (ou “Ano todo”) ou mais tipos de planta.'}</div>` : '';
+  const msgNadaNovo = nadaNovo ? `<div class="aviso-vazio">Nada novo em ${nomesMeses(escolhidos)}.<br>${ocupados
+    ? 'Canteiros cheios ou fora de época. Tente outro mês, mais tipos, ou desmarque “Manter o que já está”.'
+    : colher ? 'Fora de época ou sem tempo de colher. Tente outro mês.'
+    : 'Fora de época ou pouco sol. Tente outro mês ou mais tipos.'}</div>` : '';
   const semNovidade = sel.size && opcoesPlano.grupos.size && !nadaNovo ? pr.zonas.filter(r => !r.novas.length) : [];
   const lista = pr.zonas.map((r, i) => r.novas.length ? `
     <div class="bloco-plano ${r.aplicar ? '' : 'desligado'}">
@@ -511,7 +511,7 @@ function renderModalPlano() {
   $('modalPlanoCaixa').innerHTML = `
     <button class="fechar" data-plano="cancelar" title="Fechar">×</button>
     <h3>✨ ${titulo}${pr.escopo === 'horta' ? '' : ` · ${escapar(pr.zonas[0].zona.nome)}`}</h3>
-    <p class="nota">Plantas na época, com sol e boas vizinhas. ${TXT.passe} sobre o nome para ver o porquê.</p>
+    <p class="nota">Na época, com sol e boas vizinhas.</p>
     <div class="opcoes-plano">
       <div class="meses-plano">${ordem.map(i => `${virada && i === 0 ? `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>` : ''}<button class="mes-plano ${sel.has(i + 1) ? 'on' : ''} ${i + 1 === pr.inicio ? 'agora' : ''}" data-mes-plano="${i + 1}"${colher && i + 1 === pr.inicio ? ` disabled title="Não dá tempo de plantar e colher ainda em ${MESES[i].toLowerCase()} — escolha ${MESES[i].toLowerCase()} de ${ano + 1}, no fim"` : ` title="${MESES[i]}${i + 1 === pr.inicio ? ' (agora)' : ''}"`}>${MESES_CURTOS[i]}</button>`).join('')}${colher
         ? `${virada ? '' : `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>`}<button class="mes-plano ${sel.has(ANO_QUE_VEM) ? 'on' : ''}" data-mes-plano="${ANO_QUE_VEM}" title="${MESES[pr.inicio - 1]} de ${ano + 1}">${MESES_CURTOS[pr.inicio - 1]}</button>` : ''}</div>
@@ -532,9 +532,9 @@ function renderModalPlano() {
       ${foraDoPlano.length ? `<div class="fora-plano">Fora do plano: ${foraDoPlano
           .map(p => `<button data-voltar-planta="${escapar(p.id)}" title="Voltar a sugerir ${escapar(p.nome)}">${escapar(p.emoji)} ${escapar(p.nome)} ↺</button>`).join('')}</div>` : ''}
       <div class="opcoes-plano">
-        <label class="check"><input type="checkbox" data-op="manter" ${opcoesPlano.manter ? 'checked' : ''}> Manter as plantas que já estão</label>
+        <label class="check"><input type="checkbox" data-op="manter" ${opcoesPlano.manter ? 'checked' : ''}> Manter o que já está</label>
         ${temFavoritos() ? `<label class="check"><input type="checkbox" data-op="lista" ${opcoesPlano.lista ? 'checked' : ''}> Só favoritos ★</label>` : ''}
-        <label class="check" title="Só quando não há outra planta que sirva e o canteiro ficaria vazio. Desmarque para a mesma planta nunca ficar em dois canteiros ao mesmo tempo (flores companheiras podem sempre)."><input type="checkbox" data-op="repetir" ${opcoesPlano.repetir ? 'checked' : ''}> Pode repetir a mesma planta em dois canteiros (para não sobrar espaço)</label>
+        <label class="check" title="Só quando não há outra planta que sirva e o canteiro ficaria vazio. Desmarque para a mesma planta nunca ficar em dois canteiros ao mesmo tempo (flores companheiras podem sempre)."><input type="checkbox" data-op="repetir" ${opcoesPlano.repetir ? 'checked' : ''}> Repetir planta em outro canteiro</label>
       </div>
     </div>
     ${!sel.size ? '<p class="vazio">Escolha pelo menos um mês acima.</p>' : ''}
