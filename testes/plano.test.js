@@ -274,6 +274,22 @@
     return (ok && n > 0 && certos && cada && titulos.every(s => /^[A-ZÇ][a-zç]+ de \d{4}( · agora)?$/.test(s))) || JSON.stringify({ ok, n, certos, cada, titulos: titulos.slice(0, 4) });
   });
 
+  teste('nada novo em nenhum canteiro: uma mensagem só, com o que fazer (sem repetir "Sem novidade") (teste de uso 16/12)', () => {
+    abrir();
+    let achou = false;
+    for (const g of GRUPOS_SUGESTAO.map(x => x.id)) {
+      opcoesPlano.grupos = new Set([g]);
+      for (let m = 1; m <= 12 && !achou; m++) { opcoesPlano.mesesSel = new Set([m]); regerarPlano(); renderModalPlano(); achou = !!document.querySelector('#modalPlano .aviso-vazio'); }
+      if (achou) break;
+    }
+    const msgs = document.querySelectorAll('#modalPlano .aviso-vazio').length;
+    const repetidas = document.querySelectorAll('#modalPlano .sem-novidade, #modalPlano .aviso-meses, #modalPlano .bloco-plano').length;
+    const texto = document.querySelector('#modalPlano .aviso-vazio')?.textContent || '';
+    opcoesPlano.grupos = new Set(GRUPOS_SUGESTAO.map(x => x.id)); fecharPlano();
+    if (!achou) return true;   // nenhum mês vazio nesta horta: nada a conferir
+    return (msgs === 1 && repetidas === 0 && /Experimente/.test(texto)) || JSON.stringify({ msgs, repetidas, texto });
+  });
+
   teste('📅 ver nos meses: as tabelas de 12 meses (canteiros e estufa) com ×, quantidade e mês', () => {
     abrir({ pessoas: 4, objetivo: 'espaco' });
     clicar('[data-plano="meses"]');

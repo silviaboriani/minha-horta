@@ -478,7 +478,14 @@ function renderModalPlano() {
   const jaTem = r => r.atuais.length ? ` · já tem ${[...new Set(r.atuais.map(x => x.p.nome))].map(escapar).join(', ')}` : '';
 
   // Vista normal: uma lista curta por canteiro; os canteiros sem novidade numa linha só, no fim
-  const semNovidade = sel.size && opcoesPlano.grupos.size ? pr.zonas.filter(r => !r.novas.length) : [];
+  // Nada novo em nenhum canteiro: uma mensagem só (sem repetir "Sem novidade" e "Nada novo em…")
+  const nadaNovo = sel.size && opcoesPlano.grupos.size && !novasTodas.length;
+  const ocupados = opcoesPlano.manter && pr.zonas.some(r => r.atuais.length);
+  const msgNadaNovo = nadaNovo ? `<div class="aviso-vazio"><b>Nada novo para ${colher ? 'colher' : 'plantar'} em ${nomesMeses(escolhidos)}.</b> ${ocupados
+    ? 'Ou os canteiros já estão ocupados com o que você plantou, ou é fora de época para os tipos escolhidos. Experimente outro mês (ou “Ano todo”), mais tipos de planta, ou desmarcar “Manter as plantas que já estão”.'
+    : colher ? `Não dá tempo de plantar a partir de ${MESES[pr.inicio - 1].toLowerCase()}, ou é fora de época para os tipos escolhidos. Experimente outro mês.`
+    : 'É fora de época para os tipos escolhidos, ou falta sol nos canteiros. Experimente outro mês (ou “Ano todo”) ou mais tipos de planta.'}</div>` : '';
+  const semNovidade = sel.size && opcoesPlano.grupos.size && !nadaNovo ? pr.zonas.filter(r => !r.novas.length) : [];
   const lista = pr.zonas.map((r, i) => r.novas.length ? `
     <div class="bloco-plano ${r.aplicar ? '' : 'desligado'}">
       <div class="bloco-topo">${marcar(r, i)}<span class="nota">${r.novas.length} ${plural(r.novas.length, 'nova', 'novas')}${jaTem(r)}</span></div>
@@ -532,10 +539,11 @@ function renderModalPlano() {
     </div>
     ${!sel.size ? '<p class="vazio">Escolha pelo menos um mês acima.</p>' : ''}
     ${!opcoesPlano.grupos.size ? '<p class="vazio">Escolha pelo menos um tipo de planta acima.</p>' : ''}
-    ${sel.size && opcoesPlano.grupos.size && vazios.length ? `<p class="nota aviso-meses">${colher
+    ${msgNadaNovo}
+    ${sel.size && opcoesPlano.grupos.size && vazios.length && !nadaNovo ? `<p class="nota aviso-meses">${colher
       ? `Nada novo para colher em ${nomesMeses(vazios)} — não dá tempo de plantar a partir de ${MESES[pr.inicio - 1].toLowerCase()}, é fora de época para os tipos escolhidos, ou os canteiros já estão cheios.`
       : `Nada novo em ${nomesMeses(vazios)} — fora de época para os tipos escolhidos, ou os canteiros já estão cheios.`}</p>` : ''}
-    <div class="blocos-plano ${opcoesPlano.verMeses ? 'em-meses' : ''}">${(opcoesPlano.verMeses ? meses : lista) || '<p class="vazio">Nada para mostrar.</p>'}</div>
+    <div class="blocos-plano ${opcoesPlano.verMeses ? 'em-meses' : ''}">${nadaNovo && !opcoesPlano.verMeses ? '' : (opcoesPlano.verMeses ? meses : lista) || '<p class="vazio">Nada para mostrar.</p>'}</div>
     <div class="acoes-plano">
       <button class="principal" data-plano="aplicar" ${total ? '' : 'disabled'}>✓ Pôr ${total} ${plural(total, 'plantio', 'plantios')} no plano</button>
       <button data-plano="outra" title="Sortear outra sugestão (a de agora fica guardada até você pedir outra)">↻ Outra sugestão</button>
