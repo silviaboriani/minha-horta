@@ -1623,7 +1623,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
 .chip-rel.aqui { background: var(--verde-claro); color: var(--verde-escuro); }
 .rel.mal .chip-rel.aqui { background: var(--tijolo-fundo); color: var(--tijolo); }
 .sug-detalhe .principal { width: 100%; margin-top: 2px; }
-.es-rot .es-limpar { margin-left: auto; color: var(--suave); }
+.es-rot .es-limpar { margin-left: auto; color: var(--suave); text-decoration: none; }
+.es-rot .es-limpar:hover { color: var(--texto); }
 /* Buscas: lupa de traço simples (como os ícones da lista de áreas) */
 .form input.busca-planta:not([type="color"]), .busca-planta, #pBusca {
   padding-left: 30px !important;
