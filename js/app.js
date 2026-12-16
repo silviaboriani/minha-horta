@@ -275,6 +275,8 @@ function trocarMantendoGuia(novoEstado, msg) {
   const guia = estado.inicio?.guia;
   novoEstado.inicio = { ...(novoEstado.inicio || {}) };
   if (guia) novoEstado.inicio.guia = guia; else delete novoEstado.inicio.guia;
+  // A sugestão do ✨ Sugerir (semente e trocas) também não entra no desfazer
+  if (estado.sugestao) novoEstado.sugestao = estado.sugestao; else delete novoEstado.sugestao;
   estado = novoEstado;
   depoisDeTrocarEstado();
   avisarOk(msg);   // a mensagem anterior ("apagada…") não fica valendo
