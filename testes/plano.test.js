@@ -351,24 +351,6 @@
       mesDePlantarParaColher(p, 12, 9),   // a partir de set, para dez: out (colhe dez–jan)
     ], [1, 12, null, 10, null, 10]);
   });
-  teste('Sugestões do canteiro "Colher em": cada uma diz quando plantar e o + planta nesse mês', () => {
-    abrir(); document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
-    trocarModo('mapa');
-    const z = zonasPlantaveis().find(q => q.nome === 'Canteiro 4') || zonasPlantaveis()[0];
-    zonaAtiva = z.id; sugPor = 'plantar'; mesColher = null; atualizarPaineis();
-    clicar('[data-sug-por="colher"]');
-    mudar('[data-sug-mes]', String(mesMais(new Date().getMonth() + 1, 4)));
-    const alvo = mesColher, hoje = new Date().getMonth() + 1;
-    const lista = sugestoesPara(z, '', { colher: alvo });
-    const certas = lista.length > 0 && lista.every(r => r.inicio && r.inicio === mesDePlantarParaColher(r.p, alvo, hoje) && statusNoMes(r.p, r.inicio, alvo) === 'colher');
-    const rotulo = /Para colher em/i.test(document.querySelector('[data-sugestoes]').textContent);
-    const btn = document.querySelector('[data-sugestoes] [data-add-planta][data-mes]');
-    const id = btn?.dataset.addPlanta, mes = Number(btn?.dataset.mes);
-    btn?.click();
-    const plantou = !!id && zonaPorId(z.id).plantio[id] === mes;
-    sugPor = 'plantar'; zonaAtiva = null; atualizarPaineis();
-    return (certas && rotulo && plantou) || JSON.stringify({ certas, rotulo, plantou, n: lista.length });
-  });
   teste('✨ Sugerir plano "Colher em": todos os plantios novos dão colheita num mês escolhido', () => {
     abrir();
     opcoesPlano.lista = false;

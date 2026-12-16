@@ -95,17 +95,11 @@
     return (esquerda && some) || `à esquerda no desenho: ${esquerda}, some depois: ${some}`;
   });
 
-  teste('sem botão "Adicionar planta": companheiras, busca e sugestões sempre à mostra', () => {
+  teste('painel do canteiro: ✨ Sugerir o que plantar aqui e a busca, sem as listas de sugestões (teste de uso, 15/12)', () => {
     abrir();
-    return (!document.querySelector('[data-alternar-adicionar], .btn-adicionar') && !!document.querySelector('#zPlantio .companheiras')
-      && !!document.querySelector('#zPlantio [data-busca-planta]') && !!document.querySelector('#zPlantio .sugestoes')) || 'algo faltando';
-  });
-
-  teste('"Só favoritos ★" começa desmarcado', () => {
-    const marcadoAoAbrir = soListaPlano;   // antes de qualquer teste mexer
-    abrir();
-    const caixa = document.querySelector('#zPlantio [data-so-lista]');
-    return (!marcadoAoAbrir && (!caixa || !caixa.checked)) || 'começou marcado';
+    const box = $('zPlantio');
+    return (!!box.querySelector('[data-sugerir-plano="zona"]') && !!box.querySelector('[data-busca-planta]')
+      && !box.querySelector('.companheiras, .chip-add, .modo-sug') && !box.querySelector('[data-sugestoes]').textContent.trim()) || 'algo sobrando ou faltando';
   });
 
   teste('caminhos, muros etc.: sem a faixa das plantas à direita', () => {
@@ -115,38 +109,30 @@
     return $('zResumoArea').innerHTML === '' || 'faixa sobrando';
   });
 
-  teste('depois de pôr uma planta, as que combinam e as sugestões continuam à mostra', () => {
-    abrir();
+  teste('buscar e pôr uma planta pelo nome: põe, e a busca continua à mostra', () => {
+    abrir(1);
+    const busca = document.querySelector('[data-busca-planta]');
+    busca.value = 'alface'; busca.dispatchEvent(new Event('input', { bubbles: true }));
     const sug = document.querySelector('#zPlantio .sug[data-add-planta]');
-    const id = sug.dataset.addPlanta;
-    sug.click();
-    return (zonaPorId(zonaAtiva).plantas.includes(id) && !!document.querySelector('#zPlantio .companheiras')
-      && !!document.querySelector('#zPlantio [data-busca-planta]')) || 'a parte de adicionar fechou';
+    const id = sug?.dataset.addPlanta;
+    sug?.click();
+    return (!!id && zonaPorId(zonaAtiva).plantas.includes(id) && !!document.querySelector('#zPlantio [data-busca-planta]')) || 'não pôs, ou a busca sumiu';
   });
 
-  teste('canteiro cheio: companheiras e resultados da busca ficam vermelhos', () => {
+  teste('canteiro cheio: os resultados da busca ficam vermelhos', () => {
     abrir(40);   // brócolis demais: não sobra espaço
-    const chips = [...document.querySelectorAll('#zPlantio .chip-add')];
     const busca = document.querySelector('[data-busca-planta]');
     busca.value = 'alface'; busca.dispatchEvent(new Event('input', { bubbles: true }));
     const sugs = [...document.querySelectorAll('#zPlantio .sug[data-add-planta]')];
-    return (chips.length > 0 && chips.every(c => c.classList.contains('nao-cabe'))
-      && sugs.length > 0 && sugs.every(s => s.classList.contains('nao-cabe'))) || `chips ${chips.length}, sugestões ${sugs.length}`;
+    return (sugs.length > 0 && sugs.every(s => s.classList.contains('nao-cabe'))) || `sugestões ${sugs.length}`;
   });
 
-  teste('canteiro com espaço: companheiras que cabem não ficam vermelhas', () => {
-    abrir(1);
-    const chips = [...document.querySelectorAll('#zPlantio .chip-add')];
-    const pequena = chips.find(c => areaDePe(planta(c.dataset.addPlanta)) < 0.1);   // uma planta pequena: cabe com certeza
-    return (!!pequena && !pequena.classList.contains('nao-cabe')) || `nenhuma companheira pequena sem vermelho (${chips.length} chips)`;
-  });
-
-  teste('pôr uma companheira pelo botão dela funciona e a parte de adicionar continua aberta', () => {
-    abrir(1);
-    const chip = document.querySelector('#zPlantio .chip-add');
-    const id = chip.dataset.addPlanta;
-    chip.click();
-    return (zonaPorId(zonaAtiva).plantas.includes(id) && !!document.querySelector('#zPlantio .companheiras')) || 'não pôs, ou fechou';
+  teste('✨ Sugerir o que plantar aqui abre a janela do Sugerir plano só deste canteiro', () => {
+    abrir();
+    document.querySelector('#zPlantio [data-sugerir-plano="zona"]').click();
+    const ok = !!propostaPlano && propostaPlano.zonas.length === 1 && propostaPlano.zonas[0].zona.id === zonaAtiva;
+    fecharPlano();
+    return ok || 'não abriu só com este canteiro';
   });
 
   teste('"Usar as quantidades sugeridas" (na faixa do topo) continua funcionando', () => {
@@ -205,15 +191,6 @@
     const z = abrir(); z.plantas = []; z.qtd = {}; invalidarSol();
     const topo = sugestoesPara(z, '').slice(0, 8).map(r => r.p.base || r.p.id);
     return new Set(topo).size === topo.length || topo.join(',');
-  });
-  teste('"Combinam com o que já está aqui" não mostra a própria planta nem outra variedade dela', () => {
-    const z = abrir(); z.plantas = ['tomate']; z.qtd = { tomate: 2 }; invalidarSol();
-    compTodas.add(z.id);
-    const html = htmlCompanheiras(z);
-    compTodas.delete(z.id);
-    const variedades = todasPlantas().filter(p => p.id !== 'tomate' && (p.base || p.id) === 'tomate').map(p => p.id);
-    const aparece = variedades.filter(id => html.includes(`data-add-planta="${id}"`));
-    return (variedades.length > 0 && !aparece.length) || `variedades ${variedades.length}, aparecem: ${aparece.join(',')}`;
   });
   teste('sugestões: variedade repetida desce, mas continua acima das que têm aviso', () => {
     const r = (id, etiquetas = []) => ({ p: planta(id), ok: true, etiquetas });
@@ -598,7 +575,7 @@
     return (largou && voltou) || JSON.stringify({ largou, voltou, largura: document.querySelector('.painel.direita').offsetWidth });
   });
 
-  teste('Canteiro: "Plantas desta área" e "Combinam" só com o mês escolhido; as dos outros meses ficam separadas', () => {
+  teste('Canteiro: "Plantas desta área" só com o mês escolhido; as dos outros meses ficam separadas', () => {
     estado = migrar(criarExemploHorta()); trocarModo('mapa');
     const z = zonasPlantaveis().find(q => q.tipo === 'canteiro');
     const mesAntes = mesSol;
@@ -611,13 +588,11 @@
     const box = $('zPlantio');
     const doMes = [...box.querySelectorAll('.plantas-area:not(.outros-meses) > li b')].map(b => b.textContent);
     const botao = box.querySelector('[data-outros-meses]')?.textContent || '';
-    const comp = [...box.querySelectorAll('[data-filtro-comp]')].map(b => b.dataset.filtroComp);
     box.querySelector('[data-outros-meses]')?.click();
     const outros = [...$('zPlantio').querySelectorAll('.outros-meses > li b')].map(b => b.textContent);
     outrosMesesAbertos.delete(z.id); mesSol = mesAntes; invalidarSol();
-    const ok = doMes.length === 1 && doMes[0].includes(p1.nome) && botao.includes('(1)') && outros.length === 1 && outros[0].includes(p2.nome)
-      && comp.join() === p1.id;
-    return ok || JSON.stringify({ doMes, botao, outros, comp });
+    const ok = doMes.length === 1 && doMes[0].includes(p1.nome) && botao.includes('(1)') && outros.length === 1 && outros[0].includes(p2.nome);
+    return ok || JSON.stringify({ doMes, botao, outros });
   });
 
   teste('planoDaEstufa (puro): só as de muda que começam na bandeja; semear = transplantar − meses na bandeja', () => {
