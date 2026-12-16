@@ -1687,3 +1687,6 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-muda > .es-tag { align-self: center; }
 .es-muda.pronta { border: 0; box-shadow: none; }
 .es-muda.pronta .es-tray { box-shadow: 0 0 0 3px var(--verde-claro); }
+.es-muda .es-variedade { display: block; width: 100%; min-height: 17px; padding: 0; border: 0; background: none; font-family: var(--letra-titulo); font-style: italic; font-size: var(--t-corpo); color: var(--verde-medio); cursor: pointer; }
+.es-muda .es-variedade.vazia { font-family: inherit; font-style: normal; color: var(--suave); opacity: .55; }
+.es-muda .es-variedade:hover { text-decoration: underline; }

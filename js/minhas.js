@@ -325,6 +325,18 @@ function planejarPlanta(id, mes) {
   mudou();
   avisarOk(`📋 ${p.nome}: planejada para ${MESES[mes - 1].toLowerCase()}. (Ctrl+Z desfaz)`);
 }
+// ✎ Nome da variedade de uma bandeja (vai para o Diário e para o plantio no canteiro); vazio tira
+async function nomearVariedade(rid) {
+  const r = estado.diario.find(q => q.id === rid), p = r && plantaPorId(r.planta);
+  if (!p) return;
+  const v = await perguntar({ titulo: `Variedade de ${p.nome}`, texto: 'Ex.: Cereja Preto. Deixe vazio para tirar.', ok: 'Salvar', campo: { valor: r.variedade || '', placeholder: 'Nome da variedade' } });
+  if (v === null) return;
+  const nome = v.trim().slice(0, 40);
+  if (nome === (r.variedade || '')) return;
+  registrar();
+  if (nome) r.variedade = nome; else delete r.variedade;
+  mudou();
+}
 function tirarPlanejada(id) {
   registrar();
   estado.semearPlanejado = (estado.semearPlanejado || []).filter(s => s.id !== id);
@@ -449,7 +461,7 @@ function plantarDaBandeja(r, p, z, preferida) {
   z.comeco = z.comeco || {}; z.comeco[entrada] = 'muda';
   if (z.compra) delete z.compra[entrada];   // veio da Estufa
   estado.diario.push(novoRegistro({ tipo: 'nota', zona: z.id, planta: p.id, entrada, passo: 'comprar', texto: 'Mudas da Estufa.' }));
-  estado.diario.push(novoRegistro({ tipo: 'plantio', zona: z.id, planta: p.id, entrada, passo: 'plantar', qtd: z.qtd?.[entrada] || null }));
+  estado.diario.push(novoRegistro({ tipo: 'plantio', zona: z.id, planta: p.id, entrada, passo: 'plantar', qtd: z.qtd?.[entrada] || null, ...(r.variedade ? { variedade: r.variedade } : {}) }));
 }
 function levarAoCanteiro(rid, zonaId) {
   const r = estado.diario.find(x => x.id === rid), z = zonaPorId(zonaId), p = r && plantaPorId(r.planta);
@@ -608,18 +620,19 @@ function celulasDaBandeja(n, semente = '') {
   const cheias = new Set(ordem.slice(0, Math.max(0, n)));
   return Array.from({ length: 8 }, (_, i) => (cheias.has(i) ? 'muda' : ''));
 }
-// Nome curto para a plaquinha (pura): até max letras fica como está; senão, a 1ª palavra inteira e as outras em iniciais
-// ("Espinafre da Nova Zelândia" → "Espinafre da N. Z."; "Tomate (outros tipos)" → "Tomate (o. t.)"); de/da/do/e ficam
-function nomeCurto(nome, max = 20) {
-  if (nome.length <= max) return nome;
-  const [primeira, ...resto] = nome.split(' ');
-  return [primeira, ...resto.map(w => (/^(de|da|do|das|dos|e)$/i.test(w) ? w : w.replace(/^(\(?)(\p{L})[\p{L}-]*(\)?)$/u, '$1$2.$3')))].join(' ');
+// O nome em duas linhas (pura): [planta, detalhe]. "Tomate (outros tipos)" → ["Tomate", "outros tipos"];
+// nome comprido sem parênteses: a 1ª palavra em cima ("Espinafre", "da Nova Zelândia"); curto: ["Couve", ""]
+function partesDoNome(nome, max = 14) {
+  const par = nome.match(/^(.*?)\s*\((.+)\)\s*$/);
+  if (par) return [par[1], par[2]];
+  const k = nome.indexOf(' ');
+  return nome.length > max && k > 0 ? [nome.slice(0, k), nome.slice(k + 1)] : [nome, ''];
 }
 const ICONE_BROTO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"/><path d="M12 14a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3"/><path d="M12 20V10"/></svg>';
 function htmlBandeja(r, hoje) {
   const p = plantaPorId(r.planta);
   if (!p) return '';
-  const st = estadoDaBandeja(p, diasEntre(r.data, hoje)), n = r.qtd || 12;
+  const st = estadoDaBandeja(p, diasEntre(r.data, hoje)), n = r.qtd || 12, [nome, detalhe] = partesDoNome(p.nome);
   const ico = st.etapa === 'semente' ? ICONE_SEMENTE : ICONE_BROTO;
   const celulas = celulasDaBandeja(n, r.id).map(c => (c === 'muda' ? `<span>${ico}</span>` : c ? `<span class="mais">${c}</span>` : '<span class="vazia"></span>')).join('');
   const quando = st.etapa === 'semente' ? `germina em ~${Math.max(1, 7 - st.dias)} ${7 - st.dias === 1 ? 'dia' : 'dias'}`
@@ -634,7 +647,9 @@ function htmlBandeja(r, hoje) {
     <button class="${st.etapa === 'pronta' ? 'principal' : ''}" data-es-levar="${escapar(r.id)}">Levar ao canteiro ›</button></div>` : '';
   return `<div class="es-bandeja es-muda ${st.etapa}">
     <div class="es-plaquinha"><button class="es-tirar" data-es-tirar="${escapar(r.id)}" title="Tirar da Estufa" aria-label="Tirar ${escapar(p.nome)} da Estufa">×</button>
-      <div class="es-pac-nome" title="${escapar(p.nome)}">${escapar(p.emoji || '🌱')} ${escapar(nomeCurto(p.nome))}</div><div class="sub">semeado ${diaMes(r.data)}</div></div>
+      <div class="es-pac-nome" title="${escapar(p.nome)}">${escapar(p.emoji || '🌱')} ${escapar(nome)}</div>
+      <button class="es-variedade${r.variedade ? ' escrita' : detalhe ? '' : ' vazia'}" data-es-variedade="${escapar(r.id)}" title="Escrever o nome da variedade">${escapar(r.variedade || detalhe) || '✎ variedade'}</button>
+      <div class="sub">semeado ${diaMes(r.data)}</div></div>
     <div class="es-celulas es-tray">${celulas}</div>
     <div class="sub">${n} células · ${quando}</div>
     ${aviso}${levar}
@@ -882,7 +897,7 @@ function montarMinhas() {
 }
 function montarEventosMinhas(lugar) {
   lugar.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-semear-plano], [data-es-levar-todos], [data-es-abrir-plano], [data-es-semana], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
+    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-variedade], [data-es-semear-plano], [data-es-levar-todos], [data-es-abrir-plano], [data-es-semana], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
     if (!b) return;
     const d = b.dataset;
     if (d.verPlanta) { verNoCatalogo(d.verPlanta); return; }
@@ -908,6 +923,7 @@ function montarEventosMinhas(lugar) {
     else if (d.esFiltro) { filtroSementes = d.esFiltro; $('painelMinhas').innerHTML = htmlPainelMinhas(); }
     else if (d.esLevar) levarAoCanteiro(d.esLevar, Number(lugar.querySelector(`[data-es-zona="${CSS.escape(d.esLevar)}"]`)?.value));
     else if (d.esTirar) tirarDaEstufa(d.esTirar);
+    else if (d.esVariedade) nomearVariedade(d.esVariedade);
     else if (d.esSemearPlano) semearDoPlano(d.esSemearPlano.split('\n'));
     else if (d.esLevarTodos) levarAosCanteiros(d.esLevarTodos);
     else if (d.esSemana) definirSemana(d.esSemana, Number(d.n));

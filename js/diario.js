@@ -171,7 +171,7 @@ function cartaoRegistro(r) {
   return `<div class="registro ${r.tipo} ${registroEditando?.id === r.id ? 'ativo' : ''}" data-registro="${r.id}">
     <div class="r-icone">${t.icone}</div>
     <div class="r-corpo">
-      <div class="r-topo"><b>${dataBR(r.data)}</b> · ${t.nome}${p ? ` · ${escapar(p.emoji)} ${escapar(p.nome)}` : ''}${z ? ` · <span class="onde">${escapar(z.nome)}</span>` : ''}
+      <div class="r-topo"><b>${dataBR(r.data)}</b> · ${t.nome}${p ? ` · ${escapar(p.emoji)} ${escapar(p.nome)}${r.variedade ? ` <i>${escapar(r.variedade)}</i>` : ''}` : ''}${z ? ` · <span class="onde">${escapar(z.nome)}</span>` : ''}
         ${r.qtd ? `<span class="r-qtd">${fmt(r.qtd, 2)} ${escapar(r.unidade)}</span>` : ''}</div>
       ${r.texto ? `<div class="r-texto">${escapar(r.texto)}</div>` : ''}
     </div>

@@ -933,8 +933,29 @@
     const espalha = c3.join() !== 'muda,muda,muda,,,,,' || c3c.join() !== 'muda,muda,muda,,,,,';
     const oito = celulasDaBandeja(8, 'a').every(x => x === 'muda');
     const doze = celulasDaBandeja(12, 'a'); const mais = doze.slice(0, 7).every(x => x === 'muda') && doze[7] === '+5';
-    const nomes = nomeCurto('Espinafre da Nova Zelândia') === 'Espinafre da N. Z.' && nomeCurto('Tomate (outros tipos)') === 'Tomate (o. t.)' && nomeCurto('Couve-chinesa Tatsoi') === 'Couve-chinesa Tatsoi';
-    return (tres && espalha && oito && mais && nomes) || JSON.stringify({ c3, c3c, oito, doze, n1: nomeCurto('Espinafre da Nova Zelândia'), n2: nomeCurto('Tomate (outros tipos)') });
+    const nomes = partesDoNome('Espinafre da Nova Zelândia').join('|') === 'Espinafre|da Nova Zelândia' && partesDoNome('Tomate (outros tipos)').join('|') === 'Tomate|outros tipos' && partesDoNome('Couve').join('|') === 'Couve|';
+    return (tres && espalha && oito && mais && nomes) || JSON.stringify({ c3, c3c, oito, doze, n1: partesDoNome('Espinafre da Nova Zelândia'), n2: partesDoNome('Tomate (outros tipos)') });
+  });
+
+  await teste('Bandeja: nome em duas linhas; ✎ variedade escreve, aparece na plaquinha, no Diário e vai junto ao canteiro', async () => {
+    estado = migrar(criarExemploHorta()); estado.diario = []; mudou();
+    const pausa = () => new Promise(q => setTimeout(q, 40));
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'tomate', qtd: 8, unidade: 'células', estufa: true }));
+    mesSol = new Date().getMonth(); vistaEstufa = 'mes'; trocarModo('estufa'); renderMinhas();
+    const b = document.querySelector('.es-muda [data-es-variedade]');
+    const duas = document.querySelector('.es-muda .es-pac-nome').textContent.includes('Tomate') && !document.querySelector('.es-muda .es-pac-nome').textContent.includes('(') && b.textContent.trim() === 'outros tipos';
+    b.click(); await pausa();
+    $('dialogoCaixa').querySelector('.dialogo-campo').value = 'Cereja Preto';
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    const r = estado.diario[0];
+    const escreveu = r.variedade === 'Cereja Preto' && document.querySelector('.es-muda [data-es-variedade]').textContent.trim() === 'Cereja Preto';
+    const noDiario = cartaoRegistro(r).includes('Cereja Preto');
+    const z = zonasPlantaveis()[0];
+    levarAoCanteiro(r.id, z.id);
+    const plantio = estado.diario.find(q => q.tipo === 'plantio' && q.planta === 'tomate');
+    const junto = plantio?.variedade === 'Cereja Preto';
+    trocarModo('mapa');
+    return (duas && escreveu && noDiario && junto) || JSON.stringify({ duas, escreveu, noDiario, junto });
   });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));

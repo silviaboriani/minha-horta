@@ -250,7 +250,7 @@ Só depois das seções 1 a 7 no computador.
 
 ## Caixa de entrada
 Ideias e problemas que aparecerem no caminho e ainda não têm seção.
-- (16/12, ideia da Silvia) Minhas variedades: a partir de uma planta (ex.: Tomate (outros tipos)), criar uma variedade com nome próprio ("Tomate Cereja Preto"), já com os dados da planta e editável; várias por planta; aparece na galeria de variedades e em toda busca. Criar de qualquer lugar onde se escolhe planta (Catálogo, Estufa, busca do canteiro). Já existe: "+ Nova planta" (do zero) e "Editar dados" no Catálogo.
+- (16/12, ideia da Silvia) Minhas variedades (já existe o começo: ✎ variedade em cada bandeja da Estufa, na 2ª linha da plaquinha, que vai ao Diário e ao plantio): a partir de uma planta (ex.: Tomate (outros tipos)), criar uma variedade com nome próprio ("Tomate Cereja Preto"), já com os dados da planta e editável; várias por planta; aparece na galeria de variedades e em toda busca. Criar de qualquer lugar onde se escolhe planta (Catálogo, Estufa, busca do canteiro). Já existe: "+ Nova planta" (do zero) e "Editar dados" no Catálogo.
 - (16/12, ideia da Silvia) Ao terminar o desenho inicial, perguntar se é para preencher o resto do espaço com caminho.
 - (02/12, depois da v18) Desenho começando fora do terreno: o círculo fica achatado (em vez de cortado na borda); arrastar todo fora de um lado faz uma faixa na borda.
 - (02/12) Horta compartilhada aberta ao mesmo tempo na v17 e na v18 durante o desenho guiado pode cair no passo errado (só enquanto as duas versões convivem).
