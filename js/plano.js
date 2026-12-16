@@ -316,7 +316,7 @@ function sugestoesPara(z, texto, opc = {}) {
     const junto = entsAqui.filter(o => o.id && seCruzam(ativos, o.ativos)).map(o => o.id);
     const juntoViz = entsViz.filter(o => o.id && seCruzam(ativos, o.ativos));
     if (mesesBons(p).includes(mesEpoca)) { pontos += 3; if (temMelhor(p)) motivos.push({ nivel: 'bem', texto: '📅 melhor época' }); }
-    else if (mesesDeIrProCanteiro(p).includes(mesEpoca)) { pontos += 1; motivos.push({ nivel: 'info', texto: '📅 dá para plantar' });   // os meses ficam no Catálogo }
+    else if (mesesDeIrProCanteiro(p).includes(mesEpoca)) { pontos += 1; motivos.push({ nivel: 'info', texto: '📅 dá para plantar' }); }
     else { ok = false; motivos.push({ nivel: 'atencao', texto: `📅 época: ${faixaMeses(mesesDeIrProCanteiro(p))}` }); }
 
     if (horas === null || horas >= p.sol) { pontos += 2; if (horas !== null) motivos.push({ nivel: 'bem', texto: `${NIVEIS_SOL[p.sol]?.icone || '☀️'} sol ok` }); }
