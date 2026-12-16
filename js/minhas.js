@@ -211,10 +211,10 @@ function colheitaAoPlantar(p, mesPlantar) {
   const meses = [...mesesAtivos(p, mesPlantar)].filter(m => statusNoMes(p, mesPlantar, m) === 'colher');
   return meses.length ? faixaMeses(meses) : '';
 }
-// As duas listas com os dados de agora
-function sugestoesDaEstufa() {
+// As duas listas com os dados de agora; manterSemeadas: a lista ao lado mostra também as que já têm bandeja (com a plantinha marcada)
+function sugestoesDaEstufa(manterSemeadas = false) {
   const m = new Date().getMonth() + 1, an = analiseHorta(), bandejas = bandejasNaEstufa();
-  const naEstufa = new Set(bandejas.map(r => r.planta));
+  const naEstufa = manterSemeadas ? new Set() : new Set(bandejas.map(r => r.planta));
   const plano = semearParaOPlano(zonasPlantaveis().sort(ordemNome), an.entradasPorZona, m, naEstufa, estado.diario, hojeISO(), (e, z) => pesDaEntrada(an, z, e));
   const compradas = zonasPlantaveis().flatMap(z => (an.entradasPorZona[z.id] || []).filter(e => e.p && e.compra).map(e => e.p.id));
   const boas = boasParaSemearAgora(m, new Set([...naEstufa, ...plano.map(x => x.p.id), ...compradas]));   // [{ p, mesPlantar }]
@@ -642,7 +642,7 @@ function htmlItemSemente(p, m, naEstufa, detalheHtml = null, celulas = 0, atrasa
 }
 // ✨ Sugestão: o que semear agora para o plano dos canteiros, e as boas da época que você tem ou são favoritas
 function htmlListaSugestao(m, naEstufa) {
-  const { plano, boas } = sugestoesDaEstufa();
+  const { plano, boas } = sugestoesDaEstufa(true);
   const palavras = normalizar(buscaSementes || '').split(' ').filter(Boolean);
   const casa = p => palavras.every(w => normalizar(`${p.nome} ${(p.alias || []).join(' ')}`).includes(w));
   const pl = plano.filter(x => casa(x.p)), bo = boas.filter(x => casa(x.p));

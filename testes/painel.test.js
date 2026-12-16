@@ -876,9 +876,12 @@
     buscaSementes = '';
     estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 6, unidade: 'células', estufa: true })); mudou();
     const plantinha = document.querySelector('#painelMinhas [data-es-semear="alface"]')?.classList.contains('on') && !document.querySelector('#painelMinhas [data-es-semear="tagetes"]')?.classList.contains('on');
+    filtroSementes = 'sugestao'; renderMinhas();
+    const naSugestao = document.querySelectorAll('#painelMinhas [data-es-semear="alface"].on').length > 0 || !sugestoesDaEstufa(true).boas.concat(sugestoesDaEstufa(true).plano).some(x => x.p.id === 'alface');
+    filtroSementes = 'todos'; renderMinhas();
     estado.diario.pop(); mudou();
     const s = estado.semearPlanejado[0];
-    const criou = marcado && tirouDeNovo && plantinha === true && estado.semearPlanejado.length === 1 && s?.planta === 'tagetes' && s.mes === hoje && !s.semana;
+    const criou = marcado && tirouDeNovo && plantinha === true && naSugestao && estado.semearPlanejado.length === 1 && s?.planta === 'tagetes' && s.mes === hoje && !s.semana;
     const semPlanta = true, semCelulas = !!document.querySelector('.es-chao .es-rot .ico') && document.querySelector('.es-chao .es-rot').textContent.includes('Planejados para');
     definirSemana('mao|' + s.id, 2);
     const pac = [...document.querySelectorAll('.es-pacote')].find(c => c.textContent.includes('Tagetes'));
