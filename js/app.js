@@ -607,7 +607,7 @@ function cortarTexto(g, txt, largura) {
 
 function desenharRotulos(g, s, X, Y, solZonas, calendario) {
   if (s < 9) return;
-  const fs = Math.max(9, Math.min(15, s * 0.8));
+  const fs = Math.max(12, Math.min(16, s * 0.9));   // letra legível mesmo com o mapa afastado
   const fonte = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
   // Primeira célula (mais acima, mais à esquerda) de cada área
@@ -639,7 +639,7 @@ function desenharRotulos(g, s, X, Y, solZonas, calendario) {
     g.fillStyle = analise?.mal ? corDe('tijolo-escuro') : 'rgba(30,30,25,.9)';
     // nome curto que não cabe: primeiro diminui a letra (até 9 px); só depois corta com "…"
     if (g.measureText(nomeZona).width > bw - 10) {
-      const menor = Math.max(9, Math.floor(fs * (bw - 10) / g.measureText(nomeZona).width));
+      const menor = Math.max(10, Math.floor(fs * (bw - 10) / g.measureText(nomeZona).width));
       g.font = g.font.replace(/\d+(\.\d+)?px/, menor + 'px');
     }
     g.fillText(cortarTexto(g, nomeZona, bw - 10), bx + 6, by + 5);
@@ -658,7 +658,7 @@ function desenharRotulos(g, s, X, Y, solZonas, calendario) {
     // No Calendário, mostra o que cada planta está fazendo no mês
     if (calendario) plantas = linhasCalendario(z, analise);
     if (plantas.length) {
-      const fp = fs * 0.9;
+      const fp = Math.max(11, fs * 0.9);
       const alt = fp * 1.3;
       const topo = by + 5 + fs * 1.5;
       const cabem = Math.max(1, Math.floor((by + bh - topo - 2) / alt));

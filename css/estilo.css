@@ -1453,7 +1453,9 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 .es-plano-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
 .es-plano .gantt { background: var(--folha); border-radius: 8px; }
 .es-vazia { grid-column: 1 / -1; text-align: center; color: var(--terracota-escuro); margin: 18px 0; }
-.es-bandeja { background: var(--folha); border: 1px solid var(--terracota-medio); border-radius: 12px; padding: 10px 12px; font-size: var(--t-nota); }
+.es-bandeja { background: var(--folha); border: 1px solid var(--terracota-medio); border-radius: 12px; padding: 10px 12px; font-size: var(--t-nota); display: flex; flex-direction: column; }
+.es-bandeja > .es-tag { align-self: flex-start; }
+.es-bandeja > .es-levar { margin-top: auto; padding-top: 8px; }   /* canteiro e botão sempre embaixo, alinhados entre os cartões */
 .es-bandeja.pronta { border-color: var(--verde-medio); box-shadow: 0 0 0 2px var(--verde-claro); }
 .es-cab { display: flex; align-items: center; gap: 6px; }
 .es-cab b { flex: 1; }

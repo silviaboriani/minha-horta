@@ -204,6 +204,7 @@ Tarefas do mês, bandeja de mudas, preparar canteiros, colheita.
 - [ ] "Canteiros: nada a fazer" aparece logo acima de "4 áreas livres, toque para ver o que plantar".
 - [ ] Bandeja de mudas manda todas as mudas para o mesmo canteiro, até um já cheio (conferir).
 - [ ] Tarefa "transplantar as mudas" de pimenta sem que muda nenhuma tenha sido semeada.
+- [ ] (16/12, ideia da Silvia, pensar depois) Bandeja na Estufa: quando germinar, o ícone vira plantinha — mas quem confirma é a pessoa: germinou sim/não, precisa de mais tempo, quantas germinaram; e escrever uma nota ali mesmo, que vai para o Diário.
 
 ### 6. Diário — [ ] fechada
 Reconstruir do zero: registrar o que foi feito, registros automáticos, encontrar registros antigos.
@@ -247,6 +248,7 @@ Só depois das seções 1 a 7 no computador.
 
 ## Caixa de entrada
 Ideias e problemas que aparecerem no caminho e ainda não têm seção.
+- (16/12, ideia da Silvia) Ao terminar o desenho inicial, perguntar se é para preencher o resto do espaço com caminho.
 - (02/12, depois da v18) Desenho começando fora do terreno: o círculo fica achatado (em vez de cortado na borda); arrastar todo fora de um lado faz uma faixa na borda.
 - (02/12) Horta compartilhada aberta ao mesmo tempo na v17 e na v18 durante o desenho guiado pode cair no passo errado (só enquanto as duas versões convivem).
 - "Toque" no computador fora do Começo: dicas do painel de plantas (index.html), calendário, diário e ficha da planta (ver na seção de cada um).

@@ -434,7 +434,7 @@ function desenharObjetosSol(g, v, soDentro = false) {
   for (const o of estado.objetos) {
     if (o.oculto) continue;   // escondido pelo 👁 da lista
     // fora do desenho (aba Horta): transparentes para não tapar os canteiros; os de fora do terreno quase sumidos
-    g.globalAlpha = soDentro ? (objetoTocaTerreno(o) ? 0.35 : 0.12) : 1;
+    g.globalAlpha = soDentro ? (o.id === objetoAtivo ? 0.5 : objetoTocaTerreno(o) ? 0.15 : 0.07) : 1;   // fortes só no desenho
     const ativo = o.id === objetoAtivo, comNome = !soDentro || objetoDentroDoTerreno(o);
     g.setLineDash(ativo ? [6, 4] : []);
     g.lineWidth = ativo ? 3 : 1.5;
