@@ -648,7 +648,8 @@ function htmlEstufa() {
   const vao = agora ? levar.filter(g => g.falta.length) : levar;
   const vaoHtml = vao.length ? `<p class="es-vao">➜ Vão ao canteiro em ${nomeMes}: ${vao.map(g => `<b>${escapar(g.p.nome)}</b> (${escapar(g.itens.map(x => x.z.nome).join(', '))})`).join(' · ')}${agora ? ' — sem bandeja: semeie logo ou compre mudas' : ''}</p>` : '';
   return faixa + `<div class="estufa">
-      <div class="es-teto">🪴 Minha estufa${agora ? '' : ` · ${nomeMes}`}</div>
+      <div class="es-teto" aria-hidden="true"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="vidro" d="M0 100 V58 L500 2 L1000 58 V100"/><path class="caixilho" d="M250 30 V100 M750 30 V100"/></svg></div>
+      <div class="es-placa">Minha estufa${agora ? '' : ` · ${nomeMes}`}</div>
       ${frio ? '<p class="es-frio">❄️ Noites frias: guarde as bandejas em lugar protegido (dentro de casa ou numa estufinha) — no frio as mudas podem levar 1–2 semanas a mais.</p>' : ''}
       ${agora ? `<div class="es-rot">Na estufa${bandejas.length ? '<button class="link es-limpar" data-limpar-estufa>🧹 Limpar estufa</button>' : ''}</div>
       <div class="es-prateleira">${bandejas.length ? bandejas.map(r => htmlBandeja(r, hoje)).join('')
