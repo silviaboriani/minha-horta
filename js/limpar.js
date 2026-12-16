@@ -42,23 +42,19 @@ function renderLimpar() {
     `<label class="check"><input type="radio" name="${nome}" data-limpar-op="${nome}" value="${valor}" ${opcoesLimpar[nome] === valor ? 'checked' : ''}> ${texto}</label>`;
   $('modalGeralCaixa').innerHTML = `
     <button class="fechar" data-limpar="fechar" title="Fechar">×</button>
-    <h3>🧹 Limpar plantio</h3>
-    <p class="nota">O desenho, o catálogo e o diário ficam. Dá para desfazer (↶).</p>
-    <div class="grupo-op"><div class="rotulo">Onde</div>
-      ${radio('escopo', 'horta', 'Na horta toda')}
-      ${z ? radio('escopo', 'zona', `Só em ${escapar(z.nome)}`) : ''}
+    <h3>🧹 Limpar ${opcoesLimpar.escopo === 'zona' && z ? escapar(z.nome) : 'a horta toda'}</h3>
+    <p class="nota">O desenho, o catálogo e o diário ficam. ↶ desfaz.${opcoesLimpar.escopo === 'horta' ? '<br>Só um canteiro? Selecione-o e use 🧹 Limpar este canteiro.' : ''}</p>
+    <div class="grupo-op"><div class="rotulo">Plantas</div>
+      ${radio('oque', 'tudo', 'Todas')}
+      ${radio('oque', 'sugeridas', 'Só as do ✨ Sugerir')}
     </div>
-    <div class="grupo-op"><div class="rotulo">O quê</div>
-      ${radio('oque', 'tudo', 'Todas as plantas')}
-      ${radio('oque', 'sugeridas', 'Só as que vieram do ✨ Sugerir plano <span class="nota">(marcadas a partir de hoje)</span>')}
-    </div>
-    <div class="grupo-op">
+    <div class="grupo-op"><div class="rotulo">Opções</div>
       <label class="check"><input type="checkbox" data-limpar-check="perenes" ${opcoesLimpar.perenes ? 'checked' : ''}> Manter as perenes</label>
       ${opcoesLimpar.escopo === 'horta' ? `<label class="check"><input type="checkbox" data-limpar-check="estufa" ${opcoesLimpar.estufa ? 'checked' : ''}> Limpar também a estufa</label>` : ''}
     </div>
-    <div class="resumo-limpar ${lista.length || bandejas ? '' : 'vazio'}">${bandejas ? `<div>Estufa: <b>${bandejas} ${plural(bandejas, 'bandeja', 'bandejas')}</b></div>` : ''}${lista.length
-      ? `Vai tirar <b>${lista.length} ${plural(lista.length, 'plantio', 'plantios')}</b> de <b>${canteiros} ${plural(canteiros, 'canteiro', 'canteiros')}</b>: ${[...new Set(lista.map(x => nomePlanta(x.entrada)))].slice(0, 12).join(', ')}${lista.length > 12 ? '…' : ''}.`
-      : bandejas ? '' : 'Nada para tirar com essas opções.'}</div>
+    <div class="resumo-limpar ${lista.length || bandejas ? '' : 'vazio'}">${lista.length
+      ? `<div>🌱 Sai: ${lista.length} ${plural(lista.length, 'plantio', 'plantios')}${opcoesLimpar.escopo === 'horta' ? ` em ${canteiros} ${plural(canteiros, 'canteiro', 'canteiros')}` : ''}</div>` : ''}${bandejas
+      ? `<div>🪴 Sai: ${bandejas} ${plural(bandejas, 'bandeja', 'bandejas')} da estufa</div>` : ''}${lista.length || bandejas ? '' : 'Nada para tirar.'}</div>
     <div class="acoes-plano">
       <button class="perigo-cheio" data-limpar="ok" ${lista.length || bandejas ? '' : 'disabled'}>🧹 Limpar</button>
       <button data-limpar="fechar">Cancelar</button>

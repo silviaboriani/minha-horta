@@ -828,6 +828,18 @@
     return (ficou === 1 && !abriu) || JSON.stringify({ ficou, abriu });
   });
 
+  teste('Janela Limpar: sem "Onde" (o título diz o que limpa); todas as opções no mesmo formato', () => {
+    const z = abrir();
+    abrirLimpar('horta');
+    const cx = $('modalGeralCaixa');
+    const horta = cx.querySelector('h3').textContent.includes('horta toda') && !cx.querySelector('[data-limpar-op="escopo"]');
+    const formatos = new Set([...cx.querySelectorAll('.check')].map(l => getComputedStyle(l).borderRadius + getComputedStyle(l).display));
+    abrirLimpar('zona');
+    const canteiro = $('modalGeralCaixa').querySelector('h3').textContent.includes(z.nome) && !$('modalGeralCaixa').querySelector('[data-limpar-check="estufa"]');
+    $('modalGeral').classList.add('oculto');
+    return (horta && canteiro && formatos.size === 1) || JSON.stringify({ horta, canteiro, formatos: [...formatos] });
+  });
+
   await teste('🧹 Limpar estufa (aba Estufa): pergunta e tira as bandejas', async () => {
     abrir();
     estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 12, unidade: 'células', estufa: true }));

@@ -759,9 +759,8 @@ button.perigo-cheio:hover { background: var(--tijolo-escuro); }
 
 /* Limpar plantio */
 .btn-limpar { width: 100%; margin: 2px 0 10px; font-size: var(--t-nota); color: var(--perigo); }
-.grupo-op { display: grid; gap: 6px; margin: 10px 0; font-size: var(--t-nota); }
-.grupo-op .rotulo { font-size: var(--t-mini);   color: var(--suave); }
-.grupo-op .check { margin: 0 !important; }
+.grupo-op { display: flex; flex-wrap: wrap; align-items: center; margin: 12px 0 4px; }
+.grupo-op .rotulo { width: 100%; font-family: var(--letra-titulo); font-size: var(--t-secao); color: var(--texto); margin-bottom: 6px; }   /* título do grupo: como os outros títulos */
 .resumo-limpar { background: var(--tijolo-fundo); border-radius: 6px; padding: 8px 10px; font-size: var(--t-nota); line-height: 1.5; margin-top: 8px; }
 .resumo-limpar.vazio { background: var(--papel); color: var(--suave); }
 
@@ -1555,14 +1554,14 @@ h1, h2, h3, h4, .painel h2, .c-nome, .plantio h4, .bloco-topo b, .es-cab b, .mp-
 h1.nome-horta, .nome-horta, .modal.inicio h2 { font-size: var(--t-grande); }
 
 /* Caixinhas de opção viram botões (como Vegetais, Frutas): ✓ quando ligadas */
-.check:has(> input[type="checkbox"]):not(.lista-compras *):not(.bloco-topo *) {
+.check:has(> input:is([type="checkbox"], [type="radio"])):not(.lista-compras *):not(.bloco-topo *) {
   display: inline-flex !important; width: auto; gap: 4px; padding: 3px 12px; margin: 0 6px 6px 0 !important;
   border: 1px solid var(--borda-forte); border-radius: 99px; background: var(--folha); cursor: pointer; user-select: none;
 }
-.check:has(> input[type="checkbox"]):not(.lista-compras *):not(.bloco-topo *) > input { position: absolute; opacity: 0; width: 1px !important; height: 1px; pointer-events: none; }
-.check:has(> input[type="checkbox"]:checked):not(.lista-compras *):not(.bloco-topo *) { background: var(--verde-fundo); border-color: var(--verde-medio); color: var(--verde-escuro) !important; }
-.check:has(> input[type="checkbox"]:checked):not(.lista-compras *):not(.bloco-topo *)::before { content: '✓'; }
-.check:has(> input[type="checkbox"]:focus-visible) { outline: 2px solid var(--verde); outline-offset: 2px; }
+.check:has(> input:is([type="checkbox"], [type="radio"])):not(.lista-compras *):not(.bloco-topo *) > input { position: absolute; opacity: 0; width: 1px !important; height: 1px; pointer-events: none; }
+.check:has(> input:is([type="checkbox"], [type="radio"]):checked):not(.lista-compras *):not(.bloco-topo *) { background: var(--verde-fundo); border-color: var(--verde-medio); color: var(--verde-escuro) !important; }
+.check:has(> input:is([type="checkbox"], [type="radio"]):checked):not(.lista-compras *):not(.bloco-topo *)::before { content: '✓'; }
+.check:has(> input:is([type="checkbox"], [type="radio"]):focus-visible) { outline: 2px solid var(--verde); outline-offset: 2px; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
 
 /* Etiquetas: um estilo só (a cor diz o que é) */
