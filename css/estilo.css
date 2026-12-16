@@ -46,14 +46,14 @@
   --raio: 8px;
   /* tamanhos de letra: só estes */
   /* na prática, o texto tem só dois tamanhos: 12 (pequeno) e 13 (normal) */
-  /* Dois tamanhos só (16/12): 12 para texto (e subtítulo, em negrito), 14 para título */
+  /* Tamanhos (16/12): texto 12 · subtítulo 14 · título 16 · nome da horta 18 */
   --t-mini: 12px;
   --t-pequena: 12px;
   --t-nota: 12px;
   --t-corpo: 12px;
-  --t-secao: 14px;
-  --t-titulo: 14px;
-  --t-grande: 16px;   /* só o nome da horta */
+  --t-secao: 14px;    /* subtítulo */
+  --t-titulo: 16px;   /* título */
+  --t-grande: 18px;   /* só o nome da horta */
   --letra-titulo: "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--texto);
@@ -1543,26 +1543,28 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 .aviso-vazio { background: var(--amarelo-fundo); color: var(--amarelo-escuro); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: var(--t-nota); line-height: 1.5; }
 
 /* ===== Regras simples (16/12) =====
-   Texto: 12, sem negrito, sem itálico. O secundário vai na cor clara.
-   Título: letra de livro (Palatino), 14, itálico semi-negrito.  Subtítulo: letra de livro, 12, itálico.  Nome da horta: 16. */
+   Letra de livro (Palatino), sempre em itálico e sem negrito:
+     nome da horta 18 · título 16 · subtítulo 14.
+   Texto: letra simples, 12, normal. O secundário vai na cor clara.
+   Negrito: só quando algo precisa se destacar. */
 em, i, cite { font-style: normal; }
 body *:not(svg):not(svg *) { font-weight: 400 !important; }
-h1, h2, h3, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary,
-.mp-secao h3, .ano-topo h3, .modal.dialogo h3, h3.grupo {
-  font-family: var(--letra-titulo); font-size: var(--t-secao); color: var(--texto);
+/* título */
+h1, h2, h3, .painel h2, .mp-secao h3, .ano-topo h3, .modal h3, .modal.dialogo h3, .mp-topo h2, .d-topo h3, h3.grupo {
+  font-family: var(--letra-titulo); font-size: var(--t-titulo); font-style: italic; color: var(--texto);
 }
-body :is(h1, h2, h3, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary, .mp-secao h3, .ano-topo h3, .modal.dialogo h3, h3.grupo):not(.canteiro-t > summary) {
-  font-style: italic; font-weight: 600 !important;   /* título: itálico semi-negrito */
+/* subtítulo */
+h4, h5, .tarefas > summary, body .mp-cartao h3, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot,
+.rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot {
+  font-family: var(--letra-titulo); font-size: var(--t-secao); font-style: italic; color: var(--texto);
 }
-.modal h3, .mp-topo h2, .d-topo h3 { font-size: var(--t-titulo); }
-.tarefas.canteiro-t > summary { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); }   /* canteiros das tarefas: letra do texto */
-/* botões e etiquetas dentro de um título usam a letra do texto */
-:is(h1, h2, h3, h4, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary) :is(button, input, select, .pilula, .qtd) {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal; font-weight: 400 !important;
-}
-h1.nome-horta, .nome-horta { font-size: var(--t-grande); }
-h4, h5, .rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot {   /* subtítulo */
-  font-family: var(--letra-titulo); font-size: 12px; font-style: italic; color: var(--texto);
+/* nome da horta */
+h1.nome-horta, .nome-horta { font-family: var(--letra-titulo); font-size: var(--t-grande); font-style: italic; }
+/* canteiros das tarefas: texto */
+.tarefas.canteiro-t > summary { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal; }
+/* botões e etiquetas dentro de título ou subtítulo usam a letra do texto */
+:is(h1, h2, h3, h4, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary) :is(button, input, select, .pilula, .qtd, .mp-cab) {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal;
 }
 /* letras miúdas que sobraram: também 12 */
 .ferramentas button .tecla-x, .c-cal span, .cal-planta td.mes, .gantt.compacta td, .sec-clima h2 .nota, .dias-clima .mm,
