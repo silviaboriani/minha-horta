@@ -672,13 +672,16 @@
     const feito = document.querySelectorAll('.es-plano-cartao.feito').length === 1;
     botoes().find(b => b.closest('h4'))?.click();
     const tres = bandejasNaEstufa().length === 3 && !botoes().length;
+    // tirar uma bandeja (não vingou): o cartão volta a oferecer 🌰 Semear
+    const rt = estado.diario.find(q => q.id === bandejasNaEstufa()[2].id); rt.fim = hojeISO(); renderMinhas();
+    const volta = botoes().length === 1; rt.fim = undefined; renderMinhas();
     // mudar o canteiro de um plantio já semeado: a bandeja vai junto
     const sel = document.querySelector(`[data-es-mover="${zs[0].id}|${r1.entrada}"]`);
     sel.value = zs[1].id; sel.dispatchEvent(new Event('change', { bubbles: true }));
     const r1d = estado.diario.find(r => r.id === r1.id);
     const junto = r1d.zona === zs[1].id && zs[1].plantas.includes(r1d.entrada) && document.querySelectorAll('.es-plano-cartao.feito').length === 3;
     trocarModo('mapa');
-    return (todasAntes === 3 && ligada && feito && tres && junto) || JSON.stringify({ todasAntes, ligada, feito, tres, junto });
+    return (todasAntes === 3 && ligada && feito && tres && volta && junto) || JSON.stringify({ todasAntes, ligada, feito, tres, volta, junto });
   });
 
   teste('Estufa: a mesma planta em dois canteiros, no mesmo mês = um cartão e uma bandeja; "Levar aos canteiros" planta nos dois', () => {

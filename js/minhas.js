@@ -320,7 +320,8 @@ function semearDoPlano(chaves) {
 // Já tem bandeja para este plantio? (semeada pelo plano para ele, ou uma bandeja solta da mesma planta)
 function jaSemeado(x, bandejas, diario = estado.diario, hoje = hojeISO()) {
   const deste = d => d.zona === x.z.id && d.entrada === x.e.entrada;
-  return diario.some(r => r.tipo === 'semeadura' && diasEntre(r.data, hoje) <= 150 && (deste(r) || (r.destinos || []).some(deste)))
+  // tirada da estufa (não vingou) não conta; levada ao canteiro conta
+  return diario.some(r => r.tipo === 'semeadura' && (!r.fim || r.levadaPara) && diasEntre(r.data, hoje) <= 150 && (deste(r) || (r.destinos || []).some(deste)))
     || bandejas.some(r => r.planta === x.p.id && !r.zona);
 }
 
