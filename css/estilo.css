@@ -1504,8 +1504,6 @@ body .es-placa { font-weight: 700 !important; }
 .es-item .e { width: 20px; text-align: center; }
 .es-item .n { flex: 1; min-width: 0; }
 .es-item .n small { display: block; color: var(--suave); font-size: var(--t-pequena); }
-.es-item.na-estufa { background: var(--verde-fundo); border-radius: 8px; box-shadow: inset 3px 0 0 var(--verde); padding-left: 6px; }
-.es-item.na-estufa .n b { color: var(--verde-escuro); }
 .es-ja { font-size: var(--t-mini); white-space: nowrap; background: var(--folha); color: var(--verde-escuro); border: 1px solid var(--verde-borda); border-radius: 99px; padding: 1px 7px; }
 .es-tenho { border: 1px solid var(--borda); background: var(--folha); border-radius: 99px; width: 26px; height: 26px; padding: 0; color: var(--suave); cursor: pointer; }
 .es-tenho .ico { width: 16px; height: 16px; vertical-align: middle; }
