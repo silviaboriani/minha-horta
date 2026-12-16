@@ -95,11 +95,11 @@
     return (esquerda && some) || `à esquerda no desenho: ${esquerda}, some depois: ${some}`;
   });
 
-  teste('painel do canteiro: ✨ Sugerir o que plantar aqui e a busca, sem as listas de sugestões (teste de uso, 15/12)', () => {
+  teste('painel do canteiro: ✨ Sugerir o que plantar aqui, a busca e as boas do mês (a lista voltou em 16/12; sem o modo Plantar/Colher)', () => {
     abrir();
     const box = $('zPlantio');
     return (!!box.querySelector('[data-sugerir-plano="zona"]') && !!box.querySelector('[data-busca-planta]')
-      && !box.querySelector('.companheiras, .chip-add, .modo-sug') && !box.querySelector('[data-sugestoes]').textContent.trim()) || 'algo sobrando ou faltando';
+      && !box.querySelector('.modo-sug') && !!box.querySelector('[data-sugestoes] .grupo-sug')) || 'algo sobrando ou faltando';
   });
 
   teste('caminhos, muros etc.: sem a faixa das plantas à direita', () => {
@@ -763,6 +763,70 @@
     const tab = document.createElement('div'); tab.innerHTML = tabelaAno(zonasPlantaveis().slice(0, 1), true);
     const cab = [...tab.querySelectorAll('tr:first-child th[data-mes-cal]')].map(th => Number(th.dataset.mesCal));
     return (certo && cab[0] === hoje && cab.length === 12) || JSON.stringify({ meses, ano: ano?.textContent, cab });
+  });
+
+  teste('Canteiro: sem buscar, aparecem as boas do mês por tipo; clicar abre Combinam / Manter longe; + Pôr no canteiro põe', () => {
+    const z = abrir();
+    const box = $('zPlantio');
+    const grupos = box.querySelectorAll('.grupo-sug').length, linha = box.querySelector('[data-abrir-sug]');
+    if (!linha) return 'sem sugestões';
+    const id = linha.dataset.abrirSug;
+    linha.click();
+    const det = $('zPlantio').querySelector('.sug-detalhe');
+    const rotulos = [...(det?.querySelectorAll('.rotulo-rel') || [])].map(e => e.textContent);
+    det?.querySelector('[data-add-planta]').click();
+    const pos = (z.plantas || []).some(x => idDaEntrada(x) === id);
+    const fechou = !$('zPlantio').querySelector('.sug-detalhe');
+    return (grupos > 0 && igual(rotulos, ['Combinam', 'Manter longe']) === true && pos && fechou) || JSON.stringify({ grupos, rotulos, pos, fechou });
+  });
+
+  teste('Canteiro: "ver mais" mostra o resto do tipo', () => {
+    abrir(); gruposAbertos.clear();
+    const btn = $('zPlantio').querySelector('[data-ver-mais]');
+    if (!btn) return true;
+    const g = btn.closest('.grupo-sug'), antes = g.querySelectorAll('.sug').length;
+    btn.click();
+    const depois = [...$('zPlantio').querySelectorAll('.grupo-sug')].find(x => x.querySelector('.grupo-sug-titulo').textContent === g.querySelector('.grupo-sug-titulo').textContent).querySelectorAll('.sug').length;
+    gruposAbertos.clear();
+    return (antes === 4 && depois > 4) || JSON.stringify({ antes, depois });
+  });
+
+  teste('Canteiro: ano e 🧹 Limpar sempre à mostra (sem "Mais" recolhido); canteiro vazio não mostra', () => {
+    const z = abrir();
+    const comPlantas = !$('zMais').classList.contains('oculto') && !document.querySelector('#zMais summary') && $('zMais').tagName !== 'DETAILS';
+    z.plantas = []; z.qtd = {}; z.plantio = {}; atualizarPaineis();
+    const vazio = $('zMais').classList.contains('oculto');
+    return (comPlantas && vazio) || JSON.stringify({ comPlantas, vazio });
+  });
+
+  teste('Limpar plantio na horta toda limpa também a estufa (opção ligada); só um canteiro não mexe na estufa', () => {
+    abrir();
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 12, unidade: 'células', estufa: true }));
+    Object.assign(opcoesLimpar, { escopo: 'zona', oque: 'tudo', perenes: true, estufa: true });
+    const naZona = bandejasParaLimpar().length;
+    abrirLimpar('horta');
+    const temOpcao = !!document.querySelector('#modalGeralCaixa [data-limpar-check="estufa"]');
+    executarLimpar();
+    const sobrou = bandejasNaEstufa().length, plantas = estado.zonas.reduce((s, z) => s + (z.plantas || []).filter(e => !plantaPorId(idDaEntrada(e) || '')?.perene).length, 0);
+    const registro = estado.diario.some(r => r.tipo === 'semeadura' && r.planta === 'alface' && r.fim);
+    desfazer();
+    const voltou = bandejasNaEstufa().length;
+    return (naZona === 0 && temOpcao && sobrou === 0 && plantas === 0 && registro && voltou === 1) || JSON.stringify({ naZona, temOpcao, sobrou, plantas, registro, voltou });
+  });
+
+  await teste('🧹 Limpar estufa (aba Estufa): pergunta e tira as bandejas', async () => {
+    abrir();
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 12, unidade: 'células', estufa: true }));
+    trocarModo('estufa');
+    const btn = document.querySelector('[data-limpar-estufa]');
+    if (!btn) { trocarModo('mapa'); return 'sem botão'; }
+    btn.click();
+    await new Promise(r => setTimeout(r, 50));
+    $('dialogoCaixa').querySelector('[data-resp="sim"]')?.click();
+    await new Promise(r => setTimeout(r, 50));
+    const sobrou = bandejasNaEstufa().length;
+    trocarModo('mapa');
+    return sobrou === 0 || 'sobrou ' + sobrou;
   });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));

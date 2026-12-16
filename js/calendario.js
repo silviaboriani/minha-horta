@@ -274,8 +274,9 @@ function renderCalendario() {
 
 // Linha do tempo de um canteiro, dentro do painel da área
 function renderAnoZona(z) {
-  const box = $('zAno');
-  if (!z || !TIPOS_PLANTAVEIS.includes(z.tipo) || !(z.plantas || []).length) { box.innerHTML = ''; return; }
+  const box = $('zAno'), comPlantas = !!z && TIPOS_PLANTAVEIS.includes(z.tipo) && !!(z.plantas || []).length;
+  $('zMais').classList.toggle('oculto', !comPlantas);   // canteiro vazio: nada de ano nem de limpar
+  if (!comPlantas) { box.innerHTML = ''; return; }
   box.innerHTML = `<h4>Ano deste canteiro</h4>${tabelaAno([z], true)}`;
 }
 

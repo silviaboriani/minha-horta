@@ -316,7 +316,7 @@ function sugestoesPara(z, texto, opc = {}) {
     const junto = entsAqui.filter(o => o.id && seCruzam(ativos, o.ativos)).map(o => o.id);
     const juntoViz = entsViz.filter(o => o.id && seCruzam(ativos, o.ativos));
     if (mesesBons(p).includes(mesEpoca)) { pontos += 3; if (temMelhor(p)) motivos.push({ nivel: 'bem', texto: '📅 melhor época' }); }
-    else if (mesesDeIrProCanteiro(p).includes(mesEpoca)) { pontos += 1; motivos.push({ nivel: 'info', texto: `📅 possível; melhor em ${faixaMeses(mesesBons(p))}` }); }
+    else if (mesesDeIrProCanteiro(p).includes(mesEpoca)) { pontos += 1; motivos.push({ nivel: 'info', texto: '📅 dá para plantar' });   // os meses ficam no Catálogo }
     else { ok = false; motivos.push({ nivel: 'atencao', texto: `📅 época: ${faixaMeses(mesesDeIrProCanteiro(p))}` }); }
 
     if (horas === null || horas >= p.sol) { pontos += 2; if (horas !== null) motivos.push({ nivel: 'bem', texto: `${NIVEIS_SOL[p.sol]?.icone || '☀️'} sol ok` }); }
@@ -389,25 +389,58 @@ const GRUPOS_SUGESTAO = [
 const FRUTAS = ['morango', 'melancia', 'melao', 'physalis'];
 const grupoDaPlanta = p => (FRUTAS.includes(p.id) ? 'frutas' : GRAOS.includes(p.id) ? 'graos' : p.cat === 'ervas' ? 'ervas' : p.cat === 'flores' ? 'flores' : 'vegetais');
 
-function linhaSugestao(r) {
+// abrir = true: o clique abre a planta (Combinam, Manter longe, + Pôr); senão, põe direto
+function linhaSugestao(r, abrir = false) {
   const etiquetas = r.etiquetas.map(t => `<span class="tag-sug ${t.tipo}">${escapar(t.texto)}</span>`).join('');
-  return `<button class="sug ${r.ok ? '' : 'ruim'} ${r.naoCabe ? 'nao-cabe' : ''} ${r.etiquetas.length ? 'com-etiqueta' : ''}" data-add-planta="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${r.naoCabe ? ' title="Não cabe no espaço livre deste canteiro"' : ''}>
+  return `<button class="sug ${r.ok ? '' : 'ruim'} ${r.naoCabe ? 'nao-cabe' : ''} ${r.etiquetas.length ? 'com-etiqueta' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${r.naoCabe ? ' title="Não cabe no espaço livre deste canteiro"' : ''}>
       <span class="e">${escapar(r.p.emoji)}</span>
       <span class="n"><b>${escapar(r.p.nome)}</b>${naLista(r.p.id) ? ' <span class="estrela">★</span>' : ''}${r.p.nativa ? ' <span class="selo-nativa mini">nativa</span>' : ''}
         ${etiquetas ? `<span class="etiquetas">${etiquetas}</span>` : ''}
         <span class="motivos">${r.motivos.slice(0, 3).map(m => `<span class="${m.nivel}">${escapar(m.texto)}</span>`).join('')}</span></span>
-      <span class="mais">+</span>
+      <span class="mais">${abrir ? (sugAberta === r.p.id ? '▾' : '▸') : '+'}</span>
     </button>`;
+}
+
+// Planta aberta na lista: com quem combina, de quem manter longe, e o botão de pôr
+const POR_GRUPO = 4;                 // quantas aparecem antes do "ver mais"
+const gruposAbertos = new Set();     // grupos com "ver mais" aberto
+let sugAberta = null;                // id da planta aberta na lista do canteiro
+function htmlSugAberta(z, r) {
+  const aqui = new Set(idsDaZona(z));
+  const nomes = ids => ids.map(plantaPorId).filter(Boolean).sort((a, b) => aqui.has(b.id) - aqui.has(a.id) || a.nome.localeCompare(b.nome, 'pt'))
+    .map(q => `<span class="chip-rel ${aqui.has(q.id) ? 'aqui' : ''}" title="${aqui.has(q.id) ? 'Já está neste canteiro' : ''}">${escapar(q.emoji)} ${escapar(q.nome)}</span>`).join('') || '<span class="nota">—</span>';
+  const rel = relacoes(r.p.id);
+  return `<div class="sug-detalhe">
+      <div class="rel"><span class="rotulo-rel">Combinam</span>${nomes(rel.amigas)}</div>
+      <div class="rel mal"><span class="rotulo-rel">Manter longe</span>${nomes(rel.inimigas)}</div>
+      <button class="principal" data-add-planta="${escapar(r.p.id)}">+ Pôr no canteiro</button>
+    </div>`;
 }
 
 
 function htmlSugestoes(z) {
-  if (!buscaPlanta) return '';
+  if (!buscaPlanta) {
+    // Sem busca: as boas para este canteiro no mês, por tipo
+    const lista = sugestoesPara(z, '');
+    if (!lista.length) return `<p class="nota">Nada serve aqui em ${MESES[mesSol].toLowerCase()}.</p>`;
+    let html = `<div class="rotulo">Boas para ${MESES[mesSol].toLowerCase()}</div>`;
+    for (const g of GRUPOS_SUGESTAO) {
+      const doGrupo = lista.filter(r => grupoDaPlanta(r.p) === g.id);
+      if (!doGrupo.length) continue;
+      const aberto = gruposAbertos.has(g.id) || doGrupo.slice(POR_GRUPO).some(r => r.p.id === sugAberta);
+      const mostrar = aberto ? doGrupo : doGrupo.slice(0, POR_GRUPO);
+      html += `<div class="grupo-sug"><div class="grupo-sug-titulo">${g.icone} ${g.nome} <span class="qtd">${doGrupo.length}</span></div>
+        ${mostrar.map(r => linhaSugestao(r, true) + (sugAberta === r.p.id ? htmlSugAberta(z, r) : '')).join('')}
+        ${doGrupo.length > POR_GRUPO ? `<button class="ver-mais link" data-ver-mais="${g.id}">${aberto ? 'ver menos' : `ver mais ${doGrupo.length - POR_GRUPO}`}</button>` : ''}
+      </div>`;
+    }
+    return html;
+  }
   const lista = sugestoesPara(z, buscaPlanta);
   const livre = !lista.some(r => normalizar(r.p.nome) === normalizar(buscaPlanta))
     ? `<button class="sug livre" data-add-texto="${escapar(buscaPlanta)}"><span class="e">✏️</span><span class="n">Adicionar “${escapar(buscaPlanta)}” <span class="motivos"><span class="info">sem dados do catálogo</span></span></span><span class="mais">+</span></button>`
     : '';
-  return `<div class="rotulo">Resultados para “${escapar(buscaPlanta)}”</div>${lista.map(linhaSugestao).join('')}${livre}`;
+  return `<div class="rotulo">Resultados para “${escapar(buscaPlanta)}”</div>${lista.map(r => linhaSugestao(r)).join('')}${livre}`;
 }
 
 const outrosMesesAbertos = new Set();   // canteiros com "Nos outros meses" aberto
@@ -731,7 +764,11 @@ function montarPlano() {
       return;
     }
     const add = ev.target.closest('[data-add-planta]');
-    if (add) { adicionarPlanta(add.dataset.addPlanta, Number(add.dataset.mes) || null); return; }
+    if (add) { sugAberta = null; adicionarPlanta(add.dataset.addPlanta, Number(add.dataset.mes) || null); return; }
+    const abrirSug = ev.target.closest('[data-abrir-sug]');
+    if (abrirSug) { sugAberta = sugAberta === abrirSug.dataset.abrirSug ? null : abrirSug.dataset.abrirSug; renderPlantio(zonaPorId(zonaAtiva)); return; }
+    const verMais = ev.target.closest('[data-ver-mais]');
+    if (verMais) { const g = verMais.dataset.verMais; if (gruposAbertos.has(g)) gruposAbertos.delete(g); else gruposAbertos.add(g); renderPlantio(zonaPorId(zonaAtiva)); return; }
     const addT = ev.target.closest('[data-add-texto]');
     if (addT) { adicionarPlanta(addT.dataset.addTexto.trim()); return; }
     const rem = ev.target.closest('[data-remover-planta]');

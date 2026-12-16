@@ -650,7 +650,7 @@ function htmlEstufa() {
   return faixa + `<div class="estufa">
       <div class="es-teto">🪴 Minha estufa${agora ? '' : ` · ${nomeMes}`}</div>
       ${frio ? '<p class="es-frio">❄️ Noites frias: guarde as bandejas em lugar protegido (dentro de casa ou numa estufinha) — no frio as mudas podem levar 1–2 semanas a mais.</p>' : ''}
-      ${agora ? `<div class="es-rot">Na estufa</div>
+      ${agora ? `<div class="es-rot">Na estufa${bandejas.length ? '<button class="link es-limpar" data-limpar-estufa>🧹 Limpar estufa</button>' : ''}</div>
       <div class="es-prateleira">${bandejas.length ? bandejas.map(r => htmlBandeja(r, hoje)).join('')
         : '<p class="es-vazia">Nenhuma bandeja semeada. Semeie as de baixo, ou escolha na lista de sementes (painel da direita) 🌰</p>'}</div>` : ''}
       <div class="es-rot">Para semear em ${nomeMes}${todas}</div>

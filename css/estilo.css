@@ -991,8 +991,6 @@ body { grid-template-columns: minmax(0, 1fr); }
 .adicionar .ver-mais { margin-top: 4px; }
 /* ⋯ Mais */
 .z-mais { margin-top: 10px; border-top: 1px solid var(--papel-escuro); padding-top: 6px; }
-.z-mais > summary { cursor: pointer; color: var(--suave); font-size: var(--t-nota); padding: 4px 0; }
-.z-mais[open] > summary { margin-bottom: 6px; }
 .z-mais > button { display: block; width: 100%; margin-bottom: 6px; }
 /* Tarefas por canteiro e por tipo de planta */
 .canteiro-t > summary { display: flex; align-items: center; gap: 6px; list-style: none; padding: 6px 4px; border-bottom: 1px solid var(--papel-escuro); }
@@ -1571,3 +1569,19 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
 .pilula, .tag-sug, .selo-nativa, .tag-como, .tag-colhe:not(:empty), .es-tag, .es-ja, .r-qtd {
   display: inline-block; font-size: var(--t-mini); line-height: 1.5; padding: 1px 8px; border-radius: 99px; border: 0; white-space: nowrap;
 }
+
+/* Painel do canteiro: sugestões do mês por tipo; a planta aberta mostra Combinam / Manter longe */
+.grupo-sug { margin: 8px 0; }
+.grupo-sug-titulo { color: var(--suave); margin: 6px 0 4px; }
+.grupo-sug-titulo .qtd { color: var(--apagado); }
+.ver-mais.link { margin: 2px 0 6px 4px; }
+.sug.aberta { border-color: var(--verde-medio); background: var(--verde-fundo); }
+.sug-detalhe { border: 1px dashed var(--verde-borda); border-top: 0; border-radius: 0 0 var(--raio) var(--raio); padding: 8px 10px 10px; margin: -4px 0 6px; background: var(--folha); }
+.sug-detalhe .rel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 6px; }
+.sug-detalhe .rotulo-rel { width: 100%; color: var(--verde-escuro); }
+.sug-detalhe .rel.mal .rotulo-rel { color: var(--tijolo); }
+.chip-rel { background: var(--papel); border-radius: 99px; padding: 1px 8px; font-size: var(--t-mini); white-space: nowrap; }
+.chip-rel.aqui { background: var(--verde-claro); color: var(--verde-escuro); }
+.rel.mal .chip-rel.aqui { background: var(--tijolo-fundo); color: var(--tijolo); }
+.sug-detalhe .principal { width: 100%; margin-top: 2px; }
+.es-rot .es-limpar { margin-left: auto; color: var(--suave); }
