@@ -96,7 +96,7 @@ button.pequeno { padding: 2px 8px; font-size: var(--t-pequena); }
   background: var(--painel);
   border-bottom: 1px solid var(--borda);
 }
-.marca { display: flex; align-items: center; gap: 6px; min-width: 230px; }
+.marca { display: flex; align-items: center; gap: 6px; }
 .logo { font-size: var(--t-grande); }
 .nome-horta {
   border: 1px solid transparent;
@@ -108,7 +108,7 @@ button.pequeno { padding: 2px 8px; font-size: var(--t-pequena); }
   background: transparent;
 }
 .nome-horta:hover, .nome-horta:focus { border-color: var(--borda); outline: none; background: var(--folha); }
-.acoes-topo { display: flex; align-items: center; gap: 6px; flex: 1; }
+.acoes-topo { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 1; }   /* à direita */
 .sep { width: 1px; height: 22px; background: var(--borda); margin: 0 6px; }
 .zoom-txt { min-width: 48px; text-align: center; color: var(--suave); font-variant-numeric: tabular-nums; }
 .fase {
@@ -940,7 +940,7 @@ html.toque .tarefas summary { padding-top: 8px; padding-bottom: 8px; }
 html.toque .aba-painel { width: 30px; height: 76px; font-size: var(--t-grande); }
 html.toque .variedade img { min-height: 80px; }
 /* Tela estreita (iPad em pé): painéis por cima do mapa, um de cada vez */
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {   /* também o iPad deitado (1024) */
   body { --col-esq: 280px; --col-dir: 330px; }
   body.fecha-esq { --col-esq: 0px; }
   body.fecha-dir { --col-dir: 0px; }
@@ -954,7 +954,7 @@ html.toque .variedade img { min-height: 80px; }
 /* Barra do topo em tela estreita: só ícones e nomes curtos */
 .so-estreito { display: none; }
 body { grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {   /* também o iPad deitado (1024) */
   .topo { gap: 8px; padding: 0 10px; }
   .marca { min-width: 0; }
   .nome-horta { max-width: 140px; }
@@ -1611,3 +1611,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
 }
 .sugestoes > .tit, [data-sugestoes] > .tit { margin: 20px 0 6px; }   /* "Plantas de dezembro": respiro depois da busca */
 h3.grupo span { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-style: normal; font-weight: 400 !important; }   /* contagem ao lado do título */
+/* Abas do topo: letra do título */
+.abas button { font-family: var(--letra-titulo); font-size: var(--t-titulo); font-style: italic; white-space: nowrap; }
+body .abas button { font-weight: 700 !important; }
+#btnDesfazer, #btnRefazer { font-size: var(--t-secao); padding-left: 10px; padding-right: 10px; }
