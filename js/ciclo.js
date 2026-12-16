@@ -9,11 +9,11 @@
 // =====================================================================
 
 const STATUS = {
-  bandeja:   { nome: 'Semear na bandeja', icone: '🌰', cor: '#d0bfff' },
-  plantar:   { nome: 'Plantar',           icone: '🌱', cor: '#8fca8f' },
-  crescendo: { nome: 'Crescendo',         icone: '🪴', cor: '#c3e6c3' },
-  colher:    { nome: 'Colher',            icone: '🧺', cor: '#ffc078' },
-  florindo:  { nome: 'Florindo',          icone: '🌸', cor: '#fcc2d7' },
+  bandeja:   { nome: 'Semear na bandeja', icone: '🌰' },
+  plantar:   { nome: 'Plantar',           icone: '🌱' },
+  crescendo: { nome: 'Crescendo',         icone: '🪴' },
+  colher:    { nome: 'Colher',            icone: '🧺' },
+  florindo:  { nome: 'Florindo',          icone: '🌸' },
 };
 
 const mesMais = (m, k) => ((m - 1 + k) % 12 + 12) % 12 + 1;

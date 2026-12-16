@@ -243,6 +243,7 @@ Só depois das seções 1 a 7 no computador.
 - [ ] Tutorial geral do app (por último: explica as telas quando estiverem prontas).
 - [ ] (Silvia, 11/12) Mais para frente: uma aba inteira sobre doenças e pragas e como controlar cada uma.
 - [ ] (Silvia, 11/12 e 14/12) **Refazer o visual do app como um todo** (não só a Estufa): pesquisar referências bem bonitinhas — jogos de horta/fazenda com visual fofinho, apps de jardinagem, ilustração — e propor um estilo único (cores, ícones, cartões, botões, estados de passar o mouse) para todas as abas.
+  - (16/12) Trazido para agora, antes de fechar a seção 4 (a Silvia achou que ajuda nas outras coisas). Estilo escolhido: **Caderno de horta** (papel creme, verde-oliva, terracota, títulos com letra de livro, bordas tracejadas). Caminho: guia de estilo aprovado → cores num lugar só (paleta) → peças iguais em todas as abas (botões, cartões, faixa de meses, legendas) → aba por aba, começando pela janela do ✨ Sugerir.
 
 ## Caixa de entrada
 Ideias e problemas que aparecerem no caminho e ainda não têm seção.

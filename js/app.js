@@ -6,6 +6,12 @@
 
 const CHAVE = 'horta.mapa.v1';
 
+// Cores do Caderno de horta: moram no CSS (:root); o desenho do mapa lê de lá.
+function corDe(nome) {
+  corDe.lidas ??= {};
+  return corDe.lidas[nome] ??= getComputedStyle(document.documentElement).getPropertyValue('--' + nome).trim() || '#888';
+}
+
 const TIPOS = {
   canteiro:    { nome: 'Canteiro',            cor: '#d9ead3', icone: '🥬' },
   caminho:     { nome: 'Caminho',             cor: '#d6bf95', icone: '👣' },
@@ -381,7 +387,7 @@ function desenharEm(g, W, H, escala, v, interativo) {
   const Y = r => Math.round(v.oy + r * s);
 
   g.setTransform(escala, 0, 0, escala, 0, 0);
-  g.fillStyle = '#ecebe4';
+  g.fillStyle = corDe('papel-escuro');
   g.fillRect(0, 0, W, H);
 
   // Desenhando: fundo quadriculado também fora do terreno (mais clarinho), para mostrar que dá para desenhar ali.
@@ -401,7 +407,7 @@ function desenharEm(g, W, H, escala, v, interativo) {
   // Terreno
   g.fillStyle = 'rgba(0,0,0,.07)';
   g.fillRect(X(0) + 4, Y(0) + 4, X(cols) - X(0), Y(rows) - Y(0));
-  g.fillStyle = '#fffdf8';
+  g.fillStyle = corDe('folha');
   g.fillRect(X(0), Y(0), X(cols) - X(0), Y(rows) - Y(0));
 
   // Parte visível
@@ -413,7 +419,7 @@ function desenharEm(g, W, H, escala, v, interativo) {
   for (const z of estado.zonas) { if (interativo && !zonaAparece(z)) escondidas.add(z.id); else cores[z.id] = z.cor; }
   if (interativo && modo === 'mapa' && editandoDesenho && escondidas.size) {
     g.fillStyle = 'rgba(134,142,150,.16)';
-    g.strokeStyle = '#868e96'; g.lineWidth = 1.5; g.setLineDash([4, 3]);
+    g.strokeStyle = corDe('suave'); g.lineWidth = 1.5; g.setLineDash([4, 3]);
     g.beginPath();
     for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
       const id = estado.celulas[idx(c, r)];
@@ -493,12 +499,12 @@ function desenharEm(g, W, H, escala, v, interativo) {
   g.lineWidth = 1.8;
   g.stroke(vizinho);
   g.setLineDash([]);
-  g.strokeStyle = '#e8590c';
+  g.strokeStyle = corDe('terracota');
   g.lineWidth = 2.5;
   g.stroke(destaque);
 
   // Borda do terreno
-  g.strokeStyle = '#6f6c60';
+  g.strokeStyle = corDe('suave');
   g.lineWidth = 1.5;
   g.strokeRect(X(0), Y(0), X(cols) - X(0), Y(rows) - Y(0));
 
@@ -516,7 +522,7 @@ function desenharEm(g, W, H, escala, v, interativo) {
   } else bussolaMapa = null;   // sem bússola no mapa, clicar no canto não gira o norte
   // pondo árvore ou construção: lembrete de que vale fora do terreno
   if (modoCal && editandoDesenho && (ferramenta === 'arvore' || ferramenta === 'construcao')) {
-    g.font = '600 12px system-ui, sans-serif'; g.fillStyle = '#5c5a50'; g.textBaseline = 'bottom';
+    g.font = '600 12px system-ui, sans-serif'; g.fillStyle = corDe('texto'); g.textBaseline = 'bottom';
     g.fillText('Pode ficar fora do terreno também (árvore do vizinho, casa…)', X(0), Y(0) - 22);
   }
 
@@ -526,11 +532,11 @@ function desenharEm(g, W, H, escala, v, interativo) {
     const z = zonaPorId(zonaAtiva);
     const x = X(k.c0), y = Y(k.r0), w = X(k.c1 + 1) - x, h = Y(k.r1 + 1) - y;
     g.globalAlpha = .6;
-    g.fillStyle = ponteiro.apagar ? '#ffffff' : (z ? z.cor : '#ccc');
+    g.fillStyle = ponteiro.apagar ? corDe('folha') : (z ? z.cor : '#ccc');
     g.fillRect(x, y, w, h);
     g.globalAlpha = 1;
     g.setLineDash([5, 4]);
-    g.strokeStyle = ponteiro.apagar ? '#b3261e' : '#e8590c';
+    g.strokeStyle = ponteiro.apagar ? corDe('tijolo') : corDe('terracota');
     g.lineWidth = 2;
     g.strokeRect(x + 1, y + 1, w - 2, h - 2);
     g.setLineDash([]);
@@ -559,7 +565,7 @@ function desenharEm(g, W, H, escala, v, interativo) {
     const off = Math.floor((t - 1) / 2);
     const cc = cursor.c - off, rr = cursor.r - off;
     if (dentro(cursor.c, cursor.r)) {
-      g.strokeStyle = ['borracha', 'limparSombra'].includes(ferramenta) ? '#b3261e' : '#e8590c';
+      g.strokeStyle = ['borracha', 'limparSombra'].includes(ferramenta) ? corDe('tijolo') : corDe('terracota');
       g.lineWidth = 2;
       g.strokeRect(X(cc) + 1, Y(rr) + 1, X(cc + t) - X(cc) - 2, Y(rr + t) - Y(rr) - 2);
     }
@@ -605,7 +611,7 @@ function desenharRotulos(g, s, X, Y, solZonas, calendario) {
     g.beginPath();
     g.rect(bx, by, bw, bh);
     g.clip();
-    g.fillStyle = analise?.mal ? '#a61e1e' : 'rgba(30,30,25,.9)';
+    g.fillStyle = analise?.mal ? corDe('tijolo-escuro') : 'rgba(30,30,25,.9)';
     // nome curto que não cabe: primeiro diminui a letra (até 9 px); só depois corta com "…"
     if (g.measureText(nomeZona).width > bw - 10) {
       const menor = Math.max(9, Math.floor(fs * (bw - 10) / g.measureText(nomeZona).width));
@@ -650,7 +656,7 @@ function desenharReguas(g, s, X, Y, W, H) {
   const m = celsPorMetro();
   const passo = s * m < 28 ? m * 2 : m;
   g.font = '11px system-ui, sans-serif';
-  g.fillStyle = '#6f6c60';
+  g.fillStyle = corDe('suave');
   g.textAlign = 'center';
   g.textBaseline = 'bottom';
   const yTopo = Math.max(14, Y(0) - 5);
@@ -1089,7 +1095,7 @@ function atualizarFerramentas() {
   if (!f) return;
   const z = zonaPorId(zonaAtiva);
   const vizinhos = modo === 'mapa' && !editandoDesenho && z && TIPOS_PLANTAVEIS.includes(z.tipo) && (analiseHorta().viz[z.id] || new Set()).size
-    ? '<span style="color:#ffa94d">Tracejado laranja</span>: os canteiros vizinhos, que contam para as companheiras' : '';
+    ? '<span style="color:var(--terracota)">Tracejado laranja</span>: os canteiros vizinhos, que contam para as companheiras' : '';
   // Aba Horta fora do desenho: sem dica fixa embaixo; só a explicação do tracejado laranja, quando ele aparece
   if (modo === 'mapa' && !editandoDesenho) $('dica').innerHTML = vizinhos;
   else $('dica').innerHTML = (f.id === 'forma' ? dicaForma() : f.dica).replace('{zona}', z ? escapar(z.nome) : '(escolha uma área)') +
@@ -1595,7 +1601,7 @@ function montarArquivo() {
     const g = off.getContext('2d');
     desenharEm(g, W, H, 1, { zoom: s, ox: mx, oy: my }, false);
     g.font = '700 20px system-ui, sans-serif';
-    g.fillStyle = '#2b2b27';
+    g.fillStyle = corDe('texto');
     g.textBaseline = 'top';
     g.fillText(estado.nome || 'Minha Horta', mx, 12);
     off.toBlob(b => baixar(b, nomeArquivo('png')));

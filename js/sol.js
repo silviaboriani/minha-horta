@@ -382,7 +382,7 @@ function rotuloObjeto(g, txt, x, y) {
   const w = g.measureText(txt).width + 10;
   g.fillStyle = 'rgba(255,255,255,.88)';
   g.fillRect(x - w / 2, y, w, 18);
-  g.fillStyle = '#2b2b27';
+  g.fillStyle = corDe('texto');
   g.textAlign = 'center';
   g.textBaseline = 'top';
   g.fillText(txt, x, y + 3);
@@ -444,7 +444,7 @@ function desenharObjetosSol(g, v, soDentro = false) {
       g.arc(cx, cy, r, 0, 2 * Math.PI);
       g.fillStyle = o.folhas === 'caduca' ? 'rgba(140,165,60,.38)' : 'rgba(46,125,50,.38)';
       g.fill();
-      g.strokeStyle = ativo ? '#e8590c' : '#2e6b30';
+      g.strokeStyle = ativo ? corDe('terracota') : '#2e6b30';
       g.stroke();
       g.setLineDash([]);
       g.beginPath();
@@ -456,7 +456,7 @@ function desenharObjetosSol(g, v, soDentro = false) {
       const x = sx(o.x), y = sy(o.y), w = sd(o.largura), h = sd(o.profundidade);
       g.fillStyle = 'rgba(121,85,72,.5)';
       g.fillRect(x, y, w, h);
-      g.strokeStyle = ativo ? '#e8590c' : '#4e342e';
+      g.strokeStyle = ativo ? corDe('terracota') : '#4e342e';
       g.strokeRect(x, y, w, h);
       g.setLineDash([]);
       if (comNome) rotuloObjeto(g, `🏠 ${o.nome} · ${fmt(o.altura, 1)} m`, x + w / 2, y + h + 3);
@@ -469,7 +469,7 @@ function desenharObjetosSol(g, v, soDentro = false) {
     const x = sx(ponteiro.m.x), y = sy(ponteiro.m.y), r = sd(copa / 2);
     g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI);
     g.fillStyle = 'rgba(56,142,60,.3)'; g.fill();
-    g.setLineDash([5, 4]); g.strokeStyle = '#e8590c'; g.lineWidth = 2; g.stroke(); g.setLineDash([]);
+    g.setLineDash([5, 4]); g.strokeStyle = corDe('terracota'); g.lineWidth = 2; g.stroke(); g.setLineDash([]);
     rotuloObjeto(g, `copa de ${fmt(copa)} m`, x, y - r - 22);
   }
   if (ponteiro && ponteiro.modo === 'novaConstrucao') {
@@ -478,7 +478,7 @@ function desenharObjetosSol(g, v, soDentro = false) {
     g.fillStyle = 'rgba(121,85,72,.3)';
     g.fillRect(x, y, w, h);
     g.setLineDash([5, 4]);
-    g.strokeStyle = '#e8590c';
+    g.strokeStyle = corDe('terracota');
     g.lineWidth = 2;
     g.strokeRect(x, y, w, h);
     g.setLineDash([]);
@@ -497,7 +497,7 @@ function desenharRosa(g, cx, cy, r, comSol, norteGraus = estado.norteGraus) {
   g.shadowBlur = 8;
   g.fill();
   g.shadowBlur = 0;
-  g.strokeStyle = '#c9c6b8';
+  g.strokeStyle = corDe('borda-forte');
   g.lineWidth = 1;
   g.stroke();
 
@@ -508,7 +508,7 @@ function desenharRosa(g, cx, cy, r, comSol, norteGraus = estado.norteGraus) {
     g.beginPath();
     g.moveTo(cx + Math.sin(ang) * r1, cy - Math.cos(ang) * r1);
     g.lineTo(cx + Math.sin(ang) * r2, cy - Math.cos(ang) * r2);
-    g.strokeStyle = '#b0ad9f';
+    g.strokeStyle = corDe('apagado');
     g.stroke();
   }
 
@@ -520,14 +520,14 @@ function desenharRosa(g, cx, cy, r, comSol, norteGraus = estado.norteGraus) {
   g.lineTo(cx + px * base, cy + py * base);
   g.lineTo(cx - px * base, cy - py * base);
   g.closePath();
-  g.fillStyle = '#d6336c';
+  g.fillStyle = corDe('tijolo');
   g.fill();
   g.beginPath();
   g.moveTo(cx - ux * tip, cy - uy * tip);
   g.lineTo(cx + px * base, cy + py * base);
   g.lineTo(cx - px * base, cy - py * base);
   g.closePath();
-  g.fillStyle = '#adb5bd';
+  g.fillStyle = corDe('apagado');
   g.fill();
 
   // Letras
@@ -537,7 +537,7 @@ function desenharRosa(g, cx, cy, r, comSol, norteGraus = estado.norteGraus) {
   g.textBaseline = 'middle';
   for (const [l, a] of [['N', 0], ['L', 90], ['S', 180], ['O', 270]]) {
     const ang = th + a * RAD, rr = r - 7 - fs * 0.75;
-    g.fillStyle = l === 'N' ? '#c2255c' : '#57554c';
+    g.fillStyle = l === 'N' ? corDe('tijolo') : corDe('suave');
     g.fillText(l, cx + Math.sin(ang) * rr, cy - Math.cos(ang) * rr);
   }
 
@@ -579,13 +579,13 @@ function desenharBussolaMapa(g, W, H) {
     g.save();
     g.beginPath(); g.arc(cx, cy, r, 0, 2 * Math.PI);
     g.fillStyle = 'rgba(255,255,255,.95)'; g.fill();
-    g.setLineDash([4, 4]); g.strokeStyle = '#b0ad9f'; g.lineWidth = 1.5; g.stroke();
-    g.fillStyle = '#9a978a'; g.font = `700 ${Math.round(r * 0.6)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.setLineDash([4, 4]); g.strokeStyle = corDe('apagado'); g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = corDe('apagado'); g.font = `700 ${Math.round(r * 0.6)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('?', cx, cy + 1);
     g.restore();
   }
   g.font = centro ? '600 15px system-ui, sans-serif' : '11px system-ui, sans-serif';
-  g.fillStyle = centro ? '#2b2b27' : '#6f6c60';
+  g.fillStyle = centro ? corDe('texto') : corDe('suave');
   g.textAlign = 'center';
   g.textBaseline = 'top';
   if (centro) {
@@ -595,8 +595,8 @@ function desenharBussolaMapa(g, W, H) {
       g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(cx - w / 2, y - 4, w, 24);
       g.fillStyle = cor; g.fillText(txt, cx, y);
     };
-    comFundo('Onde fica o norte?', cy - r - 32, '600 15px system-ui, sans-serif', '#2b2b27');
-    comFundo(estado.norteDefinido ? 'Arraste para ajustar. Pronto? Siga na lista à esquerda.' : 'Arraste até o lado onde fica o norte', cy + r + 10, '13px system-ui, sans-serif', '#5c5a50');
+    comFundo('Onde fica o norte?', cy - r - 32, '600 15px system-ui, sans-serif', corDe('texto'));
+    comFundo(estado.norteDefinido ? 'Arraste para ajustar. Pronto? Siga na lista à esquerda.' : 'Arraste até o lado onde fica o norte', cy + r + 10, '13px system-ui, sans-serif', corDe('suave'));
   } else {
     g.fillText(estado.norteDefinido ? '☀️ = sol ao meio-dia' : 'Arraste até o norte', cx, cy + 50);
     if (estado.norteDefinido && editandoDesenho) g.fillText('arraste para girar', cx, cy + 64);   // fora do desenho, só mostra
@@ -1010,7 +1010,7 @@ function atualizarPaineisSol() {
       ? `<div class="varia">varia de ${fmt(s.min, 1)} a ${fmt(s.max, 1)} h</div>` : '';
     return `<tr>
       <td><span class="amostra" style="background:${escapar(z.cor)}"></span><span>${escapar(z.nome)}${varia}</span></td>
-      <td><span class="pilula" style="background:${corHoras(s.media)};color:${s.media < 2.5 ? '#fff' : '#2b2b27'}" title="${cl.nome}">${cl.icone} ${fmt(s.media, 1)} h</span></td>
+      <td><span class="pilula" style="background:${corHoras(s.media)};color:${s.media < 2.5 ? '#fff' : corDe('texto')}" title="${cl.nome}">${cl.icone} ${fmt(s.media, 1)} h</span></td>
       <td class="mt">${manhaTarde(s.manha, s.media).map(v => fmt(v, 1)).join(' / ')}</td>
     </tr>`;
   }).join('') : '<tr><td class="vazio" colspan="3">Ainda não há canteiros: desenhe em “✏️ Editar desenho”. As cores do mapa já mostram quanto sol cada ponto do terreno recebe.</td></tr>';

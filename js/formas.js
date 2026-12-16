@@ -636,19 +636,19 @@ function desenharFormas(g, X, Y) {
   const z = zonaPorId(zonaAtiva);
   const pintaRet = (k, ok, corZona) => {
     const x = X(k.c0), y = Y(k.r0), w = X(k.c1 + 1) - x, h = Y(k.r1 + 1) - y;
-    g.globalAlpha = 0.55; g.fillStyle = ok ? corZona : '#ffa8a8'; g.fillRect(x, y, w, h); g.globalAlpha = 1;
-    g.setLineDash([5, 4]); g.strokeStyle = ok ? '#2b8a3e' : '#c92a2a'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, h - 2); g.setLineDash([]);
-    rotuloMedida(g, medidaRet(k) + (ok ? '' : ' — não cabe'), x, y, ok ? 'rgba(43,43,39,.88)' : '#c92a2a');
+    g.globalAlpha = 0.55; g.fillStyle = ok ? corZona : corDe('tijolo-claro'); g.fillRect(x, y, w, h); g.globalAlpha = 1;
+    g.setLineDash([5, 4]); g.strokeStyle = ok ? corDe('verde') : corDe('tijolo'); g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, h - 2); g.setLineDash([]);
+    rotuloMedida(g, medidaRet(k) + (ok ? '' : ' — não cabe'), x, y, ok ? 'rgba(43,43,39,.88)' : corDe('tijolo'));
   };
 
   if (pt && pt.modo === 'marquee') {
     const k = caixa(pt.ini, pt.fim);
     const x = X(k.c0), y = Y(k.r0), w = X(k.c1 + 1) - x, h = Y(k.r1 + 1) - y;
     g.fillStyle = 'rgba(28,126,214,.08)'; g.fillRect(x, y, w, h);
-    g.setLineDash([5, 4]); g.strokeStyle = '#1c7ed6'; g.lineWidth = 1.5; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.setLineDash([]);
+    g.setLineDash([5, 4]); g.strokeStyle = corDe('ceu'); g.lineWidth = 1.5; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.setLineDash([]);
   }
   const pintaCels = (cels, ok, corZona) => {
-    g.globalAlpha = 0.55; g.fillStyle = ok ? corZona : '#ffa8a8';
+    g.globalAlpha = 0.55; g.fillStyle = ok ? corZona : corDe('tijolo-claro');
     for (const i of cels) { const c = i % cols, r = (i - c) / cols; g.fillRect(X(c), Y(r), X(c + 1) - X(c), Y(r + 1) - Y(r)); }
     g.globalAlpha = 1;
   };
@@ -657,12 +657,12 @@ function desenharFormas(g, X, Y) {
     const cels = celsDaNovaForma(pt.forma, k, tipoNovaForma);
     const ok = formaCabe(cels, tipoNovaForma);
     pintaCels(ok ? celsQueCabem(cels, tipoNovaForma, idx(pt.ini.c, pt.ini.r)) : cels, ok, TIPOS[tipoNovaForma].cor);
-    g.setLineDash([5, 4]); g.strokeStyle = ok ? '#2b8a3e' : '#c92a2a'; g.lineWidth = 2;
+    g.setLineDash([5, 4]); g.strokeStyle = ok ? corDe('verde') : corDe('tijolo'); g.lineWidth = 2;
     g.beginPath();
     if (pt.forma === 'circulo') g.ellipse((X(k.c0) + X(k.c1 + 1)) / 2, (Y(k.r0) + Y(k.r1 + 1)) / 2, (X(k.c1 + 1) - X(k.c0)) / 2, (Y(k.r1 + 1) - Y(k.r0)) / 2, 0, 0, Math.PI * 2);
     else g.rect(X(k.c0) + 1, Y(k.r0) + 1, X(k.c1 + 1) - X(k.c0) - 2, Y(k.r1 + 1) - Y(k.r0) - 2);
     g.stroke(); g.setLineDash([]);
-    rotuloMedida(g, medidaRet(k) + (ok ? '' : ' — não cabe'), X(k.c0), Y(k.r0), ok ? 'rgba(43,43,39,.88)' : '#c92a2a');
+    rotuloMedida(g, medidaRet(k) + (ok ? '' : ' — não cabe'), X(k.c0), Y(k.r0), ok ? 'rgba(43,43,39,.88)' : corDe('tijolo'));
   } else if (pt && pt.modo === 'novaForma') {
     const k = caixa(pt.ini, pt.fim);
     pintaRet(k, retDentro(k) && celsDoRet(k).every(i => podeOcuparNova(i, tipoNovaForma)), TIPOS[tipoNovaForma].cor);
@@ -673,25 +673,25 @@ function desenharFormas(g, X, Y) {
     const grupo = new Set(pt.ids || [z.id]);
     const ok = !novas.includes(-1) && novas.every(i => podeOcupar(i, z.id) || grupo.has(estado.celulas[i]));
     g.globalAlpha = 0.6;
-    g.fillStyle = ok ? z.cor : '#ffa8a8';
+    g.fillStyle = ok ? z.cor : corDe('tijolo-claro');
     for (const i of novas) { if (i < 0) continue; const c = i % cols, r = (i - c) / cols; g.fillRect(X(c), Y(r), X(c + 1) - X(c), Y(r + 1) - Y(r)); }
     g.globalAlpha = 1;
     const k = caixaDaZona(z.id);
     const nk = { c0: k.c0 + pt.dc, r0: k.r0 + pt.dr, c1: k.c1 + pt.dc, r1: k.r1 + pt.dr };
-    g.setLineDash([5, 4]); g.strokeStyle = ok ? '#2b8a3e' : '#c92a2a'; g.lineWidth = 2;
+    g.setLineDash([5, 4]); g.strokeStyle = ok ? corDe('verde') : corDe('tijolo'); g.lineWidth = 2;
     g.strokeRect(X(nk.c0) + 1, Y(nk.r0) + 1, X(nk.c1 + 1) - X(nk.c0) - 2, Y(nk.r1 + 1) - Y(nk.r0) - 2); g.setLineDash([]);
-    rotuloMedida(g, `${fmt(metros(nk.c0))} m da esquerda, ${fmt(metros(nk.r0))} m do topo${ok ? '' : ' — não cabe'}`, X(nk.c0), Y(nk.r0), ok ? undefined : '#c92a2a');
+    rotuloMedida(g, `${fmt(metros(nk.c0))} m da esquerda, ${fmt(metros(nk.r0))} m do topo${ok ? '' : ' — não cabe'}`, X(nk.c0), Y(nk.r0), ok ? undefined : corDe('tijolo'));
   }
 
   if (false) {   // (a fileira agora é criada pela janela "Criar vários canteiros")
     for (const k of retsDaFileira(cursor.c, cursor.r)) {
       const ok = retLivre(k);
-      if (!retDentro(k)) { g.strokeStyle = '#c92a2a'; }
+      if (!retDentro(k)) { g.strokeStyle = corDe('tijolo'); }
       const kk = { c0: Math.max(0, k.c0), r0: Math.max(0, k.r0), c1: Math.min(estado.cols - 1, k.c1), r1: Math.min(estado.rows - 1, k.r1) };
       if (kk.c0 > kk.c1 || kk.r0 > kk.r1) continue;
       const x = X(kk.c0), y = Y(kk.r0), w = X(kk.c1 + 1) - x, h = Y(kk.r1 + 1) - y;
-      g.globalAlpha = 0.45; g.fillStyle = ok ? TIPOS[fileira.tipo || 'canteiro'].cor : '#ffa8a8'; g.fillRect(x, y, w, h); g.globalAlpha = 1;
-      g.setLineDash([4, 3]); g.strokeStyle = ok ? '#2b8a3e' : '#c92a2a'; g.lineWidth = 1.5; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.setLineDash([]);
+      g.globalAlpha = 0.45; g.fillStyle = ok ? TIPOS[fileira.tipo || 'canteiro'].cor : corDe('tijolo-claro'); g.fillRect(x, y, w, h); g.globalAlpha = 1;
+      g.setLineDash([4, 3]); g.strokeStyle = ok ? corDe('verde') : corDe('tijolo'); g.lineWidth = 1.5; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.setLineDash([]);
     }
   }
 
@@ -703,7 +703,7 @@ function desenharFormas(g, X, Y) {
     const ok = formaCabe(cels, tipoNovaForma);
     pintaCels(ok ? celsQueCabem(cels, tipoNovaForma, celulaDoPonto(ps[0])) : cels, ok, TIPOS[tipoNovaForma].cor);
     const XX = x => vista.ox + x * vista.zoom, YY = y => vista.oy + y * vista.zoom;
-    g.strokeStyle = ok ? '#2b8a3e' : '#c92a2a'; g.lineWidth = 2; g.setLineDash([5, 4]);
+    g.strokeStyle = ok ? corDe('verde') : corDe('tijolo'); g.lineWidth = 2; g.setLineDash([5, 4]);
     g.beginPath(); ps.forEach((p, i) => (i ? g.lineTo(XX(p.x), YY(p.y)) : g.moveTo(XX(p.x), YY(p.y))));
     if (!linhaAberta() && ps.length > 2) g.closePath();
     g.stroke(); g.setLineDash([]);
@@ -712,10 +712,10 @@ function desenharFormas(g, X, Y) {
     tracado.pontos.forEach((p, i) => {
       const fecha = i === 0 && tracado.pontos.length >= 3;
       g.beginPath(); g.arc(XX(p.x), YY(p.y), fecha ? (vaiFechar ? 9 : 7) : 4, 0, Math.PI * 2);
-      g.fillStyle = fecha ? (vaiFechar ? '#69db7c' : '#ebfbee') : '#fff'; g.fill(); g.strokeStyle = '#2b8a3e'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = fecha ? (vaiFechar ? corDe('verde-medio') : corDe('verde-fundo')) : '#fff'; g.fill(); g.strokeStyle = corDe('verde'); g.lineWidth = 2; g.stroke();
     });
     const ult = tracado.pontos[tracado.pontos.length - 1];
-    rotuloMedida(g, `${fmt(cels.length * metros(1) * metros(1), 1)} m²${ok ? '' : ' — não cabe'}`, XX(ult.x) + 8, YY(ult.y) - 4, ok ? undefined : '#c92a2a');
+    rotuloMedida(g, `${fmt(cels.length * metros(1) * metros(1), 1)} m²${ok ? '' : ' — não cabe'}`, XX(ult.x) + 8, YY(ult.y) - 4, ok ? undefined : corDe('tijolo'));
   }
 
   // Alças da área selecionada
@@ -724,7 +724,7 @@ function desenharFormas(g, X, Y) {
     if (ehRetangulo(k)) {
       const pos = posAlcas(k);
       for (const a of ALCAS) {
-        g.fillStyle = '#fff'; g.strokeStyle = '#e8590c'; g.lineWidth = 1.5;
+        g.fillStyle = '#fff'; g.strokeStyle = corDe('terracota'); g.lineWidth = 1.5;
         const t = TOQUE ? 14 : 9;
         g.fillRect(pos[a][0] - t / 2, pos[a][1] - t / 2, t, t); g.strokeRect(pos[a][0] - t / 2, pos[a][1] - t / 2, t, t);
       }
