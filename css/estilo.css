@@ -554,6 +554,7 @@ body.modo-mapa .aviso { top: 62px; }
 
 /* Linha do tempo */
 .area-ano { overflow: auto; padding: 16px 20px 40px; min-width: 0; }
+.area-ano > .gantt { min-width: 640px; }   /* janela estreita: rola para o lado em vez de espremer os meses */
 .ano-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .ano-topo h3 { margin: 0; font-size: 16px; }
 .legenda-st { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; align-items: center; }
