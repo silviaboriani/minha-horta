@@ -1507,8 +1507,8 @@ body .es-placa { font-weight: 700 !important; }
 .es-item.na-estufa { background: var(--verde-fundo); border-radius: 8px; box-shadow: inset 3px 0 0 var(--verde); padding-left: 6px; }
 .es-item.na-estufa .n b { color: var(--verde-escuro); }
 .es-ja { font-size: var(--t-mini); white-space: nowrap; background: var(--folha); color: var(--verde-escuro); border: 1px solid var(--verde-borda); border-radius: 99px; padding: 1px 7px; }
-.es-tenho { border: 1px solid var(--borda); background: var(--folha); border-radius: 99px; padding: 2px 6px; filter: grayscale(1); opacity: .45; cursor: pointer; }
-.es-tenho.on { filter: none; opacity: 1; background: var(--terracota-fundo); border-color: var(--terracota-medio); }
+.es-tenho { border: 1px solid var(--borda); background: var(--folha); border-radius: 99px; width: 26px; height: 26px; padding: 0; color: var(--suave); cursor: pointer; }
+.es-tenho .ico { width: 16px; height: 16px; vertical-align: middle; }
 .es-mais { border-radius: 99px; width: 26px; height: 26px; padding: 0; font-weight: 600; color: var(--verde); }
 /* Estufa: sugestão atrasada (o plantio é neste mês) */
 .es-item .atraso { color: var(--terracota-escuro); font-weight: 600; }
@@ -1671,4 +1671,6 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-pacote .es-semanas { display: flex; justify-content: center; }
 #dialogoCaixa .pl-celulas label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
 #dialogoCaixa .pl-celulas input { width: 80px; }
-.es-plan.on, .es-pl.on { background: var(--verde-fundo); border-color: var(--verde-medio); color: var(--verde-escuro); }
+/* marcados: cheios de cor, desenho branco */
+.es-tenho.on { background: var(--terracota); border-color: var(--terracota); color: #fff; }
+.es-plan.on, .es-pl.on { background: var(--verde-medio); border-color: var(--verde-medio); color: #fff; }
