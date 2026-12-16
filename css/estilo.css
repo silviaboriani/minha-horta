@@ -1424,8 +1424,8 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 /* ===================== Minhas Plantas › Estufa (as bandejas de mudas) ===================== */
 .estufa { position: relative; border-radius: 16px; padding: 48px 16px 16px; background: var(--verde-fundo); border: 1.5px solid var(--verde-medio); }
 /* Estufa: moldura de madeira, parede de vidro, dentro (verde, bancada com o semeado) e chão de lajota (o que falta semear) */
-.estufa { background: var(--terra); border: 0; border-radius: 16px; padding: 10px 10px 14px; margin-top: 8px; }
-.estufa::after { content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 90px; height: 14px; background: #ecd2b8; }   /* a porta */
+.estufa { background: var(--terra); border: 0; border-radius: 16px; padding: 8px; margin-top: 8px; }
+.estufa::after { content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 90px; height: 8px; background: #ecd2b8; }   /* a porta */
 .es-vidro { display: flex; align-items: center; justify-content: center; height: 64px; border-radius: 8px 8px 0 0;
   background: linear-gradient(transparent 30px, var(--terra) 30px 33px, transparent 33px),
     repeating-linear-gradient(90deg, #dcebf0 0 107px, var(--terra) 107px 110px); }
@@ -1481,7 +1481,7 @@ body .es-placa { font-weight: 700 !important; }
 .es-cab b { flex: 1; }
 .es-tirar { border: 0; background: none; color: var(--suave); font-size: var(--t-secao); padding: 0 4px; cursor: pointer; }
 .es-celulas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin: 8px 0 6px; }
-.es-celulas span { aspect-ratio: 1; border-radius: 5px; background: var(--terracota-escuro); display: flex; align-items: center; justify-content: center; font-size: var(--t-nota); line-height: 1; }
+.es-celulas span { aspect-ratio: 1; border-radius: 5px; background: var(--terra-claro); display: flex; align-items: center; justify-content: center; font-size: var(--t-nota); line-height: 1; }
 .es-celulas span.mais { background: var(--terracota-claro); color: var(--terracota-escuro); font-size: var(--t-mini); }
 .es-bandeja .sub { color: var(--suave); font-size: var(--t-pequena); }
 .es-tag { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 99px; font-size: var(--t-pequena); }
@@ -1636,3 +1636,6 @@ h3.grupo span { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-
 /* Abas do topo: letra do texto, 14 */
 .abas button { font-size: var(--t-secao); white-space: nowrap; }
 #btnDesfazer, #btnRefazer { font-size: var(--t-secao); padding-left: 10px; padding-right: 10px; }
+/* Estufa: botões de semear em tom suave */
+.estufa button.principal { background: var(--verde-claro); border-color: var(--verde-borda); color: var(--verde-escuro); }
+.estufa button.principal:hover { background: var(--verde-borda); }
