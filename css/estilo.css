@@ -1640,3 +1640,34 @@ h3.grupo span { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-
 .estufa button.principal { background: var(--verde-claro); border-color: var(--verde-borda); color: var(--verde-escuro); }
 .estufa button.principal:hover { background: var(--verde-borda); }
 body .totais .rotulo { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal; font-weight: 400 !important; color: var(--suave); }   /* no Diário é texto, não subtítulo */
+/* Estufa: pacotinhos de sementes no chão (cor do tipo de planta) */
+.estufa { --cat-vegetais: #edf3e1; --cat-vegetais-b: #b9cc98; --cat-frutas: #fbe9ec; --cat-frutas-b: #e6b3bd;
+  --cat-ervas: #e5f1ea; --cat-ervas-b: #a5c9b3; --cat-graos: #f8eed6; --cat-graos-b: #dfc489; --cat-flores: #f2eaf6; --cat-flores-b: #c9b1d9; }
+.es-chao .es-prateleira.vazia { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; padding-top: 8px; }
+.es-chao .es-bandeja.es-pacote { position: relative; width: 150px; padding: 16px 10px 10px; text-align: center;
+  border: 1px solid var(--pac-b); border-radius: 4px 4px 12px 12px; background: var(--pac); cursor: pointer; }
+.es-pacote.cat-vegetais { --pac: var(--cat-vegetais); --pac-b: var(--cat-vegetais-b); }
+.es-pacote.cat-frutas { --pac: var(--cat-frutas); --pac-b: var(--cat-frutas-b); }
+.es-pacote.cat-ervas { --pac: var(--cat-ervas); --pac-b: var(--cat-ervas-b); }
+.es-pacote.cat-graos { --pac: var(--cat-graos); --pac-b: var(--cat-graos-b); }
+.es-pacote.cat-flores { --pac: var(--cat-flores); --pac-b: var(--cat-flores-b); }
+.es-pacote .es-aba { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); width: 56px; height: 9px; background: var(--pac-b); border-radius: 0 0 6px 6px; }
+.es-pac-emoji { font-size: 26px; line-height: 1.2; }
+.es-pac-nome { font-family: var(--letra-titulo); font-style: italic; font-size: var(--t-secao); color: var(--verde-escuro); margin: 2px 0; }
+body .es-pac-nome { font-weight: 700 !important; }
+.es-pacote .sub { color: var(--suave); }
+.es-semana-rot { color: var(--suave); margin: 8px 0 3px; }
+.es-semanas { display: inline-flex; gap: 3px; }
+.es-semanas button { width: 22px; height: 22px; padding: 0; border: 1px solid #d9c2a8; border-radius: 4px; background: #fff; font-size: var(--t-corpo); line-height: 1; cursor: pointer; }
+.es-semanas button.on { background: var(--verde-medio); border-color: var(--verde-medio); color: #fff; }
+.es-pacote > .principal { display: block; margin: 10px auto 0; }
+.es-pacote .es-tag { display: block; margin-top: 4px; }
+.es-pacote .es-linha { margin-top: 6px; text-align: left; }
+.es-pacote[data-aberta] { width: 230px; cursor: default; }
+.es-pac-tirar { position: absolute; top: 6px; right: 6px; border: 0; background: none; color: var(--suave); padding: 2px 4px; cursor: pointer; }
+.es-planejar { align-self: stretch; width: 150px; min-height: 150px; border: 1.5px dashed var(--terra); border-radius: 4px 4px 12px 12px; background: rgba(255, 253, 247, .5); color: var(--terra-escuro); cursor: pointer; }
+.es-planejar:hover { background: rgba(255, 253, 247, .85); }
+.dialogo .planejar label, #dialogoCaixa .planejar label { display: block; margin: 8px 0; }
+#dialogoCaixa .planejar label > input, #dialogoCaixa .planejar label > select { display: block; width: 100%; margin-top: 3px; }
+#dialogoCaixa .pl-linha { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+#dialogoCaixa .es-semanas button.on { background: var(--verde-medio); border-color: var(--verde-medio); color: #fff; }

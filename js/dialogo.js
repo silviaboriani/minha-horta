@@ -11,11 +11,13 @@
 
 let respostaDialogo = null;
 
-function perguntar({ titulo, texto = '', ok = 'OK', cancelar = 'Cancelar', perigo = false, campo = null }) {
+//  const v    = await perguntar({ titulo, corpo: '<form…>', ler: box => ({ … }) })   → o que ler() devolver (null se cancelar)
+function perguntar({ titulo, texto = '', ok = 'OK', cancelar = 'Cancelar', perigo = false, campo = null, corpo = '', ler = null }) {
   const box = $('dialogoCaixa');
   box.innerHTML = `
     <h3>${escapar(titulo)}</h3>
     ${texto ? `<p>${texto}</p>` : ''}
+    ${corpo}
     ${campo ? `<input class="dialogo-campo" value="${escapar(campo.valor || '')}" placeholder="${escapar(campo.placeholder || '')}">` : ''}
     <div class="dialogo-botoes">
       <button data-resp="nao">${escapar(cancelar)}</button>
@@ -24,12 +26,13 @@ function perguntar({ titulo, texto = '', ok = 'OK', cancelar = 'Cancelar', perig
   $('modalDialogo').classList.remove('oculto');
   const entrada = box.querySelector('.dialogo-campo');
   setTimeout(() => (entrada ? (entrada.focus(), entrada.select()) : box.querySelector('[data-resp="sim"]').focus()), 30);
-  return new Promise(resolve => { respostaDialogo = { resolve, campo: !!campo }; });
+  return new Promise(resolve => { respostaDialogo = { resolve, campo: !!campo, ler }; });
 }
 
 function fecharDialogo(sim) {
   if (!respostaDialogo) return;
-  const { resolve, campo } = respostaDialogo;
+  const { resolve, campo, ler } = respostaDialogo;
+  if (ler) { respostaDialogo = null; $('modalDialogo').classList.add('oculto'); resolve(sim ? ler($('dialogoCaixa')) : null); return; }
   respostaDialogo = null;
   const valor = campo ? $('dialogoCaixa').querySelector('.dialogo-campo').value : null;
   $('modalDialogo').classList.add('oculto');
@@ -42,6 +45,8 @@ function montarDialogo() {
     if (ev.target === m) { fecharDialogo(false); return; }
     const r = ev.target.closest('[data-resp]')?.dataset.resp;
     if (r) fecharDialogo(r === 'sim');
+    const s = ev.target.closest('[data-semana-op]');   // quadradinhos de semana dentro de um diálogo
+    if (s) { const on = s.classList.contains('on'); s.parentElement.querySelectorAll('[data-semana-op]').forEach(x => x.classList.remove('on')); if (!on) s.classList.add('on'); }
   });
   m.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' && ev.target.matches('button:not([data-resp])')) return;   // ex.: "Baixar uma cópia antes"

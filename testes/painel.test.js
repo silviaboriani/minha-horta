@@ -729,8 +729,9 @@
     zs.forEach((z, i) => { z.plantas = [p.id]; z.qtd = { [p.id]: 4 + i * 2 }; z.plantio = { [p.id]: mesMais(hoje, mesesNaBandeja(p)) }; z.comeco = { [p.id]: 'muda' }; });
     estado.diario = []; mesSol = hoje - 1; vistaEstufa = 'mes'; mudou(); trocarModo('estufa'); renderMinhas();
     const cartoes = [...document.querySelectorAll('.es-bandeja.plano')].filter(c => c.textContent.includes(p.nome));
-    const umCartao = cartoes.length === 1 && cartoes[0].querySelectorAll('.es-destinos span').length === 2;
-    cartoes[0].querySelector('[data-es-semear-plano]').click();
+    cartoes[0].click();   // aberto: um plantio por canteiro
+    const umCartao = cartoes.length === 1 && document.querySelectorAll('.es-pacote[data-aberta] [data-es-qtd]').length === 2;
+    document.querySelector('.es-pacote[data-aberta] [data-es-semear-plano]').click();
     const bs = bandejasNaEstufa(), r = bs[0];
     const umaBandeja = bs.length === 1 && r.qtd === celulasPara(10) && r.destinos?.length === 2 && !document.querySelector('.es-bandeja.plano');
     // já semeada: cada canteiro da bandeja ainda pode ser trocado; a bandeja vai junto
@@ -853,6 +854,52 @@
     const sobrou = bandejasNaEstufa().length;
     trocarModo('mapa');
     return sobrou === 0 || 'sobrou ' + sobrou;
+  });
+
+  await teste('Estufa: pacotinhos (nome, canteiro em, semana do mês); planejar à mão, semana, semear e tirar', async () => {
+    estado = migrar(criarExemploHorta()); mudou();
+    const hoje = new Date().getMonth() + 1, pausa = () => new Promise(r => setTimeout(r, 50));
+    mesSol = hoje - 1; vistaEstufa = 'mes'; trocarModo('estufa'); renderMinhas();
+    // pura: só as do mês
+    const pura = planejadasNoMes([{ id: 'a', mes: 3 }, { id: 'b', mes: 4 }], 3).map(s => s.id).join() === 'a';
+    // planejar: sem planta escolhida não cria nada
+    document.querySelector('[data-es-planejar]').click(); await pausa();
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    const semPlanta = estado.semearPlanejado.length === 0;
+    // planejar Tagetes na 2ª semana
+    document.querySelector('[data-es-planejar]').click(); await pausa();
+    const box = $('dialogoCaixa');
+    const semCelulas = !box.querySelector('[data-pl-celulas]') && box.textContent.includes('Semana do mês');
+    box.querySelector('[data-pl-planta]').value = 'tagetes';
+    box.querySelector('[data-semana-op="2"]').click();
+    box.querySelector('[data-resp="sim"]').click(); await pausa();
+    const s = estado.semearPlanejado[0];
+    const criou = s?.planta === 'tagetes' && s.mes === hoje && s.semana === 2;
+    const pac = [...document.querySelectorAll('.es-pacote')].find(c => c.textContent.includes('Tagetes'));
+    const desenho = !!pac && pac.classList.contains('cat-flores') && pac.textContent.includes('canteiro em') && pac.textContent.includes('Semana do mês')
+      && !pac.textContent.includes('células') && pac.querySelector('[data-es-semana].on')?.dataset.n === '2';
+    // clicar na mesma semana tira; noutra, troca
+    pac.querySelector('[data-es-semana][data-n="2"]').click();
+    const tirouSemana = estado.semearPlanejado[0].semana === null;
+    document.querySelector('[data-es-semana^="mao|"][data-n="4"]').click();
+    const trocou = estado.semearPlanejado[0].semana === 4;
+    const naTarefa = htmlEstufaResumo().includes('Semear Tagetes na bandeja') && htmlEstufaResumo().includes('4ª semana');
+    // semear: pergunta as células, vira bandeja e sai do plano
+    document.querySelector('[data-es-semear-planejada]').click(); await pausa();
+    $('dialogoCaixa').querySelector('.dialogo-campo').value = '9';
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    const b = bandejasNaEstufa().find(r => r.planta === 'tagetes');
+    const semeou = b?.qtd === 9 && estado.semearPlanejado.length === 0;
+    // tirar (✕)
+    estado.semearPlanejado = [{ id: 'x1', planta: 'alface', mes: hoje, semana: null }]; mudou();
+    document.querySelector('[data-es-tirar-planejada="x1"]').click();
+    const tirou = estado.semearPlanejado.length === 0;
+    // semana de um pacotinho do plano fica guardada por planta e mês
+    definirSemana('tomate|3', 1); const doPlano = estado.semanas['tomate|3'] === 1;
+    definirSemana('tomate|3', 1); const doPlanoTira = !('tomate|3' in estado.semanas);
+    trocarModo('mapa');
+    return (pura && semPlanta && semCelulas && criou && desenho && tirouSemana && trocou && naTarefa && semeou && tirou && doPlano && doPlanoTira)
+      || JSON.stringify({ pura, semPlanta, semCelulas, criou, desenho, tirouSemana, trocou, naTarefa, semeou, tirou, doPlano, doPlanoTira });
   });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));

@@ -198,7 +198,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [ ] (Silvia, 11/12) "🔁 Plantar de novo" cria o 2º plantio e logo aparece o aviso de rotação (mesma família em seguida) — conflita com o botão. Decidir: tirar o botão, ou não mostrar o aviso quando o 2º plantio veio do "Plantar de novo".
 - [ ] Ficha da planta: calendário e dica às vezes não batem (tomate: semear de ago a dez × "a época é de agosto a novembro"); "Endro (dill)" mistura inglês.
 - [ ] Revisar as fotos das plantas (Silvia).
-- [ ] (Silvia, 16/12) **Planejar semeadura à mão na Estufa** — hoje o "Para semear" só recebe o que vem do ✨ Sugerir. Poder pôr ali uma planta por conta própria (mês, células, canteiro ou "ainda não sei"). E, para organização pessoal, escolher a **semana do mês** (1ª–4ª) de cada semeadura, sem criar um calendário semanal à parte.
+- [x] (Silvia, 16/12) **Planejar semeadura à mão na Estufa** — feito 16/12: no chão da Estufa, os cartões viraram pacotinhos de sementes (cor do tipo de planta; nome, "canteiro em …", Semana do mês 1–4). "+ Planejar semeadura": planta, mês e semana; as células são perguntadas ao semear; ✕ tira.
 
 ### 5. Cuidar da horta — [ ] fechada
 Tarefas do mês, bandeja de mudas, preparar canteiros, colheita.
@@ -242,6 +242,7 @@ Só depois das seções 1 a 7 no computador.
 - Mais para frente: versão nativa (Android com Material Design, iPad), testada no emulador.
 
 ### 9. Outros
+- [ ] (Silvia, 16/12) **Uma cor por tipo de planta em todo o app** (vegetais, frutas, ervas e temperos, grãos e feijões, flores) — começou nos pacotinhos da Estufa; levar para cartões, listas e mapa.
 - [ ] Tutorial geral do app (por último: explica as telas quando estiverem prontas).
 - [ ] (Silvia, 11/12) Mais para frente: uma aba inteira sobre doenças e pragas e como controlar cada uma.
 - [ ] (Silvia, 11/12 e 14/12) **Refazer o visual do app como um todo** (não só a Estufa): pesquisar referências bem bonitinhas — jogos de horta/fazenda com visual fofinho, apps de jardinagem, ilustração — e propor um estilo único (cores, ícones, cartões, botões, estados de passar o mouse) para todas as abas.
