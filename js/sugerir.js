@@ -99,6 +99,17 @@ function sugestaoGuardada() {
   return estado.sugestao;
 }
 const chavePulo = (zonaId, id, m) => `${zonaId}|${id}|${m}`;
+// As opções que mudam o plano. As sugestões presas (fixas) só valem com as mesmas opções em que foram feitas.
+function assinaturaPlano() {
+  const o = opcoesPlano, pf = perfilDaHorta();
+  return JSON.stringify([propostaPlano.ids, propostaPlano.inicio, o.por, [...o.mesesSel].sort((a, b) => a - b), [...o.grupos].sort(),
+    o.manter, o.lista, o.repetir, o.sobra, pf.pessoas, pf.objetivo]);
+}
+// As sugestões presas de cada canteiro (só as feitas com estas opções): { canteiro: [{ id, inicio, qtd, motivos, trelica, adubo }] }
+function fixasDoPlano() {
+  const g = estado.sugestao;
+  return g?.fixas && g.fixas.assinatura === assinaturaPlano() ? g.fixas.porZona : {};
+}
 
 // Gera a proposta. zonas = áreas a planejar; inicio = mês (1–12) de partida
 // Sorte de 0 a 1 que depende só da semente e da chave (canteiro, planta, mês):
@@ -156,6 +167,17 @@ function gerarPlano(zonas, inicio) {
   const porMes = casa && opcoesPlano.sobra === 'outras' ? 8 : NOVAS_POR_MES;
   const adubos = todasPlantas().filter(p => ADUBOS_VERDES.includes(p.id) && !semPlano().has(p.id));
   const pulados = new Set(propostaPlano?.pulados || []);
+  // Sugestões presas (depois de um ↻): entram de novo como estavam; o plano só preenche o lugar que vagou
+  const fixas = propostaPlano ? fixasDoPlano() : {};
+  const presasDe = z => (fixas[z.id] || []).map(f => {
+    const p = plantaPorId(f.id);
+    if (!p || semPlano().has(p.id)) return null;
+    const ativos = mesesAtivos(p, f.inicio), qtd = Math.max(0, Number(f.qtd) || 0);
+    return { id: p.id, p, inicio: f.inicio, ativos, janela: naJanela({ p, inicio: f.inicio, ativos }), area: qtd * areaDePe(p), qtd,
+      motivos: f.motivos || [], trelica: !!f.trelica, ...(f.adubo ? { adubo: true, como: 'direto', semear: f.inicio } : comoComeca(p, f.inicio, mesHoje)) };
+  }).filter(Boolean);
+  const presas = {};
+  for (const z of zonas) { presas[z.id] = presasDe(z); plantiosPorZona[z.id].push(...presas[z.id]); }
 
 
   // O maior canteiro da horta serve de régua; os maiores são planejados primeiro,
@@ -168,7 +190,7 @@ function gerarPlano(zonas, inicio) {
     const rel = Math.min(area / maior, area / 10);   // 1 = o maior canteiro, se tiver 10 m² ou mais
     const plantios = plantiosPorZona[z.id];
     const vizinhas = [...(an.viz[z.id] || [])];
-    const novas = [];
+    const novas = [...presas[z.id]];
     // espaço e vizinhas contam o ano que se repete (como o aviso de "plantas demais" do canteiro): o que vai
     // ao canteiro em out ainda ocupa jan; a janela (x.janela) é só para desenhar a linha do tempo
     const usoNoMes = m => plantios.reduce((s, x) => s + (x.ativos.has(m) ? x.area : 0), 0);
@@ -412,11 +434,10 @@ function etiquetaComo(x) {
   if (x.como === 'comprada') return '<span class="tag-como comprada" title="Compre a muda pronta (não dá tempo de fazer na estufa)">🛒 comprar muda</span>';
   return '<span class="tag-como direto" title="Semeie direto no canteiro">🌱 semear no canteiro</span>';
 }
-function linhaDaSugestao(x, chave, r, mostrarMesPlantar) {
+function linhaDaSugestao(x, chave, r) {
   const col = colheitaDoPlantio(x), flor = ehFlor(x.p);
-  return `<div class="linha-sug ${mostrarMesPlantar ? '' : 'sem-mes'} ${x.qtd ? '' : 'zerada'}">
+  return `<div class="linha-sug ${x.qtd ? '' : 'zerada'}">
     <span class="nome-pl" title="${escapar(x.p.nome)}: ${escapar(x.motivos.join(' · '))}">${escapar(x.p.emoji)} ${escapar(x.p.nome)}${marcaTrelica(x)}</span>
-    ${mostrarMesPlantar ? `<span class="quando" title="vai para o canteiro em ${MESES[x.inicio - 1].toLowerCase()}">${MESES_CURTOS[x.inicio - 1].toLowerCase()}</span>` : ''}
     ${caixaQtd(x, chave)}
     ${etiquetaComo(x)}
     <span class="tag-colhe ${flor ? 'flor' : ''}" title="${flor ? 'Flores' : 'Colheita'}">${col ? `${flor ? '🌸' : '🧺'} ${col}` : ''}</span>
@@ -451,7 +472,9 @@ function renderModalPlano() {
   const antesDe = (x, m) => posNoPlano(x.inicio) < posDoColher(m);
   const comNovas = new Set(colher ? escolhidos.filter(m => novasTodas.some(x => antesDe(x, m) && statusNoMes(x.p, x.inicio, mesDoColher(m, pr.inicio)) === 'colher')) : novasTodas.map(x => x.inicio));
   const vazios = escolhidos.filter(m => !comNovas.has(m));
-  const varios = pr.zonas.length > 1;
+  const varios = pr.zonas.length > 1, mesHoje = new Date().getMonth() + 1, anoHoje = new Date().getFullYear();
+  const anoDe = m => ano + (virada && m < pr.inicio ? 1 : 0);
+  const tituloMes = m => `<div class="mes-sug ${m === mesHoje ? 'agora' : ''}">Plantar em ${MESES[m - 1].toLowerCase()}${anoDe(m) !== anoHoje ? ` de ${anoDe(m)}` : ''}${m === mesHoje && anoDe(m) === anoHoje ? ' · agora' : ''}</div>`;
   const marcar = (r, i) => varios ? `<label class="check"><input type="checkbox" data-aplicar-zona="${i}" ${r.aplicar ? 'checked' : ''}> <b>${escapar(r.zona.nome)}</b></label>` : `<b>${escapar(r.zona.nome)}</b>`;
   const jaTem = r => r.atuais.length ? ` · já tem ${[...new Set(r.atuais.map(x => x.p.nome))].map(escapar).join(', ')}` : '';
 
@@ -460,7 +483,7 @@ function renderModalPlano() {
   const lista = pr.zonas.map((r, i) => r.novas.length ? `
     <div class="bloco-plano ${r.aplicar ? '' : 'desligado'}">
       <div class="bloco-topo">${marcar(r, i)}<span class="nota">${r.novas.length} ${plural(r.novas.length, 'nova', 'novas')}${jaTem(r)}</span></div>
-      ${r.novas.map((x, j) => linhaDaSugestao(x, `${i}:${j}`, r, sel.size > 1 || colher)).join('')}
+      ${r.novas.map((x, j) => (j === 0 || r.novas[j - 1].inicio !== x.inicio ? tituloMes(x.inicio) : '') + linhaDaSugestao(x, `${i}:${j}`, r)).join('')}
     </div>` : '').join('') + (semNovidade.length
     ? `<p class="nota sem-novidade">Sem novidade: ${semNovidade.map(r => escapar(r.zona.nome)).join(', ')} (cheios, ou nada serve nesta época).</p>` : '');
   // "📅 ver nos meses": a tabela de cada canteiro e a da estufa
@@ -599,6 +622,11 @@ function montarSugerir() {
       const g = sugestaoGuardada(), k = trocar.dataset.trocarPlanta, zid = Number(k.split('|')[0]);
       const antes = propostaPlano.zonas.find(r => r.zona.id === zid)?.novas.length || 0;
       if (!g.pulados.includes(k)) g.pulados.push(k);
+      // as outras sugestões ficam presas como estão: só o lugar desta muda
+      const porZona = {};
+      for (const r of propostaPlano.zonas) porZona[r.zona.id] = r.novas.filter(x => chavePulo(r.zona.id, x.id, x.inicio) !== k)
+        .map(x => ({ id: x.id, inicio: x.inicio, qtd: x.qtd, motivos: x.motivos, trelica: !!x.trelica, adubo: !!x.adubo }));
+      g.fixas = { assinatura: assinaturaPlano(), porZona };
       salvar(); regerarPlano();
       const r = propostaPlano.zonas.find(q => q.zona.id === zid);
       if (r && r.novas.length < antes) avisar(`Nada mais serve no ${r.zona.nome} nesse mês. Para ver de novo a planta que saiu, use ↻ Outra sugestão.`);

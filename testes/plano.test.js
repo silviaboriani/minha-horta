@@ -251,8 +251,27 @@
     abrir({ pessoas: 4, objetivo: 'espaco' });
     const dentro = (el, l) => { if (!el) return false; const b = el.getBoundingClientRect(), t = l.getBoundingClientRect(); return b.width > 0 && b.left >= t.left - 1 && b.right <= t.right + 1; };
     const linhas = [...document.querySelectorAll('#modalPlano .linha-sug')];
-    const ruins = linhas.filter(l => !['.trocar-pl', '.tirar-pl', 'input.qtd-plano', '.tag-como', '.quando'].every(s => dentro(l.querySelector(s), l)));
+    const ruins = linhas.filter(l => !['.trocar-pl', '.tirar-pl', 'input.qtd-plano', '.tag-como'].every(s => dentro(l.querySelector(s), l)));
     return (linhas.length > 0 && !ruins.length) || `${ruins.length} de ${linhas.length} linhas cortadas`;
+  });
+
+  teste('lista: em cada canteiro, as plantas ficam sob o mês de plantar ("Plantar em …"); o mês de hoje diz "agora"', () => {
+    abrir();
+    let ok = true, n = 0;
+    for (const bloco of document.querySelectorAll('#modalPlano .bloco-plano')) {
+      let mes = null;
+      for (const el of bloco.children) {
+        if (el.matches('.mes-sug')) mes = el.textContent;
+        if (el.matches('.linha-sug')) { n++; if (!mes) ok = false; }
+      }
+    }
+    const titulos = [...document.querySelectorAll('#modalPlano .mes-sug')].map(e => e.textContent);
+    const hoje = MESES[new Date().getMonth()].toLowerCase();
+    const agora = titulos.filter(s => s.includes('agora'));
+    const certos = agora.every(s => s.includes(hoje));
+    const cada = propostaPlano.zonas.reduce((s, r) => s + new Set(r.novas.map(x => x.inicio)).size, 0) === titulos.length;   // um título por mês em cada canteiro
+    fecharPlano();
+    return (ok && n > 0 && certos && cada && titulos.every(s => s.startsWith('Plantar em '))) || JSON.stringify({ ok, n, certos, cada, titulos: titulos.slice(0, 4) });
   });
 
   teste('📅 ver nos meses: as tabelas de 12 meses (canteiros e estufa) com ×, quantidade e mês', () => {
@@ -277,11 +296,15 @@
     return (a === b && c !== a && c === d && Number.isFinite(estado.sugestao?.semente)) || JSON.stringify({ igualAoAbrir: a === b, outra: c !== a, guardouOutra: c === d });
   });
 
-  teste('↻ troca só aquela planta naquele canteiro, e a troca fica guardada; "Outra sugestão" esquece as trocas', () => {
+  teste('↻ troca só aquela planta (as outras ficam como estão), e a troca fica guardada; "Outra sugestão" esquece as trocas', () => {
     abrir();
     const b = document.querySelector('#modalPlano [data-trocar-planta]'), k = b.dataset.trocarPlanta;
     const [zid, id, m] = k.split('|'); const z = Number(zid);
+    const linhas = () => propostaPlano.zonas.flatMap(r => r.novas.map(x => `${r.zona.id}|${x.id}|${x.inicio}x${x.qtd}`));
+    const antes = linhas().filter(l => !l.startsWith(k + 'x'));
     b.click();
+    const depois1 = linhas();
+    const resto = antes.every(l => depois1.includes(l));   // as outras sugestões não mudam (teste de uso 16/12)
     const naZona = propostaPlano.zonas.find(r => r.zona.id === z);
     const sumiu = !naZona.novas.some(x => x.id === id && x.inicio === Number(m));
     const guardou = estado.sugestao.pulados.includes(k);
@@ -291,7 +314,7 @@
     clicar('[data-plano="outra"]');
     const esqueceu = !estado.sugestao.pulados.length;
     fecharPlano();
-    return (sumiu && guardou && igual && esqueceu) || JSON.stringify({ sumiu, guardou, igual, esqueceu });
+    return (sumiu && guardou && igual && esqueceu && resto) || JSON.stringify({ sumiu, guardou, igual, esqueceu, resto, mudou: antes.filter(l => !depois1.includes(l)) });
   });
 
   teste('abrir de novo volta à lista com as opções recolhidas; desfazer não traz a sugestão de antes', () => {
