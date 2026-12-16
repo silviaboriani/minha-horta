@@ -143,7 +143,7 @@ function gerarPlano(zonas, inicio) {
     plantiosPorZona[z.id] = replanejar ? [] : (an.entradasPorZona[z.id] || []).filter(e => e.p).map(e => {
       const x = an.porZona[z.id]?.plantas.find(q => q.entrada === e.entrada);
       const qtd = e.qtd || x?.sugestao || 0;
-      const pl = { id: e.id, p: e.p, inicio: e.inicio, ativos: e.ativos, area: e.pos?.length ? e.posArea : qtd * areaDePe(e.p), atual: true, entrada: e.entrada, qtd: e.qtd };
+      const pl = { id: e.id, p: e.p, inicio: e.inicio, ativos: e.ativos, area: e.pos?.length ? e.posArea : qtd * areaDePe(e.p), atual: true, naTerra: e.naTerra, entrada: e.entrada, qtd: e.qtd };
       pl.janela = naJanela(pl);
       return pl;
     });
@@ -371,8 +371,8 @@ function mostrarMes(x, i) {
   if (x.p.perene) return true;
   const { ordem } = propostaPlano;
   const pos = ordem.indexOf(i), posInicio = ordem.indexOf(x.inicio - 1);
-  // já no canteiro, plantada antes do começo do plano: vai até acabar o ciclo atual
-  if (x.atual && x.ativos.has(ordem[0] + 1) && posInicio > 0) return pos < posInicio;
+  // já no canteiro (plantio no Diário), antes do começo do plano: vai até acabar o ciclo atual
+  if (x.atual && x.naTerra && x.ativos.has(ordem[0] + 1) && posInicio > 0) return pos < posInicio;
   return pos >= posInicio;
 }
 

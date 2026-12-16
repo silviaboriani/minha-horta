@@ -95,7 +95,7 @@ function celulasAno(e, ordem, mostrar) {
   return (ordem || ordemMeses(1)).map(i => {
     const m = i + 1;
     if (mostrar && !mostrar(i)) return `<td class="${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: fora do canteiro"></td>`;
-    const st = e.p ? statusNaFaixa(e, m) : 'crescendo';
+    const st = e.p ? (mostrar ? statusNoMes(e.p, e.inicio, m) : statusNaFaixa(e, m)) : 'crescendo';   // com mostrar: a linha do tempo é de quem chama (✨ Sugerir)
     const cls = (e.p ? statusVisto(e.p, st) : st) || '';
     const vis = e.p ? statusVisto(e.p, st) : st;
     const icone = st === 'plantar' ? '🌱' : vis === 'florindo' ? '🌸' : st === 'colher' ? '🧺' : '';

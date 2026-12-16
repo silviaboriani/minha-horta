@@ -48,6 +48,17 @@
     return (antes === null && depois === 'colher' && plantar === 'plantar' && naTerra === 'colher') || JSON.stringify({ colhe, antes, depois, plantar, naTerra });
   });
 
+  teste('✨ Sugerir: no calendário, o que está no plano mas não foi plantado só aparece a partir do mês de plantar; plantado (Diário) mostra o ciclo atual', () => {
+    abrir();
+    const p = planta('berinjela'), ordem = propostaPlano.ordem, inicio = ordem[6] + 1;   // plantio no meio da faixa
+    const ativos = mesesAtivos(p, inicio), comeco = ordem[0] + 1;
+    const plan = { p, inicio, ativos, atual: true, naTerra: false }, terra = { ...plan, naTerra: true };
+    const antesPlan = ordem.slice(0, 6).some(i => mostrarMes(plan, i)), depoisPlan = mostrarMes(plan, ordem[6]);
+    const terraAntes = ativos.has(comeco) ? mostrarMes(terra, ordem[0]) : true;
+    fecharPlano();
+    return (!antesPlan && depoisPlan && terraAntes) || JSON.stringify({ antesPlan, depoisPlan, terraAntes });
+  });
+
   teste('horta de exemplo: neste mês só aparece o que se planta agora ou já está na terra; um plantio no Diário faz aparecer', () => {
     window.salvar = () => {}; estado = migrar(criarExemploHorta()); cacheAnalise = null;
     const m = new Date().getMonth() + 1, sit = situacaoNoMes(m);
@@ -81,13 +92,13 @@
   });
   teste('mostrarMes: linha do tempo sem repetir o ciclo', () => {
     propostaPlano = { ordem: ordemMeses(11) };
-    const meses = (id, inicio, atual) => {
-      const p = planta(id), x = { p, inicio, ativos: mesesAtivos(p, inicio), atual };
+    const meses = (id, inicio, atual, naTerra = false) => {
+      const p = planta(id), x = { p, inicio, ativos: mesesAtivos(p, inicio), atual, naTerra };
       return propostaPlano.ordem.filter(i => x.ativos.has(i + 1) && mostrarMes(x, i)).map(i => MESES_CURTOS[i]);
     };
     const r = {
       novaEmOut: meses('abobora', 10, false),                 // só aparece no fim (out do ano que vem)
-      atualDeSet: meses('cenoura', 9, true).includes('set'),  // já no canteiro: não "volta" em set
+      atualDeSet: meses('cenoura', 9, true, true).includes('set'),  // já na terra (Diário): não "volta" em set
       futuraEmMar: meses('alface', 3, true)[0],
       perene: meses('alecrim', 5, true).length,
     };
