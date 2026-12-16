@@ -46,8 +46,6 @@ function montarDialogo() {
     if (ev.target === m) { fecharDialogo(false); return; }
     const r = ev.target.closest('[data-resp]')?.dataset.resp;
     if (r) fecharDialogo(r === 'sim');
-    const s = ev.target.closest('[data-semana-op]');   // quadradinhos de semana dentro de um diálogo
-    if (s) { const on = s.classList.contains('on'); s.parentElement.querySelectorAll('[data-semana-op]').forEach(x => x.classList.remove('on')); if (!on) s.classList.add('on'); s.parentElement.querySelectorAll('[data-semana-op]').forEach(x => x.setAttribute('aria-pressed', x.classList.contains('on'))); }
   });
   m.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' && ev.target.matches('button:not([data-resp]), input[list]')) return;   // botão próprio; busca com lista (o Enter escolhe da lista)   // ex.: "Baixar uma cópia antes"

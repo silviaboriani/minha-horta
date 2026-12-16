@@ -1665,9 +1665,9 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-pacote .es-linha { margin-top: 6px; text-align: left; }
 .es-pacote[data-aberta] { width: 230px; cursor: default; }
 .es-pac-tirar { position: absolute; top: 6px; right: 6px; border: 0; background: none; color: var(--suave); padding: 2px 4px; cursor: pointer; }
-.es-planejar { align-self: stretch; width: 150px; min-height: 150px; border: 1.5px dashed var(--terra); border-radius: 4px 4px 12px 12px; background: rgba(255, 253, 247, .5); color: var(--terra-escuro); cursor: pointer; }
-.es-planejar:hover { background: rgba(255, 253, 247, .85); }
-.dialogo .planejar label, #dialogoCaixa .planejar label { display: block; margin: 8px 0; }
-#dialogoCaixa .planejar label > input, #dialogoCaixa .planejar label > select { display: block; width: 100%; margin-top: 3px; }
-#dialogoCaixa .pl-linha { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
-#dialogoCaixa .es-semanas button.on { background: var(--verde-medio); border-color: var(--verde-medio); color: #fff; }
+.ico { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.es-rot .ico { color: var(--verde-medio); margin-right: 2px; }
+.es-mais .ico { width: 17px; height: 17px; vertical-align: middle; }
+.es-pacote .es-semanas { display: flex; justify-content: center; }
+#dialogoCaixa .pl-celulas label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+#dialogoCaixa .pl-celulas input { width: 80px; }

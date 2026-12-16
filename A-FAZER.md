@@ -198,7 +198,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [ ] (Silvia, 11/12) "🔁 Plantar de novo" cria o 2º plantio e logo aparece o aviso de rotação (mesma família em seguida) — conflita com o botão. Decidir: tirar o botão, ou não mostrar o aviso quando o 2º plantio veio do "Plantar de novo".
 - [ ] Ficha da planta: calendário e dica às vezes não batem (tomate: semear de ago a dez × "a época é de agosto a novembro"); "Endro (dill)" mistura inglês.
 - [ ] Revisar as fotos das plantas (Silvia).
-- [x] (Silvia, 16/12) **Planejar semeadura à mão na Estufa** — feito 16/12: no chão da Estufa, os cartões viraram pacotinhos de sementes (cor do tipo de planta; nome, "canteiro em …", Semana do mês 1–4). "+ Planejar semeadura": planta, mês e semana; as células são perguntadas ao semear; ✕ tira.
+- [x] (Silvia, 16/12) **Planejar semeadura à mão na Estufa** — feito 16/12: no chão da Estufa, os cartões viraram pacotinhos de sementes (cor do tipo de planta; nome, "canteiro em …", Semana do mês 1–4). Planejar: 📋 (prancheta) na lista de sementes, para o mês da tela; 🌱 (plantinha) põe na estufa. Ao semear, sempre pergunta as células (do plano, já preenchidas: "Para seguir o plano: N células"); ✕ tira.
 
 ### 5. Cuidar da horta — [ ] fechada
 Tarefas do mês, bandeja de mudas, preparar canteiros, colheita.

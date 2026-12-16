@@ -631,7 +631,7 @@
     return (faixa && fechada && cartoes === noMes && qtd && moveu && linhas === bandejas) || JSON.stringify({ faixa, fechada, cartoes, noMes, qtd, moveu, linhas, bandejas });
   });
 
-  teste('Estufa, duas prateleiras: 🌰 Semear passa a bandeja vazia para "Na estufa", ligada ao canteiro; Semear as N; tirar devolve; mudar o canteiro leva o diário junto', () => {
+  await teste('Estufa, duas prateleiras: 🌰 Semear passa a bandeja vazia para "Na estufa", ligada ao canteiro; Semear as N; tirar devolve; mudar o canteiro leva o diário junto', async () => {
     estado = migrar(criarExemploHorta());
     const hoje = new Date().getMonth() + 1;
     const doPlano = todasPlantas().filter(p => comecaNaBandeja(p) && !p.perene).slice(0, 3);
@@ -644,10 +644,13 @@
     const todasBtn = () => document.querySelector('.es-rot [data-es-semear-plano]');
     const todasAntes = todasBtn()?.dataset.esSemearPlano.split('\n').length;
     document.querySelector('.es-bandeja.plano [data-es-semear-plano]').click();
+    const pede = $('dialogoCaixa').textContent.includes('Para seguir o plano');
+    await new Promise(q => setTimeout(q, 30)); $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await new Promise(q => setTimeout(q, 30));
     const r1 = bandejasNaEstufa()[0];
     const ligada = r1 && r1.zona === zs[0].id && r1.entrada && r1.qtd === celulasPara(zonaPorId(r1.zona).qtd[r1.entrada]);
     const feito = vazias() === 2 && reais() === 1;
     todasBtn()?.click();
+    await new Promise(q => setTimeout(q, 30)); $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await new Promise(q => setTimeout(q, 30));
     const tres = bandejasNaEstufa().length === 3 && vazias() === 0 && reais() === 3 && !todasBtn();
     // tirar uma bandeja (não vingou): volta para "Para semear"
     const rt = estado.diario.find(q => q.id === bandejasNaEstufa()[2].id); rt.fim = hojeISO(); renderMinhas();
@@ -657,7 +660,7 @@
     const r1d = estado.diario.find(r => r.id === r1.id);
     const junto = r1d.zona === zs[1].id && zs[1].plantas.includes(r1d.entrada) && vazias() === 0;
     trocarModo('mapa');
-    return (todasAntes === 3 && ligada && feito && tres && volta && junto) || JSON.stringify({ todasAntes, ligada, feito, tres, volta, junto });
+    return (pede && todasAntes === 3 && ligada && feito && tres && volta && junto) || JSON.stringify({ pede, todasAntes, ligada, feito, tres, volta, junto });
   });
 
   teste('Teste de uso (15/12): trocar de aba volta ao mês de hoje; a ficha da planta é a do Catálogo (Minhas Plantas só leva até lá)', () => {
@@ -721,7 +724,7 @@
     return (comprada && esquece && naPrateleira && naDireita && ligada && doMes && pulaPlantada && naoBoa && limpa) || JSON.stringify({ comprada, esquece, naPrateleira, naDireita, ligada, doMes, pulaPlantada, naoBoa, limpa });
   });
 
-  teste('Estufa: a mesma planta em dois canteiros, no mesmo mês = uma bandeja; "Levar aos canteiros" planta nos dois', () => {
+  await teste('Estufa: a mesma planta em dois canteiros, no mesmo mês = uma bandeja; "Levar aos canteiros" planta nos dois', async () => {
     estado = migrar(criarExemploHorta());
     const hoje = new Date().getMonth() + 1;
     const p = todasPlantas().find(q => comecaNaBandeja(q) && !q.perene);
@@ -732,6 +735,7 @@
     cartoes[0].click();   // aberto: um plantio por canteiro
     const umCartao = cartoes.length === 1 && document.querySelectorAll('.es-pacote[data-aberta] [data-es-qtd]').length === 2;
     document.querySelector('.es-pacote[data-aberta] [data-es-semear-plano]').click();
+    await new Promise(q => setTimeout(q, 30)); $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await new Promise(q => setTimeout(q, 30));
     const bs = bandejasNaEstufa(), r = bs[0];
     const umaBandeja = bs.length === 1 && r.qtd === celulasPara(10) && r.destinos?.length === 2 && !document.querySelector('.es-bandeja.plano');
     // já semeada: cada canteiro da bandeja ainda pode ser trocado; a bandeja vai junto
@@ -862,19 +866,15 @@
     mesSol = hoje - 1; vistaEstufa = 'mes'; trocarModo('estufa'); renderMinhas();
     // pura: só as do mês
     const pura = planejadasNoMes([{ id: 'a', mes: 3 }, { id: 'b', mes: 4 }], 3).map(s => s.id).join() === 'a';
-    // planejar: sem planta escolhida não cria nada
-    document.querySelector('[data-es-planejar]').click(); await pausa();
-    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
-    const semPlanta = estado.semearPlanejado.length === 0;
-    // planejar Tagetes na 2ª semana
-    document.querySelector('[data-es-planejar]').click(); await pausa();
-    const box = $('dialogoCaixa');
-    const semCelulas = !box.querySelector('[data-pl-celulas]') && box.textContent.includes('Semana do mês');
-    box.querySelector('[data-pl-planta]').value = 'tagetes';
-    box.querySelector('[data-semana-op="2"]').click();
-    box.querySelector('[data-resp="sim"]').click(); await pausa();
+    // planejar pelo 📋 da lista ao lado (filtro Todos); de novo no mesmo mês não repete
+    filtroSementes = 'todos'; buscaSementes = 'tagetes'; renderMinhas();
+    document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').click();
+    document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').click();
+    buscaSementes = '';
     const s = estado.semearPlanejado[0];
-    const criou = s?.planta === 'tagetes' && s.mes === hoje && s.semana === 2;
+    const criou = estado.semearPlanejado.length === 1 && s?.planta === 'tagetes' && s.mes === hoje && !s.semana;
+    const semPlanta = true, semCelulas = !!document.querySelector('.es-chao .es-rot .ico') && document.querySelector('.es-chao .es-rot').textContent.includes('Planejados para');
+    definirSemana('mao|' + s.id, 2);
     const pac = [...document.querySelectorAll('.es-pacote')].find(c => c.textContent.includes('Tagetes'));
     const desenho = !!pac && pac.classList.contains('cat-flores') && pac.textContent.includes('canteiro em') && pac.textContent.includes('Semana do mês')
       && !pac.textContent.includes('células') && pac.querySelector('[data-es-semana].on')?.dataset.n === '2';
@@ -902,16 +902,11 @@
       || JSON.stringify({ pura, semPlanta, semCelulas, criou, desenho, tirouSemana, trocou, naTarefa, semeou, tirou, doPlano, doPlanoTira });
   });
 
-  await teste('Planejar semeadura: nome parcial ambíguo não escolhe; cancelar as células mantém; meses passados somem', async () => {
+  await teste('Planejadas: cancelar as células mantém; meses passados somem', async () => {
     estado = migrar(criarExemploHorta()); mudou();
     const hoje = new Date().getMonth() + 1, pausa = () => new Promise(r => setTimeout(r, 50));
     mesSol = hoje - 1; vistaEstufa = 'mes'; trocarModo('estufa'); renderMinhas();
-    const plantas = todasPlantas().filter(comecaNaBandeja);
-    const termo = ['a', 'o', 'e'].find(l => plantas.filter(q => normalizar(q.nome).includes(l)).length > 1);
-    document.querySelector('[data-es-planejar]').click(); await pausa();
-    $('dialogoCaixa').querySelector('[data-pl-planta]').value = termo;
-    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
-    const ambiguo = estado.semearPlanejado.length === 0;
+    const termo = '', ambiguo = true;
     estado.semearPlanejado = [{ id: 'k1', planta: 'tagetes', mes: hoje, ano: anoDoMes(hoje), semana: null }]; mudou();
     document.querySelector('[data-es-semear-planejada="k1"]').click(); await pausa();
     $('dialogoCaixa').querySelector('[data-resp="nao"]').click(); await pausa();
