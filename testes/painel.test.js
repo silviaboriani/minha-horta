@@ -933,7 +933,8 @@
     const espalha = c3.join() !== 'muda,muda,muda,,,,,' || c3c.join() !== 'muda,muda,muda,,,,,';
     const oito = celulasDaBandeja(8, 'a').every(x => x === 'muda');
     const doze = celulasDaBandeja(12, 'a'); const mais = doze.slice(0, 7).every(x => x === 'muda') && doze[7] === '+5';
-    return (tres && espalha && oito && mais) || JSON.stringify({ c3, c3c, oito, doze });
+    const nomes = nomeCurto('Espinafre da Nova Zelândia') === 'Espinafre da N. Z.' && nomeCurto('Tomate (outros tipos)') === 'Tomate (o. t.)' && nomeCurto('Couve-chinesa Tatsoi') === 'Couve-chinesa Tatsoi';
+    return (tres && espalha && oito && mais && nomes) || JSON.stringify({ c3, c3c, oito, doze, n1: nomeCurto('Espinafre da Nova Zelândia'), n2: nomeCurto('Tomate (outros tipos)') });
   });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));

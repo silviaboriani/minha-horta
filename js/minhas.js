@@ -608,6 +608,13 @@ function celulasDaBandeja(n, semente = '') {
   const cheias = new Set(ordem.slice(0, Math.max(0, n)));
   return Array.from({ length: 8 }, (_, i) => (cheias.has(i) ? 'muda' : ''));
 }
+// Nome curto para a plaquinha (pura): até max letras fica como está; senão, a 1ª palavra inteira e as outras em iniciais
+// ("Espinafre da Nova Zelândia" → "Espinafre da N. Z."; "Tomate (outros tipos)" → "Tomate (o. t.)"); de/da/do/e ficam
+function nomeCurto(nome, max = 20) {
+  if (nome.length <= max) return nome;
+  const [primeira, ...resto] = nome.split(' ');
+  return [primeira, ...resto.map(w => (/^(de|da|do|das|dos|e)$/i.test(w) ? w : w.replace(/^(\(?)(\p{L})[\p{L}-]*(\)?)$/u, '$1$2.$3')))].join(' ');
+}
 const ICONE_BROTO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"/><path d="M12 14a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3"/><path d="M12 20V10"/></svg>';
 function htmlBandeja(r, hoje) {
   const p = plantaPorId(r.planta);
@@ -626,8 +633,8 @@ function htmlBandeja(r, hoje) {
     `<option value="${z.id}" ${z.id === (destinos[0]?.zona ?? r.zona) ? 'selected' : ''}>${escapar(z.nome)}</option>`).join('')}</select>
     <button class="${st.etapa === 'pronta' ? 'principal' : ''}" data-es-levar="${escapar(r.id)}">Levar ao canteiro ›</button></div>` : '';
   return `<div class="es-bandeja es-muda ${st.etapa}">
-    <button class="es-tirar" data-es-tirar="${escapar(r.id)}" title="Tirar da Estufa" aria-label="Tirar ${escapar(p.nome)} da Estufa">×</button>
-    <div class="es-plaquinha"><div class="es-pac-nome">${escapar(p.emoji || '🌱')} ${escapar(p.nome)}</div><div class="sub">semeado ${diaMes(r.data)}</div></div>
+    <div class="es-plaquinha"><button class="es-tirar" data-es-tirar="${escapar(r.id)}" title="Tirar da Estufa" aria-label="Tirar ${escapar(p.nome)} da Estufa">×</button>
+      <div class="es-pac-nome" title="${escapar(p.nome)}">${escapar(p.emoji || '🌱')} ${escapar(nomeCurto(p.nome))}</div><div class="sub">semeado ${diaMes(r.data)}</div></div>
     <div class="es-celulas es-tray">${celulas}</div>
     <div class="sub">${n} células · ${quando}</div>
     ${aviso}${levar}

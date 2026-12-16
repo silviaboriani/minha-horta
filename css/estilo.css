@@ -1682,7 +1682,8 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-muda.semente .es-tray span { color: #e9cfb3; }
 .es-muda .es-tray span .ico { width: 18px; height: 18px; }
 .es-muda .es-tray span.mais { background: #7a5d45; color: #fff; font-size: var(--t-corpo); }
-.es-muda .es-tirar { position: absolute; top: 0; right: 0; z-index: 2; }
+.es-muda .es-tirar { position: absolute; top: 1px; right: 3px; padding: 0 3px; line-height: 1.2; }
+.es-muda .es-plaquinha { padding: 4px 16px; }
 .es-muda > .es-tag { align-self: center; }
 .es-muda.pronta { border: 0; box-shadow: none; }
 .es-muda.pronta .es-tray { box-shadow: 0 0 0 3px var(--verde-claro); }
