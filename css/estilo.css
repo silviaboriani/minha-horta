@@ -1611,7 +1611,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
 }
 .sugestoes > .tit, [data-sugestoes] > .tit { margin: 20px 0 6px; }   /* "Plantas de dezembro": respiro depois da busca */
 h3.grupo span { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-style: normal; font-weight: 400 !important; }   /* contagem ao lado do título */
-/* Abas do topo: letra do título */
-.abas button { font-family: var(--letra-titulo); font-size: var(--t-titulo); font-style: italic; white-space: nowrap; }
-body .abas button { font-weight: 700 !important; }
+/* Abas do topo: letra do texto, 14 */
+.abas button { font-size: var(--t-secao); white-space: nowrap; }
 #btnDesfazer, #btnRefazer { font-size: var(--t-secao); padding-left: 10px; padding-right: 10px; }
