@@ -869,10 +869,16 @@
     // planejar pelo 📋 da lista ao lado (filtro Todos); de novo no mesmo mês não repete
     filtroSementes = 'todos'; buscaSementes = 'tagetes'; renderMinhas();
     document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').click();
+    const marcado = document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').classList.contains('on');
+    document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').click();   // de novo: tira
+    const tirouDeNovo = !estado.semearPlanejado.length && !document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').classList.contains('on');
     document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').click();
     buscaSementes = '';
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 6, unidade: 'células', estufa: true })); mudou();
+    const plantinha = document.querySelector('#painelMinhas [data-es-semear="alface"]')?.classList.contains('on') && !document.querySelector('#painelMinhas [data-es-semear="tagetes"]')?.classList.contains('on');
+    estado.diario.pop(); mudou();
     const s = estado.semearPlanejado[0];
-    const criou = estado.semearPlanejado.length === 1 && s?.planta === 'tagetes' && s.mes === hoje && !s.semana;
+    const criou = marcado && tirouDeNovo && plantinha === true && estado.semearPlanejado.length === 1 && s?.planta === 'tagetes' && s.mes === hoje && !s.semana;
     const semPlanta = true, semCelulas = !!document.querySelector('.es-chao .es-rot .ico') && document.querySelector('.es-chao .es-rot').textContent.includes('Planejados para');
     definirSemana('mao|' + s.id, 2);
     const pac = [...document.querySelectorAll('.es-pacote')].find(c => c.textContent.includes('Tagetes'));

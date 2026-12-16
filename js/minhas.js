@@ -315,9 +315,10 @@ const ICONE_PLANO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><pa
 const ICONE_ESTUFA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M12 9a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"/><path d="M12 11a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3"/><path d="M12 15V9"/></svg>';
 // 📋 da lista: planejar a planta para o mês que está na tela (a semana se escolhe no pacotinho)
 function planejarPlanta(id, mes) {
-  const p = plantaPorId(id);
+  const p = plantaPorId(id), ja = planejadasNoMes(estado.semearPlanejado, mes).find(s => s.planta === id);
   if (!p) return;
-  if (planejadasNoMes(estado.semearPlanejado, mes).some(s => s.planta === id)) { avisar(`${p.nome} já está planejada para ${MESES[mes - 1].toLowerCase()}.`); return; }
+  if (ja) { tirarPlanejada(ja.id); avisarOk(`${p.nome}: saiu dos planejados de ${MESES[mes - 1].toLowerCase()}. (Ctrl+Z desfaz)`); return; }
+  if (planejadasNaTela(mes).get(id) === 'plano') { avisar(`${p.nome} já está no plano de ${MESES[mes - 1].toLowerCase()} (veio do ✨ Sugerir).`); return; }
   registrar();
   estado.semearPlanejado = [...(estado.semearPlanejado || []), { id: 's' + Date.now().toString(36), planta: id, mes, ano: anoDoMes(mes), semana: null }];
   mudou();
@@ -627,14 +628,15 @@ function htmlBandeja(r, hoje) {
 const filtroPadraoSementes = () => (sugestoesDaEstufa().plano.some(x => x.agora) ? 'sugestao' : sementesDeBandeja() ? 'tenho' : 'todos');
 
 // Uma linha da lista de sementes (detalhe e células: as da sugestão)
-function htmlItemSemente(p, m, naEstufa, detalheHtml = null, celulas = 0, atrasada = false, mesPlantar = null) {
+function htmlItemSemente(p, m, naEstufa, detalheHtml = null, celulas = 0, atrasada = false, mesPlantar = null, planejadas = planejadasNaTela()) {
+  const pl = planejadas.get(p.id), mesTela = MESES[mesSol].toLowerCase();
   return `<li class="es-item${naEstufa.has(p.id) ? ' na-estufa' : ''}${atrasada ? ' atrasada' : ''}"${naEstufa.has(p.id) ? ' title="Já tem bandeja na estufa"' : ''}>
       <span class="e">${escapar(p.emoji || '🌱')}</span>
       <span class="n"><b>${escapar(p.nome)}</b>${naLista(p.id) ? ' <span class="estrela">★</span>' : ''}
         <small>${detalheHtml != null ? detalheHtml : `${TXT_ONDE[ondeSemear(p)]}`}</small></span>
       <button class="es-tenho ${temSemente(p.id) ? 'on' : ''}" data-es-tenho="${escapar(p.id)}" title="${temSemente(p.id) ? 'Tenho sementes (clique para tirar)' : 'Marcar que tenho sementes'}" aria-pressed="${temSemente(p.id)}">🌰</button>
-      <button class="es-mais es-plan" data-es-planejar-planta="${escapar(p.id)}" title="Planejar para ${MESES[mesSol].toLowerCase()}" aria-label="Planejar ${escapar(p.nome)} para ${MESES[mesSol].toLowerCase()}">${ICONE_PLANO}</button>
-      <button class="es-mais" data-es-semear="${escapar(p.id)}" ${celulas ? `data-celulas="${celulas}"` : ''}${mesPlantar ? ` data-mes-plantar="${mesPlantar}"` : ''} title="${celulas ? `Pôr na estufa: bandeja com ${celulas} células` : `Pôr na estufa agora${(p.sem || []).includes(m) ? '' : ' (fora da época de semear)'}`}" aria-label="Pôr ${escapar(p.nome)} na estufa">${ICONE_ESTUFA}</button>
+      <button class="es-mais es-plan${pl ? ' on' : ''}" data-es-planejar-planta="${escapar(p.id)}" title="${pl === 'mao' ? `Planejada para ${mesTela} (clique para tirar)` : pl ? `No plano de ${mesTela} (do ✨ Sugerir)` : `Planejar para ${mesTela}`}" aria-label="Planejar ${escapar(p.nome)} para ${mesTela}" aria-pressed="${!!pl}">${ICONE_PLANO}</button>
+      <button class="es-mais es-pl${naEstufa.has(p.id) ? ' on' : ''}" data-es-semear="${escapar(p.id)}" ${celulas ? `data-celulas="${celulas}"` : ''}${mesPlantar ? ` data-mes-plantar="${mesPlantar}"` : ''} aria-pressed="${naEstufa.has(p.id)}" title="${naEstufa.has(p.id) ? 'Já está na estufa (clique para outra bandeja)' : celulas ? `Pôr na estufa: bandeja com ${celulas} células` : `Pôr na estufa agora${(p.sem || []).includes(m) ? '' : ' (fora da época de semear)'}`}" aria-label="Pôr ${escapar(p.nome)} na estufa">${ICONE_ESTUFA}</button>
     </li>`;
 }
 // ✨ Sugestão: o que semear agora para o plano dos canteiros, e as boas da época que você tem ou são favoritas
@@ -666,7 +668,8 @@ function htmlListaSementes() {
       : filtro === 'tenho' ? 'Nenhuma semente de bandeja marcada. Em <b>Todos</b>, toque no 🌰 das que você tem.'
       : filtro === 'favoritos' ? 'Nenhum favorito que começa em bandeja. Marque ★ no Catálogo.' : 'Nada aqui.'}</p>`;
   }
-  return lista.map(({ p, grupo }, i) => `${grupo !== lista[i - 1]?.grupo ? `<li class="es-mes">${escapar(grupo)}</li>` : ''}${htmlItemSemente(p, m, naEstufa)}`).join('');
+  const pl = planejadasNaTela();
+  return lista.map(({ p, grupo }, i) => `${grupo !== lista[i - 1]?.grupo ? `<li class="es-mes">${escapar(grupo)}</li>` : ''}${htmlItemSemente(p, m, naEstufa, null, 0, false, null, pl)}`).join('');
 }
 function htmlLateralSementes() {
   const filtro = filtroSementes ||= filtroPadraoSementes();
@@ -783,6 +786,12 @@ function htmlPacotePlanejado(s, podeSemear) {
 const anoDoMes = (mes, hoje = new Date()) => hoje.getFullYear() + (mes < hoje.getMonth() + 1 ? 1 : 0);
 // Tira as planejadas de meses que já passaram sem semear (pura)
 const planejadasValidas = (lista, hoje = new Date()) => (lista || []).filter(s => !s.ano || s.ano * 12 + s.mes >= hoje.getFullYear() * 12 + hoje.getMonth() + 1);
+// Plantas planejadas para o mês (1–12): id → 'mao' (à mão) ou 'plano' (do ✨ Sugerir)
+function planejadasNaTela(mes = mesSol + 1) {
+  const r = new Map(planoDoMes(mes, bandejasNaEstufa()).semear.map(g => [g.p.id, 'plano']));
+  for (const s of planejadasNoMes(estado.semearPlanejado, mes)) r.set(s.planta, 'mao');
+  return r;
+}
 // As semeaduras planejadas à mão para o mês (1–12), na ordem em que foram feitas (pura)
 const planejadasNoMes = (lista, mes) => (lista || []).filter(s => s.mes === mes);
 

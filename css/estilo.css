@@ -1666,8 +1666,9 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-pacote[data-aberta] { width: 230px; cursor: default; }
 .es-pac-tirar { position: absolute; top: 6px; right: 6px; border: 0; background: none; color: var(--suave); padding: 2px 4px; cursor: pointer; }
 .ico { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.es-rot .ico { color: var(--verde-medio); margin-right: 2px; }
+.es-rot .ico { width: 19px; height: 19px; color: var(--verde-escuro); margin-right: -5px; }
 .es-mais .ico { width: 17px; height: 17px; vertical-align: middle; }
 .es-pacote .es-semanas { display: flex; justify-content: center; }
 #dialogoCaixa .pl-celulas label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
 #dialogoCaixa .pl-celulas input { width: 80px; }
+.es-plan.on, .es-pl.on { background: var(--verde-fundo); border-color: var(--verde-medio); color: var(--verde-escuro); }
