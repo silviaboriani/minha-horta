@@ -61,15 +61,18 @@ function renderLimpar() {
     </div>`;
 }
 
+// Tira um plantio do canteiro (o desenho fica)
+function tirarPlantio(z, entrada) {
+  z.plantas = (z.plantas || []).filter(t => t !== entrada);
+  for (const k of ['qtd', 'plantio', 'pos', 'origem', 'comeco', 'compra']) if (z[k]) delete z[k][entrada];
+}
+
 function executarLimpar() {
   const lista = plantiosParaLimpar(), bandejas = bandejasParaLimpar();
   if (!lista.length && !bandejas.length) return;
   registrar();
   fecharBandejas(bandejas);
-  for (const { z, entrada } of lista) {
-    z.plantas = z.plantas.filter(t => t !== entrada);
-    for (const k of ['qtd', 'plantio', 'pos', 'origem', 'comeco', 'compra']) if (z[k]) delete z[k][entrada];
-  }
+  for (const { z, entrada } of lista) tirarPlantio(z, entrada);
   posicionando = null;
   $('modalGeral').classList.add('oculto');
   mudou();
@@ -85,6 +88,25 @@ async function limparEstufa() {
   fecharBandejas(lista);
   mudou();
   avisarOk(`🧹 Estufa limpa. ↶ desfaz.`);
+}
+
+// Botão "Limpar planejados" da Estufa (mês 1–12): tira os planejados à mão; os do ✨ Sugerir só se marcar (saem dos canteiros)
+async function limparPlanejados(mes) {
+  const mao = planejadasNoMes(estado.semearPlanejado, mes);
+  const sug = planoDoMes(mes, bandejasNaEstufa()).semear.flatMap(g => g.falta);
+  if (!mao.length && !sug.length) return;
+  const nomeMes = MESES[mes - 1].toLowerCase();
+  const v = await perguntar({ titulo: `🧹 Limpar planejados de ${nomeMes}?`, ok: '🧹 Limpar', perigo: true,
+    texto: mao.length ? `Sai: ${mao.length} ${plural(mao.length, 'planejado', 'planejados')} por você. ↶ desfaz.` : 'Nada planejado por você neste mês. ↶ desfaz.',
+    corpo: sug.length ? `<label class="lp-sug"><input type="checkbox" data-lp-sug> Também os do ✨ Sugerir (${sug.length}) — saem dos canteiros</label>` : '',
+    ler: box => ({ sug: !!box.querySelector('[data-lp-sug]')?.checked }) });
+  if (!v || (!mao.length && !v.sug)) return;
+  registrar();
+  estado.semearPlanejado = (estado.semearPlanejado || []).filter(s => s.mes !== mes);
+  if (v.sug) for (const x of sug) tirarPlantio(x.z, x.e.entrada);
+  mudou();
+  const n = mao.length + (v.sug ? sug.length : 0);
+  avisarOk(`🧹 ${n} ${plural(n, 'planejado removido', 'planejados removidos')}. ↶ desfaz.`);
 }
 
 function montarLimpar() {
@@ -103,5 +125,7 @@ function montarLimpar() {
     const b = ev.target.closest('[data-abrir-limpar]');
     if (b) abrirLimpar(b.dataset.abrirLimpar);
     if (ev.target.closest('[data-limpar-estufa]')) limparEstufa();
+    const lp = ev.target.closest('[data-limpar-planejados]');
+    if (lp) limparPlanejados(Number(lp.dataset.limparPlanejados));
   });
 }

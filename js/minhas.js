@@ -743,7 +743,7 @@ function htmlEstufa() {
       ${agora ? `<div class="es-dentro"><div class="es-rot">${ICONE_ESTUFA} Na estufa${bandejas.length ? '<button class="link es-limpar" data-limpar-estufa>🧹 Limpar estufa</button>' : ''}</div>
       <div class="es-prateleira">${bandejas.length ? naOrdem(bandejas, r => r.id, estado.ordemEstufa?.bancada).map(r => htmlBandeja(r, hoje)).join('')
         : '<p class="es-vazia">Nenhuma bandeja semeada. Semeie as de baixo, ou escolha na lista de sementes (painel da direita) 🌰</p>'}</div></div>` : ''}
-      <div class="es-chao"><div class="es-rot">${ICONE_PLANO} Planejados para ${nomeMes}${todas}</div>
+      <div class="es-chao"><div class="es-rot">${ICONE_PLANO} Planejados para ${nomeMes}${todas}${paraSemear.length || mao.length ? `<button class="link es-limpar" data-limpar-planejados="${sel}">🧹 Limpar planejados</button>` : ''}</div>
       <div class="es-prateleira vazia">${naOrdem([...paraSemear.map(g => ({ k: `${g.p.id}|${g.inicio}`, html: () => htmlBandejaPlano(g, agora) })), ...mao.map(s => ({ k: 'mao|' + s.id, html: () => htmlPacotePlanejado(s, agora) }))],
         x => x.k, estado.ordemEstufa?.chao).map(x => x.html()).join('')}
         ${paraSemear.length || mao.length ? '' : `<p class="es-vazia">${semear.length ? '✓ Tudo semeado.' : `Nada para semear em ${nomeMes}.`} Use <b>✨ Sugerir plano</b> ou ${ICONE_PLANO} na lista ao lado.</p>`}</div>

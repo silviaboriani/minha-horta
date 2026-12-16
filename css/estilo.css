@@ -1696,3 +1696,4 @@ body .es-pac-nome { font-weight: 700 !important; }
 .estufa [data-arrastar].soltar-antes { box-shadow: -5px 0 0 -1px var(--verde-medio); }
 .estufa [data-arrastar].soltar-depois { box-shadow: 5px 0 0 -1px var(--verde-medio); }
 .es-muda .es-plaquinha { background: var(--pac, #fbf3df); border-color: var(--pac-b, #d9c2a8); }
+#dialogoCaixa .lp-sug { display: flex; align-items: center; gap: 6px; margin: 8px 0; }

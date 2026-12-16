@@ -999,6 +999,30 @@
     return (pura && moveu && chaoMoveu && separado && desfez) || JSON.stringify({ pura, antes, b: bancada(), c: chao(), moveu, chaoMoveu, separado, desfez });
   });
 
+  await teste('Estufa: 🧹 Limpar planejados tira os meus; os do ✨ Sugerir só marcando (saem dos canteiros); outros meses ficam', async () => {
+    estado = migrar(criarExemploHorta()); mudou();
+    const pausa = () => new Promise(q => setTimeout(q, 40)), hoje = new Date().getMonth() + 1, outro = hoje % 12 + 1;
+    abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano(); document.querySelectorAll('.modal-fundo').forEach(m => m.classList.add('oculto'));
+    estado.semearPlanejado = [{ id: 'a', planta: 'tagetes', mes: hoje, ano: anoDoMes(hoje), semana: null }, { id: 'b', planta: 'cosmos', mes: outro, ano: anoDoMes(outro), semana: null }];
+    mesSol = hoje - 1; vistaEstufa = 'mes'; mudou(); trocarModo('estufa'); renderMinhas();
+    const sugAntes = planoDoMes(hoje, bandejasNaEstufa()).semear.flatMap(g => g.falta).length;
+    // 1ª vez: sem marcar — só os meus deste mês
+    document.querySelector('[data-limpar-planejados]').click(); await pausa();
+    const temOpcao = !!$('dialogoCaixa').querySelector('[data-lp-sug]') === (sugAntes > 0);
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    const soMeus = estado.semearPlanejado.map(s => s.id).join() === 'b' && planoDoMes(hoje, bandejasNaEstufa()).semear.flatMap(g => g.falta).length === sugAntes;
+    // 2ª vez: marcando os do Sugerir
+    let comSug = true;
+    if (sugAntes) {
+      document.querySelector('[data-limpar-planejados]').click(); await pausa();
+      $('dialogoCaixa').querySelector('[data-lp-sug]').checked = true;
+      $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+      comSug = planoDoMes(hoje, bandejasNaEstufa()).semear.flatMap(g => g.falta).length === 0 && !document.querySelector('[data-limpar-planejados]');
+    }
+    trocarModo('mapa');
+    return (temOpcao && soMeus && comSug) || JSON.stringify({ sugAntes, temOpcao, soMeus, comSug });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);
