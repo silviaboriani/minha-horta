@@ -1424,8 +1424,9 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 /* ===================== Minhas Plantas › Estufa (as bandejas de mudas) ===================== */
 .estufa { position: relative; border-radius: 16px; padding: 48px 16px 16px; background: var(--verde-fundo); border: 1.5px solid var(--verde-medio); }
 /* telhado em ponta (frontão) com placa de madeira pendurada */
-.estufa { border-top: 0; border-radius: 0 0 16px 16px; padding-top: 116px; margin-top: 8px; }
-.es-teto { position: absolute; left: -1.5px; right: -1.5px; top: 0; height: 100px; pointer-events: none; }
+.estufa { border: 0; background: none; isolation: isolate; padding-top: 116px; margin-top: 8px; }
+.estufa::before { content: ""; position: absolute; z-index: -1; inset: 100px 0 0; background: var(--verde-fundo); border: 1.5px solid var(--verde-medio); border-top: 0; border-radius: 0 0 16px 16px; }   /* paredes: só abaixo do telhado */
+.es-teto { position: absolute; left: 0; right: 0; top: 0; height: 100px; pointer-events: none; }
 .es-teto svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .es-teto .vidro { fill: var(--verde-fundo); stroke: var(--verde-medio); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .es-teto .caixilho { fill: none; stroke: var(--verde-borda); stroke-width: 1; vector-effect: non-scaling-stroke; }
