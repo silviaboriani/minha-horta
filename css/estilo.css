@@ -54,7 +54,7 @@
   --t-secao: 14px;
   --t-titulo: 14px;
   --t-grande: 16px;   /* só o nome da horta */
-  --letra-titulo: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+  --letra-titulo: "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--texto);
 }
@@ -1544,22 +1544,25 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 
 /* ===== Regras simples (16/12) =====
    Texto: 12, sem negrito, sem itálico. O secundário vai na cor clara.
-   Subtítulo: 12 em negrito itálico.  Título: letra de livro, 14.  Nome da horta: 16. */
+   Título: letra de livro (Palatino), 14, itálico semi-negrito.  Subtítulo: letra de livro, 12, itálico.  Nome da horta: 16. */
 em, i, cite { font-style: normal; }
 body *:not(svg):not(svg *) { font-weight: 400 !important; }
 h1, h2, h3, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary,
 .mp-secao h3, .ano-topo h3, .modal.dialogo h3, h3.grupo {
   font-family: var(--letra-titulo); font-size: var(--t-secao); color: var(--texto);
 }
+body :is(h1, h2, h3, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary, .mp-secao h3, .ano-topo h3, .modal.dialogo h3, h3.grupo):not(.canteiro-t > summary) {
+  font-style: italic; font-weight: 600 !important;   /* título: itálico semi-negrito */
+}
 .modal h3, .mp-topo h2, .d-topo h3 { font-size: var(--t-titulo); }
 .tarefas.canteiro-t > summary { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); }   /* canteiros das tarefas: letra do texto */
 /* botões e etiquetas dentro de um título usam a letra do texto */
 :is(h1, h2, h3, h4, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary) :is(button, input, select, .pilula, .qtd) {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal; font-weight: 400 !important;
 }
 h1.nome-horta, .nome-horta { font-size: var(--t-grande); }
-h4, h5, .rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel {   /* subtítulo */
-  font-family: inherit; font-size: 12px; font-weight: 700 !important; font-style: italic; color: var(--texto);
+h4, h5, .rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot {   /* subtítulo */
+  font-family: var(--letra-titulo); font-size: 12px; font-style: italic; color: var(--texto);
 }
 /* letras miúdas que sobraram: também 12 */
 .ferramentas button .tecla-x, .c-cal span, .cal-planta td.mes, .gantt.compacta td, .sec-clima h2 .nota, .dias-clima .mm,
