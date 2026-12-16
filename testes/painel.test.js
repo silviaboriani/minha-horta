@@ -703,6 +703,19 @@
     return (umCartao && umaBandeja && plantou) || JSON.stringify({ umCartao, umaBandeja, plantou, n: bs.length, qtd: r?.qtd, destinos: r?.destinos });
   });
 
+  teste('Faixa de meses e ano da Horta começam no mês de hoje; o ano que vem marcado antes de janeiro', () => {
+    const hoje = new Date().getMonth();
+    const div = document.createElement('div'); div.innerHTML = htmlFaixaMeses('mes');
+    const meses = [...div.querySelectorAll('[data-mes-cal]')].map(b => Number(b.dataset.mesCal));
+    const ano = div.querySelector('.ano-sep');
+    const certo = meses.length === 12 && meses[0] === hoje && meses.every((m, k) => m === (hoje + k) % 12)
+      && (hoje === 0 ? !ano : ano?.nextElementSibling?.dataset.mesCal === '0' && ano.textContent == new Date().getFullYear() + 1);
+    estado = migrar(criarExemploHorta()); mudou();
+    const tab = document.createElement('div'); tab.innerHTML = tabelaAno(zonasPlantaveis().slice(0, 1), true);
+    const cab = [...tab.querySelectorAll('tr:first-child th[data-mes-cal]')].map(th => Number(th.dataset.mesCal));
+    return (certo && cab[0] === hoje && cab.length === 12) || JSON.stringify({ meses, ano: ano?.textContent, cab });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);

@@ -63,10 +63,10 @@ function linhasCalendario(z, analise) {
 
 // A mesma faixa na Horta e na Estufa (muda só o rótulo do botão "Mês" e as dicas)
 function htmlFaixaMeses(vista, mesTxt = '🗺 Mês', mesDica = 'Ver o mapa no mês escolhido', anoDica = 'Ver o ano inteiro de todos os canteiros') {
-  const hoje = new Date().getMonth();
+  const hoje = new Date().getMonth(), ano = new Date().getFullYear();
   return `
     <button data-mes-passo="-1" title="Mês anterior">‹</button>
-    ${MESES_CURTOS.map((m, i) => `<button class="mes ${i === mesSol ? 'ativo' : ''} ${i === hoje ? 'hoje' : ''}" data-mes-cal="${i}" title="${MESES[i]}${i === hoje ? ' (agora)' : ''}">${m}</button>`).join('')}
+    ${ordemMeses(hoje + 1).map(i => `${i === 0 && hoje !== 0 ? `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>` : ''}<button class="mes ${i === mesSol ? 'ativo' : ''} ${i === hoje ? 'hoje' : ''}" data-mes-cal="${i}" title="${MESES[i]}${i === hoje ? ' (agora)' : i < hoje ? ` de ${ano + 1}` : ''}">${MESES_CURTOS[i]}</button>`).join('')}
     <button data-mes-passo="1" title="Próximo mês">›</button>
     <span class="sep"></span>
     <button class="vista ${vista === 'mes' ? 'ativo' : ''}" data-vista="mes" title="${mesDica}">${mesTxt}</button>
@@ -111,24 +111,24 @@ function selectPlantio(z, e) {
 }
 
 function tabelaAno(zonas, compacta) {
-  const an = analiseHorta();
-  const cab = `<tr><th>${compacta ? '' : 'Área / planta'}</th>${MESES_LETRA.map((l, i) =>
-    `<th class="${i === mesSol ? 'sel' : ''}" data-mes-cal="${i}" title="${MESES[i]}">${compacta ? l : MESES_CURTOS[i]}</th>`).join('')}</tr>`;
+  const an = analiseHorta(), ordem = ordemMeses(new Date().getMonth() + 1), virada = i => ordem[0] !== 0 && i === 0 ? 'virada' : '';
+  const cab = `<tr><th>${compacta ? '' : 'Área / planta'}</th>${ordem.map(i =>
+    `<th class="${i === mesSol ? 'sel' : ''} ${virada(i)}" data-mes-cal="${i}" title="${MESES[i]}${virada(i) ? ' — ano que vem' : ''}">${compacta ? MESES_LETRA[i] : MESES_CURTOS[i]}</th>`).join('')}</tr>`;
   let corpo = '';
   for (const z of zonas) {
     const ents = an.entradasPorZona[z.id] || [];
     const info = an.porZona[z.id];
     if (!compacta) {
-      corpo += `<tr class="zona-linha" data-zona-sel="${z.id}"><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}</th>${MESES_CURTOS.map((_, i) => {
+      corpo += `<tr class="zona-linha" data-zona-sel="${z.id}"><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}</th>${ordem.map(i => {
         const m = i + 1;
         const nAtivas = ents.filter(e => e.ativos.has(m)).length;
         const pct = info && info.area ? Math.round(info.usoMes[m] / info.area * 100) : 0;
         const txt = pct ? `${pct}%` : nAtivas ? '' : '·';
-        return `<td class="${i === mesSol ? 'sel' : ''} ${pct > 100 ? 'excesso' : ''}" title="${MESES[i]}: ${nAtivas} ${plural(nAtivas, 'planta', 'plantas')} no canteiro${pct ? `, ${pct}% do espaço` : ''}">${txt}</td>`;
+        return `<td class="${i === mesSol ? 'sel' : ''} ${pct > 100 ? 'excesso' : ''} ${virada(i)}" title="${MESES[i]}: ${nAtivas} ${plural(nAtivas, 'planta', 'plantas')} no canteiro${pct ? `, ${pct}% do espaço` : ''}">${txt}</td>`;
       }).join('')}</tr>`;
     }
     for (const e of ents) {
-      corpo += `<tr><th><span class="nome-pl">${e.p ? escapar(e.p.emoji) + ' ' : ''}${escapar(rotuloEntrada(z, e.entrada))}${e.qtd ? ` <small>×${e.qtd}</small>` : ''}</span>${selectPlantio(z, e)}</th>${celulasAno(e)}</tr>`;
+      corpo += `<tr><th><span class="nome-pl">${e.p ? escapar(e.p.emoji) + ' ' : ''}${escapar(rotuloEntrada(z, e.entrada))}${e.qtd ? ` <small>×${e.qtd}</small>` : ''}</span>${selectPlantio(z, e)}</th>${celulasAno(e, ordem)}</tr>`;
     }
   }
   return `<table class="gantt ${compacta ? 'compacta' : ''}">${cab}${corpo}</table>`;

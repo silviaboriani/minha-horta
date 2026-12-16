@@ -181,7 +181,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [ ] Coisas sem explicação: "Ciclo", "🔁 Plantar de novo", "máx.".
 - [ ] "Pés 12" ao lado de "usar ~12": diz a mesma coisa duas vezes.
 - [ ] Adubos verdes e grãos aparecem com muitas plantas no plano.
-- [ ] Calendários do painel da direita começarem no mês atual, como o do plano.
+- [x] Calendários começarem no mês atual, como o do plano. Feito 15/12: a faixa de meses (Horta e Estufa), o 📅 Ano da Horta e o "Ano deste canteiro" começam no mês de hoje, com o ano que vem marcado.
 - [ ] Repensar "Marcar no canteiro".
 - [ ] (Silvia, 11/12) "🔁 Plantar de novo" cria o 2º plantio e logo aparece o aviso de rotação (mesma família em seguida) — conflita com o botão. Decidir: tirar o botão, ou não mostrar o aviso quando o 2º plantio veio do "Plantar de novo".
 - [ ] Ficha da planta: calendário e dica às vezes não batem (tomate: semear de ago a dez × "a época é de agosto a novembro"); "Endro (dill)" mistura inglês.
