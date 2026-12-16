@@ -198,6 +198,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [ ] (Silvia, 11/12) "🔁 Plantar de novo" cria o 2º plantio e logo aparece o aviso de rotação (mesma família em seguida) — conflita com o botão. Decidir: tirar o botão, ou não mostrar o aviso quando o 2º plantio veio do "Plantar de novo".
 - [ ] Ficha da planta: calendário e dica às vezes não batem (tomate: semear de ago a dez × "a época é de agosto a novembro"); "Endro (dill)" mistura inglês.
 - [ ] Revisar as fotos das plantas (Silvia).
+- [ ] (Silvia, 16/12) **Planejar semeadura à mão na Estufa** — hoje o "Para semear" só recebe o que vem do ✨ Sugerir. Poder pôr ali uma planta por conta própria (mês, células, canteiro ou "ainda não sei"). E, para organização pessoal, escolher a **semana do mês** (1ª–4ª) de cada semeadura, sem criar um calendário semanal à parte.
 
 ### 5. Cuidar da horta — [ ] fechada
 Tarefas do mês, bandeja de mudas, preparar canteiros, colheita.
