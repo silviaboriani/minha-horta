@@ -647,7 +647,7 @@ function htmlBandeja(r, hoje) {
     : canteiros.length ? `<div class="es-levar"><select data-es-zona="${escapar(r.id)}" aria-label="Canteiro">${canteiros.map(z =>
     `<option value="${z.id}" ${z.id === (destinos[0]?.zona ?? r.zona) ? 'selected' : ''}>${escapar(z.nome)}</option>`).join('')}</select>
     <button class="${st.etapa === 'pronta' ? 'principal' : ''}" data-es-levar="${escapar(r.id)}">Levar ao canteiro ›</button></div>` : '';
-  return `<div class="es-bandeja es-muda ${st.etapa}" draggable="true" data-arrastar="bancada|${escapar(r.id)}">
+  return `<div class="es-bandeja es-muda ${st.etapa} cat-${grupoDaPlanta(p)}" draggable="true" data-arrastar="bancada|${escapar(r.id)}">
     <div class="es-plaquinha"><button class="es-tirar" data-es-tirar="${escapar(r.id)}" title="Tirar da Estufa" aria-label="Tirar ${escapar(p.nome)} da Estufa">×</button>
       <div class="es-pac-nome" title="${escapar(p.nome)}">${escapar(p.emoji || '🌱')} ${escapar(nome)}</div>
       <button class="es-variedade${r.variedade ? ' escrita' : detalhe ? '' : ' vazia'}" data-es-variedade="${escapar(r.id)}" title="Escrever o nome da variedade">${escapar(r.variedade || detalhe) || '✎ variedade'}</button>
