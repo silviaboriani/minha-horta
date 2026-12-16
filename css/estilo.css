@@ -447,7 +447,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .d-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 
 .d-form { margin-top: 12px; padding-top: 4px; border-top: 1px dashed var(--borda); }
-.d-form .rotulo { font-size: var(--t-pequena); color: var(--suave); margin: 2px 0 5px; }
+.d-form .rotulo { margin: 2px 0 5px; }
 .meses-btn { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-bottom: 10px; }
 .meses-btn button { font-size: var(--t-mini); padding: 4px 0; }
 .meses-btn button.on { background: var(--verde-medio); border-color: var(--verde-medio); color: var(--verde-escuro); font-weight: 600; }
@@ -488,7 +488,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 
 .busca-planta { width: 100%; padding: 7px 10px; border: 1px solid var(--borda); border-radius: 6px; margin-bottom: 6px; }
 .plantio .check { margin-bottom: 8px !important; }
-.sugestoes .rotulo { font-size: var(--t-mini); color: var(--suave);   margin: 4px 0 5px; }
+.sugestoes .rotulo { margin: 4px 0 5px; }
 .sug {
   display: flex; align-items: flex-start; gap: 7px; width: 100%; text-align: left;
   padding: 6px 8px; margin-bottom: 3px; border-radius: 6px;
@@ -770,7 +770,7 @@ button.perigo-cheio:hover { background: var(--tijolo-escuro); }
 #secFormas select, #secFormas input { width: 100%; margin-top: 3px; padding: 5px 7px; border: 1px solid var(--borda); border-radius: 6px; }
 #secFormas .nota { margin: 0 0 10px; }
 #btnCaminhos { width: 100%; font-size: var(--t-nota); }
-#zMedidasExatas .rotulo { font-size: var(--t-pequena); color: var(--suave); margin: 2px 0 4px; }
+#zMedidasExatas .rotulo { margin: 2px 0 4px; }
 .grade4 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
 .grade4 label { font-size: var(--t-mini) !important; margin: 0 !important; }
 .grade4 input { padding: 4px 6px !important; font-size: var(--t-nota) !important; }
@@ -940,7 +940,7 @@ html.toque .tarefas summary { padding-top: 8px; padding-bottom: 8px; }
 html.toque .aba-painel { width: 30px; height: 76px; font-size: var(--t-grande); }
 html.toque .variedade img { min-height: 80px; }
 /* Tela estreita (iPad em pé): painéis por cima do mapa, um de cada vez */
-@media (max-width: 1100px) {   /* também o iPad deitado (1024) */
+@media (max-width: 1000px) {
   body { --col-esq: 280px; --col-dir: 330px; }
   body.fecha-esq { --col-esq: 0px; }
   body.fecha-dir { --col-dir: 0px; }
@@ -1639,3 +1639,4 @@ h3.grupo span { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-
 /* Estufa: botões de semear em tom suave */
 .estufa button.principal { background: var(--verde-claro); border-color: var(--verde-borda); color: var(--verde-escuro); }
 .estufa button.principal:hover { background: var(--verde-borda); }
+body .totais .rotulo { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal; font-weight: 400 !important; color: var(--suave); }   /* no Diário é texto, não subtítulo */
