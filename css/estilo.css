@@ -1716,3 +1716,10 @@ body .es-pac-nome { font-weight: 700 !important; }
   background: linear-gradient(var(--terra-escuro), var(--terra-escuro)) 22px 0 / 7px 100% no-repeat,
     linear-gradient(var(--terra-escuro), var(--terra-escuro)) calc(100% - 22px) 0 / 7px 100% no-repeat; }
 .es-dentro .es-prateleira:has(.es-muda) .es-muda::before { content: ""; position: absolute; left: -100vw; right: -100vw; top: 0; bottom: 0; background: var(--verde-fundo); z-index: -1; pointer-events: none; }
+/* tábua + pezinhos curtos (10px) iguais em todas as linhas, e 12px de folga até a plaquinha de baixo */
+.es-dentro .es-prateleira:has(.es-muda) { row-gap: 12px; margin-bottom: 14px; }
+.es-dentro .es-prateleira:has(.es-muda) .es-muda { margin-bottom: 19px; }
+.es-dentro .es-prateleira:has(.es-muda) .es-muda::after { bottom: -9px; }
+.es-dentro .es-prateleira:has(.es-muda) .es-muda::before { bottom: -31px;
+  background: linear-gradient(var(--verde-fundo) 0 calc(100% - 31px), transparent calc(100% - 31px) calc(100% - 12px), var(--verde-fundo) calc(100% - 12px)); }
+.es-dentro .es-prateleira:has(.es-muda)::after { display: none; }
