@@ -549,7 +549,7 @@ function htmlHorta() {
 function htmlBandeja(r, hoje) {
   const p = plantaPorId(r.planta);
   if (!p) return '';
-  const st = estadoDaBandeja(p, diasEntre(r.data, hoje)), n = r.qtd || 12, mostrar = Math.min(n, 12);
+  const st = estadoDaBandeja(p, diasEntre(r.data, hoje)), n = r.qtd || 12, mostrar = n > 12 ? 11 : n;   // no máximo 2 linhas: o 12º quadrado vira "+N"
   const celulas = Array.from({ length: mostrar }, () => `<span>${ICONE_BANDEJA[st.etapa]}</span>`).join('') + (n > mostrar ? `<span class="mais">+${n - mostrar}</span>` : '');
   const quando = st.etapa === 'semente' ? `germina em ~${Math.max(1, 7 - st.dias)} ${7 - st.dias === 1 ? 'dia' : 'dias'}`
     : st.semana > st.semanas ? `${st.semana}ª semana — leve logo ao canteiro` : `semana ${st.semana} de ~${st.semanas}`;
@@ -686,7 +686,7 @@ function htmlAnoEstufa() {
 function htmlBandejaPlano(g, podeSemear) {
   const { p, inicio } = g, itens = g.falta.length ? g.falta : g.itens;
   const k = `${p.id}|${inicio}`, aberta = bandejaAberta === k;
-  const n = celulasPara(itens.reduce((s, x) => s + x.pes, 0)), mostrar = Math.min(n, 12);
+  const n = celulasPara(itens.reduce((s, x) => s + x.pes, 0)), mostrar = n > 12 ? 11 : n;
   const canteiros = zonasPlantaveis().sort(ordemNome);
   const destinos = aberta
     ? itens.map(x => `<div class="es-linha"><input type="number" min="1" step="1" value="${x.pes}" data-es-qtd="${escapar(chaveDoPlantio(x))}" aria-label="Pés"> pés ➜
