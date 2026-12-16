@@ -882,7 +882,7 @@
     estado.diario.pop(); mudou();
     const s = estado.semearPlanejado[0];
     const criou = marcado && tirouDeNovo && plantinha === true && naSugestao && estado.semearPlanejado.length === 1 && s?.planta === 'tagetes' && s.mes === hoje && !s.semana;
-    const semPlanta = true, semCelulas = !!document.querySelector('.es-chao .es-rot .ico') && document.querySelector('.es-chao .es-rot').textContent.includes('Planejados para');
+    const semCelulas = !!document.querySelector('.es-chao .es-rot .ico') && document.querySelector('.es-chao .es-rot').textContent.includes('Planejados para');
     definirSemana('mao|' + s.id, 2);
     const pac = [...document.querySelectorAll('.es-pacote')].find(c => c.textContent.includes('Tagetes'));
     const desenho = !!pac && pac.classList.contains('cat-flores') && pac.textContent.includes('canteiro em') && pac.textContent.includes('Semana do mês')
@@ -907,15 +907,19 @@
     definirSemana('tomate|3', 1); const doPlano = estado.semanas['tomate|3'] === 1;
     definirSemana('tomate|3', 1); const doPlanoTira = !('tomate|3' in estado.semanas);
     trocarModo('mapa');
-    return (pura && semPlanta && semCelulas && criou && desenho && tirouSemana && trocou && naTarefa && semeou && tirou && doPlano && doPlanoTira)
-      || JSON.stringify({ pura, semPlanta, semCelulas, criou, desenho, tirouSemana, trocou, naTarefa, semeou, tirou, doPlano, doPlanoTira });
+    return (pura && semCelulas && criou && desenho && tirouSemana && trocou && naTarefa && semeou && tirou && doPlano && doPlanoTira)
+      || JSON.stringify({ pura, semCelulas, criou, desenho, tirouSemana, trocou, naTarefa, semeou, tirou, doPlano, doPlanoTira });
   });
 
   await teste('Planejadas: cancelar as células mantém; meses passados somem', async () => {
     estado = migrar(criarExemploHorta()); mudou();
     const hoje = new Date().getMonth() + 1, pausa = () => new Promise(r => setTimeout(r, 50));
     mesSol = hoje - 1; vistaEstufa = 'mes'; trocarModo('estufa'); renderMinhas();
-    const termo = '', ambiguo = true;
+    // a prancheta de uma do plano (✨ Sugerir) só avisa: não cria outra à mão
+    abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano(); document.querySelectorAll('.modal-fundo').forEach(m => m.classList.add('oculto')); trocarModo('estufa');
+    const doPl = [...planejadasNaTela(hoje).entries()].find(([, v]) => v === 'plano')?.[0];
+    const antesPl = estado.semearPlanejado.length; if (doPl) planejarPlanta(doPl, hoje);
+    const ambiguo = !doPl || estado.semearPlanejado.length === antesPl;
     estado.semearPlanejado = [{ id: 'k1', planta: 'tagetes', mes: hoje, ano: anoDoMes(hoje), semana: null }]; mudou();
     document.querySelector('[data-es-semear-planejada="k1"]').click(); await pausa();
     $('dialogoCaixa').querySelector('[data-resp="nao"]').click(); await pausa();
@@ -924,7 +928,7 @@
     const validas = planejadasValidas([{ id: 'v', mes: 5, ano: 2027 }, { id: 'w', mes: 6, ano: 2027 }, { id: 'x', mes: 1, ano: 2028 }], d).map(s => s.id).join() === 'w,x';
     const ano = anoDoMes(5, d) === 2028 && anoDoMes(6, d) === 2027;
     trocarModo('mapa');
-    return (ambiguo && ficou && validas && ano) || JSON.stringify({ termo, ambiguo, ficou, validas, ano });
+    return (ambiguo && ficou && validas && ano) || JSON.stringify({ doPl, ambiguo, ficou, validas, ano });
   });
 
   teste('Bandeja de mudas: 8 células; menos de 8 espalhadas sempre no mesmo lugar; mais de 8, a última vira +N', () => {
@@ -945,6 +949,10 @@
     const b = document.querySelector('.es-muda [data-es-variedade]');
     const duas = document.querySelector('.es-muda .es-pac-nome').textContent.includes('Tomate') && !document.querySelector('.es-muda .es-pac-nome').textContent.includes('(') && b.textContent.trim() === 'outros tipos';
     b.click(); await pausa();
+    $('dialogoCaixa').querySelector('.dialogo-campo').value = '<b>x</b> Cereja';
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    const escapado = !document.querySelector('.es-muda .es-plaquinha b') && document.querySelector('.es-muda [data-es-variedade]').textContent.includes('<b>');
+    document.querySelector('.es-muda [data-es-variedade]').click(); await pausa();
     $('dialogoCaixa').querySelector('.dialogo-campo').value = 'Cereja Preto';
     $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
     const r = estado.diario[0];
@@ -955,7 +963,7 @@
     const plantio = estado.diario.find(q => q.tipo === 'plantio' && q.planta === 'tomate');
     const junto = plantio?.variedade === 'Cereja Preto';
     trocarModo('mapa');
-    return (duas && escreveu && noDiario && junto) || JSON.stringify({ duas, escreveu, noDiario, junto });
+    return (duas && escapado && escreveu && noDiario && junto) || JSON.stringify({ duas, escapado, escreveu, noDiario, junto });
   });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));

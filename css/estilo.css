@@ -1675,7 +1675,7 @@ body .es-pac-nome { font-weight: 700 !important; }
 /* Estufa: bandeja de mudas com plaquinha espetada */
 .es-bandeja.es-muda { position: relative; background: none; border: 0; border-radius: 0; padding: 0 4px; width: 196px; text-align: center; }
 .es-dentro .es-prateleira { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
-.es-muda .es-plaquinha { position: relative; z-index: 1; margin: 0 auto 14px; width: 176px; min-height: 52px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; background: #fbf3df; border: 1px solid #d9c2a8; border-radius: 4px; padding: 4px 8px; }
+.es-muda .es-plaquinha { position: relative; z-index: 1; margin: 0 auto 14px; width: 176px; min-height: 52px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; background: #fbf3df; border: 1px solid #d9c2a8; border-radius: 4px; }
 .es-muda .es-plaquinha::after { content: ""; position: absolute; left: 50%; bottom: -15px; width: 6px; height: 15px; background: #d9c2a8; transform: translateX(-50%); }
 .es-muda .es-tray { background: #5b4a3c; border-radius: 6px; padding: 6px; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 0 6px; }
 .es-muda .es-tray span { background: #7a5d45; border-radius: 3px; color: #b6d78f; }

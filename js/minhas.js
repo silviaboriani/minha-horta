@@ -331,10 +331,12 @@ async function nomearVariedade(rid) {
   if (!p) return;
   const v = await perguntar({ titulo: `Variedade de ${p.nome}`, texto: 'Ex.: Cereja Preto. Deixe vazio para tirar.', ok: 'Salvar', campo: { valor: r.variedade || '', placeholder: 'Nome da variedade' } });
   if (v === null) return;
+  const atual = estado.diario.find(q => q.id === rid);   // a horta pode ter sido trocada (nuvem) com a janela aberta
+  if (!atual) return;
   const nome = v.trim().slice(0, 40);
-  if (nome === (r.variedade || '')) return;
+  if (nome === (atual.variedade || '')) return;
   registrar();
-  if (nome) r.variedade = nome; else delete r.variedade;
+  if (nome) atual.variedade = nome; else delete atual.variedade;
   mudou();
 }
 function tirarPlanejada(id) {
@@ -683,14 +685,16 @@ function htmlListaSugestao(m, naEstufa) {
   if (!pl.length && !bo.length) {
     return botao + `<p class="nota">${buscaSementes ? 'Nada com esse nome nas sugestões.' : 'Nada para semear em bandeja neste mês.'}</p>`;
   }
+  const planejadas = planejadasNaTela();   // uma vez para a lista toda
+  // já na estufa: continua na lista (plantinha marcada), mas sem as células do plano já prontas para semear de novo
   const grupo = (titulo, l) => (l.length ? `<li class="es-mes">${titulo}</li>${l.map(x => htmlItemSemente(x.p, m, naEstufa,
-    htmlQuandoSugestao(x.p, x.mesPlantar, x.atrasada, x.agora ? null : x.semearEm) + onde(x), x.celulas, x.atrasada, x.mesPlantar)).join('')}` : '');
+    htmlQuandoSugestao(x.p, x.mesPlantar, x.atrasada, x.agora ? null : x.semearEm) + onde(x), naEstufa.has(x.p.id) ? 0 : x.celulas, x.atrasada, naEstufa.has(x.p.id) ? null : x.mesPlantar, planejadas)).join('')}` : '');
   const onde = x => `<span class="es-onde">📍 ${escapar(x.zonas.map(z => z.nome).join(', '))} · ${x.celulas} células</span>`;
   return botao
     + grupo('Para o seu plano — semear agora', pl.filter(x => x.agora))
     + grupo('Para o seu plano — mais adiante', pl.filter(x => !x.agora))
     + (bo.length ? `<li class="es-mes">Boas para semear agora</li>${bo.map(x => htmlItemSemente(x.p, m, naEstufa,
-        htmlQuandoSugestao(x.p, x.mesPlantar) + '<span class="es-onde sem">sem canteiro ainda — use ✨ Sugerir plano</span>')).join('')}` : '');
+        htmlQuandoSugestao(x.p, x.mesPlantar) + '<span class="es-onde sem">sem canteiro ainda — use ✨ Sugerir plano</span>', 0, false, null, planejadas)).join('')}` : '');
 }
 function htmlListaSementes() {
   const m = new Date().getMonth() + 1, naEstufa = new Set(bandejasNaEstufa().map(r => r.planta));
