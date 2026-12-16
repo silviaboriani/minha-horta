@@ -1544,7 +1544,7 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 
 /* ===== Regras simples (16/12) =====
    Letra de livro (Palatino), sempre em itálico e sem negrito:
-     nome da horta 18 · título 16 · subtítulo 14.
+     nome da horta 18 · título 16 (negrito) · subtítulo 14.
    Texto: letra simples, 12, normal. O secundário vai na cor clara.
    Negrito: só quando algo precisa se destacar. */
 em, i, cite { font-style: normal; }
@@ -1553,6 +1553,7 @@ body *:not(svg):not(svg *) { font-weight: 400 !important; }
 h1, h2, h3, body .tit, .painel h2, .mp-secao h3, .ano-topo h3, .modal h3, .modal.dialogo h3, .mp-topo h2, .d-topo h3, h3.grupo {
   font-family: var(--letra-titulo); font-size: var(--t-titulo); font-style: italic; color: var(--texto);
 }
+body :is(h1, h2, h3, .tit, .painel h2, .mp-secao h3, .ano-topo h3, .modal h3, .mp-topo h2, .d-topo h3, h3.grupo):not(.mp-cartao h3):not(.nome-horta) { font-weight: 700 !important; }   /* título: itálico e negrito */
 /* subtítulo */
 h4, h5, .tarefas > summary, body .mp-cartao h3, .z-titulo b, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot,
 .rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot {
