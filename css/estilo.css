@@ -46,13 +46,14 @@
   --raio: 8px;
   /* tamanhos de letra: só estes */
   /* na prática, o texto tem só dois tamanhos: 12 (pequeno) e 13 (normal) */
-  --t-mini: 12px;      /* calendários, etiquetas pequenas */
-  --t-pequena: 13px;   /* dicas, notas (= texto; o que é secundário vai na cor clara) */
-  --t-nota: 13px;      /* textos de apoio, listas */
-  --t-corpo: 13px;     /* texto normal, nomes, títulos de seção */
-  --t-secao: 15px;     /* títulos de parte e de cartão */
-  --t-titulo: 18px;    /* título de janela */
-  --t-grande: 22px;    /* título de tela, nome da horta */
+  /* Dois tamanhos só (16/12): 12 para texto (e subtítulo, em negrito), 14 para título */
+  --t-mini: 12px;
+  --t-pequena: 12px;
+  --t-nota: 12px;
+  --t-corpo: 12px;
+  --t-secao: 14px;
+  --t-titulo: 14px;
+  --t-grande: 14px;
   --letra-titulo: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--texto);
@@ -760,7 +761,7 @@ button.perigo-cheio:hover { background: var(--tijolo-escuro); }
 /* Limpar plantio */
 .btn-limpar { width: 100%; margin: 2px 0 10px; font-size: var(--t-nota); color: var(--perigo); }
 .grupo-op { display: flex; flex-wrap: wrap; align-items: center; margin: 12px 0 4px; }
-.grupo-op .rotulo { width: 100%; font-family: var(--letra-titulo); font-size: var(--t-secao); color: var(--texto); margin-bottom: 6px; }   /* título do grupo: como os outros títulos */
+.grupo-op .rotulo { width: 100%; margin-bottom: 6px; }
 .resumo-limpar { background: var(--tijolo-fundo); border-radius: 6px; padding: 8px 10px; font-size: var(--t-nota); line-height: 1.5; margin-top: 8px; }
 .resumo-limpar.vazio { background: var(--papel); color: var(--suave); }
 
@@ -1542,16 +1543,23 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 .aviso-vazio { background: var(--amarelo-fundo); color: var(--amarelo-escuro); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: var(--t-nota); line-height: 1.5; }
 
 /* ===== Regras simples (16/12) =====
-   Texto: uma letra, um tamanho (13), sem negrito, sem itálico. O secundário vai na cor clara.
-   Títulos: letra de livro, sem negrito, em dois tamanhos (18 tela/janela, 15 parte/cartão). */
+   Texto: 12, sem negrito, sem itálico. O secundário vai na cor clara.
+   Subtítulo: 12 em negrito.  Título: letra de livro, 14. */
 em, i, cite { font-style: normal; }
 body *:not(svg):not(svg *) { font-weight: 400 !important; }
-h1, h2, h3, h4, .painel h2, .c-nome, .plantio h4, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary,
+h1, h2, h3, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary,
 .mp-secao h3, .ano-topo h3, .modal.dialogo h3, h3.grupo {
   font-family: var(--letra-titulo); font-size: var(--t-secao); color: var(--texto);
 }
 .modal h3, .mp-topo h2, .d-topo h3 { font-size: var(--t-titulo); }
 h1.nome-horta, .nome-horta, .modal.inicio h2 { font-size: var(--t-grande); }
+h4, h5, .rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel {   /* subtítulo */
+  font-family: inherit; font-size: 12px; font-weight: 700 !important; color: var(--texto);
+}
+/* letras miúdas que sobraram: também 12 */
+.ferramentas button .tecla-x, .c-cal span, .cal-planta td.mes, .gantt.compacta td, .sec-clima h2 .nota, .dias-clima .mm,
+.lista-zonas .sit, .selo-nativa.mini, .gantt.preview th small.ano, .bv-terreno .ret span { font-size: 12px; }
+.legenda-cal span { width: 16px; height: 16px; line-height: 16px; font-size: 12px; }
 
 /* Caixinhas de opção viram botões (como Vegetais, Frutas): ✓ quando ligadas */
 .check:has(> input:is([type="checkbox"], [type="radio"])):not(.lista-compras *):not(.bloco-topo *) {

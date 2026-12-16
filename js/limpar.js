@@ -43,7 +43,7 @@ function renderLimpar() {
   $('modalGeralCaixa').innerHTML = `
     <button class="fechar" data-limpar="fechar" title="Fechar">×</button>
     <h3>🧹 Limpar ${opcoesLimpar.escopo === 'zona' && z ? escapar(z.nome) : 'a horta toda'}</h3>
-    <p class="nota">O desenho, o catálogo e o diário ficam. ↶ desfaz.${opcoesLimpar.escopo === 'horta' ? '<br>Só um canteiro? Selecione-o e use 🧹 Limpar este canteiro.' : ''}</p>
+    <p class="nota">Essa ação é para limpar as plantações — o desenho da horta fica como está.${opcoesLimpar.escopo === 'horta' ? '<br>Quer limpar só um canteiro? Selecione-o e use 🧹 Limpar este canteiro.' : ''}</p>
     <div class="grupo-op"><div class="rotulo">Plantas</div>
       ${radio('oque', 'tudo', 'Todas')}
       ${radio('oque', 'sugeridas', 'Só as do ✨ Sugerir')}
