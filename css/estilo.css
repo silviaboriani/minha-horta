@@ -1695,4 +1695,4 @@ body .es-pac-nome { font-weight: 700 !important; }
 .estufa [data-arrastar].arrastando { opacity: .45; }
 .estufa [data-arrastar].soltar-antes { box-shadow: -5px 0 0 -1px var(--verde-medio); }
 .estufa [data-arrastar].soltar-depois { box-shadow: 5px 0 0 -1px var(--verde-medio); }
-.es-muda .es-plaquinha { background: color-mix(in srgb, var(--pac, #fbf3df) 55%, #fbf3df); border-color: color-mix(in srgb, var(--pac-b, #d9c2a8) 70%, #d9c2a8); }
+.es-muda .es-plaquinha { background: var(--pac, #fbf3df); border-color: var(--pac-b, #d9c2a8); }
