@@ -228,7 +228,7 @@ function renderPainelCalendario() {
     const chave = `z${z.id}`;
     canteiros.push(`<details class="tarefas canteiro-t" data-chave="${chave}" ${estaAberto(chave, false) ? 'open' : ''}>
       <summary><span class="amostra" style="background:${escapar(z.cor)}"></span><span class="nome-c">${escapar(z.nome)}</span><span class="contas">${contas}</span></summary>
-      ${GRUPOS_SUGESTAO.filter(g => porGrupo[g.id]).map(g => `<div class="tipo-t">${g.icone} ${g.nome.replace(" companheiras", "")}</div><ul>${porGrupo[g.id].join('')}</ul>`).join('')}
+      ${GRUPOS_SUGESTAO.filter(g => porGrupo[g.id]).map(g => `<div class="tipo-t">${g.icone} ${g.nome}</div><ul>${porGrupo[g.id].join('')}</ul>`).join('')}
       ${conta.flor ? `<div class="sub nota">${STATUS.florindo.icone} ${conta.flor} florindo</div>` : ''}
     </details>`);
   }

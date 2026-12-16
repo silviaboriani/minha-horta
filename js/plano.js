@@ -384,7 +384,7 @@ const GRUPOS_SUGESTAO = [
   { id: 'frutas', nome: 'Frutas', icone: '🍓' },
   { id: 'ervas', nome: 'Ervas e temperos', icone: '🌿' },
   { id: 'graos', nome: 'Grãos e feijões', icone: '🌾' },
-  { id: 'flores', nome: 'Flores companheiras', icone: '🌼' },
+  { id: 'flores', nome: 'Flores', icone: '🌼' },
 ];
 const FRUTAS = ['morango', 'melancia', 'melao', 'physalis'];
 const grupoDaPlanta = p => (FRUTAS.includes(p.id) ? 'frutas' : GRAOS.includes(p.id) ? 'graos' : p.cat === 'ervas' ? 'ervas' : p.cat === 'flores' ? 'flores' : 'vegetais');
@@ -424,7 +424,7 @@ function htmlSugestoes(z) {
     // Sem busca: as boas para este canteiro no mês, por tipo
     const lista = sugestoesPara(z, '');
     if (!lista.length) return `<p class="nota">Nada serve aqui em ${MESES[mesSol].toLowerCase()}.</p>`;
-    let html = `<div class="rotulo">Boas para ${MESES[mesSol].toLowerCase()}</div>`;
+    let html = `<div class="tit">Plantas de ${MESES[mesSol].toLowerCase()}</div>`;
     for (const g of GRUPOS_SUGESTAO) {
       const doGrupo = lista.filter(r => grupoDaPlanta(r.p) === g.id);
       if (!doGrupo.length) continue;
@@ -717,7 +717,7 @@ function renderPlantio(z) {
   box.innerHTML = `
     <div class="plantio">
       <div class="plantio-topo">
-        <h4>Plantas desta área</h4>
+        <h4 class="tit">Plantas desta área</h4>
         <span class="mes-plano">em ${MESES[mesSol].toLowerCase()}</span>
       </div>
       ${linhas ? `<ul class="plantas-area">${linhas}</ul>` : `<p class="nota">${outras.length ? `Nada no canteiro em ${MESES[mesSol].toLowerCase()}.` : 'Nenhuma planta ainda.'}</p>`}

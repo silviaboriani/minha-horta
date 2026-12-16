@@ -1550,11 +1550,11 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 em, i, cite { font-style: normal; }
 body *:not(svg):not(svg *) { font-weight: 400 !important; }
 /* título */
-h1, h2, h3, .painel h2, .mp-secao h3, .ano-topo h3, .modal h3, .modal.dialogo h3, .mp-topo h2, .d-topo h3, h3.grupo {
+h1, h2, h3, body .tit, .painel h2, .mp-secao h3, .ano-topo h3, .modal h3, .modal.dialogo h3, .mp-topo h2, .d-topo h3, h3.grupo {
   font-family: var(--letra-titulo); font-size: var(--t-titulo); font-style: italic; color: var(--texto);
 }
 /* subtítulo */
-h4, h5, .tarefas > summary, body .mp-cartao h3, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot,
+h4, h5, .tarefas > summary, body .mp-cartao h3, .z-titulo b, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot,
 .rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot {
   font-family: var(--letra-titulo); font-size: var(--t-secao); font-style: italic; color: var(--texto);
 }
@@ -1563,7 +1563,7 @@ h1.nome-horta, .nome-horta { font-family: var(--letra-titulo); font-size: var(--
 /* canteiros das tarefas: texto */
 .tarefas.canteiro-t > summary { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal; }
 /* botões e etiquetas dentro de título ou subtítulo usam a letra do texto */
-:is(h1, h2, h3, h4, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary) :is(button, input, select, .pilula, .qtd, .mp-cab) {
+:is(h1, h2, h3, h4, .tit, .grupo-sug-titulo, .painel h2, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .tarefas > summary) :is(button, input, select, .pilula, .qtd, .mp-cab) {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal;
 }
 /* letras miúdas que sobraram: também 12 */
