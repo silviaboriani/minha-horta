@@ -1661,7 +1661,6 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-pacote > .principal { display: block; margin: 10px auto 0; }
 .es-pacote .es-tag { display: block; margin-top: 4px; }
 .es-pacote .es-linha { margin-top: 6px; text-align: left; }
-.es-pacote[data-aberta] { width: 230px; cursor: default; }
 .es-pac-tirar { position: absolute; top: 6px; right: 6px; border: 0; background: none; color: var(--suave); padding: 2px 4px; cursor: pointer; }
 .ico { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .es-rot .ico { width: 19px; height: 19px; color: var(--verde-escuro); margin-right: -5px; }
@@ -1712,3 +1711,8 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-dentro .es-prateleira:has(.es-muda)::after { bottom: -19px; height: 19px;
   background: linear-gradient(var(--terra-escuro), var(--terra-escuro)) 22px 0 / 7px 19px no-repeat,
     linear-gradient(var(--terra-escuro), var(--terra-escuro)) calc(100% - 22px) 0 / 7px 19px no-repeat; }
+/* pezinhos em todas as tábuas: duas colunas de madeira atrás das bandejas; cada linha cobre com o fundo, e eles só aparecem no vão embaixo de cada tábua */
+.es-dentro .es-prateleira:has(.es-muda) { isolation: isolate;
+  background: linear-gradient(var(--terra-escuro), var(--terra-escuro)) 22px 0 / 7px 100% no-repeat,
+    linear-gradient(var(--terra-escuro), var(--terra-escuro)) calc(100% - 22px) 0 / 7px 100% no-repeat; }
+.es-dentro .es-prateleira:has(.es-muda) .es-muda::before { content: ""; position: absolute; left: -100vw; right: -100vw; top: 0; bottom: 0; background: var(--verde-fundo); z-index: -1; pointer-events: none; }

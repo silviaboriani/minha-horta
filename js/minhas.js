@@ -17,7 +17,6 @@
 let vistaMinhas = (() => { try { return localStorage.getItem('horta.vistaMinhas') === 'planta' ? 'planta' : 'canteiro'; } catch { return 'canteiro'; } })();
 let filtroSementes = null;         // painel da Estufa: 'sugestao' | 'tenho' | 'favoritos' | 'todos' (null: decide ao abrir)
 let buscaSementes = '';
-let bandejaAberta = null;          // bandeja vazia (do plano) aberta para mudar pés e canteiro: 'planta|mês'
 let vistaEstufa = 'mes';           // faixa de meses da Estufa: 'mes' (o mês escolhido, mesSol) | 'ano'
 let plantaMinhas = null;           // planta escolhida, mostrada no painel da direita ("zonaId|entrada")
 
@@ -804,16 +803,13 @@ function htmlPacote({ p, canteiroEm, semanaChave, semana, semearAttr = '', extra
     ${semearAttr ? `<button class="principal" ${semearAttr}>🌰 Semear</button>` : ''}
   </div>`;
 }
-// Do plano (ainda não semeada): clicar abre pés e canteiro de cada plantio
+// Do plano (ainda não semeada); pés e canteiro só se mudam na bandeja já semeada (bancada)
 function htmlBandejaPlano(g, podeSemear) {
   const { p, inicio } = g, itens = g.falta.length ? g.falta : g.itens;
-  const k = `${p.id}|${inicio}`, aberta = bandejaAberta === k;
-  const canteiros = zonasPlantaveis().sort(ordemNome);
-  const extra = (g.atrasada ? '<span class="es-tag atrasada">⚠️ atrasada</span>' : '')
-    + (aberta ? itens.map(x => htmlLinhaPlantio(x.z.id, x.e.entrada, x.pes, canteiros)).join('') : '');
+  const k = `${p.id}|${inicio}`;
   return htmlPacote({ p, canteiroEm: inicio, semanaChave: k, semana: estado.semanas?.[k],
-    semearAttr: podeSemear ? `data-es-semear-plano="${escapar(itens.map(chaveDoPlantio).join('\n'))}"` : '', extra,
-    attrs: `data-es-abrir-plano="${escapar(k)}" title="${aberta ? 'Fechar' : 'Clique para mudar os pés ou o canteiro'}"${aberta ? ' data-aberta' : ''}` });
+    semearAttr: podeSemear ? `data-es-semear-plano="${escapar(itens.map(chaveDoPlantio).join('\n'))}"` : '',
+    extra: g.atrasada ? '<span class="es-tag atrasada">⚠️ atrasada</span>' : '' });
 }
 // Planejada à mão: tem ✕ para tirar; o canteiro só se escolhe ao levar a muda
 function htmlPacotePlanejado(s, podeSemear) {
@@ -925,7 +921,7 @@ function montarMinhas() {
 }
 function montarEventosMinhas(lugar) {
   lugar.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-variedade], [data-es-semear-plano], [data-es-levar-todos], [data-es-abrir-plano], [data-es-semana], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
+    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-variedade], [data-es-semear-plano], [data-es-levar-todos], [data-es-semana], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
     if (!b) return;
     const d = b.dataset;
     if (d.verPlanta) { verNoCatalogo(d.verPlanta); return; }
@@ -958,7 +954,6 @@ function montarEventosMinhas(lugar) {
     else if (d.esPlanejarPlanta) planejarPlanta(d.esPlanejarPlanta, mesSol + 1);
     else if (d.esTirarPlanejada) tirarPlanejada(d.esTirarPlanejada);
     else if (d.esSemearPlanejada) semearPlanejada(d.esSemearPlanejada);
-    else if (d.esAbrirPlano) { if (ev.target.closest('.es-linha')) return; bandejaAberta = bandejaAberta === d.esAbrirPlano ? null : d.esAbrirPlano; renderMinhas(); }
     else if (d.mesCal !== undefined) { vistaEstufa = 'mes'; escolherMes(Number(d.mesCal)); }
     else if (d.mesPasso) { vistaEstufa = 'mes'; escolherMes(mesSol + Number(d.mesPasso)); }
     else if (d.vista) { vistaEstufa = d.vista; renderMinhas(); }

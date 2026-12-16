@@ -602,7 +602,7 @@
     return (l.length === esperado && x && x.semear === mesMais(3, -mesesNaBandeja(alface)) && x.celulas === celulasPara(10)) || JSON.stringify(l.map(q => [q.e.entrada, q.semear, q.celulas]));
   });
 
-  teste('Estufa: faixa de meses; no mês, bandejas vazias do plano (abrir muda pés e canteiro); em Ano, a tabela de bandejas', () => {
+  teste('Estufa: faixa de meses; no mês, pacotinhos do plano (sem pés e canteiro: isso fica na bandeja semeada); em Ano, a tabela de bandejas', () => {
     estado = migrar(criarExemploHorta()); mudou();
     abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano();
     trocarModo('estufa');
@@ -614,21 +614,13 @@
     const faixa = !!document.querySelector('#areaMinhas .faixa-meses [data-mes-cal]');
     const cartoes = document.querySelectorAll('.es-bandeja.plano').length;
     const fechada = !document.querySelector('[data-es-qtd]');
-    document.querySelector('.es-bandeja.plano').click();   // abre: pés e canteiro
-    const inp = document.querySelector('[data-es-qtd]'); const [zid, ent] = partirChave(inp.dataset.esQtd);
-    inp.value = 7; inp.dispatchEvent(new Event('change', { bubbles: true }));
-    const qtd = zonaPorId(Number(zid)).qtd[ent] === 7;
-    const sel = document.querySelector('[data-es-mover]'); const [zid2, ent2] = partirChave(sel.dataset.esMover);
-    const destino = Number([...sel.options].find(o => Number(o.value) !== Number(zid2)).value);
-    sel.value = destino; sel.dispatchEvent(new Event('change', { bubbles: true }));
-    const d = zonaPorId(destino), id = idDaEntrada(ent2);
-    const moveu = !zonaPorId(Number(zid2)).plantas.includes(ent2) && d.plantas.some(c => idDaEntrada(c) === id && comecoDe(d, c, plantaPorId(id)) === 'muda');   // sem escolha anotada, planta de muda vai como muda
+    document.querySelector('.es-bandeja.plano').click();   // clicar não abre nada
+    const naoAbre = !document.querySelector('.es-chao [data-es-qtd], .es-chao [data-es-mover]');
     document.querySelector('#areaMinhas [data-vista="ano"]').click();
     const linhas = document.querySelectorAll('.es-plano tr.nova').length;
     const an2 = analiseHorta(), bandejas = new Set(planoDaEstufa(zonasPlantaveis(), an2.entradasPorZona).map(x => x.p.id + '|' + x.semear + '|' + x.inicio)).size;
     vistaEstufa = 'mes'; mesSol = new Date().getMonth(); trocarModo('mapa');
-    bandejaAberta = null;
-    return (faixa && fechada && cartoes === noMes && qtd && moveu && linhas === bandejas) || JSON.stringify({ faixa, fechada, cartoes, noMes, qtd, moveu, linhas, bandejas });
+    return (faixa && fechada && naoAbre && cartoes === noMes && linhas === bandejas) || JSON.stringify({ faixa, fechada, naoAbre, cartoes, noMes, linhas, bandejas });
   });
 
   await teste('Estufa, duas prateleiras: 🌰 Semear passa a bandeja vazia para "Na estufa", ligada ao canteiro; Semear as N; tirar devolve; mudar o canteiro leva o diário junto', async () => {
@@ -732,9 +724,8 @@
     zs.forEach((z, i) => { z.plantas = [p.id]; z.qtd = { [p.id]: 4 + i * 2 }; z.plantio = { [p.id]: mesMais(hoje, mesesNaBandeja(p)) }; z.comeco = { [p.id]: 'muda' }; });
     estado.diario = []; mesSol = hoje - 1; vistaEstufa = 'mes'; mudou(); trocarModo('estufa'); renderMinhas();
     const cartoes = [...document.querySelectorAll('.es-bandeja.plano')].filter(c => c.textContent.includes(p.nome));
-    cartoes[0].click();   // aberto: um plantio por canteiro
-    const umCartao = cartoes.length === 1 && document.querySelectorAll('.es-pacote[data-aberta] [data-es-qtd]').length === 2;
-    document.querySelector('.es-pacote[data-aberta] [data-es-semear-plano]').click();
+    const umCartao = cartoes.length === 1 && cartoes[0].querySelector('[data-es-semear-plano]').dataset.esSemearPlano.split('\n').length === 2;   // um pacotinho para os dois canteiros
+    cartoes[0].querySelector('[data-es-semear-plano]').click();
     await new Promise(q => setTimeout(q, 30)); $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await new Promise(q => setTimeout(q, 30));
     const bs = bandejasNaEstufa(), r = bs[0];
     const umaBandeja = bs.length === 1 && r.qtd === celulasPara(10) && r.destinos?.length === 2 && !document.querySelector('.es-bandeja.plano');
