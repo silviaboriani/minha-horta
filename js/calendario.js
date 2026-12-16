@@ -61,15 +61,19 @@ function linhasCalendario(z, analise) {
 //  Faixa de meses (topo do mapa)
 // ---------------------------------------------------------------------
 
-function renderFaixaMeses() {
+// A mesma faixa na Horta e na Estufa (muda só o rótulo do botão "Mês" e as dicas)
+function htmlFaixaMeses(vista, mesTxt = '🗺 Mês', mesDica = 'Ver o mapa no mês escolhido', anoDica = 'Ver o ano inteiro de todos os canteiros') {
   const hoje = new Date().getMonth();
-  $('faixaMeses').innerHTML = `
+  return `
     <button data-mes-passo="-1" title="Mês anterior">‹</button>
     ${MESES_CURTOS.map((m, i) => `<button class="mes ${i === mesSol ? 'ativo' : ''} ${i === hoje ? 'hoje' : ''}" data-mes-cal="${i}" title="${MESES[i]}${i === hoje ? ' (agora)' : ''}">${m}</button>`).join('')}
     <button data-mes-passo="1" title="Próximo mês">›</button>
     <span class="sep"></span>
-    <button class="vista ${vistaCal === 'mes' ? 'ativo' : ''}" data-vista="mes" title="Ver o mapa no mês escolhido">🗺 Mês</button>
-    <button class="vista ${vistaCal === 'ano' ? 'ativo' : ''}" data-vista="ano" title="Ver o ano inteiro de todos os canteiros">📅 Ano</button>`;
+    <button class="vista ${vista === 'mes' ? 'ativo' : ''}" data-vista="mes" title="${mesDica}">${mesTxt}</button>
+    <button class="vista ${vista === 'ano' ? 'ativo' : ''}" data-vista="ano" title="${anoDica}">📅 Ano</button>`;
+}
+function renderFaixaMeses() {
+  $('faixaMeses').innerHTML = htmlFaixaMeses(vistaCal);
 }
 
 function escolherMes(i) {
