@@ -1716,3 +1716,9 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-dentro .es-prateleira:has(.es-muda)::after { display: none; }
 /* Safari antigo (sem overflow-x: clip): esconde as pontas das tábuas sem deixar a página rolar de lado */
 @supports not (overflow-x: clip) { .es-dentro .es-prateleira:has(.es-muda) { overflow: hidden; padding-bottom: 1px; } }
+/* janela da 📋: canteiros em botõezinhos (quebram linha; com muitos, a caixa rola) */
+#dialogoCaixa .pl-cants { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow-y: auto; margin: 10px 0 4px; padding: 2px; }
+#dialogoCaixa .pl-cants button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--borda); border-radius: 999px; background: #fff; font-size: var(--t-texto, 12px); color: var(--texto); cursor: pointer; }
+#dialogoCaixa .pl-cants button:hover { border-color: var(--verde-medio); }
+#dialogoCaixa .pl-cants button.on { background: var(--verde-medio); border-color: var(--verde-medio); color: #fff; }
+#dialogoCaixa .pl-cants .pl-cor { width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); flex: none; }

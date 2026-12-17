@@ -302,6 +302,10 @@ const ICONE_PLANO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><pa
 const ICONE_SEMENTE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3.5 3.5-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-2.5-7.5-6-11z"/><path d="M12 9v9"/></svg>';
 const ICONE_ESTUFA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M12 9a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"/><path d="M12 11a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3"/><path d="M12 15V9"/></svg>';
 // 📋 da lista: planejar a planta para o mês que está na tela 
+// Botõezinhos para escolher o canteiro (cabem 2 ou 40: quebram linha e rolam); o escolhido fica em .pl-canteiro
+const htmlEscolherCanteiro = zonas => `<input type="hidden" class="pl-canteiro" value="">
+  <div class="pl-cants" role="radiogroup" aria-label="Canteiro">${[{ id: '', nome: 'Ainda não sei', cor: '' }, ...zonas].map((z, i) =>
+    `<button type="button" role="radio" class="${i ? '' : 'on'}" aria-checked="${!i}" data-pl-cant="${z.id}">${z.cor ? `<span class="pl-cor" style="background:${escapar(z.cor)}"></span>` : ''}${escapar(z.nome)}</button>`).join('')}</div>`;
 // Plantios postos num canteiro pela 📋 (origem 'prancheta') para semear no mês (1–12): [{ z, entrada }]
 const daPrancheta = mes => planoDoMes(mes, bandejasNaEstufa()).semear.flatMap(g => g.itens).filter(x => x.z.origem?.[x.e.entrada] === 'prancheta');
 // 📋 da lista: planejar a planta para o mês da tela. Pergunta o canteiro: com canteiro, entra nele como muda
@@ -313,7 +317,7 @@ async function planejarPlanta(id, mes) {
   const mesPl = mesDePlantarAMuda(p, mes), zonas = zonasPlantaveis().sort(ordemNome);
   const v = await perguntar({ titulo: `📋 Planejar ${p.nome}`, ok: '📋 Planejar',
     texto: `Para qual canteiro? A muda vai para lá em ${MESES[mesPl - 1].toLowerCase()}.`,
-    corpo: `<select class="pl-canteiro" aria-label="Canteiro"><option value="">Ainda não sei</option>${zonas.map(z => `<option value="${z.id}">${escapar(z.nome)}</option>`).join('')}</select>`,
+    corpo: htmlEscolherCanteiro(zonas),
     ler: box => box.querySelector('.pl-canteiro').value });
   if (v === null) return;
   const z = v && zonaPorId(Number(v));
@@ -928,6 +932,14 @@ function montarMinhas() {
   for (const lugar of [$('areaMinhas'), $('painelMinhas')]) montarEventosMinhas(lugar);
   // "Abrir a Estufa" no painel de tarefas da aba Horta
   document.addEventListener('click', ev => { if (ev.target.closest('[data-abrir-estufa]')) abrirEstufa(); });
+  // escolher o canteiro (janela da 📋): marca o botão e guarda em .pl-canteiro
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('.pl-cants [data-pl-cant]');
+    if (!b) return;
+    const box = b.closest('#dialogoCaixa');
+    box.querySelectorAll('.pl-cants [data-pl-cant]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+    box.querySelector('.pl-canteiro').value = b.dataset.plCant;
+  });
 }
 function montarEventosMinhas(lugar) {
   lugar.addEventListener('click', ev => {
