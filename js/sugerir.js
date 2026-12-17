@@ -510,7 +510,7 @@ function renderModalPlano() {
 
   $('modalPlanoCaixa').innerHTML = `
     <button class="fechar" data-plano="cancelar" title="Fechar">×</button>
-    <h3>✨ ${titulo}${pr.escopo === 'horta' ? '' : ` · ${escapar(pr.zonas[0].zona.nome)}`}</h3>
+    <h3><i class="ico-sug" aria-hidden="true"></i> ${titulo}${pr.escopo === 'horta' ? '' : ` · ${escapar(pr.zonas[0].zona.nome)}`}</h3>
     <p class="nota">Na época, com sol e boas vizinhas.</p>
     <div class="opcoes-plano">
       <div class="meses-plano">${ordem.map(i => `${virada && i === 0 ? `<span class="ano-sep" title="Ano que vem">${ano + 1}</span>` : ''}<button class="mes-plano ${sel.has(i + 1) ? 'on' : ''} ${i + 1 === pr.inicio ? 'agora' : ''}" data-mes-plano="${i + 1}"${colher && i + 1 === pr.inicio ? ` disabled title="Não dá tempo de plantar e colher ainda em ${MESES[i].toLowerCase()} — escolha ${MESES[i].toLowerCase()} de ${ano + 1}, no fim"` : ` title="${MESES[i]}${i + 1 === pr.inicio ? ' (agora)' : ''}"`}>${MESES_CURTOS[i]}</button>`).join('')}${colher

@@ -251,7 +251,7 @@ function renderPainelCalendario() {
       ${mesAtual ? htmlEstufaResumo() : ''}
     </section>
     <section class="acoes-horta">
-      <button class="btn-sugerir" data-sugerir-plano="horta">✨ Sugerir plano para a horta toda</button>
+      <button class="btn-sugerir" data-sugerir-plano="horta"><i class="ico-sug" aria-hidden="true"></i> Sugerir plano para a horta toda</button>
       <div class="grade2"><button class="btn-compras" data-abrir-compras>🛒 Lista de compras</button>
       <button class="btn-compras" data-exportar-lembretes title="Baixa um arquivo .ics para o calendário do iPad, celular ou Google Agenda">📅 Lembretes</button></div>
       <button class="btn-limpar" data-abrir-limpar="horta">🧹 Limpar plantio…</button>

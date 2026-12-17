@@ -722,7 +722,7 @@ function renderPlantio(z) {
       ${linhas ? `<ul class="plantas-area">${linhas}</ul>` : `<p class="nota">${outras.length ? `Nada no canteiro em ${MESES[mesSol].toLowerCase()}.` : 'Nenhuma planta ainda.'}</p>`}
       ${htmlOutras}
       <div class="adicionar">
-        ${TIPOS_PLANO.includes(z.tipo) ? '<button class="btn-sugerir" data-sugerir-plano="zona">✨ Sugerir o que plantar aqui</button>' : ''}
+        ${TIPOS_PLANO.includes(z.tipo) ? '<button class="btn-sugerir" data-sugerir-plano="zona"><i class="ico-sug" aria-hidden="true"></i> Sugerir o que plantar aqui</button>' : ''}
         <input type="search" class="busca-planta" data-busca-planta placeholder="Buscar planta pelo nome…" value="${escapar(buscaPlanta)}" autocomplete="off">
         <div class="sugestoes" data-sugestoes>${htmlSugestoes(z)}</div>
       </div>

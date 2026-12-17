@@ -46,7 +46,7 @@ function renderLimpar() {
     <p class="nota">Essa ação é para limpar as plantações — o desenho da horta fica como está.${opcoesLimpar.escopo === 'horta' ? '<br>Quer limpar só um canteiro? Selecione-o e use 🧹 Limpar este canteiro.' : ''}</p>
     <div class="grupo-op"><div class="rotulo">Plantas</div>
       ${radio('oque', 'tudo', 'Todas')}
-      ${radio('oque', 'sugeridas', 'Só as do ✨ Sugerir')}
+      ${radio('oque', 'sugeridas', 'Só as do <i class="ico-sug" aria-hidden="true"></i> Sugerir')}
     </div>
     <div class="grupo-op"><div class="rotulo">Opções</div>
       <label class="check"><input type="checkbox" data-limpar-check="perenes" ${opcoesLimpar.perenes ? 'checked' : ''}> Manter as perenes</label>
@@ -99,7 +99,7 @@ async function limparPlanejados(mes) {
   const nomeMes = MESES[mes - 1].toLowerCase();
   const v = await perguntar({ titulo: `🧹 Limpar planejados de ${nomeMes}?`, ok: '🧹 Limpar', perigo: true,
     texto: meus ? `Sai: ${meus} ${plural(meus, 'planejado', 'planejados')} por você. ↶ desfaz.` : 'Nada planejado por você neste mês. ↶ desfaz.',
-    corpo: sug.length ? `<label class="lp-sug"><input type="checkbox" data-lp-sug> Também os do ✨ Sugerir (${sug.length}) — saem dos canteiros</label>` : '',
+    corpo: sug.length ? `<label class="lp-sug"><input type="checkbox" data-lp-sug> Também os do <i class="ico-sug" aria-hidden="true"></i> Sugerir (${sug.length}) — saem dos canteiros</label>` : '',
     ler: box => ({ sug: !!box.querySelector('[data-lp-sug]')?.checked }) });
   if (!v || (!meus && !v.sug)) return;
   registrar();

@@ -398,14 +398,14 @@ async function semearDoPlano(chaves) {
   }
   if (!grupos.size) return;
   // pergunta as células de cada bandeja, já com as do plano
-  const lista = [...grupos.values()].map(l => ({ l, p: l[0].p || l[0].e.p, plano: l[0].mao ? 12 : celulasPara(l.reduce((s, x) => s + x.pes, 0)), onde: l[0].z?.nome || '' }));
+  const lista = [...grupos.values()].map(l => ({ l, p: l[0].p || l[0].e.p, plano: l[0].mao ? 12 : celulasPara(l.reduce((s, x) => s + x.pes, 0)), onde: l[0].z?.nome || '', sug: !l[0].mao && daSugestao(l[0]) }));
   const zonas = zonasPlantaveis().sort(ordemNome);
   // sem canteiro (da 📋 com "Ainda não sei"): dá para escolher aqui
   const escolha = x => x.l[0].mao && zonas.length ? `<div class="pl-onde"><button type="button" class="link" data-pl-abrir>➜ Ainda não sei ✎</button></div>${htmlEscolherCanteiro(zonas, '', mesDePlantarAMuda(x.p, x.l[0].mao.mes)).replace('<div class="pl-escolha">', '<div class="pl-escolha" hidden>')}` : '';
   const um = lista.length === 1;
   const v = await perguntar({ titulo: um ? `Semear ${lista[0].p.nome}` : `Semear ${lista.length} bandejas`, ok: '🌰 Semear',
-    texto: um ? `Quantas células?${lista[0].l[0].mao ? '' : `<br><small>Para seguir o plano: ${lista[0].plano} células.</small>`}` : 'Quantas células em cada uma?<br><small>Já vem o que o plano pede.</small>',
-    corpo: `<div class="pl-celulas">${lista.map((x, i) => `<div class="pl-linha" data-pl-i="${i}"><label>${um ? '' : `<span>${escapar(x.p.emoji || '🌱')} ${escapar(x.p.nome)}</span>`}<input type="number" min="1" step="1" value="${x.plano}" data-pl-cel="${i}" aria-label="Células de ${escapar(x.p.nome)}"></label>${x.onde ? `<div class="pl-onde">➜ ${escapar(x.onde)}</div>` : escolha(x)}</div>`).join('')}</div>`,
+    texto: um ? `Quantas células?${lista[0].l[0].mao ? '' : `<br><small>Para seguir o plano: ${lista[0].plano} células.</small>`}` : `Quantas células em cada uma?<br><small>Já vem o que o plano pede.${lista.some(x => x.sug) ? ` ${MARCA_SUG} = do Sugerir plano.` : ''}</small>`,
+    corpo: `<div class="pl-celulas">${lista.map((x, i) => `<div class="pl-linha" data-pl-i="${i}"><label>${um ? '' : `<span>${escapar(x.p.emoji || '🌱')} ${escapar(x.p.nome)}${x.sug ? ' ' + MARCA_SUG : ''}</span>`}<input type="number" min="1" step="1" value="${x.plano}" data-pl-cel="${i}" aria-label="Células de ${escapar(x.p.nome)}"></label>${x.onde ? `<div class="pl-onde">➜ ${escapar(x.onde)}</div>` : escolha(x)}</div>`).join('')}</div>`,
     ler: box => lista.map((x, i) => ({ n: Math.round(Number(box.querySelector(`[data-pl-cel="${i}"]`).value)), cant: Number(box.querySelector(`[data-pl-i="${i}"] .pl-canteiro`)?.value) || null })) });
   if (!v) return;
   if (v.some(o => !(o.n > 0))) { avisarErro('Escreva quantas células, por exemplo 12.'); return; }
@@ -642,7 +642,7 @@ function htmlHorta() {
   const sol = solPorZona();
   let corpo, estufa = '';
   if (!todas.length && !bandejas.length) {
-    corpo = `<p class="mp-vazio">Ainda não há plantas nos canteiros. Na aba <b>Horta</b>, ${TXT.clique.toLowerCase()} num canteiro para escolher o que plantar — ou use ✨ Sugerir plano.</p>`;
+    corpo = `<p class="mp-vazio">Ainda não há plantas nos canteiros. Na aba <b>Horta</b>, ${TXT.clique.toLowerCase()} num canteiro para escolher o que plantar — ou use <i class="ico-sug" aria-hidden="true"></i> Sugerir plano.</p>`;
   } else if (vistaMinhas === 'canteiro') {
     const porZona = new Map();
     for (const x of noCanteiro) (porZona.get(x.z) || porZona.set(x.z, []).get(x.z)).push(x);
@@ -739,7 +739,7 @@ function htmlListaSugestao(m, naEstufa) {
   const palavras = normalizar(buscaSementes || '').split(' ').filter(Boolean);
   const casa = p => palavras.every(w => normalizar(`${p.nome} ${(p.alias || []).join(' ')}`).includes(w));
   const pl = plano.filter(x => casa(x.p)), bo = boas.filter(x => casa(x.p));
-  const botao = '<li class="es-planejar"><button class="btn-sugerir" data-sugerir-plano="horta">✨ Sugerir plano</button><small>o mesmo da Horta: decide o que começa na estufa e o que vai direto ao canteiro</small></li>';
+  const botao = '<li class="es-planejar"><button class="btn-sugerir" data-sugerir-plano="horta"><i class="ico-sug" aria-hidden="true"></i> Sugerir plano</button><small>o mesmo da Horta: decide o que começa na estufa e o que vai direto ao canteiro</small></li>';
   if (!pl.length && !bo.length) {
     return botao + `<p class="nota">${buscaSementes ? 'Nada com esse nome nas sugestões.' : 'Nada para semear em bandeja neste mês.'}</p>`;
   }
@@ -752,7 +752,7 @@ function htmlListaSugestao(m, naEstufa) {
     + grupo('Para o seu plano — semear agora', pl.filter(x => x.agora))
     + grupo('Para o seu plano — mais adiante', pl.filter(x => !x.agora))
     + (bo.length ? `<li class="es-mes">Boas para semear agora</li>${bo.map(x => htmlItemSemente(x.p, m, naEstufa,
-        htmlQuandoSugestao(x.p, x.mesPlantar) + '<span class="es-onde sem">sem canteiro ainda — use ✨ Sugerir plano</span>', 0, false, null, planejadas)).join('')}` : '');
+        htmlQuandoSugestao(x.p, x.mesPlantar) + '<span class="es-onde sem">sem canteiro ainda — use <i class="ico-sug" aria-hidden="true"></i> Sugerir plano</span>', 0, false, null, planejadas)).join('')}` : '');
 }
 function htmlListaSementes() {
   const m = new Date().getMonth() + 1, naEstufa = new Set(bandejasNaEstufa().map(r => r.planta));
@@ -805,7 +805,7 @@ function htmlEstufa() {
       <div class="es-chao"><div class="es-rot">${ICONE_PLANO} Planejados para ${nomeMes}${todas}${paraSemear.length || mao.length ? `<button class="link es-limpar" data-limpar-planejados="${sel}">🧹 Limpar planejados</button>` : ''}</div>
       <div class="es-prateleira vazia">${naOrdem([...paraSemear.map(g => ({ k: `${g.p.id}|${g.inicio}`, html: () => htmlBandejaPlano(g, agora) })), ...mao.map(s => ({ k: 'mao|' + s.id, html: () => htmlPacotePlanejado(s, agora) }))],
         x => x.k, estado.ordemEstufa?.chao).map(x => x.html()).join('')}
-        ${paraSemear.length || mao.length ? '' : `<p class="es-vazia">${semear.length ? '✓ Tudo semeado.' : `Nada para semear em ${nomeMes}.`} Use <b>✨ Sugerir plano</b> ou ${ICONE_PLANO} na lista ao lado.</p>`}</div>
+        ${paraSemear.length || mao.length ? '' : `<p class="es-vazia">${semear.length ? '✓ Tudo semeado.' : `Nada para semear em ${nomeMes}.`} Use <b><i class="ico-sug" aria-hidden="true"></i> Sugerir plano</b> ou ${ICONE_PLANO} na lista ao lado.</p>`}</div>
       ${vaoHtml}</div>
     </div>`;
 }
@@ -837,7 +837,7 @@ function htmlAnoEstufa() {
   return `<div class="es-plano bloco-estufa">
     <div class="es-plano-topo"><b>📅 Plano da estufa</b><span class="nota">o ano todo, a partir de agora — 🌰 semear (células) · ➜ vai ao canteiro</span></div>
     ${plano.length ? tabelaBandejas(plano.map(x => ({ x: { id: x.p.id, p: x.p, semear: x.semear, inicio: x.inicio }, qtd: x.pes, zona: x.z.nome })), ordem, cab).html
-      : '<p class="nota">Nenhuma planta dos canteiros começa na estufa. Use <b>✨ Sugerir plano</b> (no painel da direita) ou, num canteiro, escolha começar com 🌱 muda.</p>'}
+      : '<p class="nota">Nenhuma planta dos canteiros começa na estufa. Use <b><i class="ico-sug" aria-hidden="true"></i> Sugerir plano</b> (no painel da direita) ou, num canteiro, escolha começar com 🌱 muda.</p>'}
   </div>`;
 }
 // Um plantio do plano: semear · transplantar · colher · canteiro, com quantidade e canteiro trocáveis
@@ -848,11 +848,14 @@ function htmlLinhaPlantio(zonaId, entrada, pes, canteiros) {
     <select data-es-mover="${k}" aria-label="Canteiro">${canteiros.map(z => `<option value="${z.id}" ${z.id === zonaId ? 'selected' : ''}>${escapar(z.nome)}</option>`).join('')}</select></div>`;
 }
 // Pacotinho de sementes (no chão da Estufa): emoji, nome, canteiro e Semear (a ordem é a que se arrasta); a cor é a do tipo de planta
-function htmlPacote({ p, canteiroEm, canteiro = '', chave, semearAttr = '', extra = '', attrs = '', tirar = '' }) {
+// marca da sugestão: o plantio veio do Sugerir plano (origem 'plano')
+const MARCA_SUG = '<i class="ico-sug marca" title="Veio do Sugerir plano" aria-label="Do Sugerir plano"></i>';
+const daSugestao = x => x.z.origem?.[x.e.entrada] === 'plano';
+function htmlPacote({ p, canteiroEm, canteiro = '', chave, semearAttr = '', extra = '', attrs = '', tirar = '', sug = false }) {
   return `<div class="es-bandeja plano es-pacote cat-${grupoDaPlanta(p)}" draggable="true" data-arrastar="chao|${escapar(chave)}" ${attrs}>
     <span class="es-aba"></span>${tirar}
     <div class="es-pac-emoji">${escapar(p.emoji || '🌱')}</div>
-    <div class="es-pac-nome">${escapar(p.nome)}</div>
+    <div class="es-pac-nome">${sug ? MARCA_SUG : ''}${escapar(p.nome)}</div>
     ${canteiroEm ? `<div class="sub">${canteiro ? escapar(canteiro) : 'canteiro'} em ${MESES_CURTOS[canteiroEm - 1].toLowerCase()}</div>` : ''}
     ${extra}
     ${semearAttr ? `<button class="principal" ${semearAttr}>🌰 Semear</button>` : ''}
@@ -862,7 +865,7 @@ function htmlPacote({ p, canteiroEm, canteiro = '', chave, semearAttr = '', extr
 function htmlBandejaPlano(g, podeSemear) {
   const { p, inicio } = g, itens = g.falta.length ? g.falta : g.itens;
   const k = `${p.id}|${inicio}|${chaveDoPlantio(g.itens[0])}`;
-  return htmlPacote({ p, canteiroEm: inicio, canteiro: g.itens[0].z.nome, chave: k,
+  return htmlPacote({ p, canteiroEm: inicio, canteiro: g.itens[0].z.nome, chave: k, sug: daSugestao(g.itens[0]),
     semearAttr: podeSemear ? `data-es-semear-plano="${escapar(itens.map(chaveDoPlantio).join('\n'))}"` : '',
     extra: g.atrasada ? '<span class="es-tag atrasada">⚠️ atrasada</span>' : '',
     tirar: g.itens[0].z.origem?.[g.itens[0].e.entrada] === 'prancheta' ? `<button class="es-pac-tirar" data-es-tirar-prancheta="${escapar(chaveDoPlantio(g.itens[0]))}" title="Tirar do plano (e do canteiro)" aria-label="Tirar ${escapar(p.nome)} do plano">✕</button>` : '' });
