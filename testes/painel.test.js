@@ -362,8 +362,8 @@
     const r = estado.diario[0];
     const semeou = estado.diario.length === 1 && r.tipo === 'semeadura' && r.planta === id && r.qtd === 8 && r.estufa === true && r.zona === destino.zona && temSemente(id);   // semear marca que tem a semente
     const naPrateleira = $('areaMinhas').querySelectorAll('.es-bandeja').length === 1 && $('areaMinhas').querySelectorAll('.es-celulas span').length === 8;
-    const z = zonasPlantaveis()[0], sel = $('areaMinhas').querySelector('[data-es-zona]');
-    sel.value = String(z.id);
+    const z = zonaPorId(destinoDaBandeja(r)) || zonasPlantaveis()[0];   // o canteiro do plano, ou o primeiro (como se escolhido no ✎)
+    if (!destinoDaBandeja(r)) r.destino = z.id;
     $('areaMinhas').querySelector('[data-es-levar]').click();
     const entrada = estado.diario.find(x => x.tipo === 'plantio' && x.zona === z.id)?.entrada, mes = new Date().getMonth() + 1;
     const jaPlanejada = (zonaPorId(z.id).plantas || []).filter(x => idDaEntrada(x) === id).length === 1;   // não criou outra entrada da mesma planta
@@ -1026,6 +1026,29 @@
     const foi = bandejasNaEstufa().length === 0 && estado.diario.filter(r => r.tipo === 'plantio' && r.planta === 'abobrinha').length === 2;
     trocarModo('mapa');
     return (nb && ficou && foi) || JSON.stringify({ nb, ficou, foi });
+  });
+
+  await teste('Bandeja: ➜ canteiro ✎ escolhe nos botõezinhos; sem canteiro, Levar pergunta antes', async () => {
+    estado = migrar(criarExemploHorta()); estado.diario = []; mudou();
+    const pausa = () => new Promise(q => setTimeout(q, 40));
+    const b = novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 6, unidade: 'células', estufa: true });
+    estado.diario.push(b); mesSol = new Date().getMonth(); vistaEstufa = 'mes'; mudou(); trocarModo('estufa'); renderMinhas();
+    const semLista = !document.querySelector('.es-muda select') && document.querySelector(`[data-es-destino="${b.id}"]`).textContent.includes('escolher canteiro');
+    const [z1, z2] = zonasPlantaveis().sort(ordemNome);
+    // ✎: escolher o 1º
+    document.querySelector(`[data-es-destino="${b.id}"]`).click(); await pausa();
+    $('dialogoCaixa').querySelector(`[data-pl-cant="${z1.id}"]`).click();
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    const escolheu = b.destino === z1.id && document.querySelector(`[data-es-destino="${b.id}"]`).textContent.includes(z1.nome);
+    // sem canteiro: Levar pergunta; escolhe o 2º e leva
+    delete b.destino; mudou();
+    document.querySelector(`[data-es-levar="${b.id}"]`).click(); await pausa();
+    const perguntou = !!$('dialogoCaixa').querySelector('.pl-cants');
+    $('dialogoCaixa').querySelector(`[data-pl-cant="${z2.id}"]`).click();
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    const levou = !!b.fim && b.levadaPara === z2.id && estado.diario.some(q => q.tipo === 'plantio' && q.zona === z2.id && q.planta === 'alface');
+    trocarModo('mapa');
+    return (semLista && escolheu && perguntou && levou) || JSON.stringify({ semLista, escolheu, perguntou, levou });
   });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
