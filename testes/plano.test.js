@@ -353,6 +353,22 @@
     return (r.resto && r.primeira) || JSON.stringify(r);
   });
 
+  teste('↻ no canto do canteiro (nas duas vistas): sugere de novo só ali, sem as que estavam; os outros não mudam', () => {
+    abrir();
+    const r = propostaPlano.zonas.find(q => q.novas.length), zid = r.zona.id, nome = r.zona.nome;
+    const naLista = !!document.querySelector(`#modalPlano .bloco-topo [data-refazer-zona="${zid}"]`);
+    clicar('[data-plano="meses"]');
+    const nosMeses = !!document.querySelector(`#modalPlano .bloco-topo [data-refazer-zona="${zid}"]`);
+    const outros = () => foto().split(' / ').filter(s => !s.startsWith(nome + ':')).join(' / '), o = outros();
+    const antes = new Set(r.novas.map(x => chavePulo(zid, x.id, x.inicio)));
+    clicar(`#modalPlano .bloco-topo [data-refazer-zona="${zid}"]`);
+    const novas = propostaPlano.zonas.find(q => q.zona.id === zid).novas;
+    const res = { naLista, nosMeses, mesmosOutros: outros() === o,
+      semAsDeAntes: novas.every(x => !antes.has(chavePulo(zid, x.id, x.inicio))) };
+    fecharPlano();
+    return Object.values(res).every(Boolean) || JSON.stringify(res);
+  });
+
   teste('a janela abre em 📅 nos meses (o padrão)', () => {
     abrir(); fecharPlano();
     abrirSugestaoPlano('horta');

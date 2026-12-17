@@ -665,6 +665,8 @@ body.editando .editar-desenho { background: var(--laranja); border-color: var(--
 .bloco-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; font-size: var(--t-nota); }
 .bloco-topo .check { margin: 0 !important; }
 .bloco-topo .nota { margin: 0; }
+.bloco-topo .refazer-topo { border: 0; background: none; color: var(--suave); padding: 0 4px; font-size: var(--t-corpo); }   /* ↻ do canteiro todo */
+.bloco-topo .refazer-topo:hover { color: var(--verde); background: none; }
 .gantt.preview tr:first-child th:first-child { width: 340px; }   /* nome + ×, ⊘, ↻, quantidade e mês */
 .gantt.preview .nome-pl { max-width: 120px; }
 .gantt.preview .quando { font-size: var(--t-mini); color: var(--terra); margin-left: 4px; }

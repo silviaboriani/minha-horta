@@ -348,10 +348,12 @@ const chaveEditada = (r, x) => `${x.zonaOrig ?? r.zona.id}|${x.id}|${x.inicio}`;
 // As plantas da proposta, sem a ordem: "canteiro|planta|mês" (pura)
 const baseDe = p => p.base || p.id;   // variedades da mesma planta (milho-verde e milho-pipoca) contam como uma
 const combinacaoDoPlano = zonas => zonas.flatMap(r => r.novas.map(x => `${r.zona.id}|${baseDe(x.p)}|${x.inicio}`)).sort().join();
-// ↻ do canteiro esvaziado: sugere de novo só ali (sem as que você tirou); os outros canteiros ficam como estão
+// ↻ do canteiro: sugere de novo só ali, sem as que estavam (nem as que você tirou); os outros canteiros ficam como estão
 function refazerCanteiro(zid) {
-  const g = sugestaoGuardada(), fx = fixasDoPlano();
-  g.fixas = { assinatura: assinaturaPlano(), porZona: presasDoPlano(), vagas: [], livres: [zid], tiradas: (fx?.tiradas || []).filter(z => z !== zid) };
+  const g = sugestaoGuardada(), fx = fixasDoPlano(), porZona = presasDoPlano();
+  for (const x of porZona[zid] || []) { const k = chavePulo(zid, x.id, x.inicio); if (!g.pulados.includes(k)) g.pulados.push(k); }
+  porZona[zid] = [];
+  g.fixas = { assinatura: assinaturaPlano(), porZona, vagas: [], livres: [zid], tiradas: (fx?.tiradas || []).filter(z => z !== zid) };
   salvar(); regerarPlano();
   const r = propostaPlano.zonas.find(q => q.zona.id === zid);
   if (r && !r.novas.length) avisoNoPlano(`Nada mais serve no ${r.zona.nome}. Para ver de novo as que saíram, use ↻ Outra sugestão.`);
@@ -576,6 +578,7 @@ function renderModalPlano() {
     ? 'Canteiros cheios ou fora de época. Tente outro mês, mais tipos, ou desmarque “Manter o que já está”.'
     : colher ? 'Fora de época ou sem tempo de colher. Tente outro mês.'
     : 'Fora de época ou pouco sol. Tente outro mês ou mais tipos.'}</div>` : '';
+  const refazerTopo = r => `<button class="trocar-pl refazer-topo" data-refazer-zona="${r.zona.id}" title="Outra sugestão só para ${escapar(r.zona.nome)}" aria-label="Outra sugestão só para ${escapar(r.zona.nome)}">↻</button>`;
   const botaoRefazer = r => `<p class="nota linha-vazio"><button class="trocar-pl" data-refazer-zona="${r.zona.id}" title="Outra sugestão só para ${escapar(r.zona.nome)}">↻ Outra sugestão para este canteiro</button></p>`;
   const semNovidade = sel.size && opcoesPlano.grupos.size && !nadaNovo ? pr.zonas.filter(r => !r.novas.length && !esvaziado(r)) : [];
   // a Estufa vem depois dos canteiros: ela sai do que foi sugerido para eles
@@ -586,14 +589,14 @@ function renderModalPlano() {
       ${botaoRefazer(r)}
     </div>` : r.novas.length ? `
     <div class="bloco-plano ${r.aplicar ? '' : 'desligado'}">
-      <div class="bloco-topo">${marcar(r, i)}</div>
+      <div class="bloco-topo">${marcar(r, i)}${refazerTopo(r)}</div>
       ${linhasDoCanteiro(r, i)}
     </div>` : '').join('') + (semNovidade.length
     ? `<p class="nota sem-novidade">Sem novidade: ${semNovidade.map(r => escapar(r.zona.nome)).join(', ')} (cheios, ou nada serve nesta época).</p>` : '') + listaEstufa(pr, tituloMes);
   // "📅 ver nos meses": a tabela de cada canteiro e a da estufa
   const meses = pr.zonas.map((r, i) => `
     <div class="bloco-plano ${r.aplicar ? '' : 'desligado'}">
-      <div class="bloco-topo">${marcar(r, i)}<span class="nota">${r.novas.length ? `${r.novas.length} ${plural(r.novas.length, 'plantio novo', 'plantios novos')}` : esvaziado(r) ? 'vazio' : 'nada a acrescentar — está cheio ou nada serve'}</span></div>
+      <div class="bloco-topo">${marcar(r, i)}<span class="nota">${r.novas.length ? `${r.novas.length} ${plural(r.novas.length, 'plantio novo', 'plantios novos')}` : esvaziado(r) ? 'vazio' : 'nada a acrescentar — está cheio ou nada serve'}${r.novas.length ? ' ' + refazerTopo(r) : ''}</span></div>
       ${r.atuais.length || r.novas.length ? `<table class="gantt compacta preview">${cab}
         ${r.atuais.map(x => linhaPreview(x, false)).join('')}
         ${r.novas.map((x, j) => linhaPreview(x, true, `${i}:${j}`)).join('')}
