@@ -369,6 +369,18 @@
     return Object.values(res).every(Boolean) || JSON.stringify(res);
   });
 
+  teste('nos meses, a sugestão fica junto do que já está no canteiro no mesmo mês (mesma ordem da lista)', () => {
+    abrir();
+    const nomes = sel => [...document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa):not(.bloco-estufa-lista)')]
+      .map(b => [...b.querySelectorAll(sel)].map(e => e.textContent.trim()).join(',')).filter(Boolean);
+    const lista = nomes('.linha-sug .nome-pl');
+    clicar('[data-plano="meses"]');
+    const meses = nomes('.gantt tr:is(.nova, .atual) .nome-pl');
+    const misturado = propostaPlano.zonas.some(r => r.atuais.length && r.novas.length);
+    fecharPlano();
+    return (misturado && igual(meses, lista) === true) || JSON.stringify({ misturado, lista, meses });
+  });
+
   teste('a janela abre em 📅 nos meses (o padrão)', () => {
     abrir(); fecharPlano();
     abrirSugestaoPlano('horta');
@@ -426,7 +438,7 @@
     const hoje = MESES[new Date().getMonth()].toLowerCase();
     const agora = titulos.filter(s => s.includes('agora'));
     const certos = agora.every(s => s.toLowerCase().includes(hoje));
-    const mesesDe = r => new Set([...r.atuais.map(x => x.naTerra ? propostaPlano.inicio : x.inicio), ...r.novas.map(x => x.inicio)]);   // o que já está no canteiro também fica sob o mês
+    const mesesDe = r => new Set([...r.atuais.map(x => x.naTerra || x.ativos?.has(propostaPlano.inicio) ? propostaPlano.inicio : x.inicio), ...r.novas.map(x => x.inicio)]);   // o que já está no canteiro também fica sob o mês
     const cada = propostaPlano.zonas.filter(r => r.novas.length).reduce((s, r) => s + mesesDe(r).size, 0) === titulos.length;   // um título por mês em cada canteiro
     fecharPlano();
     return (ok && n > 0 && certos && cada && titulos.every(s => /^[A-ZÇ][a-zç]+ de \d{4}( · agora)?$/.test(s))) || JSON.stringify({ ok, n, certos, cada, titulos: titulos.slice(0, 4) });

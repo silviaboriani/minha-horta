@@ -562,9 +562,13 @@ function renderModalPlano() {
   const linhaJaTem = x => { const col = colheitaDoPlantio(x), flor = ehFlor(x.p);
     return `<div class="linha-sug ja-tem"><span></span><span class="nome-pl" title="Já está no canteiro">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span><span class="qtd-ja">${x.qtd ? '×' + x.qtd : ''}</span><span class="tag-como ja">no canteiro</span><span class="tag-colhe ${flor ? 'flor' : ''}">${col ? `${flor ? '🌸' : '🧺'} ${col}` : ''}</span></div>`; };
   // As linhas de um canteiro, sob o mês: o que já está nele (na terra: no 1º mês do plano) primeiro, depois as sugestões
+  // o que já está e as sugestões, juntos por mês; nas duas vistas.
+  // O que já está no canteiro no 1º mês do plano (na terra, ou plantado antes e ainda ali, como uma perene) conta nesse mês
+  const naTerraNoInicio = x => x.naTerra || !!x.ativos?.has(pr.inicio);
+  const porMes = r => [...r.atuais.map(x => ({ x, ja: true, m: naTerraNoInicio(x) ? pr.inicio : x.inicio })), ...r.novas.map((x, j) => ({ x, j, m: x.inicio }))]
+    .sort((a, b) => posNoPlano(a.m) - posNoPlano(b.m) || !!b.ja - !!a.ja);
   const linhasDoCanteiro = (r, i) => {
-    const itens = [...r.atuais.map(x => ({ x, ja: true, m: x.naTerra ? pr.inicio : x.inicio })), ...r.novas.map((x, j) => ({ x, j, m: x.inicio }))]
-      .sort((a, b) => posNoPlano(a.m) - posNoPlano(b.m) || !!b.ja - !!a.ja);
+    const itens = porMes(r);
     return itens.map((it, k) => (k === 0 || itens[k - 1].m !== it.m ? tituloMes(it.m) : '') + (it.ja ? linhaJaTem(it.x) : linhaDaSugestao(it.x, `${i}:${it.j}`, r))).join('');
   };
 
@@ -598,8 +602,7 @@ function renderModalPlano() {
     <div class="bloco-plano ${r.aplicar ? '' : 'desligado'}">
       <div class="bloco-topo">${marcar(r, i)}<span class="nota">${r.novas.length ? `${r.novas.length} ${plural(r.novas.length, 'plantio novo', 'plantios novos')}` : esvaziado(r) ? 'vazio' : 'nada a acrescentar — está cheio ou nada serve'}${r.novas.length ? ' ' + refazerTopo(r) : ''}</span></div>
       ${r.atuais.length || r.novas.length ? `<table class="gantt compacta preview">${cab}
-        ${r.atuais.map(x => linhaPreview(x, false)).join('')}
-        ${r.novas.map((x, j) => linhaPreview(x, true, `${i}:${j}`)).join('')}
+        ${porMes(r).map(it => it.ja ? linhaPreview(it.x, false) : linhaPreview(it.x, true, `${i}:${it.j}`)).join('')}
         ${linhaEspaco(r)}
       </table>` : ''}
       ${esvaziado(r) ? botaoRefazer(r) : ''}
