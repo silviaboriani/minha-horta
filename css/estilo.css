@@ -1722,7 +1722,8 @@ body .es-pac-nome { font-weight: 700 !important; }
 #dialogoCaixa .pl-cants button:hover { border-color: var(--verde-medio); }
 #dialogoCaixa .pl-cants button.on { background: var(--verde-medio); border-color: var(--verde-medio); color: #fff; }
 #dialogoCaixa .pl-cants .pl-cor { width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); flex: none; }
-/* bandeja: ➜ canteiro ✎ (clicar troca) */
-.es-muda .es-levar .es-destino { flex: 1 1 100%; text-align: center; border: 0; background: none; padding: 2px 4px; color: var(--verde-escuro); font-size: var(--t-nota); cursor: pointer; }
-.es-muda .es-levar .es-destino:hover { text-decoration: underline; }
-.es-muda .es-levar .es-destino.vazio { color: var(--suave); }
+#dialogoCaixa .pl-sit { display: inline-flex; margin-left: 2px; }
+#dialogoCaixa .pl-sit svg, #dialogoCaixa .pl-legenda svg { width: 11px; height: 11px; vertical-align: -1px; }
+#dialogoCaixa .pl-sit.cheio { color: var(--verde); } #dialogoCaixa .pl-sit.espaco { color: var(--amarelo-escuro); } #dialogoCaixa .pl-sit.livre { color: var(--ceu); }
+#dialogoCaixa .pl-cants button.on .pl-sit { color: #fff; }
+#dialogoCaixa .pl-legenda { color: var(--suave); font-size: var(--t-nota); margin-bottom: 4px; }

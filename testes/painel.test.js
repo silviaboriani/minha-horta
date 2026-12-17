@@ -364,7 +364,8 @@
     const naPrateleira = $('areaMinhas').querySelectorAll('.es-bandeja').length === 1 && $('areaMinhas').querySelectorAll('.es-celulas span').length === 8;
     const z = zonaPorId(destinoDaBandeja(r)) || zonasPlantaveis()[0];   // o canteiro do plano, ou o primeiro (como se escolhido no ✎)
     if (!destinoDaBandeja(r)) r.destino = z.id;
-    $('areaMinhas').querySelector('[data-es-levar]').click();
+    $('areaMinhas').querySelector('[data-es-levar]').click(); await new Promise(q => setTimeout(q, 40));
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await new Promise(q => setTimeout(q, 40));
     const entrada = estado.diario.find(x => x.tipo === 'plantio' && x.zona === z.id)?.entrada, mes = new Date().getMonth() + 1;
     const jaPlanejada = (zonaPorId(z.id).plantas || []).filter(x => idDaEntrada(x) === id).length === 1;   // não criou outra entrada da mesma planta
     const levou = idDaEntrada(entrada) === id && z.plantio[entrada] === mes && z.comeco[entrada] === 'muda' && !!r.fim
@@ -732,7 +733,8 @@
     const duasBandejas = bs.length === 2 && zs.every((z, i) => bs.some(r => r.zona === z.id && !r.destinos && r.qtd === celulasPara(4 + i * 2))) && !document.querySelector('.es-bandeja.plano');
     // cada uma vai ao seu canteiro, uma de cada vez
     const r0 = bs.find(r => r.zona === zs[0].id);
-    document.querySelector(`[data-es-levar="${r0.id}"]`).click();
+    document.querySelector(`[data-es-levar="${r0.id}"]`).click(); await pausa();
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
     const vezes = z => estado.diario.filter(q => q.tipo === 'plantio' && q.zona === z.id && q.planta === p.id).length;
     const umaFoi = vezes(zs[0]) === 1 && vezes(zs[1]) === 0 && bandejasNaEstufa().length === 1;
     trocarModo('mapa');
@@ -1028,27 +1030,27 @@
     return (nb && ficou && foi) || JSON.stringify({ nb, ficou, foi });
   });
 
-  await teste('Bandeja: ➜ canteiro ✎ escolhe nos botõezinhos; sem canteiro, Levar pergunta antes', async () => {
+  await teste('Bandeja: "Levar ao <canteiro>" abre os botõezinhos (o do plano já marcado, com a ocupação do mês); sem canteiro, escolhe na hora', async () => {
     estado = migrar(criarExemploHorta()); estado.diario = []; mudou();
     const pausa = () => new Promise(q => setTimeout(q, 40));
-    const b = novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 6, unidade: 'células', estufa: true });
-    estado.diario.push(b); mesSol = new Date().getMonth(); vistaEstufa = 'mes'; mudou(); trocarModo('estufa'); renderMinhas();
-    const semLista = !document.querySelector('.es-muda select') && document.querySelector(`[data-es-destino="${b.id}"]`).textContent.includes('escolher canteiro');
     const [z1, z2] = zonasPlantaveis().sort(ordemNome);
-    // ✎: escolher o 1º
-    document.querySelector(`[data-es-destino="${b.id}"]`).click(); await pausa();
-    $('dialogoCaixa').querySelector(`[data-pl-cant="${z1.id}"]`).click();
+    const a = novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 6, unidade: 'células', estufa: true });
+    const b = novoRegistro({ tipo: 'semeadura', planta: 'couve', qtd: 6, unidade: 'células', estufa: true }); b.destino = z1.id;
+    estado.diario.push(a, b); mesSol = new Date().getMonth(); vistaEstufa = 'mes'; mudou(); trocarModo('estufa'); renderMinhas();
+    const btA = document.querySelector(`[data-es-levar="${a.id}"]`), btB = document.querySelector(`[data-es-levar="${b.id}"]`);
+    const textos = !document.querySelector('.es-muda select') && btA.textContent.trim() === 'Levar ao canteiro ›' && btB.textContent.includes(z1.nome);
+    // com canteiro: abre já marcado, com bolinhas; confirmar leva
+    btB.click(); await pausa();
+    const marcado = $('dialogoCaixa').querySelector('.pl-cants .on')?.dataset.plCant === String(z1.id) && !!$('dialogoCaixa').querySelector('.pl-cants .pl-sit') && !!$('dialogoCaixa').querySelector('.pl-legenda');
     $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
-    const escolheu = b.destino === z1.id && document.querySelector(`[data-es-destino="${b.id}"]`).textContent.includes(z1.nome);
-    // sem canteiro: Levar pergunta; escolhe o 2º e leva
-    delete b.destino; mudou();
-    document.querySelector(`[data-es-levar="${b.id}"]`).click(); await pausa();
-    const perguntou = !!$('dialogoCaixa').querySelector('.pl-cants');
+    const levouB = b.levadaPara === z1.id;
+    // sem canteiro: escolhe o 2º na hora
+    document.querySelector(`[data-es-levar="${a.id}"]`).click(); await pausa();
     $('dialogoCaixa').querySelector(`[data-pl-cant="${z2.id}"]`).click();
     $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
-    const levou = !!b.fim && b.levadaPara === z2.id && estado.diario.some(q => q.tipo === 'plantio' && q.zona === z2.id && q.planta === 'alface');
+    const levouA = a.levadaPara === z2.id && estado.diario.some(q => q.tipo === 'plantio' && q.zona === z2.id && q.planta === 'alface');
     trocarModo('mapa');
-    return (semLista && escolheu && perguntou && levou) || JSON.stringify({ semLista, escolheu, perguntou, levou });
+    return (textos && marcado && levouB && levouA) || JSON.stringify({ textos, marcado, levouB, levouA });
   });
 
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));

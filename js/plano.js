@@ -260,11 +260,10 @@ const SITUACAO = {
   espaco: { icone: '◐', nome: 'cabe mais' },
   cheio:  { icone: '●', nome: 'cheio' },
 };
-function situacaoEspaco(zonaId) {
+function situacaoEspaco(zonaId, m = mesSol + 1) {   // m: o mês (1–12); sem ele, o da tela
   const z = zonaPorId(zonaId);
   if (!z || !TIPOS_PLANTAVEIS.includes(z.tipo)) return null;
   const an = analiseHorta();
-  const m = mesSol + 1;
   const lado = estado.tamanhoCelulaCm / 100;
   const area = (an.cont[zonaId] || 0) * lado * lado;
   const ents = (an.entradasPorZona[zonaId] || []).filter(e => e.p && e.ativos.has(m));

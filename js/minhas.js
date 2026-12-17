@@ -303,9 +303,11 @@ const ICONE_SEMENTE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><
 const ICONE_ESTUFA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M12 9a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"/><path d="M12 11a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3"/><path d="M12 15V9"/></svg>';
 // 📋 da lista: planejar a planta para o mês que está na tela 
 // Botõezinhos para escolher o canteiro (cabem 2 ou 40: quebram linha e rolam); o escolhido fica em .pl-canteiro
-const htmlEscolherCanteiro = (zonas, atual = '') => `<input type="hidden" class="pl-canteiro" value="${escapar(String(atual))}">
-  <div class="pl-cants" role="radiogroup" aria-label="Canteiro">${[{ id: '', nome: 'Ainda não sei', cor: '' }, ...zonas].map(z =>
-    `<button type="button" role="radio" class="${String(z.id) === String(atual) ? 'on' : ''}" aria-checked="${String(z.id) === String(atual)}" data-pl-cant="${z.id}">${z.cor ? `<span class="pl-cor" style="background:${escapar(z.cor)}"></span>` : ''}${escapar(z.nome)}</button>`).join('')}</div>`;
+// com o mês (1–12) em que a muda vai: bolinha de ocupação (○ livre ◐ cabe mais ● cheio) em cada canteiro
+const htmlEscolherCanteiro = (zonas, atual = '', mes = null, naoSei = true) => `<input type="hidden" class="pl-canteiro" value="${escapar(String(atual))}">
+  <div class="pl-cants" role="radiogroup" aria-label="Canteiro">${[...(naoSei ? [{ id: '', nome: 'Ainda não sei', cor: '' }] : []), ...zonas].map(z =>
+    `<button type="button" role="radio" class="${String(z.id) === String(atual) ? 'on' : ''}" aria-checked="${String(z.id) === String(atual)}" data-pl-cant="${z.id}">${z.cor ? `<span class="pl-cor" style="background:${escapar(z.cor)}"></span>` : ''}${escapar(z.nome)}${mes && z.id ? htmlOcupacao(z.id, mes) : ''}</button>`).join('')}</div>${mes ? `<div class="pl-legenda">${SVG_SITUACAO.livre} livre · ${SVG_SITUACAO.espaco} cabe mais · ${SVG_SITUACAO.cheio} cheio — em ${MESES[mes - 1].toLowerCase()}</div>` : ''}`;
+const htmlOcupacao = (zid, mes) => { const s = situacaoEspaco(zid, mes); return s ? `<span class="pl-sit ${s.tipo}" title="${s.nome}">${SVG_SITUACAO[s.tipo]}</span>` : ''; };
 // Plantios postos num canteiro pela 📋 (origem 'prancheta') para semear no mês (1–12): [{ z, entrada }]
 const daPrancheta = mes => planoDoMes(mes, bandejasNaEstufa()).semear.flatMap(g => g.itens).filter(x => x.z.origem?.[x.e.entrada] === 'prancheta');
 // 📋 da lista: planejar a planta para o mês da tela. Pergunta o canteiro: com canteiro, entra nele como muda
@@ -317,7 +319,7 @@ async function planejarPlanta(id, mes) {
   const mesPl = mesDePlantarAMuda(p, mes), zonas = zonasPlantaveis().sort(ordemNome);
   const v = await perguntar({ titulo: `📋 Planejar ${p.nome}`, ok: '📋 Planejar',
     texto: `Para qual canteiro? A muda vai para lá em ${MESES[mesPl - 1].toLowerCase()}.`,
-    corpo: htmlEscolherCanteiro(zonas),
+    corpo: htmlEscolherCanteiro(zonas, '', mesPl),
     ler: box => box.querySelector('.pl-canteiro').value });
   if (v === null) return;
   const z = v && zonaPorId(Number(v));
@@ -487,9 +489,10 @@ const destinoDaBandeja = r => [r.zona, r.destino].find(id => id && zonaPorId(id)
 async function escolherDestino(rid, ok = 'Escolher') {
   const r = estado.diario.find(x => x.id === rid), p = r && plantaPorId(r.planta);
   if (!p) return null;
-  const v = await perguntar({ titulo: `Canteiro de ${p.nome}`, texto: 'Para qual canteiro vai esta bandeja?', ok,
-    corpo: htmlEscolherCanteiro(zonasPlantaveis().sort(ordemNome), destinoDaBandeja(r) || ''), ler: box => box.querySelector('.pl-canteiro').value });
+  const v = await perguntar({ titulo: `Levar ${p.nome}`, texto: 'Para qual canteiro?', ok,
+    corpo: htmlEscolherCanteiro(zonasPlantaveis().sort(ordemNome), destinoDaBandeja(r) || '', new Date().getMonth() + 1, ok !== '🪴 Levar'), ler: box => box.querySelector('.pl-canteiro').value });
   if (v === null) return null;
+  if (!v && ok === '🪴 Levar') { avisarErro('Escolha um canteiro.'); return null; }
   const atual = estado.diario.find(x => x.id === rid), novo = Number(v) || null;
   if (!atual || novo === destinoDaBandeja(atual)) return novo;
   const z = zonaPorId(atual.zona);
@@ -499,11 +502,9 @@ async function escolherDestino(rid, ok = 'Escolher') {
   mudou();
   return novo;
 }
-// Levar: sem canteiro ainda, pergunta antes
+// Levar: sempre mostra os canteiros (o do plano já marcado) para confirmar ou trocar
 async function levarDaBandeja(rid) {
-  const r = estado.diario.find(x => x.id === rid);
-  if (!r) return;
-  const z = destinoDaBandeja(r) || await escolherDestino(rid, 'Levar');
+  const z = await escolherDestino(rid, '🪴 Levar');
   if (z) levarAoCanteiro(rid, z);
 }
 function levarAoCanteiro(rid, zonaId) {
@@ -685,8 +686,7 @@ function htmlBandeja(r, hoje) {
   const canteiros = zonasPlantaveis().sort(ordemNome), destinos = destinosDaBandeja(r);
   const levar = destinos.length > 1 ? `${destinos.map(d => htmlLinhaPlantio(d.zona, d.entrada, zonaPorId(d.zona).qtd?.[d.entrada] || 1, canteiros)).join('')}
     <div class="es-levar"><button class="${st.etapa === 'pronta' ? 'principal' : ''}" data-es-levar-todos="${escapar(r.id)}">Levar aos canteiros ›</button></div>`
-    : canteiros.length ? `<div class="es-levar"><button class="es-destino${destinoDaBandeja(r) ? '' : ' vazio'}" data-es-destino="${escapar(r.id)}" title="Escolher o canteiro">➜ ${destinoDaBandeja(r) ? escapar(zonaPorId(destinoDaBandeja(r)).nome) : 'escolher canteiro'} ✎</button>
-    <button class="${st.etapa === 'pronta' ? 'principal' : ''}" data-es-levar="${escapar(r.id)}">Levar ao canteiro ›</button></div>` : '';
+    : canteiros.length ? `<div class="es-levar"><button class="${st.etapa === 'pronta' ? 'principal' : ''}" data-es-levar="${escapar(r.id)}" title="Escolher o canteiro e levar">Levar ao ${destinoDaBandeja(r) ? escapar(zonaPorId(destinoDaBandeja(r)).nome) : 'canteiro'} ›</button></div>` : '';
   return `<div class="es-bandeja es-muda ${st.etapa} cat-${grupoDaPlanta(p)}" draggable="true" data-arrastar="bancada|${escapar(r.id)}">
     <div class="es-plaquinha"><button class="es-tirar" data-es-tirar="${escapar(r.id)}" title="Tirar da Estufa" aria-label="Tirar ${escapar(p.nome)} da Estufa">×</button>
       <div class="es-pac-nome" title="${escapar(p.nome)}">${escapar(p.emoji || '🌱')} ${escapar(nome)}</div>
@@ -967,7 +967,7 @@ function montarMinhas() {
 }
 function montarEventosMinhas(lugar) {
   lugar.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-destino], [data-es-tirar], [data-es-variedade], [data-es-semear-plano], [data-es-levar-todos], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-tirar-prancheta], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
+    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-variedade], [data-es-semear-plano], [data-es-levar-todos], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-tirar-prancheta], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
     if (!b) return;
     const d = b.dataset;
     if (d.verPlanta) { verNoCatalogo(d.verPlanta); return; }
@@ -992,7 +992,6 @@ function montarEventosMinhas(lugar) {
     else if (d.esTenho) alternarSemente(d.esTenho);
     else if (d.esFiltro) { filtroSementes = d.esFiltro; $('painelMinhas').innerHTML = htmlPainelMinhas(); }
     else if (d.esLevar) levarDaBandeja(d.esLevar);
-    else if (d.esDestino) escolherDestino(d.esDestino);
     else if (d.esTirar) tirarDaEstufa(d.esTirar);
     else if (d.esVariedade) nomearVariedade(d.esVariedade);
     else if (d.esSemearPlano) semearDoPlano(d.esSemearPlano.split('\n'));
