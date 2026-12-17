@@ -361,13 +361,13 @@
     return ok || 'abriu na lista';
   });
 
-  teste('lista: a Estufa vem primeiro — cada bandeja sob o mês de semear, com as células e para onde vai', () => {
+  teste('lista: a Estufa vem depois dos canteiros — cada bandeja sob o mês de semear, com as células e para onde vai', () => {
     abrir();
     const blocos = [...document.querySelectorAll('#modalPlano .blocos-plano > .bloco-plano')];
     const es = document.querySelector('#modalPlano .bloco-estufa-lista');
     const bandejas = bandejasDe(itensDaEstufa(propostaPlano), propostaPlano.ordem);
     const linhas = es ? [...es.querySelectorAll('.es-sug')] : [];
-    const r = { primeiro: blocos[0] === es, n: linhas.length === bandejas.length,
+    const r = { depois: blocos.at(-1) === es, n: linhas.length === bandejas.length,
       sobMes: !!es && es.children[1]?.matches('.mes-sug'),
       vai: linhas.every(l => /🌰 \d+/.test(l.textContent) && /➜ .+ · [a-zç]{3}/.test(l.textContent)) };
     fecharPlano();

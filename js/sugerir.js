@@ -578,7 +578,8 @@ function renderModalPlano() {
     : 'Fora de época ou pouco sol. Tente outro mês ou mais tipos.'}</div>` : '';
   const botaoRefazer = r => `<p class="nota linha-vazio"><button class="trocar-pl" data-refazer-zona="${r.zona.id}" title="Outra sugestão só para ${escapar(r.zona.nome)}">↻ Outra sugestão para este canteiro</button></p>`;
   const semNovidade = sel.size && opcoesPlano.grupos.size && !nadaNovo ? pr.zonas.filter(r => !r.novas.length && !esvaziado(r)) : [];
-  const lista = listaEstufa(pr, tituloMes) + pr.zonas.map((r, i) => esvaziado(r) ? `
+  // a Estufa vem depois dos canteiros: ela sai do que foi sugerido para eles
+  const lista = pr.zonas.map((r, i) => esvaziado(r) ? `
     <div class="bloco-plano esvaziado">
       <div class="bloco-topo"><b>${escapar(r.zona.nome)}</b><span class="nota">vazio</span></div>
       ${linhasDoCanteiro(r, i)}
@@ -588,9 +589,9 @@ function renderModalPlano() {
       <div class="bloco-topo">${marcar(r, i)}</div>
       ${linhasDoCanteiro(r, i)}
     </div>` : '').join('') + (semNovidade.length
-    ? `<p class="nota sem-novidade">Sem novidade: ${semNovidade.map(r => escapar(r.zona.nome)).join(', ')} (cheios, ou nada serve nesta época).</p>` : '');
+    ? `<p class="nota sem-novidade">Sem novidade: ${semNovidade.map(r => escapar(r.zona.nome)).join(', ')} (cheios, ou nada serve nesta época).</p>` : '') + listaEstufa(pr, tituloMes);
   // "📅 ver nos meses": a tabela de cada canteiro e a da estufa
-  const meses = blocoEstufa(pr, cab) + pr.zonas.map((r, i) => `
+  const meses = pr.zonas.map((r, i) => `
     <div class="bloco-plano ${r.aplicar ? '' : 'desligado'}">
       <div class="bloco-topo">${marcar(r, i)}<span class="nota">${r.novas.length ? `${r.novas.length} ${plural(r.novas.length, 'plantio novo', 'plantios novos')}` : esvaziado(r) ? 'vazio' : 'nada a acrescentar — está cheio ou nada serve'}</span></div>
       ${r.atuais.length || r.novas.length ? `<table class="gantt compacta preview">${cab}
@@ -599,7 +600,7 @@ function renderModalPlano() {
         ${linhaEspaco(r)}
       </table>` : ''}
       ${esvaziado(r) ? botaoRefazer(r) : ''}
-    </div>`).join('');
+    </div>`).join('') + blocoEstufa(pr, cab);
   const total = pr.zonas.reduce((s, r) => s + (r.aplicar ? r.novas.filter(x => x.qtd > 0).length : 0), 0);
 
   const perfil = perfilDaHorta();
