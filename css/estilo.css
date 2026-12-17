@@ -1580,6 +1580,8 @@ h4, h5, .tarefas > summary, body .mp-cartao h3, .z-titulo b, .c-nome, .bloco-top
   font-family: var(--letra-titulo); font-size: var(--t-secao); font-style: italic; color: var(--texto);
 }
 body :is(h4, h5, .tarefas > summary, .mp-cartao h3, .z-titulo b, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .rotulo, .grupo-sug-titulo, .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot, .es-lista .es-mes):not(.canteiro-t > summary) { font-weight: 700 !important; }   /* subtítulo: itálico e negrito */
+/* faixa dos subtítulos de lista (grupos das Áreas, das tarefas e da lista de sementes) */
+.grupo-zonas, .tarefas:not(.canteiro-t) > summary, .es-lista .es-mes { background: var(--papel) !important; border-bottom: 0 !important; border-radius: 4px !important; padding: 4px 6px !important; }
 /* nome da horta */
 h1.nome-horta, .nome-horta { font-family: var(--letra-titulo); font-size: var(--t-grande); font-style: italic; }
 /* canteiros das tarefas: texto */
