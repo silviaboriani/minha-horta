@@ -40,6 +40,14 @@ Publicado no GitHub Pages; a cada publicação, aumentar `VERSAO` em `sw.js`.
 - `node --check` em todo JS alterado.
 - Usar `perguntar()`/`avisar()`, nunca `confirm()`/`prompt()`.
 - **Letras:** só os tamanhos `--t-*` de `css/estilo.css` (texto 12 · subtítulo 14 · título 16 · nome da horta 18). **Nada abaixo de 12** — nem `<small>`, `font-size` em px pequeno ou `em`/`smaller`. O teste "nenhum texto abaixo de 12" (`testes/painel.test.js`) confere as telas e janelas; acrescentar a ele cada tela ou janela nova.
+- **Padrão visual — uma peça para cada coisa, igual em todas as telas** (antes de criar um estilo novo, procurar a peça pronta em `css/estilo.css` e reusar; não estilizar por tela):
+  - **Título de grupo de lista** (ex.: "Canteiros" nas Áreas e nas Tarefas, "Boas para esta época", "Semear agora", meses): letra de subtítulo
+    (Palatino itálico negrito 14) **e** a faixa clara (`var(--papel)`). Pôr a classe nos dois grupos do CSS: "subtítulo" e "faixa dos subtítulos de lista".
+  - **Linha de lista**: uma linha por item (emoji + nome + botões). Detalhe só se for indispensável; o resto vai na dica (`title`).
+  - **Nome com variedade**: nome principal em cima, variedade embaixo com ✎ (`partesDoNome` + `htmlVariedade`); sem variedade, só o ✎.
+  - **Lista por mês**: um título por mês, na ordem a partir de agora; mês sem nada no meio diz em uma linha que não há nada.
+  - **Etiquetas** (pílulas): um estilo só, a cor diz o que é.
+  - O teste "padrão visual" (`testes/painel.test.js`) confere os títulos de grupo; acrescentar a ele cada lista nova.
 - Perguntar antes de cada push/publicação.
 - Testes nunca alteram o `localStorage` real: usar `window.salvar = () => {}` e `estado = migrar(criarExemploHorta())`.
 - **Horta compartilhada:** ao mexer em `js/nuvem.js` ou em `firestore.rules`, conferir se as regras ainda aceitam o que o app grava

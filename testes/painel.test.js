@@ -1210,6 +1210,19 @@
     filtroSementes = null; trocarModo('mapa');
     return Object.values(r).every(Boolean) || JSON.stringify({ ...r, titulos });
   });
+  teste('padrão visual: os títulos de grupo de lista (Áreas, Tarefas, lista de sementes) têm a mesma letra de subtítulo e a mesma faixa', () => {
+    abrir(); filtroSementes = 'todos';
+    const estilo = e => { const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.fontStyle, s.fontWeight, s.backgroundColor].join('|'); };
+    const letra = e => e ? estilo(e).split('|').slice(0, 4).join('|') : 'faltou', fundo = e => e ? getComputedStyle(e).backgroundColor : 'faltou';
+    const r = { letras: [], fundos: [] };
+    const medir = (texto, caixa) => { r.letras.push(letra(document.querySelector(texto))); r.fundos.push(fundo(document.querySelector(caixa))); };
+    trocarModo('mapa');
+    medir('.grupo-zonas .nome', '.grupo-zonas'); medir('.tarefas:not(.canteiro-t) > summary', '.tarefas:not(.canteiro-t) > summary');
+    trocarModo('estufa');
+    medir('#painelMinhas .es-lista .es-mes', '#painelMinhas .es-lista .es-mes');
+    trocarModo('mapa'); filtroSementes = null;
+    return (new Set(r.letras).size === 1 && r.letras[0].includes('14px') && new Set(r.fundos).size === 1 && r.fundos[0] !== 'rgba(0, 0, 0, 0)') || JSON.stringify(r);
+  });
   await teste('nenhum texto abaixo de 12 (telas e janelas)', async () => {
     estado = migrar(criarExemploHorta()); estado.diario = [];
     const pausa = () => new Promise(q => setTimeout(q, 60)), hoje = new Date().getMonth() + 1;

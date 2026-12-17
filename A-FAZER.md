@@ -245,6 +245,7 @@ Só depois das seções 1 a 7 no computador.
 
 ### 9. Outros
 - [ ] (Silvia, 16/12) **Uma cor por tipo de planta em todo o app** (vegetais, frutas, ervas e temperos, grãos e feijões, flores) — começou nos pacotinhos da Estufa; levar para cartões, listas e mapa.
+- [ ] (Silvia, 17/12) **Padronizar tudo**: as mesmas peças em todas as telas (títulos de grupo com faixa, linhas de lista, nome + variedade ✎, listas por mês, etiquetas). Regras no CLAUDE.md ("Padrão visual"); revisar tela por tela juntas e anotar as diferenças. Já feito: faixa nos grupos das Áreas, Tarefas e lista de sementes; pacotinhos com nome + variedade.
 - [ ] Tutorial geral do app (por último: explica as telas quando estiverem prontas).
 - [ ] (Silvia, 11/12) Mais para frente: uma aba inteira sobre doenças e pragas e como controlar cada uma.
 - [ ] (Silvia, 11/12 e 14/12) **Refazer o visual do app como um todo** (não só a Estufa): pesquisar referências bem bonitinhas — jogos de horta/fazenda com visual fofinho, apps de jardinagem, ilustração — e propor um estilo único (cores, ícones, cartões, botões, estados de passar o mouse) para todas as abas.
