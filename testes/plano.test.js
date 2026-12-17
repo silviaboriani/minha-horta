@@ -30,6 +30,7 @@
     document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
     abrirSugestaoPlano('horta');   // abre com as opções padrão; a sobra do teste entra depois
     opcoesPlano.sobra = sobra;
+    opcoesPlano.verMeses = false;   // os testes começam na lista (o padrão é 📅 nos meses)
     document.querySelector('[data-ano-todo]').click();
   }
   const foto = () => propostaPlano.zonas.map(r => r.zona.nome + ':' + r.novas.map(x => `${x.id}@${x.inicio}x${x.qtd}`).join(',')).join(' / ');
@@ -314,6 +315,27 @@
     return ok || JSON.stringify({ g: [...opcoesPlano.grupos], m: opcoesPlano.manter, s: opcoesPlano.sobra });
   });
 
+  teste('a janela abre em 📅 nos meses (o padrão)', () => {
+    abrir(); fecharPlano();
+    abrirSugestaoPlano('horta');
+    const ok = opcoesPlano.verMeses && !!document.querySelector('#modalPlano .blocos-plano.em-meses');
+    fecharPlano();
+    return ok || 'abriu na lista';
+  });
+
+  teste('lista: a Estufa vem primeiro — cada bandeja sob o mês de semear, com as células e para onde vai', () => {
+    abrir();
+    const blocos = [...document.querySelectorAll('#modalPlano .blocos-plano > .bloco-plano')];
+    const es = document.querySelector('#modalPlano .bloco-estufa-lista');
+    const bandejas = bandejasDe(itensDaEstufa(propostaPlano), propostaPlano.ordem);
+    const linhas = es ? [...es.querySelectorAll('.es-sug')] : [];
+    const r = { primeiro: blocos[0] === es, n: linhas.length === bandejas.length,
+      sobMes: !!es && es.children[1]?.matches('.mes-sug'),
+      vai: linhas.every(l => /🌰 \d+/.test(l.textContent) && /➜ .+ · [a-zç]{3}/.test(l.textContent)) };
+    fecharPlano();
+    return (bandejas.length > 0 && Object.values(r).every(Boolean)) || JSON.stringify({ ...r, bandejas: bandejas.length });
+  });
+
   teste('sair da caixa de quantidade pelo teclado atualiza a janela na hora', () => {
     abrir();
     const caixa = document.querySelector('#modalPlano [data-qtd-plano="0:0"]');
@@ -331,7 +353,7 @@
   teste('lista: ↻, ×, quantidade, como começa e mês sempre visíveis (nomes longos encurtam)', () => {
     abrir({ pessoas: 4, objetivo: 'espaco' });
     const dentro = (el, l) => { if (!el) return false; const b = el.getBoundingClientRect(), t = l.getBoundingClientRect(); return b.width > 0 && b.left >= t.left - 1 && b.right <= t.right + 1; };
-    const linhas = [...document.querySelectorAll('#modalPlano .linha-sug:not(.ja-tem)')];   // as que já estão no canteiro não têm botões
+    const linhas = [...document.querySelectorAll('#modalPlano .linha-sug:not(.ja-tem):not(.es-sug)')];   // as que já estão no canteiro e as da estufa não têm botões
     const ruins = linhas.filter(l => !['.trocar-pl', '.tirar-pl', 'input.qtd-plano', '.tag-como'].every(s => dentro(l.querySelector(s), l)));
     return (linhas.length > 0 && !ruins.length) || `${ruins.length} de ${linhas.length} linhas cortadas`;
   });
@@ -346,7 +368,7 @@
         if (el.matches('.linha-sug')) { n++; if (!mes) ok = false; }
       }
     }
-    const titulos = [...document.querySelectorAll('#modalPlano .mes-sug')].map(e => e.textContent);
+    const titulos = [...document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa-lista) .mes-sug')].map(e => e.textContent);
     const hoje = MESES[new Date().getMonth()].toLowerCase();
     const agora = titulos.filter(s => s.includes('agora'));
     const certos = agora.every(s => s.toLowerCase().includes(hoje));
@@ -430,7 +452,7 @@
   teste('↻ numa planta grande (um mês só): entra uma no lugar, nenhuma outra entra nem sai (teste de uso 17/12)', () => {
     estado = migrar(criarExemploHorta()); invalidarSol(); estado.perfil = { pessoas: 2, objetivo: 'fresco' }; estado.semPlano = [];
     document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
-    abrirSugestaoPlano('horta');
+    abrirSugestaoPlano('horta'); opcoesPlano.verMeses = false; renderModalPlano();   // o ↻ fica na lista
     const linhas = () => propostaPlano.zonas.flatMap(r => r.novas.map(x => `${r.zona.id}|${x.id}|${x.inicio}`)).sort();
     const x = propostaPlano.zonas.flatMap(r => r.novas).sort((a, b) => b.area - a.area)[0];
     const k = chavePulo(x.zonaOrig, x.id, x.inicio), antes = linhas().filter(l => l !== k);
@@ -463,11 +485,10 @@
     return (repetidas < a.size && (!r || (ja === r.atuais.length && semBotao && noTopo))) || JSON.stringify({ a: [...a], b: [...b], ja, semBotao, noTopo });
   });
 
-  teste('abrir de novo volta à lista; desfazer não traz a sugestão de antes', () => {
-    abrir();
-    clicar('[data-plano="meses"]'); fecharPlano();
+  teste('abrir de novo volta aos meses (o padrão); desfazer não traz a sugestão de antes', () => {
+    abrir(); fecharPlano();   // abrir() deixa na lista
     abrirSugestaoPlano('horta');
-    const lista = !!document.querySelector('#modalPlano .linha-sug');
+    const lista = !!document.querySelector('#modalPlano .blocos-plano.em-meses');
     registrar(); estado.semPlano = ['alface'];   // uma mudança qualquer, que dá para desfazer
     clicar('[data-plano="outra"]'); const nova = estado.sugestao.semente;
     desfazer();

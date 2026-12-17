@@ -511,12 +511,12 @@
   await teste('Sugerir (um só, também na Estufa): abre nos canteiros, com o bloco 🪴 Estufa; só a vista dos canteiros; a caixinha muda os pés; aplicar marca muda e vai para a ✨ Sugestão', async () => {
     abrir(); estado.diario = []; trocarModo('estufa');
     filtroSementes = 'sugestao'; renderMinhas();
-    Object.assign(opcoesPlano, { por: 'plantar', manter: true, verMeses: false });
     document.querySelector('#painelMinhas [data-sugerir-plano="horta"]').click();
+    Object.assign(opcoesPlano, { por: 'plantar', manter: true, verMeses: false });   // abre nos meses; o teste olha a lista primeiro
     const m = new Date().getMonth() + 1;
     opcoesPlano.mesesSel = new Set([mesMais(m, 2), mesMais(m, 3)]); regerarPlano();
     const abreNosCanteiros = !!document.querySelector('#modalPlano .bloco-plano .linha-sug');
-    const tagEstufa = document.querySelectorAll('#modalPlano .linha-sug .tag-como.na-estufa').length;
+    const tagEstufa = document.querySelectorAll('#modalPlano .linha-sug:not(.es-sug) .tag-como.na-estufa').length;
     opcoesPlano.verMeses = true; renderModalPlano();   // a tabela da estufa fica em "📅 ver nos meses"
     const blocoEs = document.querySelector('#modalPlano .bloco-estufa');
     const linhasEs = blocoEs ? blocoEs.querySelectorAll('tr.nova').length : -1;

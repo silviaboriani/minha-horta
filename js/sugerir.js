@@ -49,7 +49,7 @@ const opcoesPadrao = () => ({ manter: true, lista: true, repetir: true,
   mesesSel: new Set(),   // meses (1–12) escolhidos; ao abrir, só o mês atual (ou 3 meses depois, para colher)
   mesesAntes: null,      // meses marcados antes de "Ano todo" (para voltar a eles)
   sobra: 'outras',       // espaço que sobra depois das quantidades da casa: outras | livre | adubo
-  verMeses: false,       // "📅 ver nos meses": a tabela de 12 meses de cada canteiro (e da estufa)
+  verMeses: true,        // "📅 ver nos meses" (o padrão): a tabela de 12 meses de cada canteiro (e da estufa)
   grupos: new Set(GRUPOS_SUGESTAO.map(g => g.id)) });
 const opcoesPlano = opcoesPadrao();
 
@@ -430,7 +430,7 @@ function mostrarMes(x, i) {
 // Tabela de bandejas (a mesma na sugestão e na aba Estufa). itens: [{ x: { id, p, semear, inicio }, qtd, zona }]
 // Uma bandeja = a mesma planta semeada e transplantada nos mesmos meses (junta os canteiros). As bandejas da mesma
 // planta ficam juntas: a 1ª linha com o nome, as outras logo abaixo, sem repetir o nome.
-function tabelaBandejas(itens, ordem, cab) {
+function bandejasDe(itens, ordem) {
   const pos = m => ordem.indexOf(m - 1);
   const l = [...itens].sort((a, b) => pos(a.x.semear) - pos(b.x.semear) || a.x.p.nome.localeCompare(b.x.p.nome, 'pt'));
   const bandejas = new Map();
@@ -439,8 +439,12 @@ function tabelaBandejas(itens, ordem, cab) {
     const b = bandejas.get(k) || { x, pes: 0, zonas: [] };
     b.pes += qtd; b.zonas.push(zona); bandejas.set(k, b);
   }
+  return [...bandejas.values()];
+}
+function tabelaBandejas(itens, ordem, cab) {
+  const bandejas = bandejasDe(itens, ordem), l = itens;
   const linhas = new Map();
-  for (const b of bandejas.values()) {
+  for (const b of bandejas) {
     if (!linhas.has(b.x.id)) linhas.set(b.x.id, []);
     linhas.get(b.x.id).push(b);
   }
@@ -458,10 +462,22 @@ function tabelaBandejas(itens, ordem, cab) {
     return `<tr class="nova ${primeira ? '' : 'mesma-planta'}"><th><div class="linha-pl">${nome}
       <span class="quando" title="vai para ${escapar(zonas.join(', '))}">➜ ${escapar(zonas[0])}${zonas.length > 1 ? ` +${zonas.length - 1}` : ''}</span></div></th>${tds}</tr>`;
   };
-  return { n: bandejas.size, html: l.length ? `<table class="gantt compacta preview">${cab}${[...linhas.values()].map(bs => bs.map((b, k) => linha(b, k === 0)).join('')).join('')}</table>` : '' };
+  return { n: bandejas.length, html: l.length ? `<table class="gantt compacta preview">${cab}${[...linhas.values()].map(bs => bs.map((b, k) => linha(b, k === 0)).join('')).join('')}</table>` : '' };
+}
+const itensDaEstufa = pr => todasNovas(pr).filter(({ x, r }) => x.como === 'estufa' && x.qtd > 0 && r.aplicar).map(({ x, r }) => ({ x, qtd: x.qtd, zona: r.zona.nome }));
+// Estufa em lista (no começo da lista): cada bandeja sob o mês de semear — células e para onde vai
+function listaEstufa(pr, tituloMes) {
+  const bs = bandejasDe(itensDaEstufa(pr), pr.ordem);
+  if (!bs.length) return '';
+  return `<div class="bloco-plano bloco-estufa-lista"><div class="bloco-topo"><b>🪴 Estufa</b></div>
+    ${bs.map((b, k) => (k === 0 || bs[k - 1].x.semear !== b.x.semear ? tituloMes(b.x.semear) : '') + `<div class="linha-sug es-sug">
+      <span class="nome-pl" title="${escapar(b.x.p.nome)}">${escapar(b.x.p.emoji)} ${escapar(b.x.p.nome)}</span>
+      <span class="qtd-ja" title="Células na bandeja">🌰 ${celulasPara(b.pes)}</span>
+      <span class="tag-como na-estufa" title="A muda vai para ${escapar(b.zonas.join(', '))} em ${MESES[b.x.inicio - 1].toLowerCase()}">➜ ${escapar(b.zonas[0])}${b.zonas.length > 1 ? ` +${b.zonas.length - 1}` : ''} · ${MESES_CURTOS[b.x.inicio - 1].toLowerCase()}</span><span></span><span></span></div>`).join('')}
+  </div>`;
 }
 function blocoEstufa(pr, cab) {
-  const itens = todasNovas(pr).filter(({ x, r }) => x.como === 'estufa' && x.qtd > 0 && r.aplicar).map(({ x, r }) => ({ x, qtd: x.qtd, zona: r.zona.nome }));
+  const itens = itensDaEstufa(pr);
   const t = tabelaBandejas(itens, pr.ordem, cab);
   return `<div class="bloco-plano bloco-estufa">
       <div class="bloco-topo"><b>🪴 Estufa</b><span class="nota">${t.n ? `${t.n} ${plural(t.n, 'bandeja', 'bandejas')} — 🌰 semeie no mês marcado (o número é de células); ➜ a muda vai para o canteiro` : 'nada começa na estufa nesta sugestão'}</span></div>
@@ -545,7 +561,7 @@ function renderModalPlano() {
     : colher ? 'Fora de época ou sem tempo de colher. Tente outro mês.'
     : 'Fora de época ou pouco sol. Tente outro mês ou mais tipos.'}</div>` : '';
   const semNovidade = sel.size && opcoesPlano.grupos.size && !nadaNovo ? pr.zonas.filter(r => !r.novas.length && !esvaziado(r)) : [];
-  const lista = pr.zonas.map((r, i) => esvaziado(r) ? `
+  const lista = listaEstufa(pr, tituloMes) + pr.zonas.map((r, i) => esvaziado(r) ? `
     <div class="bloco-plano esvaziado">
       <div class="bloco-topo"><b>${escapar(r.zona.nome)}</b><span class="nota">vazio</span></div>
       ${linhasDoCanteiro(r, i)}
