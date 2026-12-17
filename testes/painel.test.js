@@ -1068,6 +1068,54 @@
     return (falta.length === 3 && daPr === 2) || JSON.stringify({ n: falta.length, daPr });
   });
 
+  await teste('Estufa: "Semear todos (N)" conta e semeia também os planejados sem canteiro', async () => {
+    estado = migrar(criarExemploHorta()); estado.diario = [];
+    const hoje = new Date().getMonth() + 1, pausa = () => new Promise(q => setTimeout(q, 40));
+    const p = plantaPorId('alho-poro'), z = zonasPlantaveis().find(q => q.tipo === 'canteiro');
+    z.plantas = [...z.plantas, 'alho-poro']; z.plantio['alho-poro'] = mesDePlantarAMuda(p, hoje); z.comeco['alho-poro'] = 'muda';
+    estado.semearPlanejado = [{ id: 'm1', planta: 'cosmos', mes: hoje, ano: anoDoMes(hoje) }];
+    mesSol = hoje - 1; vistaEstufa = 'mes'; mudou(); trocarModo('estufa'); renderMinhas();
+    const bt = document.querySelector('.es-chao .es-rot [data-es-semear-plano]');
+    const n = planoDoMes(hoje, bandejasNaEstufa()).semear.filter(g => g.falta.length).length + 1;
+    const conta = !!bt && bt.textContent.includes(`Semear todos (${n})`);
+    bt.click(); await pausa();
+    const linhas = $('dialogoCaixa').querySelectorAll('[data-pl-cel]').length === n && $('dialogoCaixa').textContent.includes(z.nome);
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    const bs = bandejasNaEstufa();
+    const semeou = bs.length === n && bs.some(r => r.planta === 'cosmos' && !r.zona) && bs.some(r => r.planta === 'alho-poro' && r.zona === z.id) && !estado.semearPlanejado.length;
+    trocarModo('mapa');
+    return (conta && linhas && semeou) || JSON.stringify({ conta, n, txt: bt?.textContent, linhas, semeou, bs: bs.length });
+  });
+
+  // REGRA DAS LETRAS: nada abaixo de 12. Acrescentar aqui cada tela ou janela nova.
+  await teste('nenhum texto abaixo de 12 (telas e janelas)', async () => {
+    estado = migrar(criarExemploHorta()); estado.diario = [];
+    const pausa = () => new Promise(q => setTimeout(q, 60)), hoje = new Date().getMonth() + 1;
+    const p = plantaPorId('alho-poro'), z = zonasPlantaveis().find(q => q.tipo === 'canteiro');
+    z.plantas = [...z.plantas, 'alho-poro']; z.plantio['alho-poro'] = mesDePlantarAMuda(p, hoje); z.comeco['alho-poro'] = 'muda';
+    estado.semearPlanejado = [{ id: 'm1', planta: 'cosmos', mes: hoje, ano: anoDoMes(hoje) }];
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'couve', qtd: 6, unidade: 'células', estufa: true }));
+    mesSol = hoje - 1; vistaEstufa = 'mes'; mudou();
+    const miudas = [];
+    const conferir = (onde, raiz = document.body) => raiz.querySelectorAll('*').forEach(el => {
+      if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
+      const px = parseFloat(getComputedStyle(el).fontSize);
+      if (px < 11.9) miudas.push(`${onde}: "${el.textContent.trim().slice(0, 30)}" ${px}px`);
+    });
+    for (const m of ['mapa', 'estufa', 'minhas', 'plantas', 'diario']) { trocarModo(m); await pausa(); conferir(m); }
+    // janelas
+    trocarModo('estufa'); await pausa();
+    const janela = async (nome, abrir) => { abrir(); await pausa(); conferir(nome, $('dialogoCaixa')); fecharDialogo(false); await pausa(); };
+    await janela('semear todos', () => document.querySelector('.es-chao .es-rot [data-es-semear-plano]')?.click());
+    await janela('levar', () => document.querySelector('[data-es-levar]')?.click());
+    await janela('planejar', () => planejarPlanta('alface', hoje));
+    await janela('semear', () => semearNaEstufa('alface', 0));
+    await janela('limpar planejados', () => limparPlanejados(hoje));
+    trocarModo('mapa');
+    return !miudas.length || miudas.slice(0, 8).join(' | ');
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);

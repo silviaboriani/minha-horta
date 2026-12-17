@@ -1592,6 +1592,9 @@ h1.nome-horta, .nome-horta { font-family: var(--letra-titulo); font-size: var(--
 .ferramentas button .tecla-x, .c-cal span, .cal-planta td.mes, .gantt.compacta td, .sec-clima h2 .nota, .dias-clima .mm,
 .lista-zonas .sit, .selo-nativa.mini, .gantt.preview th small.ano, .bv-terreno .ret span { font-size: 12px; }
 .legenda-cal span { width: 16px; height: 16px; line-height: 16px; font-size: 12px; }
+/* REGRA: nenhum texto abaixo de 12. <small> e sub/sup encolhem sozinhos no navegador: aqui ficam 12.
+   Teste automático em testes/painel.test.js ("nenhum texto abaixo de 12") falha se algo ficar menor. */
+small, sub, sup { font-size: var(--t-corpo); }
 
 /* Caixinhas de opção viram botões (como Vegetais, Frutas): ✓ quando ligadas */
 .check:has(> input:is([type="checkbox"], [type="radio"])):not(.lista-compras *):not(.bloco-topo *) {
@@ -1693,8 +1696,8 @@ body .es-pac-nome { font-weight: 700 !important; }
 #dialogoCaixa .lp-sug { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
 /* plantinha da lista: número de bandejas já na estufa */
 .es-mais.es-pl, .es-mais.es-plan { position: relative; }
-:is(.es-pl, .es-plan) .es-nb { position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px;
-  background: var(--verde-escuro); color: #fff; font-size: 10px; line-height: 14px; text-align: center; }
+:is(.es-pl, .es-plan) .es-nb { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 8px;
+  background: var(--verde-escuro); color: #fff; font-size: 12px; line-height: 16px; text-align: center; }
 /* bancada: uma prateleira (tábua) embaixo de cada linha de bandejas; os pés ficam embaixo da última */
 .es-dentro .es-prateleira:has(.es-muda) { overflow-x: clip; row-gap: 30px; margin-bottom: 19px; }
 .es-dentro .es-prateleira:has(.es-muda) .es-muda { position: relative; margin-bottom: 9px; }

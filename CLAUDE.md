@@ -39,6 +39,7 @@ Publicado no GitHub Pages; a cada publicação, aumentar `VERSAO` em `sw.js`.
 
 - `node --check` em todo JS alterado.
 - Usar `perguntar()`/`avisar()`, nunca `confirm()`/`prompt()`.
+- **Letras:** só os tamanhos `--t-*` de `css/estilo.css` (texto 12 · subtítulo 14 · título 16 · nome da horta 18). **Nada abaixo de 12** — nem `<small>`, `font-size` em px pequeno ou `em`/`smaller`. O teste "nenhum texto abaixo de 12" (`testes/painel.test.js`) confere as telas e janelas; acrescentar a ele cada tela ou janela nova.
 - Perguntar antes de cada push/publicação.
 - Testes nunca alteram o `localStorage` real: usar `window.salvar = () => {}` e `estado = migrar(criarExemploHorta())`.
 - **Horta compartilhada:** ao mexer em `js/nuvem.js` ou em `firestore.rules`, conferir se as regras ainda aceitam o que o app grava

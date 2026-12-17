@@ -384,6 +384,11 @@ function destinoDoPlano(id, mesPlantar = null) {
 async function semearDoPlano(chaves) {
   const an = analiseHorta(), grupos = new Map();
   for (const k of chaves) {
+    if (k.startsWith('mao|')) {   // planejada pela 📋 sem canteiro: bandeja solta
+      const s = (estado.semearPlanejado || []).find(q => q.id === k.slice(4)), p = s && plantaPorId(s.planta);
+      if (p) grupos.set(k, [{ mao: s, p, pes: 0 }]);
+      continue;
+    }
     const [zonaId, entrada] = partirChave(k), z = zonaPorId(Number(zonaId));
     const e = z && (an.entradasPorZona[z.id] || []).find(q => q.entrada === entrada);
     if (!e?.p) continue;
@@ -393,11 +398,11 @@ async function semearDoPlano(chaves) {
   }
   if (!grupos.size) return;
   // pergunta as células de cada bandeja, já com as do plano
-  const lista = [...grupos.values()].map(l => ({ l, p: l[0].e.p, plano: celulasPara(l.reduce((s, x) => s + x.pes, 0)) }));
+  const lista = [...grupos.values()].map(l => ({ l, p: l[0].p || l[0].e.p, plano: l[0].mao ? 12 : celulasPara(l.reduce((s, x) => s + x.pes, 0)), onde: l[0].z?.nome || '' }));
   const um = lista.length === 1;
   const v = await perguntar({ titulo: um ? `Semear ${lista[0].p.nome}` : `Semear ${lista.length} bandejas`, ok: '🌰 Semear',
-    texto: um ? `Quantas células?<br><small>Para seguir o plano: ${lista[0].plano} células.</small>` : 'Quantas células em cada uma?<br><small>Já vem o que o plano pede.</small>',
-    corpo: `<div class="pl-celulas">${lista.map((x, i) => `<label>${um ? '' : `<span>${escapar(x.p.emoji || '🌱')} ${escapar(x.p.nome)}</span>`}<input type="number" min="1" step="1" value="${x.plano}" data-pl-cel="${i}" aria-label="Células de ${escapar(x.p.nome)}"></label>`).join('')}</div>`,
+    texto: um ? `Quantas células?${lista[0].l[0].mao ? '' : `<br><small>Para seguir o plano: ${lista[0].plano} células.</small>`}` : 'Quantas células em cada uma?<br><small>Já vem o que o plano pede.</small>',
+    corpo: `<div class="pl-celulas">${lista.map((x, i) => `<label>${um ? '' : `<span>${escapar(x.p.emoji || '🌱')} ${escapar(x.p.nome)}${x.onde ? ` <small>${escapar(x.onde)}</small>` : ''}</span>`}<input type="number" min="1" step="1" value="${x.plano}" data-pl-cel="${i}" aria-label="Células de ${escapar(x.p.nome)}"></label>`).join('')}</div>`,
     ler: box => lista.map((x, i) => Math.round(Number(box.querySelector(`[data-pl-cel="${i}"]`).value))) });
   if (!v) return;
   if (v.some(n => !(n > 0))) { avisarErro('Escreva quantas células, por exemplo 12.'); return; }
@@ -405,13 +410,16 @@ async function semearDoPlano(chaves) {
   const feitas = [];
   for (const [i, { l, p }] of lista.entries()) {
     const n = v[i];
-    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: p.id, qtd: n, unidade: 'células', estufa: true, zona: l[0].z.id, entrada: l[0].e.entrada,
+    if (l[0].mao) {
+      estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: p.id, qtd: n, unidade: 'células', estufa: true }));
+      estado.semearPlanejado = estado.semearPlanejado.filter(q => q !== l[0].mao);
+    } else estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: p.id, qtd: n, unidade: 'células', estufa: true, zona: l[0].z.id, entrada: l[0].e.entrada,
       ...(l.length > 1 ? { destinos: l.map(x => ({ zona: x.z.id, entrada: x.e.entrada })) } : {}) }));
     if (!temSemente(p.id)) estado.sementes = [...(estado.sementes || []), p.id];
-    feitas.push({ p, n, zonas: l.map(x => x.z.nome) });
+    feitas.push({ p, n, zonas: l.map(x => x.z?.nome).filter(Boolean) });
   }
   mudou();
-  avisarOk(feitas.length === 1 ? `🌰 ${feitas[0].p.nome}: ${feitas[0].n} células na Estufa, para ${feitas[0].zonas.join(', ')}. (Ctrl+Z desfaz)`
+  avisarOk(feitas.length === 1 ? `🌰 ${feitas[0].p.nome}: ${feitas[0].n} células na Estufa${feitas[0].zonas.length ? `, para ${feitas[0].zonas.join(', ')}` : ''}. (Ctrl+Z desfaz)`
     : `🌰 ${feitas.length} bandejas na Estufa. (Ctrl+Z desfaz)`);
 }
 // Bandejas soltas (sem canteiro do plano) por planta: id → quantas (pura)
@@ -779,8 +787,9 @@ function htmlEstufa() {
   const paraSemear = agora ? semear.filter(g => g.falta.length) : semear;
   const mao = planejadasNoMes(estado.semearPlanejado, sel);
   const frio = agora && mesesFrioBandeja().includes(m) && bandejas.length;
-  const todas = agora && paraSemear.length > 1
-    ? `<button class="principal" data-es-semear-plano="${escapar(paraSemear.flatMap(g => g.falta.map(chaveDoPlantio)).join('\n'))}">🌰 Semear as ${paraSemear.length}</button>` : '';
+  const chavesTodas = agora ? [...paraSemear.flatMap(g => g.falta.map(chaveDoPlantio)), ...mao.filter(s => plantaPorId(s.planta)).map(s => 'mao|' + s.id)] : [];
+  const todas = chavesTodas.length > 1
+    ? `<button class="principal" data-es-semear-plano="${escapar(chavesTodas.join('\n'))}">🌰 Semear todos (${chavesTodas.length})</button>` : '';
   // vão ao canteiro no mês: no mês de hoje, só as que não têm bandeja (as que têm estão na prateleira, com o botão)
   const vao = agora ? levar.filter(g => g.falta.length) : levar;
   const vaoHtml = vao.length ? `<p class="es-vao">➜ Vão ao canteiro em ${nomeMes}: ${vao.map(g => `<b>${escapar(g.p.nome)}</b> (${escapar(g.itens.map(x => x.z.nome).join(', '))})`).join(' · ')}${agora ? ' — sem bandeja: semeie logo ou compre mudas' : ''}</p>` : '';
