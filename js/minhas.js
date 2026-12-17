@@ -373,11 +373,12 @@ async function semearPlanejada(id) {
 // (ou o do mês escolhido na linha da lista) e ainda não plantado
 function destinoDoPlano(id, mesPlantar = null) {
   const an = analiseHorta(), m = new Date().getMonth() + 1, bandejas = bandejasNaEstufa(), hoje = hojeISO();
-  const l = planoDaEstufa(zonasPlantaveis().sort(ordemNome), an.entradasPorZona).filter(x => x.p.id === id && !jaSemeado(x, bandejas)
+  const soltas = soltasPorPlanta(bandejas);
+  const l = planoDaEstufa(zonasPlantaveis().sort(ordemNome), an.entradasPorZona).filter(x => x.p.id === id && !jaSemeado(x, bandejas, estado.diario, hoje, soltas)
     && !plantadaHaPouco(x.p, x.z, estado.diario, hoje) && (!mesPlantar || x.inicio === mesPlantar));
   if (!l.length) return {};
   const falta = x => (x.inicio - m + 12) % 12, perto = Math.min(...l.map(falta)), g = l.filter(x => falta(x) === perto);
-  return { zona: g[0].z.id, entrada: g[0].e.entrada, ...(g.length > 1 ? { destinos: g.map(x => ({ zona: x.z.id, entrada: x.e.entrada })) } : {}) };
+  return { zona: g[0].z.id, entrada: g[0].e.entrada };   // uma bandeja por canteiro
 }
 // Plano da Estufa → bandeja de verdade: as células do plano, já ligadas ao canteiro e ao plantio
 async function semearDoPlano(chaves) {
@@ -413,12 +414,18 @@ async function semearDoPlano(chaves) {
   avisarOk(feitas.length === 1 ? `🌰 ${feitas[0].p.nome}: ${feitas[0].n} células na Estufa, para ${feitas[0].zonas.join(', ')}. (Ctrl+Z desfaz)`
     : `🌰 ${feitas.length} bandejas na Estufa. (Ctrl+Z desfaz)`);
 }
-// Já tem bandeja para este plantio? (semeada pelo plano para ele, ou uma bandeja solta da mesma planta)
-function jaSemeado(x, bandejas, diario = estado.diario, hoje = hojeISO()) {
+// Bandejas soltas (sem canteiro do plano) por planta: id → quantas (pura)
+const soltasPorPlanta = bandejas => bandejas.filter(r => !r.zona).reduce((mp, r) => mp.set(r.planta, (mp.get(r.planta) || 0) + 1), new Map());
+// Já tem bandeja para este plantio? A semeada pelo plano para ele; ou uma bandeja solta da mesma planta —
+// cada solta vale para UM plantio só (gasta de "soltas"), e nunca para o que você planejou pela 📋 depois
+function jaSemeado(x, bandejas, diario = estado.diario, hoje = hojeISO(), soltas = soltasPorPlanta(bandejas)) {
   const deste = d => d.zona === x.z.id && d.entrada === x.e.entrada;
   // tirada da estufa (não vingou) não conta; levada ao canteiro conta
-  return diario.some(r => r.tipo === 'semeadura' && (!r.fim || r.levadaPara) && diasEntre(r.data, hoje) <= 150 && (deste(r) || (r.destinos || []).some(deste)))
-    || bandejas.some(r => r.planta === x.p.id && !r.zona);
+  if (diario.some(r => r.tipo === 'semeadura' && (!r.fim || r.levadaPara) && diasEntre(r.data, hoje) <= 150 && (deste(r) || (r.destinos || []).some(deste)))) return true;
+  if (x.z.origem?.[x.e.entrada] === 'prancheta') return false;
+  const n = soltas.get(x.p.id) || 0;
+  if (n) soltas.set(x.p.id, n - 1);
+  return n > 0;
 }
 
 // "Tenho semente": marca ou desmarca
@@ -800,13 +807,14 @@ function planoDoMes(mes, bandejas) {
     if (!mp.has(k)) mp.set(k, { p: x.p, semear: x.semear, inicio: x.inicio, itens: [] });
     mp.get(k).itens.push(x);
     return mp;
-  }, new Map()).values()].map(g => ({ ...g, falta: g.itens.filter(x => !jaSemeado(x, bandejas)) }));
+  }, new Map()).values()];
+  const comFalta = (gs, soltas = soltasPorPlanta(bandejas)) => gs.map(g => ({ ...g, falta: g.itens.filter(x => !jaSemeado(x, bandejas, estado.diario, hojeISO(), soltas)) }));
   // no mês de hoje, também as atrasadas: o mês de semear passou, mas ainda dá tempo de ir ao canteiro (como no painel da direita)
   const hoje = hojeISO();
   const atrasada = x => mes === new Date().getMonth() + 1 && x.semear !== mes && (x.inicio - mes + 12) % 12 < mesesNaBandeja(x.p)
     && (x.inicio !== mes || x.z.plantio?.[x.e.entrada] >= 1) && !plantadaHaPouco(x.p, x.z, estado.diario, hoje);
-  const semear = juntar(plano.filter(x => x.semear === mes || atrasada(x))).map(g => ({ ...g, atrasada: g.semear !== mes && g.inicio === mes }));
-  return { semear, levar: juntar(plano.filter(x => x.inicio === mes)) };
+  const semear = comFalta(juntar(plano.filter(x => x.semear === mes || atrasada(x)))).map(g => ({ ...g, atrasada: g.semear !== mes && g.inicio === mes }));
+  return { semear, levar: comFalta(juntar(plano.filter(x => x.inicio === mes))) };
 }
 const chaveDoPlantio = x => `${x.z.id}|${x.e.entrada}`;
 

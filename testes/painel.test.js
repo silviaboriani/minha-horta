@@ -1053,6 +1053,21 @@
     return (textos && marcado && levouB && levouA) || JSON.stringify({ textos, marcado, levouB, levouA });
   });
 
+  teste('Estufa: bandeja solta vale para um plantio do plano só; o planejado pela 📋 sempre vira pacotinho', () => {
+    estado = migrar(criarExemploHorta()); estado.diario = []; mudou();
+    const hoje = new Date().getMonth() + 1, p = plantaPorId('alho-poro');
+    const zs = zonasPlantaveis().filter(z => z.tipo === 'canteiro').slice(0, 3);
+    const mesPl = mesDePlantarAMuda(p, hoje);
+    // dois do ✨ e dois da 📋
+    zs.slice(0, 2).forEach(z => { z.plantas = [...z.plantas, 'alho-poro']; z.plantio['alho-poro'] = mesPl; z.comeco['alho-poro'] = 'muda'; z.origem = { ...(z.origem || {}), 'alho-poro': 'plano' }; });
+    [zs[0], zs[2]].forEach(z => { z.plantas = [...z.plantas, 'alho-poro#9']; z.plantio['alho-poro#9'] = mesPl; z.comeco['alho-poro#9'] = 'muda'; z.origem = { ...(z.origem || {}), 'alho-poro#9': 'prancheta' }; });
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alho-poro', qtd: 6, unidade: 'células', estufa: true }));   // uma solta
+    mudou();
+    const falta = planoDoMes(hoje, bandejasNaEstufa()).semear.filter(g => g.p.id === 'alho-poro' && g.falta.length);
+    const daPr = falta.filter(g => g.itens[0].z.origem[g.itens[0].e.entrada] === 'prancheta').length;
+    return (falta.length === 3 && daPr === 2) || JSON.stringify({ n: falta.length, daPr });
+  });
+
   teste('nenhum erro no console durante os testes', () => !erros.length || erros.join(' | '));
 
   const falhas = resultados.filter(r => !r.ok);
