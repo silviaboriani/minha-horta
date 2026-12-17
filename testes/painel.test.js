@@ -486,7 +486,8 @@
     z.plantas = [...(z.plantas || []), 'repolho']; z.plantio = { ...(z.plantio || {}), repolho: mesMais(m, 1) }; z.comeco = { ...(z.comeco || {}), repolho: 'muda' }; z.qtd = { ...(z.qtd || {}), repolho: 4 };
     mudou(); trocarModo('estufa');
     const { plano } = sugestoesDaEstufa();
-    const quadro = filtroSementes === 'sugestao' && document.querySelector('#painelMinhas .es-lista');   // abre em ✨ Sugestão
+    document.querySelector('[data-es-filtro="sugestao"]').click();   // abre em Todos; o plano fica em "Do plano"
+    const quadro = document.querySelector('#painelMinhas .es-lista');
     const alvo = plano.find(x => x.p.id === 'repolho');
     if (!alvo || alvo.celulas !== 6) { trocarModo('mapa'); return 'repolho para o mês que vem não foi sugerida com 6 células: ' + JSON.stringify(alvo && { c: alvo.celulas, z: alvo.zonas.map(q => q.nome) }); }
     plano.splice(0, plano.length, alvo);
@@ -1188,6 +1189,26 @@
     r.bandeja = b?.variedade === 'Cereja Preto';
     trocarModo('mapa');
     return Object.values(r).every(Boolean) || JSON.stringify({ ...r, p: p.id });
+  });
+  teste('Estufa: a lista abre em Todos; "Do plano" por mês de semear (Semear agora, depois cada mês; mês vazio diz "Nada planejado"), sem linhas de detalhe', () => {
+    abrir(); estado.diario = []; filtroSementes = null; buscaSementes = '';
+    const m = new Date().getMonth() + 1, z = zonasPlantaveis()[0];
+    const p = todasPlantas().find(q => comecaNaBandeja(q) && !q.perene && mesesNaBandeja(q) === 1 && !(z.plantas || []).includes(q.id));
+    z.plantas = [...z.plantas, p.id]; z.plantio = { ...z.plantio, [p.id]: mesMais(m, 4) }; z.comeco = { ...(z.comeco || {}), [p.id]: 'muda' }; z.qtd = { ...(z.qtd || {}), [p.id]: 3 };   // semear daqui a 3 meses
+    invalidarSol(); mudou(); trocarModo('estufa');
+    const r = { todos: document.querySelector('#painelMinhas .es-filtro .ativa')?.dataset.esFiltro === 'todos' };
+    document.querySelector('[data-es-filtro="sugestao"]').click();
+    const lista = document.querySelector('#painelMinhas .es-lista');
+    const titulos = [...lista.querySelectorAll('.es-mes')].map(e => e.textContent);
+    const mes3 = MESES[mesMais(m, 3) - 1];
+    r.ordem = titulos[0] === 'Semear agora' && titulos.indexOf(mes3) > 0;
+    const k = [...lista.children].findIndex(e => e.textContent === mes3);
+    r.noMes = [...lista.children].slice(k + 1).find(e => !e.matches('.es-mes'))?.querySelector('b')?.textContent === p.nome
+      || [...lista.children].slice(k + 1, [...lista.children].findIndex((e, i) => i > k && e.matches('.es-mes'))).some(e => e.querySelector('b')?.textContent === p.nome);
+    r.vazios = [...lista.querySelectorAll('.es-mes')].every(e => !e.nextElementSibling || !e.nextElementSibling.matches('.es-mes'));   // título sem nada embaixo não fica sozinho
+    r.semDetalhe = !lista.querySelector('.es-item small');
+    filtroSementes = null; trocarModo('mapa');
+    return Object.values(r).every(Boolean) || JSON.stringify({ ...r, titulos });
   });
   await teste('nenhum texto abaixo de 12 (telas e janelas)', async () => {
     estado = migrar(criarExemploHorta()); estado.diario = [];

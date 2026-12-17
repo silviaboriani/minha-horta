@@ -213,11 +213,6 @@ function mesDePlantarAMuda(p, mesHoje) {
   for (let k = mb; k < mb + 3; k++) if (ok.includes(mesMais(mesHoje, k))) return mesMais(mesHoje, k);   // até 2 meses de folga
   return mesMais(mesHoje, mb);
 }
-// Meses de colher (ou de flores) de quem vai para o canteiro em mesPlantar: "mai–jun" (pura)
-function colheitaAoPlantar(p, mesPlantar) {
-  const meses = [...mesesAtivos(p, mesPlantar)].filter(m => statusNoMes(p, mesPlantar, m) === 'colher');
-  return meses.length ? faixaMeses(meses) : '';
-}
 // As duas listas com os dados de agora; manterSemeadas: a lista ao lado mostra também as que já têm bandeja (com a plantinha marcada)
 function sugestoesDaEstufa(manterSemeadas = false) {
   const m = new Date().getMonth() + 1, an = analiseHorta(), bandejas = bandejasNaEstufa();
@@ -228,12 +223,6 @@ function sugestoesDaEstufa(manterSemeadas = false) {
   return { plano, boas };
 }
 const textoParaOPlano = x => `${x.atrasada ? 'já devia ter começado — semeie logo ou compre mudas' : `para plantar em ${MESES[x.mesPlantar - 1].toLowerCase()}`} · ${x.zonas.map(z => z.nome).join(', ')}`;
-// A linha "🌰 Semear agora · 🌱 plantar em fev · 🧺 colher em mai–jun" (HTML); semearEm: para mais adiante
-function htmlQuandoSugestao(p, mesPlantar, atrasada, semearEm = null) {
-  const colher = colheitaAoPlantar(p, mesPlantar);
-  return `<span class="es-quando">${atrasada ? '<b class="atraso">⚠️ semeie logo (ou compre mudas)</b>' : semearEm ? `🌰 semear em ${MESES_CURTOS[semearEm - 1].toLowerCase()}` : '🌰 semear agora'} · 🌱 plantar ${MESES_CURTOS[mesPlantar - 1].toLowerCase()}${
-    colher ? ` · ${ehFlor(p) ? '🌸 flores' : '🧺 colher'} ${colher}` : ''}</span>`;
-}
 
 const ICONE_BANDEJA = { semente: '🌰', broto: '🌱', aclimatar: '🌱', pronta: '🪴' };
 
@@ -751,8 +740,8 @@ function htmlBandeja(r, hoje) {
 }
 
 // A lista de sementes da lateral (só a lista: a busca não é redesenhada, para não perder o foco)
-// Filtro ao abrir: 📋 Do plano se o plano dos canteiros pede mudas agora; senão 🌰 Tenho (se marcou alguma) ou Todos
-const filtroPadraoSementes = () => (sugestoesDaEstufa().plano.some(x => x.agora) ? 'sugestao' : quantasTenho() ? 'tenho' : 'todos');
+// Filtro ao abrir: sempre Todos
+const filtroPadraoSementes = () => 'todos';
 
 // Uma linha da lista de sementes (detalhe e células: as da sugestão)
 function htmlItemSemente(p, m, naEstufa, detalheHtml = null, celulas = 0, atrasada = false, mesPlantar = null, planejadas = planejadasNaTela()) {
@@ -778,13 +767,14 @@ function htmlListaSugestao(m, naEstufa) {
   }
   const planejadas = planejadasNaTela();   // uma vez para a lista toda
   // já na estufa: continua na lista (plantinha marcada), mas sem as células do plano já prontas para semear de novo
-  const grupo = (titulo, l) => (l.length ? `<li class="es-mes">${titulo}</li>${l.map(x => htmlItemSemente(x.p, m, naEstufa,
-    htmlQuandoSugestao(x.p, x.mesPlantar, x.atrasada, x.agora ? null : x.semearEm) + onde(x), naEstufa.has(x.p.id) ? 0 : x.celulas, x.atrasada, naEstufa.has(x.p.id) ? null : x.mesPlantar, planejadas)).join('')}` : '');
-  const onde = x => `<span class="es-onde">📍 ${escapar(x.zonas.map(z => z.nome).join(', '))} · ${x.celulas} células</span>`;
-  return grupo('Para o seu plano — semear agora', pl.filter(x => x.agora))
-    + grupo('Para o seu plano — mais adiante', pl.filter(x => !x.agora))
-    + (bo.length ? `<li class="es-mes">Boas para semear agora</li>${bo.map(x => htmlItemSemente(x.p, m, naEstufa,
-        htmlQuandoSugestao(x.p, x.mesPlantar) + '<span class="es-onde sem">sem canteiro ainda — use <i class="ico-sug" aria-hidden="true"></i> Sugerir plano</span>', 0, false, null, planejadas)).join('')}` : '');
+  // uma linha por planta, sem detalhe (como em Todos); as células do plano vão no 🪴
+  // por mês de semear: "Semear agora", depois cada mês até o último com plantas (os vazios dizem que não há nada)
+  const grupo = (titulo, l) => `<li class="es-mes">${titulo}</li>${l.length ? l.map(x => htmlItemSemente(x.p, m, naEstufa,
+    null, naEstufa.has(x.p.id) ? 0 : x.celulas, x.atrasada, naEstufa.has(x.p.id) ? null : x.mesPlantar, planejadas)).join('') : '<li class="es-nada">Nada planejado para a estufa.</li>'}`;
+  const depois = x => (x.semearEm - m + 12) % 12, ultimo = Math.max(0, ...pl.filter(x => !x.agora).map(depois));
+  return (pl.length ? grupo('Semear agora', pl.filter(x => x.agora)) : '')
+    + Array.from({ length: ultimo }, (_, k) => k + 1).map(k => grupo(MESES[mesMais(m, k) - 1], pl.filter(x => !x.agora && depois(x) === k))).join('')
+    + (bo.length ? `<li class="es-mes">Boas para semear agora</li>${bo.map(x => htmlItemSemente(x.p, m, naEstufa, null, 0, false, null, planejadas)).join('')}` : '');
 }
 function htmlListaSementes() {
   const m = new Date().getMonth() + 1, naEstufa = new Set(bandejasNaEstufa().map(r => r.planta));
