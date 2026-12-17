@@ -360,7 +360,7 @@
     await semearNaEstufa(id);
     window.perguntar = perguntarOrig;
     const r = estado.diario[0];
-    const semeou = estado.diario.length === 1 && r.tipo === 'semeadura' && r.planta === id && r.qtd === 8 && r.estufa === true && r.zona === destino.zona && temSemente(id);   // semear marca que tem a semente
+    const semeou = estado.diario.length === 1 && r.tipo === 'semeadura' && r.planta === id && r.qtd === 8 && r.estufa === true && (r.zona || null) === (destino.zona || null) && temSemente(id);   // semear marca que tem a semente
     const naPrateleira = $('areaMinhas').querySelectorAll('.es-bandeja').length === 1 && $('areaMinhas').querySelectorAll('.es-celulas span').length === 8;
     const z = zonaPorId(destinoDaBandeja(r)) || zonasPlantaveis()[0];   // o canteiro do plano, ou o primeiro (como se escolhido no ✎)
     if (!destinoDaBandeja(r)) r.destino = z.id;
@@ -401,7 +401,7 @@
     return (marcou && riscado && desmarcou) || JSON.stringify({ marcou, riscado, desmarcou, diario: estado.diario.length });
   });
 
-  teste('Sementes da Estufa: só as de bandeja; onde semear, filtro (tenho/favoritos/todos), busca; as da época primeiro, depois as outras (puras)', () => {
+  teste('Sementes da Estufa: todas as plantas (semente, dente, rama…); onde semear, filtro (tenho/favoritos/todos), busca; as da época primeiro, depois as outras (puras)', () => {
     const ps = [{ id: 'a', nome: 'Alface', forma: 'ambos', sem: [3, 4] }, { id: 'b', nome: 'Beterraba', forma: 'direto', sem: [12] },
       { id: 'c', nome: 'Couve', forma: 'muda', sem: [1, 12], alias: ['couve-manteiga'] }, { id: 'd', nome: 'Dente', forma: 'bulbo', sem: [12] },
       { id: 'e', nome: 'Erva', forma: 'muda', sem: [] }];
@@ -409,20 +409,28 @@
     const ids = (filtro, busca = '') => listaDeSementes(filtro, busca, 12, ps, e).map(x => `${x.p.id}:${x.grupo}`).join(' ');
     return igual([ids('todos'), ids('tenho'), ids('favoritos'), ids('todos', 'manteiga'), ids('todos', 'xyz'),
       ondeSemear(ps[0]), ondeSemear(ps[1]), ondeSemear(ps[2]), ondeSemear(ps[3]), proximoMesDeSemear(ps[0], 12), proximoMesDeSemear(ps[4], 4)],
-      ['c:Boas para esta época a:Outras e:Outras', 'c:Boas para esta época a:Outras', '', 'c:Boas para esta época', '',
+      ['b:Boas para esta época c:Boas para esta época d:Boas para esta época a:Outras e:Outras', 'c:Boas para esta época a:Outras', 'b:Boas para esta época', 'c:Boas para esta época', '',
         'ambos', 'canteiro', 'estufa', null, 3, null]);
   });
+  teste('Sem tempo de fazer a muda (puro): conta os dias até o fim do mês de plantar contra os dias de bandeja', () => {
+    const tom = { diasBandeja: [45, 60] }, alf = { diasBandeja: [10, 20] };
+    return igual([semTempoDeMuda(tom, 12, '2026-12-17'), semTempoDeMuda(tom, 1, '2026-12-20'), semTempoDeMuda(tom, 2, '2026-12-17'),
+      semTempoDeMuda(alf, 12, '2026-12-17'), semTempoDeMuda(alf, 12, '2026-12-25'), semTempoDeMuda(tom, 11, '2026-12-17')],
+      [true, true, false, false, true, false]);
+  });
   teste('Sementes: a lateral da Estufa marca 🌰 "tenho", filtra, busca sem perder o foco e a tarefa do mês lembra de semear', () => {
-    abrir(); estado.diario = []; estado.sementes = [todasPlantas().find(q => ondeSemear(q) === 'canteiro').id]; filtroSementes = null; buscaSementes = '';   // só uma de semear direto: abre em Todos
+    abrir(); estado.diario = []; estado.sementes = []; filtroSementes = null; buscaSementes = '';   // nada marcado: não abre em Tenho
     trocarModo('estufa');
     const caixa = () => $('painelMinhas');
     const ativo = () => caixa().querySelector('.es-filtro .ativa')?.dataset.esFiltro, padrao = ativo();
-    const todosPadrao = padrao === filtroPadraoSementes() && padrao !== 'tenho';   // a de semear direto não conta como semente de bandeja
+    const todosPadrao = padrao === filtroPadraoSementes() && padrao !== 'tenho';
     const m = new Date().getMonth() + 1;
     const p = todasPlantas().find(q => comecaNaBandeja(q) && (q.sem || []).includes(m));
     const direta = todasPlantas().find(q => ondeSemear(q) === 'canteiro');
     caixa().querySelector('[data-es-filtro="todos"]').click();
-    if (caixa().querySelector(`[data-es-tenho="${direta.id}"]`)) return 'planta de semear direto apareceu na lista da Estufa';
+    const semente = todasPlantas().find(q => q.forma === 'bulbo');   // alho: o dente é a "semente"
+    if (!caixa().querySelector(`[data-es-tenho="${direta.id}"]`) || !caixa().querySelector(`[data-es-tenho="${semente.id}"]`)) return 'Todos não mostra as de semear direto ou as de dente';
+    if (!/direto no canteiro/.test(caixa().querySelector(`[data-es-tenho="${direta.id}"]`).closest('.es-item').textContent)) return 'sem "direto no canteiro"';
     caixa().querySelector(`[data-es-tenho="${p.id}"]`).click();
     const marcou = estado.sementes.includes(p.id) && caixa().querySelector(`[data-es-tenho="${p.id}"]`).classList.contains('on')
       && ativo() === 'todos';   // o filtro não muda ao marcar
@@ -470,7 +478,7 @@
     const plantou = [{ tipo: 'plantio', planta: 'tom', zona: 3, entrada: 'tom', data: '2026-12-05' }];
     // dez: tomate (2 meses de bandeja) para fev em C1+C2 (6 pés → 9 células) e, noutra linha, atrasado em C3; alface (1 mês) para jan; a de mar ainda não; cenoura nunca
     return igual([ver(), ver(new Set(['tom'])), ver(new Set(), plantou)],
-      ['tom:3:5:atrasada alf:1:15:1 tom:1+2:9:2', 'alf:1:15:1', 'alf:1:15:1 tom:1+2:9:2']);
+      ['alf:1:15:1 tom:1+2:9:2', 'alf:1:15:1', 'alf:1:15:1 tom:1+2:9:2']);   // tomate de dez em C3: sem tempo de muda (vai para 🛒 comprar)
   });
   await teste('Estufa: "✨ O que semear agora" aparece e "+ Semear" já traz as células sugeridas', async () => {
     abrir(); estado.diario = [];
@@ -546,7 +554,7 @@
       && tagEstufa === todas.filter(({ x }) => x.como === 'estufa').length;
     return (soCanteiros && certo && muda && naSugestao && estufaOk) || JSON.stringify({ soCanteiros, certo, muda, naSugestao, abreNosCanteiros, tagEstufa, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
   });
-  teste('Catálogo: "🌰 Tenho semente" marca e desmarca (também as de semear direto); planta sem semente não tem o botão', () => {
+  teste('Catálogo: "🌰 Tenho para plantar" marca e desmarca (também as de semear direto); as sem semente (alho, batata) também têm o botão', () => {
     abrir(); estado.sementes = []; trocarModo('plantas');
     const cen = todasPlantas().find(q => ondeSemear(q) === 'canteiro');
     plantaAtiva = cen.id; renderDetalhe();
@@ -556,7 +564,7 @@
     const tirou = !temSemente(cen.id);
     const sem = todasPlantas().find(q => !ondeSemear(q));
     plantaAtiva = sem.id; renderDetalhe();
-    const semBotao = !document.querySelector('#detalhePlanta [data-acao="semente"]');
+    const semBotao = !!document.querySelector('#detalhePlanta [data-acao="semente"]');
     trocarModo('mapa');
     return (marcou && tirou && semBotao) || JSON.stringify({ marcou, tirou, semBotao });
   });
@@ -691,8 +699,11 @@
     const esquece = !zs[0].compra?.[p.id];
     // 2. atrasada (o mês de semear passou, vai ao canteiro este mês): aparece na prateleira de baixo e no painel da direita
     vistaEstufa = 'mes'; mesSol = hoje - 1; trocarModo('estufa'); renderMinhas();
-    const naPrateleira = [...document.querySelectorAll('.es-bandeja.plano')].some(b => b.textContent.includes(p.nome) && b.querySelector('.es-tag.atrasada'));
-    const naDireita = sugestoesDaEstufa().plano.some(x => x.p.id === p.id && x.atrasada);
+    // sem tempo de fazer a muda até o fim do mês: vira 🛒 Comprar mudas (sai da prateleira e da direita)
+    const semTempo = semTempoDeMuda(p, hoje);
+    const naPrateleira = semTempo ? !!document.querySelector('.es-comprar')?.textContent.includes(p.nome) && ![...document.querySelectorAll('.es-bandeja.plano')].some(b => b.textContent.includes(p.nome))
+      : [...document.querySelectorAll('.es-bandeja.plano')].some(b => b.textContent.includes(p.nome) && b.querySelector('.es-tag.atrasada'));
+    const naDireita = semTempo ? !sugestoesDaEstufa().plano.some(x => x.p.id === p.id) : sugestoesDaEstufa().plano.some(x => x.p.id === p.id && x.atrasada);
     // 3. + da lista (sem passar pela prateleira): a bandeja vai para o canteiro do plano, não para o primeiro da lista
     zs[0].plantas = []; zs[0].qtd = {}; zs[0].plantio = {}; zs[0].comeco = {};
     const longe = mesMais(hoje, mesesNaBandeja(p) + 1);
@@ -938,7 +949,7 @@
     estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'tomate', qtd: 8, unidade: 'células', estufa: true }));
     mesSol = new Date().getMonth(); vistaEstufa = 'mes'; trocarModo('estufa'); renderMinhas();
     const b = document.querySelector('.es-muda [data-es-variedade]');
-    const duas = document.querySelector('.es-muda .es-pac-nome').textContent.includes('Tomate') && !document.querySelector('.es-muda .es-pac-nome').textContent.includes('(') && b.textContent.trim() === 'outros tipos';
+    const duas = document.querySelector('.es-muda .es-pac-nome').textContent.includes('Tomate') && !document.querySelector('.es-muda .es-pac-nome').textContent.includes('(') && b.textContent.replace('✎', '').trim() === 'outros tipos' && b.textContent.includes('✎');
     b.click(); await pausa();
     $('dialogoCaixa').querySelector('.dialogo-campo').value = '<b>x</b> Cereja';
     $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
@@ -947,7 +958,7 @@
     $('dialogoCaixa').querySelector('.dialogo-campo').value = 'Cereja Preto';
     $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
     const r = estado.diario[0];
-    const escreveu = r.variedade === 'Cereja Preto' && document.querySelector('.es-muda [data-es-variedade]').textContent.trim() === 'Cereja Preto';
+    const escreveu = r.variedade === 'Cereja Preto' && document.querySelector('.es-muda [data-es-variedade]').textContent.replace('✎', '').trim() === 'Cereja Preto';
     const noDiario = cartaoRegistro(r).includes('Cereja Preto');
     const z = zonasPlantaveis()[0];
     levarAoCanteiro(r.id, z.id);
@@ -1135,6 +1146,49 @@
   });
 
   // REGRA DAS LETRAS: nada abaixo de 12. Acrescentar aqui cada tela ou janela nova.
+  teste('Estufa: muda sem tempo de fazer (plantar neste mês) sai do semear e vira 🛒 Comprar mudas, também na Lista de compras', () => {
+    abrir(); estado.diario = []; estado.semearPlanejado = [];
+    const m = new Date().getMonth() + 1, z = zonasPlantaveis()[0];
+    const p = todasPlantas().find(q => comecaNaBandeja(q) && !q.perene && diasBandeja(q)[0] >= 31);   // nunca dá tempo no mesmo mês
+    z.plantas = [...z.plantas, p.id]; z.plantio = { ...z.plantio, [p.id]: m }; z.comeco = { ...(z.comeco || {}), [p.id]: 'muda' }; z.qtd = { ...(z.qtd || {}), [p.id]: 3 };
+    invalidarSol(); mudou();
+    const pl = planoDoMes(m, bandejasNaEstufa());
+    const r = { comprar: pl.comprar.some(g => g.p.id === p.id), semear: !pl.semear.some(g => g.p.id === p.id && g.itens.some(x => x.z.id === z.id)),
+      direita: !sugestoesDaEstufa().plano.some(x => x.p.id === p.id && x.zonas.includes(z)) };
+    mesSol = m - 1; vistaEstufa = 'mes'; trocarModo('estufa');
+    const linha = document.querySelector('#areaMinhas .es-comprar, .es-comprar');
+    r.linha = !!linha && linha.textContent.includes('Comprar mudas') && linha.textContent.includes(p.nome);
+    const mudas = itensDeCompra(m, 1).Mudas || [];
+    r.compras = mudas.some(it => it.p.id === p.id && it.semTempo && /compre prontas/.test(extraDaCompra(it)));
+    trocarModo('mapa');
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+  await teste('Estufa: pacotinho com o nome em cima e a variedade (✎) embaixo; a variedade escrita vai para a bandeja ao semear', async () => {
+    abrir(); estado.diario = []; estado.semearPlanejado = [];
+    const m = new Date().getMonth() + 1, z = zonasPlantaveis()[0];
+    const p = todasPlantas().find(q => comecaNaBandeja(q) && !q.perene && /\(/.test(q.nome) && mesesNaBandeja(q) === 1)   // ex.: "Tomate (outros tipos)"
+      || todasPlantas().find(q => comecaNaBandeja(q) && !q.perene && mesesNaBandeja(q) === 1);
+    const ini = mesMais(m, 1);
+    z.plantas = [...z.plantas, p.id]; z.plantio = { ...z.plantio, [p.id]: ini }; z.comeco = { ...(z.comeco || {}), [p.id]: 'muda' }; z.qtd = { ...(z.qtd || {}), [p.id]: 3 };
+    invalidarSol(); mudou();
+    mesSol = m - 1; vistaEstufa = 'mes'; trocarModo('estufa');
+    const k = `${z.id}|${p.id}`, botao = () => document.querySelector(`[data-es-var-pacote="${k}"]`);
+    const [nome, detalhe] = partesDoNome(p.nome);
+    const pac = botao()?.closest('.es-pacote');
+    const r = { nome: !!pac && pac.querySelector('.es-pac-nome').textContent.trim() === nome,
+      lapis: !!botao() && botao().textContent.includes('✎') && (!detalhe || botao().textContent.includes(detalhe)) };
+    const orig = window.perguntar;
+    window.perguntar = async () => 'Cereja Preto';
+    await nomearVariedadePacote(k);
+    r.escrita = zonaPorId(z.id).variedade?.[p.id] === 'Cereja Preto' && botao()?.textContent.includes('Cereja Preto');
+    window.perguntar = async () => [{ n: 6, cant: null }];
+    await semearDoPlano([k]);
+    window.perguntar = orig;
+    const b = estado.diario.find(q => q.tipo === 'semeadura' && q.planta === p.id);
+    r.bandeja = b?.variedade === 'Cereja Preto';
+    trocarModo('mapa');
+    return Object.values(r).every(Boolean) || JSON.stringify({ ...r, p: p.id });
+  });
   await teste('nenhum texto abaixo de 12 (telas e janelas)', async () => {
     estado = migrar(criarExemploHorta()); estado.diario = [];
     const pausa = () => new Promise(q => setTimeout(q, 60)), hoje = new Date().getMonth() + 1;

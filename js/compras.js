@@ -38,6 +38,7 @@ function itensDeCompra(inicio, meses) {
       item.total += n;
       if (!e.qtd) item.estimado = true;
       item.usos.push({ zona: z.nome, n, inicio: e.inicio, e });
+      if (forma === 'comprada' && semTempoDeMuda(e.p, e.inicio)) item.semTempo = true;   // não dá mais tempo de fazer na Estufa
     }
   }
   const grupos = {};
@@ -49,6 +50,8 @@ function itensDeCompra(inicio, meses) {
   return grupos;
 }
 
+// O detalhe de um item: muda sem tempo de fazer na Estufa → comprar pronta
+const extraDaCompra = it => (it.semTempo ? 'compre prontas — não dá tempo de fazer na Estufa' : (COMPRA[it.forma] || COMPRA.direto).extra(it.total, it.p, it.usos[0].e));
 function textoCompras(grupos, inicio, meses) {
   const linhas = [`Lista de compras — ${estado.nome || 'Minha Horta'}`, `${MESES[inicio - 1]} a ${MESES[mesMais(inicio, meses - 1) - 1]}`, ''];
   for (const [g, itens] of Object.entries(grupos)) {
@@ -75,7 +78,7 @@ function renderCompras() {
     <h4>${g === 'Mudas' ? '🌱' : g === 'Sementes' ? '🌰' : '🧄'} ${g}</h4>
     <ul class="lista-compras">${itens.map(it => {
       const c = COMPRA[it.forma] || COMPRA.direto;
-      const extra = c.extra(it.total, it.p, it.usos[0].e);
+      const extra = extraDaCompra(it);
       return `<li><label class="check"><input type="checkbox"> <span class="e">${escapar(it.p.emoji)}</span>
         <span><b>${escapar(it.p.nome)}</b>: ${c.unidade(it.total)}${it.estimado ? ' <span class="estimado" title="Quantidade sugerida pelo app — defina os pés no canteiro para ficar exato">(estimado)</span>' : ''}
         ${extra ? `<div class="sub">${extra}</div>` : ''}
