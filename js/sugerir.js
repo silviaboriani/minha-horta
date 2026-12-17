@@ -336,7 +336,24 @@ const mesPadraoDoPlano = por => mesMais(propostaPlano.inicio, por === 'colher' ?
 const novaSemente = () => Math.floor(Math.random() * 1e9);
 const chaveEditada = (r, x) => `${x.zonaOrig ?? r.zona.id}|${x.id}|${x.inicio}`;   // a do canteiro sugerido, mesmo se trocado
 
+// As plantas da proposta, sem a ordem: "canteiro|planta|mês" (pura)
+const combinacaoDoPlano = zonas => zonas.flatMap(r => r.novas.map(x => `${r.zona.id}|${x.id}|${x.inicio}`)).sort().join();
+// ↻ Outra sugestão: sorteia de novo até vir outra combinação (algumas tentativas); se não houver, avisa
+function outraSugestao() {
+  const antes = combinacaoDoPlano(propostaPlano.zonas);
+  propostaPlano.editadas = {};
+  for (let i = 0; i < 6; i++) {
+    estado.sugestao = { semente: novaSemente(), pulados: [] };
+    regerarPlano();
+    if (combinacaoDoPlano(propostaPlano.zonas) !== antes) { salvar(); return; }
+  }
+  salvar();
+  if (antes) avisoNoPlano('Única combinação com estas opções. Dá para mudar as quantidades, os tipos ou os meses.');
+}
+// Aviso dentro da janela, junto dos botões (some na próxima mudança)
+function avisoNoPlano(msg) { propostaPlano.aviso = msg; renderModalPlano(); }
 function regerarPlano() {
+  propostaPlano.aviso = '';
   const guardada = sugestaoGuardada();
   propostaPlano.semente = guardada.semente; propostaPlano.pulados = guardada.pulados;
   const zonas = propostaPlano.ids.map(zonaPorId).filter(Boolean);
@@ -564,6 +581,7 @@ function renderModalPlano() {
       ? `Nada novo para colher em ${nomesMeses(vazios)} — não dá tempo de plantar a partir de ${MESES[pr.inicio - 1].toLowerCase()}, é fora de época para os tipos escolhidos, ou os canteiros já estão cheios.`
       : `Nada novo em ${nomesMeses(vazios)} — fora de época para os tipos escolhidos, ou os canteiros já estão cheios.`}</p>` : ''}
     <div class="blocos-plano ${opcoesPlano.verMeses ? 'em-meses' : ''}">${nadaNovo && !opcoesPlano.verMeses ? '' : (opcoesPlano.verMeses ? meses : lista) || '<p class="vazio">Nada para mostrar.</p>'}</div>
+    ${pr.aviso ? `<p class="aviso-inline aviso-plano" role="status">${escapar(pr.aviso)}</p>` : ''}
     <div class="acoes-plano">
       <button class="principal" data-plano="aplicar" ${total ? '' : 'disabled'}>✓ Pôr ${total} ${plural(total, 'plantio', 'plantios')} no plano</button>
       <button data-plano="outra" title="Sortear outra sugestão (a de agora fica guardada até você pedir outra)">↻ Outra sugestão</button>
@@ -643,7 +661,7 @@ function montarSugerir() {
       const antes = propostaPlano.zonas.find(r => r.zona.id === zid)?.novas.length || 0;
       tirarSugestao(k, false);
       const r = propostaPlano.zonas.find(q => q.zona.id === zid);
-      if (r && r.novas.length < antes) avisar(`Nada mais serve no ${r.zona.nome} nesse mês. Para ver de novo a planta que saiu, use ↻ Outra sugestão.`);
+      if (r && r.novas.length < antes) avisoNoPlano(`Nada mais serve no ${r.zona.nome} nesse mês. Para ver de novo a planta que saiu, use ↻ Outra sugestão.`);
       return;
     }
     const tirar = ev.target.closest('[data-tirar-sug]');
@@ -677,11 +695,7 @@ function montarSugerir() {
       regerarPlano(); return;
     }
     if (acao === 'cancelar') fecharPlano();
-    else if (acao === 'outra') {
-      estado.sugestao = { semente: novaSemente(), pulados: [] };
-      propostaPlano.editadas = {};
-      salvar(); regerarPlano();
-    }
+    else if (acao === 'outra') outraSugestao();
     else if (acao === 'meses') { opcoesPlano.verMeses = !opcoesPlano.verMeses; renderModalPlano(); }
     else if (acao === 'aplicar') aplicarPlano();
   });

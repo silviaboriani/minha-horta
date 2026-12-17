@@ -376,6 +376,18 @@
     return (a === b && c !== a && c === d && Number.isFinite(estado.sugestao?.semente)) || JSON.stringify({ igualAoAbrir: a === b, outra: c !== a, guardouOutra: c === d });
   });
 
+  teste('"Outra sugestão" sem outra combinação possível: avisa na janela (em vez de repetir em outra ordem)', () => {
+    abrir();
+    const orig = gerarPlano;
+    const s0 = propostaPlano.semente;
+    gerarPlano = (zs, ini) => { propostaPlano.semente = s0; return orig(zs, ini); };   // a sorte não muda nada: uma combinação só
+    try {
+      const a = foto(); clicar('[data-plano="outra"]');
+      const msg = document.querySelector('#modalPlano .aviso-plano')?.textContent || '';
+      return (foto() === a && /Única combinação/.test(msg)) || msg;
+    } finally { gerarPlano = orig; fecharPlano(); }
+  });
+
   teste('↻ troca só aquela planta (as outras ficam como estão), e a troca fica guardada; "Outra sugestão" esquece as trocas', () => {
     abrir();
     const b = document.querySelector('#modalPlano [data-trocar-planta]'), k = b.dataset.trocarPlanta;
