@@ -1549,6 +1549,9 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 .mes-sug.agora::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--amarelo); margin-right: 6px; vertical-align: 1px; }
 .linha-sug .qtd-plano { width: 56px; }
 .linha-sug.zerada .nome-pl { text-decoration: line-through; color: var(--suave); }
+.linha-sug.ja-tem { opacity: .6; }   /* já está no canteiro: só para ver */
+.linha-sug .qtd-ja { color: var(--suave); }
+.tag-como.ja { background: var(--papel-escuro); color: var(--suave); }
 .tag-como, .tag-colhe:not(:empty) { font-size: var(--t-pequena); padding: 2px 8px; border-radius: 99px; white-space: nowrap; justify-self: start; }
 .tag-como.direto { background: var(--verde-claro); color: var(--verde-escuro); }
 .tag-como.estufa { background: var(--terra-fundo); color: var(--terra-escuro); }
