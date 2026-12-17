@@ -250,13 +250,15 @@ function renderPainelCalendario() {
       ${grupo('preparar', '🧰 Preparar', preparar, '')}
       ${mesAtual ? htmlEstufaResumo() : ''}
     </section>
-    <section class="acoes-horta">
+    ${htmlAcoesHorta()}`;
+}
+// Fim do painel (Horta e Estufa): Sugerir plano, compras, lembretes e limpar
+const htmlAcoesHorta = () => `<section class="acoes-horta">
       <button class="btn-sugerir" data-sugerir-plano="horta"><i class="ico-sug" aria-hidden="true"></i> Sugerir plano para a horta toda</button>
-      <div class="grade2"><button class="btn-compras" data-abrir-compras>🛒 Lista de compras</button>
-      <button class="btn-compras" data-exportar-lembretes title="Baixa um arquivo .ics para o calendário do iPad, celular ou Google Agenda">📅 Lembretes</button></div>
+      <div class="grade2"><button class="btn-compras" data-abrir-compras>${SVG_COMPRAS} Lista de compras</button>
+      <button class="btn-compras" data-exportar-lembretes title="Baixa um arquivo .ics para o calendário do iPad, celular ou Google Agenda">${SVG_LEMBRETE} Lembretes</button></div>
       <button class="btn-limpar" data-abrir-limpar="horta">🧹 Limpar plantio…</button>
     </section>`;
-}
 
 function renderCalendario() {
   if (modo !== 'mapa') return;

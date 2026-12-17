@@ -739,17 +739,15 @@ function htmlListaSugestao(m, naEstufa) {
   const palavras = normalizar(buscaSementes || '').split(' ').filter(Boolean);
   const casa = p => palavras.every(w => normalizar(`${p.nome} ${(p.alias || []).join(' ')}`).includes(w));
   const pl = plano.filter(x => casa(x.p)), bo = boas.filter(x => casa(x.p));
-  const botao = '<li class="es-planejar"><button class="btn-sugerir" data-sugerir-plano="horta"><i class="ico-sug" aria-hidden="true"></i> Sugerir plano</button><small>o mesmo da Horta: decide o que começa na estufa e o que vai direto ao canteiro</small></li>';
   if (!pl.length && !bo.length) {
-    return botao + `<p class="nota">${buscaSementes ? 'Nada com esse nome nas sugestões.' : 'Nada para semear em bandeja neste mês.'}</p>`;
+    return `<p class="nota">${buscaSementes ? 'Nada com esse nome nas sugestões.' : 'Nada para semear em bandeja neste mês.'}</p>`;
   }
   const planejadas = planejadasNaTela();   // uma vez para a lista toda
   // já na estufa: continua na lista (plantinha marcada), mas sem as células do plano já prontas para semear de novo
   const grupo = (titulo, l) => (l.length ? `<li class="es-mes">${titulo}</li>${l.map(x => htmlItemSemente(x.p, m, naEstufa,
     htmlQuandoSugestao(x.p, x.mesPlantar, x.atrasada, x.agora ? null : x.semearEm) + onde(x), naEstufa.has(x.p.id) ? 0 : x.celulas, x.atrasada, naEstufa.has(x.p.id) ? null : x.mesPlantar, planejadas)).join('')}` : '');
   const onde = x => `<span class="es-onde">📍 ${escapar(x.zonas.map(z => z.nome).join(', '))} · ${x.celulas} células</span>`;
-  return botao
-    + grupo('Para o seu plano — semear agora', pl.filter(x => x.agora))
+  return grupo('Para o seu plano — semear agora', pl.filter(x => x.agora))
     + grupo('Para o seu plano — mais adiante', pl.filter(x => !x.agora))
     + (bo.length ? `<li class="es-mes">Boas para semear agora</li>${bo.map(x => htmlItemSemente(x.p, m, naEstufa,
         htmlQuandoSugestao(x.p, x.mesPlantar) + '<span class="es-onde sem">sem canteiro ainda — use <i class="ico-sug" aria-hidden="true"></i> Sugerir plano</span>', 0, false, null, planejadas)).join('')}` : '');
@@ -778,6 +776,7 @@ function htmlLateralSementes() {
     <input class="es-busca" data-es-busca type="search" placeholder="Buscar…" value="${escapar(buscaSementes)}" aria-label="Buscar semente">
     <p class="nota">${filtro === 'sugestao' ? 'Primeiro o que o plano pede, depois as boas da época.<br>' : 'Plantas de bandeja.<br>'}${ICONE_PLANO} planejar · ${ICONE_ESTUFA} pôr na estufa — os dois podem repetir</p>
     <ul class="es-lista">${htmlListaSementes()}</ul>
+    ${htmlAcoesHorta()}
   </div>`;
 }
 

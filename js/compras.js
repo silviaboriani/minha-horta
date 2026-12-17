@@ -84,7 +84,7 @@ function renderCompras() {
 
   $('modalGeralCaixa').innerHTML = `
     <button class="fechar" data-geral="fechar" title="Fechar">×</button>
-    <h3>🛒 Lista de compras</h3>
+    <h3>${SVG_COMPRAS} Lista de compras</h3>
     <div class="opcoes-plano">
       <label>Período: <select data-compras-periodo>
         ${[[1, 'só ' + MESES[inicio - 1].toLowerCase()], [3, 'próximos 3 meses'], [6, 'próximos 6 meses'], [12, 'o ano todo']].map(([n, t]) =>
