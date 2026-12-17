@@ -416,6 +416,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .d-cat { font-size: var(--t-pequena); color: var(--suave); margin-top: 2px; }
 .d-botoes { display: flex; gap: 8px; margin-bottom: 12px; }
 .d-botoes button { flex: 1; }
+.d-fora.on { background: var(--tijolo-fundo); border-color: var(--tijolo-claro); color: var(--tijolo-escuro); }
 .d-lista.on, .d-semente.on { background: var(--amarelo-fundo); border-color: var(--amarelo); color: var(--amarelo-escuro); }
 
 .cal-planta { width: 100%; border-collapse: separate; border-spacing: 2px; margin-bottom: 12px; table-layout: fixed; }
@@ -664,7 +665,7 @@ body.editando .editar-desenho { background: var(--laranja); border-color: var(--
 .bloco-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; font-size: var(--t-nota); }
 .bloco-topo .check { margin: 0 !important; }
 .bloco-topo .nota { margin: 0; }
-.gantt.preview tr:first-child th:first-child { width: 200px; }
+.gantt.preview tr:first-child th:first-child { width: 340px; }   /* nome + ×, ⊘, ↻, quantidade e mês */
 .gantt.preview .nome-pl { max-width: 120px; }
 .gantt.preview .quando { font-size: var(--t-mini); color: var(--terra); margin-left: 4px; }
 .gantt.preview tr.atual th { color: var(--suave); }
@@ -1098,7 +1099,7 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .gantt.preview tr.espaco td i.mal { background: var(--tijolo-claro); }
 /* Sugestão de plano: janela presa no alto e com largura fixa, para não "pular" ao trocar de vista */
 #modalPlano { align-items: flex-start; padding-top: 32px; }
-#modalPlano .caixa { width: min(920px, 100%); max-height: calc(100vh - 52px); }
+#modalPlano .caixa { width: min(1400px, 94vw); max-height: calc(100vh - 52px); }
 .mes-plano.ano-todo { margin-left: 6px; padding: 3px 10px; font-weight: 600; }
 
 /* Perfil da horta (menu ☰, início e janela do plano) */
@@ -1118,13 +1119,13 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .faixa-meses .ano-sep, .meses-plano .ano-sep { align-self: center; font-size: var(--t-mini); font-weight: 600; color: var(--suave); padding: 0 2px 0 6px; border-left: 2px solid var(--borda-forte); margin-left: 2px; }
 
 /* Plano: tirar uma planta ("não quero") */
-.tirar-pl { border: none; background: none; color: var(--suave); font-size: var(--t-secao); font-weight: 600; line-height: 1; padding: 0 3px; cursor: pointer; }
-.tirar-pl:hover { color: var(--tijolo); }
+.tirar-pl, .nunca-pl { border: none; background: none; color: var(--suave); font-size: var(--t-secao); font-weight: 600; line-height: 1; padding: 0 3px; cursor: pointer; }
+.tirar-pl:hover, .nunca-pl:hover { color: var(--tijolo); }
 .fora-plano { margin: 6px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--t-nota); color: var(--suave); }
 .fora-plano button { font-size: var(--t-pequena); padding: 2px 8px; border-radius: 99px; background: var(--tijolo-fundo); border: 1px solid var(--tijolo-claro); color: var(--suave); text-decoration: line-through; }
 .fora-plano button:hover { text-decoration: none; }
 
-.gantt.preview th .tirar-pl { padding: 0 4px 0 0; vertical-align: middle; }
+.gantt.preview th :is(.tirar-pl, .nunca-pl, .trocar-pl) { border: 0; background: none; color: var(--suave); padding: 0 4px 0 0; vertical-align: middle; }
 .gantt.preview tr.atual th .nome-pl { padding-left: 14px; }
 
 /* Plano: linha da planta cabe sempre — o nome encurta, o ×, a quantidade e o mês ficam visíveis */
@@ -1538,7 +1539,7 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 .caixa-opcoes .opcoes-plano { margin: 8px 0; }
 .caixa-opcoes .tipos-plano { margin: 8px 0; }
 .bloco-plano.desligado .linha-sug { opacity: .45; }
-.linha-sug { display: grid; grid-template-columns: minmax(0, 1fr) 56px 176px 84px 52px; gap: 8px; align-items: center;
+.linha-sug { display: grid; grid-template-columns: 64px minmax(0, 1fr) 56px 176px 84px;   /* ↻ × ⊘ primeiro, como nos meses */ gap: 8px; align-items: center;
   padding: 5px 0; border-top: 1px solid var(--papel-escuro); font-size: var(--t-nota); }
 .linha-sug .nome-pl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mes-sug { font-weight: 600; font-size: var(--t-pequena); color: var(--suave); margin: 10px 0 2px; padding-bottom: 2px; }

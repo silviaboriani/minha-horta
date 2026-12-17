@@ -555,6 +555,18 @@
       && tagEstufa === todas.filter(({ x }) => x.como === 'estufa').length;
     return (soCanteiros && certo && muda && naSugestao && estufaOk) || JSON.stringify({ soCanteiros, certo, muda, naSugestao, abreNosCanteiros, tagEstufa, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
   });
+  teste('Catálogo: "⊘ Tirar do plano" marca a planta como Fora do plano (selo no cartão) e desmarca', () => {
+    abrir(); estado.semPlano = []; trocarModo('plantas');
+    const p = todasPlantas()[0]; plantaAtiva = p.id; renderDetalhe();
+    document.querySelector('#detalhePlanta [data-acao="sem-plano"]').click();
+    const b = () => document.querySelector('#detalhePlanta [data-acao="sem-plano"]');
+    const r = { marcou: estado.semPlano.includes(p.id) && b().classList.contains('on') && b().textContent.includes('Fora do plano') };
+    r.selo = cardPlanta(p).includes('Fora do plano');
+    b().click();
+    r.tirou = !estado.semPlano.includes(p.id) && !cardPlanta(p).includes('Fora do plano');
+    trocarModo('mapa');
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
   teste('Catálogo: "🌰 Tenho para plantar" marca e desmarca (também as de semear direto); as sem semente (alho, batata) também têm o botão', () => {
     abrir(); estado.sementes = []; trocarModo('plantas');
     const cen = todasPlantas().find(q => ondeSemear(q) === 'canteiro');

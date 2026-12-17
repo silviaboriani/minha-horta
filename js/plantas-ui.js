@@ -125,6 +125,7 @@ function cardPlanta(p) {
     p.geada ? '<span title="Sensível a geada">❄️</span>' : '',
     p.tutor ? '<span title="Precisa de tutor ou treliça">🪜</span>' : '',
     p.perene ? '<span title="Perene (dura vários anos)">♾️</span>' : '',
+    (estado.semPlano || []).includes(p.id) ? '<span title="Fora do plano: o Sugerir plano não sugere">⊘</span>' : '',
   ].join('');
   return `<div class="card-planta ${p.id === plantaAtiva ? 'ativa' : ''} ${naLista(p.id) ? 'na-lista' : ''}" data-id="${escapar(p.id)}">
     <div class="c-topo">
@@ -294,7 +295,8 @@ function renderDetalhe() {
     </div>
     ${htmlFoto(p)}
     <div class="d-botoes"><button class="d-lista ${naLista(p.id) ? 'on' : ''}" data-acao="lista">${naLista(p.id) ? '★ Favorito' : '☆ Marcar como favorito'}</button>
-      <button class="d-semente ${temSemente(p.id) ? 'on' : ''}" data-acao="semente" title="Semente, dente, rama… O que você tem aparece na Estufa (🌰 Tenho)">🌰 Tenho para plantar</button></div>
+      <button class="d-semente ${temSemente(p.id) ? 'on' : ''}" data-acao="semente" title="Semente, dente, rama… O que você tem aparece na Estufa (🌰 Tenho)">🌰 Tenho para plantar</button>
+      <button class="d-fora ${(estado.semPlano || []).includes(p.id) ? 'on' : ''}" data-acao="sem-plano" title="O ✨ Sugerir plano não sugere esta planta">⊘ ${(estado.semPlano || []).includes(p.id) ? 'Fora do plano' : 'Tirar do plano'}</button></div>
 
     ${calendarioDetalhe(p)}
 
@@ -510,6 +512,7 @@ function montarDetalhe() {
     // redesenha aqui: o botão clicado fica com o foco, e o detalhe não se redesenha sozinho com o foco dentro
     if (acao === 'lista') { alternarLista(plantaAtiva); renderDetalhe(); }
     else if (acao === 'semente') { alternarSemente(plantaAtiva); renderDetalhe(); }
+    else if (acao === 'sem-plano') { tirarDoPlano(plantaAtiva, !(estado.semPlano || []).includes(plantaAtiva)); renderDetalhe(); }
     else if (acao === 'editar') { editandoPlanta = !editandoPlanta; renderDetalhe(); }
     else if (acao === 'restaurar') {
       if (!(await perguntar({ titulo: 'Restaurar o original?', texto: 'Suas mudanças nesta planta serão perdidas (dá para desfazer com Ctrl+Z).', ok: 'Restaurar', perigo: true }))) return;

@@ -257,11 +257,16 @@
     for (let i = 0; i < 200 && propostaPlano.zonas.find(q => q.zona.id === r.zona.id).novas.length; i++)
       document.querySelector(`#modalPlano [data-tirar-sug^="${r.zona.id}|"]`).click();
     const bloco = [...document.querySelectorAll('#modalPlano .bloco-plano.esvaziado')].find(b => b.textContent.includes(nome));
-    const ok = !!bloco && /vazio/.test(bloco.textContent);
+    const ok = !!bloco && /vazio/.test(bloco.textContent) && !/Você tirou/.test(bloco.textContent);
+    // nos meses: o mesmo botão no canteiro vazio
+    clicar('[data-plano="meses"]');
+    const nosMeses = [...document.querySelectorAll('#modalPlano .bloco-plano')].some(b => b.textContent.includes(nome) && b.querySelector(`[data-refazer-zona="${r.zona.id}"]`));
+    clicar('[data-plano="meses"]');
+    if (!nosMeses) { fecharPlano(); return 'sem ↻ do canteiro vazio nos meses'; }
     // ↻ só deste canteiro: volta a sugerir ali (sem as que saíram); os outros canteiros não mudam
     const outros = () => foto().split(' / ').filter(s => !s.startsWith(nome + ':')).join(' / '), o = outros();
     const tiradas = new Set(estado.sugestao.pulados);
-    bloco?.querySelector('[data-refazer-zona]').click();
+    document.querySelector(`#modalPlano .bloco-plano.esvaziado [data-refazer-zona="${r.zona.id}"]`)?.click();   // a tela foi redesenhada
     const novas = propostaPlano.zonas.find(q => q.zona.id === r.zona.id).novas;
     const refez = (novas.length > 0 || !!document.querySelector('#modalPlano .aviso-plano')) && novas.every(x => !tiradas.has(chavePulo(r.zona.id, x.id, x.inicio))) && outros() === o;
     fecharPlano();
@@ -313,6 +318,39 @@
     const ok = opcoesPlano.grupos.has('flores') && opcoesPlano.manter && opcoesPlano.sobra === 'outras' && opcoesPlano.mesesSel.size === 1;
     fecharPlano();
     return ok || JSON.stringify({ g: [...opcoesPlano.grupos], m: opcoesPlano.manter, s: opcoesPlano.sobra });
+  });
+
+  teste('⊘ tira a planta do plano de vez (nas duas vistas): some das sugestões, vai para "Fora do plano"; ↺ volta', () => {
+    abrir();
+    const b = document.querySelector('#modalPlano .linha-sug [data-sem-plano]'), id = b?.dataset.semPlano;
+    if (!b) return 'sem ⊘ na lista';
+    b.click();
+    const r = { fora: estado.semPlano.includes(id), sumiu: !propostaPlano.zonas.some(z => z.novas.some(x => x.id === id)),
+      chip: !!document.querySelector(`#modalPlano [data-voltar-planta="${id}"]`) };
+    clicar('[data-plano="meses"]');
+    r.nosMeses = !!document.querySelector('#modalPlano .gantt [data-sem-plano]') && !!document.querySelector('#modalPlano .gantt [data-trocar-planta]');   // ↻, × e ⊘ também nos meses
+    clicar(`#modalPlano [data-voltar-planta="${id}"]`);
+    r.voltou = !estado.semPlano.includes(id);
+    estado.semPlano = []; fecharPlano();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
+  teste('↻ na 1ª linha troca só ela: a nova fica na mesma linha e as de baixo não mudam (teste de uso 17/12)', () => {
+    let r = null;
+    for (const pessoas of [2, 4, 6]) {
+      abrir({ pessoas, objetivo: 'fresco' });
+      const z = propostaPlano.zonas.find(q => q.novas.length >= 3 && q.novas[0].inicio === q.novas[1].inicio && q.novas[1].inicio === q.novas[2].inicio);
+      if (!z) { fecharPlano(); continue; }
+      const zid = z.zona.id, ids = () => propostaPlano.zonas.find(q => q.zona.id === zid).novas.map(x => x.id + '|' + x.inicio);
+      const antes = ids(), x = z.novas[0];
+      clicar(`#modalPlano [data-trocar-planta="${chavePulo(zid, x.id, x.inicio)}"]`);
+      const depois = ids();
+      r = { antes, depois, resto: JSON.stringify(depois.length === antes.length ? depois.slice(1) : depois) === JSON.stringify(antes.slice(1)),
+        primeira: depois.length === antes.length ? depois[0] !== antes[0] : true };
+      fecharPlano(); break;
+    }
+    if (!r) return 'nenhum canteiro com 3 sugestões no mesmo mês';
+    return (r.resto && r.primeira) || JSON.stringify(r);
   });
 
   teste('a janela abre em 📅 nos meses (o padrão)', () => {
