@@ -516,7 +516,7 @@
     const m = new Date().getMonth() + 1;
     opcoesPlano.mesesSel = new Set([mesMais(m, 2), mesMais(m, 3)]); regerarPlano();
     const abreNosCanteiros = !!document.querySelector('#modalPlano .bloco-plano .linha-sug');
-    const tagEstufa = document.querySelectorAll('#modalPlano .linha-sug .tag-como.estufa').length;
+    const tagEstufa = document.querySelectorAll('#modalPlano .linha-sug .tag-como.na-estufa').length;
     opcoesPlano.verMeses = true; renderModalPlano();   // a tabela da estufa fica em "📅 ver nos meses"
     const blocoEs = document.querySelector('#modalPlano .bloco-estufa');
     const linhasEs = blocoEs ? blocoEs.querySelectorAll('tr.nova').length : -1;

@@ -1554,7 +1554,7 @@ h3.grupo { font-family: inherit; font-weight: 600; }
 .tag-como.ja { background: var(--papel-escuro); color: var(--suave); }
 .tag-como, .tag-colhe:not(:empty) { font-size: var(--t-pequena); padding: 2px 8px; border-radius: 99px; white-space: nowrap; justify-self: start; }
 .tag-como.direto { background: var(--verde-claro); color: var(--verde-escuro); }
-.tag-como.estufa { background: var(--terra-fundo); color: var(--terra-escuro); }
+.tag-como.na-estufa { background: var(--terra-fundo); color: var(--terra-escuro); }
 .tag-como.comprada { background: var(--amarelo-fundo); color: var(--amarelo-escuro); }
 .tag-colhe:not(:empty) { background: var(--terracota-claro); color: var(--terracota-escuro); }
 .tag-colhe.flor:not(:empty) { background: var(--flor-fundo); color: var(--flor-escuro); }

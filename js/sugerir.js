@@ -478,7 +478,7 @@ function colheitaDoPlantio(x) {
 // Como começa, em poucas palavras (a etiqueta da linha)
 function etiquetaComo(x) {
   if (x.adubo) return '<span class="tag-como direto" title="Adubação verde: semeie no canteiro">🌱 adubo verde</span>';
-  if (x.como === 'estufa') return `<span class="tag-como estufa" title="Semeie na bandeja da estufa; a muda vai para o canteiro em ${MESES[x.inicio - 1].toLowerCase()}">🪴 estufa: semear ${x.semear === new Date().getMonth() + 1 ? 'já' : 'em ' + MESES_CURTOS[x.semear - 1].toLowerCase()}</span>`;
+  if (x.como === 'estufa') return `<span class="tag-como na-estufa" title="Semeie na bandeja da estufa; a muda vai para o canteiro em ${MESES[x.inicio - 1].toLowerCase()}">🪴 estufa: semear ${x.semear === new Date().getMonth() + 1 ? 'já' : 'em ' + MESES_CURTOS[x.semear - 1].toLowerCase()}</span>`;
   if (x.como === 'comprada') return '<span class="tag-como comprada" title="Compre a muda pronta (não dá tempo de fazer na estufa)">🛒 comprar muda</span>';
   return '<span class="tag-como direto" title="Semeie direto no canteiro">🌱 semear no canteiro</span>';
 }
@@ -525,8 +525,14 @@ function renderModalPlano() {
   const tituloMes = m => `<div class="mes-sug ${m === mesHoje && anoDe(m) === anoHoje ? 'agora' : ''}">${MESES[m - 1]} de ${anoDe(m)}${m === mesHoje && anoDe(m) === anoHoje ? ' · agora' : ''}</div>`;
   const marcar = (r, i) => varios ? `<label class="check"><input type="checkbox" data-aplicar-zona="${i}" ${r.aplicar ? 'checked' : ''}> <b>${escapar(r.zona.nome)}</b></label>` : `<b>${escapar(r.zona.nome)}</b>`;
   // o que já está no canteiro: no topo, apagado e sem botões (só para ver tudo o que vai ter ali)
-  const linhasJaTem = r => r.atuais.map(x => { const col = colheitaDoPlantio(x), flor = ehFlor(x.p);
-    return `<div class="linha-sug ja-tem"><span class="nome-pl" title="Já está no canteiro">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span><span class="qtd-ja">${x.qtd ? '×' + x.qtd : ''}</span><span class="tag-como ja">no canteiro</span><span class="tag-colhe ${flor ? 'flor' : ''}">${col ? `${flor ? '🌸' : '🧺'} ${col}` : ''}</span><span></span></div>`; }).join('');
+  const linhaJaTem = x => { const col = colheitaDoPlantio(x), flor = ehFlor(x.p);
+    return `<div class="linha-sug ja-tem"><span class="nome-pl" title="Já está no canteiro">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span><span class="qtd-ja">${x.qtd ? '×' + x.qtd : ''}</span><span class="tag-como ja">no canteiro</span><span class="tag-colhe ${flor ? 'flor' : ''}">${col ? `${flor ? '🌸' : '🧺'} ${col}` : ''}</span><span></span></div>`; };
+  // As linhas de um canteiro, sob o mês: o que já está nele (na terra: no 1º mês do plano) primeiro, depois as sugestões
+  const linhasDoCanteiro = (r, i) => {
+    const itens = [...r.atuais.map(x => ({ x, ja: true, m: x.naTerra ? pr.inicio : x.inicio })), ...r.novas.map((x, j) => ({ x, j, m: x.inicio }))]
+      .sort((a, b) => posNoPlano(a.m) - posNoPlano(b.m) || !!b.ja - !!a.ja);
+    return itens.map((it, k) => (k === 0 || itens[k - 1].m !== it.m ? tituloMes(it.m) : '') + (it.ja ? linhaJaTem(it.x) : linhaDaSugestao(it.x, `${i}:${it.j}`, r))).join('');
+  };
 
   // Vista normal: uma lista curta por canteiro; os canteiros sem novidade numa linha só, no fim
   // Nada novo em nenhum canteiro: uma mensagem só (sem repetir "Sem novidade" e "Nada novo em…")
@@ -542,13 +548,12 @@ function renderModalPlano() {
   const lista = pr.zonas.map((r, i) => esvaziado(r) ? `
     <div class="bloco-plano esvaziado">
       <div class="bloco-topo"><b>${escapar(r.zona.nome)}</b><span class="nota">vazio</span></div>
-      ${linhasJaTem(r)}
+      ${linhasDoCanteiro(r, i)}
       <p class="nota linha-vazio">Você tirou as sugestões. <button class="trocar-pl" data-refazer-zona="${r.zona.id}" title="Outra sugestão só para ${escapar(r.zona.nome)}">↻ Outra sugestão para este canteiro</button></p>
     </div>` : r.novas.length ? `
     <div class="bloco-plano ${r.aplicar ? '' : 'desligado'}">
       <div class="bloco-topo">${marcar(r, i)}</div>
-      ${linhasJaTem(r)}
-      ${r.novas.map((x, j) => (j === 0 || r.novas[j - 1].inicio !== x.inicio ? tituloMes(x.inicio) : '') + linhaDaSugestao(x, `${i}:${j}`, r)).join('')}
+      ${linhasDoCanteiro(r, i)}
     </div>` : '').join('') + (semNovidade.length
     ? `<p class="nota sem-novidade">Sem novidade: ${semNovidade.map(r => escapar(r.zona.nome)).join(', ')} (cheios, ou nada serve nesta época).</p>` : '');
   // "📅 ver nos meses": a tabela de cada canteiro e a da estufa

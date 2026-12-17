@@ -343,14 +343,15 @@
       let mes = null;
       for (const el of bloco.children) {
         if (el.matches('.mes-sug')) mes = el.textContent;
-        if (el.matches('.linha-sug:not(.ja-tem)')) { n++; if (!mes) ok = false; }
+        if (el.matches('.linha-sug')) { n++; if (!mes) ok = false; }
       }
     }
     const titulos = [...document.querySelectorAll('#modalPlano .mes-sug')].map(e => e.textContent);
     const hoje = MESES[new Date().getMonth()].toLowerCase();
     const agora = titulos.filter(s => s.includes('agora'));
     const certos = agora.every(s => s.toLowerCase().includes(hoje));
-    const cada = propostaPlano.zonas.reduce((s, r) => s + new Set(r.novas.map(x => x.inicio)).size, 0) === titulos.length;   // um título por mês em cada canteiro
+    const mesesDe = r => new Set([...r.atuais.map(x => x.naTerra ? propostaPlano.inicio : x.inicio), ...r.novas.map(x => x.inicio)]);   // o que já está no canteiro também fica sob o mês
+    const cada = propostaPlano.zonas.filter(r => r.novas.length).reduce((s, r) => s + mesesDe(r).size, 0) === titulos.length;   // um título por mês em cada canteiro
     fecharPlano();
     return (ok && n > 0 && certos && cada && titulos.every(s => /^[A-ZÇ][a-zç]+ de \d{4}( · agora)?$/.test(s))) || JSON.stringify({ ok, n, certos, cada, titulos: titulos.slice(0, 4) });
   });
@@ -446,7 +447,7 @@
     return ok || JSON.stringify({ k, novas, n: [antes.length, depois.length, antes2.length, depois2.length] });
   });
 
-  teste('"Outra sugestão" evita as plantas da anterior (variedades contam como uma); o que já está no canteiro aparece no topo, sem botões', () => {
+  teste('"Outra sugestão" evita as plantas da anterior (variedades contam como uma); o que já está no canteiro aparece sob o mês, antes das sugestões, sem botões', () => {
     abrir(); clicar('[data-ano-todo]');   // um mês só
     const bases = () => new Set(propostaPlano.zonas.flatMap(r => r.novas.map(x => baseDe(x.p))));
     const a = bases(); clicar('[data-plano="outra"]'); const b = bases();
@@ -455,7 +456,9 @@
     const bloco = r && [...document.querySelectorAll('#modalPlano .bloco-plano')].find(el => el.querySelector('.bloco-topo')?.textContent.includes(r.zona.nome));
     const ja = bloco ? bloco.querySelectorAll('.linha-sug.ja-tem').length : -1;
     const semBotao = bloco && !bloco.querySelector('.ja-tem button, .ja-tem input');
-    const noTopo = bloco && bloco.querySelector('.linha-sug')?.classList.contains('ja-tem');
+    // sob o título do mês, antes das sugestões daquele mês
+    const sobMes = el => { for (let p = el.previousElementSibling; p; p = p.previousElementSibling) { if (p.matches('.mes-sug')) return true; if (p.matches('.linha-sug:not(.ja-tem)')) return false; } return false; };
+    const noTopo = bloco && [...bloco.querySelectorAll('.ja-tem')].every(sobMes);
     fecharPlano();
     return (repetidas < a.size && (!r || (ja === r.atuais.length && semBotao && noTopo))) || JSON.stringify({ a: [...a], b: [...b], ja, semBotao, noTopo });
   });
