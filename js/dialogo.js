@@ -25,7 +25,7 @@ function perguntar({ titulo, texto = '', ok = 'OK', cancelar = 'Cancelar', perig
     </div>`;
   $('modalDialogo').classList.remove('oculto');
   const entrada = box.querySelector('.dialogo-campo');
-  const primeiro = corpo && box.querySelector('input, select');
+  const primeiro = corpo && box.querySelector('input:not([type="hidden"]), select');
   setTimeout(() => (entrada ? (entrada.focus(), entrada.select()) : primeiro ? primeiro.focus() : box.querySelector('[data-resp="sim"]').focus()), 30);
   return new Promise(resolve => { respostaDialogo = { resolve, campo: !!campo, ler }; });
 }

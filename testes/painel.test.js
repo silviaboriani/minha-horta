@@ -1068,6 +1068,48 @@
     return (falta.length === 3 && daPr === 2) || JSON.stringify({ n: falta.length, daPr });
   });
 
+  await teste('Revisão v24: 📋 com canteiro aparece no mês planejado; Limpar planejados não tira o já semeado; solta com canteiro escolhido não cobre outro; Levar trocando o canteiro = um Ctrl+Z', async () => {
+    estado = migrar(criarExemploHorta()); estado.diario = []; mudou();
+    const hoje = new Date().getMonth() + 1, pausa = () => new Promise(q => setTimeout(q, 40));
+    let zs = zonasPlantaveis().filter(z => z.tipo === 'canteiro').sort(ordemNome);
+    // 1. 📋 num canteiro: o pacotinho fica no mês da tela (mesmo quando o transplante teria folga)
+    const testadas = todasPlantas().filter(p => comecaNaBandeja(p)).slice(0, 25);
+    const fora = [];
+    for (const p of testadas) {
+      const pr = planejarPlanta(p.id, hoje); await pausa();
+      $('dialogoCaixa').querySelector('.pl-canteiro').value = String(zs[0].id);
+      $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pr;
+      if (!daPrancheta(hoje).some(x => x.p.id === p.id)) fora.push(p.id);
+    }
+    // 2. já semeado (bandeja ligada) não entra no Limpar planejados
+    const x = daPrancheta(hoje)[0];
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: x.p.id, qtd: 6, unidade: 'células', estufa: true, zona: x.z.id, entrada: x.e.entrada }));
+    const limpa = !daPrancheta(hoje).some(y => y.z.id === x.z.id && y.e.entrada === x.e.entrada);
+    // 3. solta com canteiro escolhido: cobre só o plantio daquele canteiro
+    estado = migrar(criarExemploHorta()); estado.diario = [];
+    zs = zonasPlantaveis().filter(z => z.tipo === 'canteiro').sort(ordemNome);
+    const p = plantaPorId('alho-poro'), mesPl = mesMais(hoje, mesesNaBandeja(p));
+    zs.slice(0, 2).forEach(z => { z.plantas = [...z.plantas, 'alho-poro']; z.plantio['alho-poro'] = mesPl; z.comeco['alho-poro'] = 'muda'; z.origem = { ...(z.origem || {}), 'alho-poro': 'plano' }; });
+    estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alho-poro', qtd: 6, unidade: 'células', estufa: true, destino: zs[1].id }));
+    mudou();
+    const falta = planoDoMes(hoje, bandejasNaEstufa()).semear.filter(g => g.p.id === 'alho-poro' && g.falta.length).map(g => g.itens[0].z.id);
+    const cobre = falta.length === 1 && falta[0] === zs[0].id;
+    // 4. Levar trocando o canteiro: um Ctrl+Z volta tudo
+    estado.diario = [novoRegistro({ tipo: 'semeadura', planta: 'alho-poro', qtd: 6, unidade: 'células', estufa: true, zona: zs[0].id, entrada: 'alho-poro' })];
+    historico = []; mudou();
+    const rid = estado.diario[0].id, antes = JSON.stringify(estado);
+    const lv = levarDaBandeja(rid); await pausa();
+    $('dialogoCaixa').querySelector(`[data-pl-cant="${zs[2].id}"]`).click();
+    $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await lv;
+    const levou = !!estado.diario.find(r => r.id === rid)?.levadaPara;
+    const umZ = historico.length === 1 && (desfazer(), JSON.stringify(estado) === antes);
+    // 5. foco não vai para o campo escondido: Enter funciona
+    const pf = planejarPlanta('alface', hoje); await new Promise(q => setTimeout(q, 80));
+    const foco = document.activeElement?.type !== 'hidden' && $('dialogoCaixa').contains(document.activeElement);
+    $('dialogoCaixa').querySelector('[data-resp="nao"]').click(); await pf;
+    return (!fora.length && limpa && cobre && levou && umZ && foco) || JSON.stringify({ fora, limpa, falta, levou, umZ, h: historico.length, foco });
+  });
+
   await teste('Estufa: "Semear todos (N)" conta e semeia também os planejados sem canteiro', async () => {
     estado = migrar(criarExemploHorta()); estado.diario = [];
     const hoje = new Date().getMonth() + 1, pausa = () => new Promise(q => setTimeout(q, 40));

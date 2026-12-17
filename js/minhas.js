@@ -309,14 +309,14 @@ const htmlEscolherCanteiro = (zonas, atual = '', mes = null, naoSei = true) => `
     `<button type="button" role="radio" class="${String(z.id) === String(atual) ? 'on' : ''}" aria-checked="${String(z.id) === String(atual)}" data-pl-cant="${z.id}">${z.cor ? `<span class="pl-cor" style="background:${escapar(z.cor)}"></span>` : ''}${escapar(z.nome)}${mes && z.id ? htmlOcupacao(z.id, mes) : ''}</button>`).join('')}</div>${mes ? `<div class="pl-legenda">${SVG_SITUACAO.livre} livre · ${SVG_SITUACAO.espaco} cabe mais · ${SVG_SITUACAO.cheio} cheio — em ${MESES[mes - 1].toLowerCase()}</div>` : ''}</div>`;
 const htmlOcupacao = (zid, mes) => { const s = situacaoEspaco(zid, mes); return s ? `<span class="pl-sit ${s.tipo}" title="${s.nome}">${SVG_SITUACAO[s.tipo]}</span>` : ''; };
 // Plantios postos num canteiro pela 📋 (origem 'prancheta') para semear no mês (1–12): [{ z, entrada }]
-const daPrancheta = mes => planoDoMes(mes, bandejasNaEstufa()).semear.flatMap(g => g.itens).filter(x => x.z.origem?.[x.e.entrada] === 'prancheta');
+const daPrancheta = mes => planoDoMes(mes, bandejasNaEstufa()).semear.flatMap(g => g.falta).filter(x => x.z.origem?.[x.e.entrada] === 'prancheta');
 // 📋 da lista: planejar a planta para o mês da tela. Pergunta o canteiro: com canteiro, entra nele como muda
 // (o mesmo plano da Horta e do ✨); "Ainda não sei" fica só na Estufa. Pode repetir (outro canteiro); cada pacotinho tem ✕.
 async function planejarPlanta(id, mes) {
   const p = plantaPorId(id);
   if (!p) return;
   const nomeMes = MESES[mes - 1].toLowerCase();
-  const mesPl = mesDePlantarAMuda(p, mes), zonas = zonasPlantaveis().sort(ordemNome);
+  const mesPl = mesMais(mes, mesesNaBandeja(p)), zonas = zonasPlantaveis().sort(ordemNome);
   const v = await perguntar({ titulo: `📋 Planejar ${p.nome}`, ok: '📋 Planejar',
     texto: `Para qual canteiro? A muda vai para lá em ${MESES[mesPl - 1].toLowerCase()}.`,
     corpo: htmlEscolherCanteiro(zonas, '', mesPl),
@@ -325,8 +325,7 @@ async function planejarPlanta(id, mes) {
   const z = v && zonaPorId(Number(v));
   registrar();
   if (z) {
-    let entrada = p.id, n = 2;
-    while ((z.plantas || []).includes(entrada)) entrada = `${p.id}#${n++}`;
+    const entrada = chaveLivre(z, p.id);
     z.plantas = [...(z.plantas || []), entrada];
     for (const k of ['plantio', 'comeco', 'origem']) z[k] = z[k] || {};
     z.plantio[entrada] = mesPl; z.comeco[entrada] = 'muda'; z.origem[entrada] = 'prancheta';
@@ -426,13 +425,14 @@ async function semearDoPlano(chaves) {
     : `🌰 ${feitas.length} bandejas na Estufa. (Ctrl+Z desfaz)`);
 }
 // Bandejas soltas (sem canteiro do plano) por planta: id → quantas (pura)
-const soltasPorPlanta = bandejas => bandejas.filter(r => !r.zona).reduce((mp, r) => mp.set(r.planta, (mp.get(r.planta) || 0) + 1), new Map());
+const soltasPorPlanta = bandejas => bandejas.filter(r => !r.zona && !r.destino).reduce((mp, r) => mp.set(r.planta, (mp.get(r.planta) || 0) + 1), new Map());
 // Já tem bandeja para este plantio? A semeada pelo plano para ele; ou uma bandeja solta da mesma planta —
 // cada solta vale para UM plantio só (gasta de "soltas"), e nunca para o que você planejou pela 📋 depois
 function jaSemeado(x, bandejas, diario = estado.diario, hoje = hojeISO(), soltas = soltasPorPlanta(bandejas)) {
   const deste = d => d.zona === x.z.id && d.entrada === x.e.entrada;
   // tirada da estufa (não vingou) não conta; levada ao canteiro conta
-  if (diario.some(r => r.tipo === 'semeadura' && (!r.fim || r.levadaPara) && diasEntre(r.data, hoje) <= 150 && (deste(r) || (r.destinos || []).some(deste)))) return true;
+  const praCa = d => !d.zona && d.destino === x.z.id && d.planta === x.p.id;   // solta com este canteiro escolhido
+  if (diario.some(r => r.tipo === 'semeadura' && (!r.fim || r.levadaPara) && diasEntre(r.data, hoje) <= 150 && (deste(r) || praCa(r) || (r.destinos || []).some(deste)))) return true;
   if (x.z.origem?.[x.e.entrada] === 'prancheta') return false;
   const n = soltas.get(x.p.id) || 0;
   if (n) soltas.set(x.p.id, n - 1);
@@ -450,15 +450,18 @@ function quantidadeDoPlantio(zonaId, entrada, n) {
   z.qtd = { ...(z.qtd || {}), [entrada]: n };
   mudou();
 }
+// Chave livre para a planta id no canteiro d: sem planta nem anotação antiga no diário com ela
+function chaveLivre(d, id) {
+  const usada = c => (d.plantas || []).includes(c) || estado.diario.some(r => (r.zona === d.id && (r.entrada || r.planta) === c) || (r.destinos || []).some(q => q.zona === d.id && q.entrada === c));
+  let chave = id, k = 2;
+  while (usada(chave)) chave = `${id}#${k++}`;
+  return chave;
+}
 function moverPlantio(zonaId, entrada, destinoId) {
   const z = zonaPorId(zonaId), d = zonaPorId(destinoId);
   if (!z || !d || z === d || !(z.plantas || []).includes(entrada)) return;
   registrar();
-  const id = idDaEntrada(entrada);
-  // chave livre no destino (sem planta nem anotação antiga no diário com ela)
-  const usada = c => (d.plantas || []).includes(c) || estado.diario.some(r => (r.zona === d.id && (r.entrada || r.planta) === c) || (r.destinos || []).some(q => q.zona === d.id && q.entrada === c));
-  let chave = id, k = 2;
-  while (usada(chave)) chave = `${id}#${k++}`;
+  const id = idDaEntrada(entrada), chave = chaveLivre(d, id);
   d.plantas = [...(d.plantas || []), chave];
   for (const campo of ['plantio', 'qtd', 'origem', 'comeco', 'compra', 'pos']) {
     if (d[campo]) delete d[campo][chave];   // restos antigos
@@ -522,13 +525,14 @@ async function escolherDestino(rid, ok = 'Escolher') {
 }
 // Levar: sempre mostra os canteiros (o do plano já marcado) para confirmar ou trocar
 async function levarDaBandeja(rid) {
+  const r = estado.diario.find(x => x.id === rid), antes = r && destinoDaBandeja(r);
   const z = await escolherDestino(rid, '🪴 Levar');
-  if (z) levarAoCanteiro(rid, z);
+  if (z) levarAoCanteiro(rid, z, z === antes);   // trocou o canteiro: o Ctrl+Z da troca já desfaz tudo
 }
-function levarAoCanteiro(rid, zonaId) {
+function levarAoCanteiro(rid, zonaId, marcar = true) {
   const r = estado.diario.find(x => x.id === rid), z = zonaPorId(zonaId), p = r && plantaPorId(r.planta);
   if (!r || !z || !p) return;
-  registrar();
+  if (marcar) registrar();
   plantarDaBandeja(r, p, z, r.zona === z.id ? r.entrada : null);   // semeada para este canteiro: o plantio dela
   r.fim = hojeISO(); r.levadaPara = z.id;
   mudou();
