@@ -1643,15 +1643,17 @@ h3.grupo span { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-
 .estufa button.principal:hover { background: var(--verde-borda); }
 body .totais .rotulo { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal; font-weight: 400 !important; color: var(--suave); }   /* no Diário é texto, não subtítulo */
 /* Estufa: pacotinhos de sementes no chão (cor do tipo de planta) */
-.estufa, #painelMinhas { --cat-vegetais: #edf3e1; --cat-vegetais-b: #b9cc98; --cat-frutas: #fbe9ec; --cat-frutas-b: #e6b3bd;
-  --cat-ervas: #e5f1ea; --cat-ervas-b: #a5c9b3; --cat-graos: #f8eed6; --cat-graos-b: #dfc489; --cat-flores: #f2eaf6; --cat-flores-b: #c9b1d9; }
+.estufa, #painelMinhas { --cat-folhas: #edf3e1; --cat-folhas-b: #b9cc98; --cat-frutos: #fbe9ec; --cat-frutos-b: #e6b3bd;
+  --cat-ervas: #e5f1ea; --cat-ervas-b: #a5c9b3; --cat-tuberculos: #f6e7da; --cat-tuberculos-b: #d9b08f;
+  --cat-outras: #f8eed6; --cat-outras-b: #dfc489; --cat-flores: #f2eaf6; --cat-flores-b: #c9b1d9; }
 .es-chao .es-prateleira.vazia { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; padding-top: 8px; }
 .es-chao .es-bandeja.es-pacote { position: relative; width: 150px; padding: 16px 10px 10px; text-align: center;
   border: 1px solid var(--pac-b); border-radius: 4px 4px 12px 12px; background: var(--pac); cursor: pointer; }
-:is(.es-pacote, .es-muda).cat-vegetais { --pac: var(--cat-vegetais); --pac-b: var(--cat-vegetais-b); }
-:is(.es-pacote, .es-muda).cat-frutas { --pac: var(--cat-frutas); --pac-b: var(--cat-frutas-b); }
+:is(.es-pacote, .es-muda).cat-folhas { --pac: var(--cat-folhas); --pac-b: var(--cat-folhas-b); }
+:is(.es-pacote, .es-muda).cat-frutos { --pac: var(--cat-frutos); --pac-b: var(--cat-frutos-b); }
 :is(.es-pacote, .es-muda).cat-ervas { --pac: var(--cat-ervas); --pac-b: var(--cat-ervas-b); }
-:is(.es-pacote, .es-muda).cat-graos { --pac: var(--cat-graos); --pac-b: var(--cat-graos-b); }
+:is(.es-pacote, .es-muda).cat-tuberculos { --pac: var(--cat-tuberculos); --pac-b: var(--cat-tuberculos-b); }
+:is(.es-pacote, .es-muda).cat-outras { --pac: var(--cat-outras); --pac-b: var(--cat-outras-b); }
 :is(.es-pacote, .es-muda).cat-flores { --pac: var(--cat-flores); --pac-b: var(--cat-flores-b); }
 .es-pacote .es-aba { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); width: 56px; height: 9px; background: var(--pac-b); border-radius: 0 0 6px 6px; }
 .es-pac-emoji { font-size: 26px; line-height: 1.2; }

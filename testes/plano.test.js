@@ -27,10 +27,9 @@
     estado = migrar(criarExemploHorta()); invalidarSol();   // sem isso, sobra a análise (em cache) da horta anterior
     estado.perfil = perfil;
     estado.semPlano = [];
-    Object.assign(opcoesPlano, { manter: true, repetir: true, sobra, por: 'plantar', verMeses: false });
-    opcoesPlano.grupos = new Set(['vegetais', 'frutas', 'ervas', 'graos', 'flores']);
     document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
-    abrirSugestaoPlano('horta');
+    abrirSugestaoPlano('horta');   // abre com as opções padrão; a sobra do teste entra depois
+    opcoesPlano.sobra = sobra;
     document.querySelector('[data-ano-todo]').click();
   }
   const foto = () => propostaPlano.zonas.map(r => r.zona.nome + ':' + r.novas.map(x => `${x.id}@${x.inicio}x${x.qtd}`).join(',')).join(' / ');
@@ -232,14 +231,23 @@
     return (mantidos && foto() !== antes) || `mantidos=${mantidos}`;
   });
 
-  teste('× tira a planta (também da adubação verde) e ↺ devolve o mesmo plano', () => {
-    abrir({ pessoas: 2, objetivo: 'fresco' }, 'adubo');
-    const ids = () => propostaPlano.zonas.flatMap(r => r.novas.map(x => x.id));
-    const tinha = ids().includes('aveia'), a = foto();
-    clicar('#modalPlano [data-tirar-planta="aveia"]');
-    const tirou = !ids().includes('aveia') && estado.semPlano.includes('aveia') && !!document.querySelector('[data-voltar-planta="aveia"]');
-    clicar('[data-voltar-planta="aveia"]');
-    return (tinha && tirou && foto() === a && !document.querySelector('.fora-plano')) || `tinha=${tinha} tirou=${tirou}`;
+  teste('× tira só aquela sugestão e o lugar fica vazio (também a adubação verde, com "Outras plantas" também); o resto fica igual; Outra sugestão recomeça', () => {
+    const umaVez = sobra => {
+      abrir({ pessoas: 2, objetivo: 'fresco' }, sobra);
+      const r = propostaPlano.zonas.find(q => q.novas.length >= 2), x = r.novas[0], m = x.inicio;
+      const doMes = () => propostaPlano.zonas.find(q => q.zona.id === r.zona.id).novas.filter(y => y.inicio === m).map(y => y.id);
+      const antes = doMes(), outros = foto().split(' / ').filter(s => !s.startsWith(r.zona.nome + ':')).join(' / ');
+      clicar(`#modalPlano [data-tirar-sug="${chavePulo(r.zona.id, x.id, m)}"]`);
+      const depois = doMes();
+      const ok = !depois.includes(x.id) && depois.length === antes.length - 1 && foto().split(' / ').filter(s => !s.startsWith(r.zona.nome + ':')).join(' / ') === outros
+        && !(estado.semPlano || []).length;
+      clicar('[data-plano="outra"]');
+      const recomeca = !(estado.sugestao.fixas?.vazias || []).length;
+      fecharPlano();
+      return (ok && recomeca) || JSON.stringify({ sobra, antes, depois, recomeca });
+    };
+    const a = umaVez('outras'), b = umaVez('adubo');
+    return (a === true && b === true) || `${a} | ${b}`;
   });
 
   // Digitar uma quantidade e clicar direto no × de outra planta, na ordem de eventos de cada aparelho
@@ -253,7 +261,7 @@
     const caixa = document.querySelector('#modalPlano .linha-sug input.qtd-plano');
     const [zi, j] = caixa.dataset.qtdPlano.split(':').map(Number);
     const outra = propostaPlano.zonas.flatMap(r => r.novas).find(n => n.id !== propostaPlano.zonas[zi].novas[j].id);
-    const botao = document.querySelector(`#modalPlano [data-tirar-planta="${outra.id}"]`);
+    const botao = document.querySelector(`#modalPlano [data-tirar-sug="${chavePulo(outra.zonaOrig, outra.id, outra.inicio)}"]`);
     caixa.focus(); caixa.value = '3';
     const passo = {
       input: () => caixa.dispatchEvent(new Event('input', { bubbles: true })),
@@ -263,9 +271,30 @@
       click: () => botao.click(),
     };
     for (const p of ordem) passo[p]();
-    const ok = estado.semPlano.includes(outra.id) && Object.values(propostaPlano.editadas).includes(3);
-    clicar(`[data-voltar-planta="${outra.id}"]`);
-    return ok || `tirou=${estado.semPlano.includes(outra.id)} editadas=${JSON.stringify(propostaPlano.editadas)}`;
+    const tirou = estado.sugestao.pulados.includes(chavePulo(outra.zonaOrig, outra.id, outra.inicio));
+    const ok = tirou && Object.values(propostaPlano.editadas).includes(3);
+    return ok || `tirou=${tirou} editadas=${JSON.stringify(propostaPlano.editadas)}`;
+  });
+
+  teste('tipos do Sugerir = tipos do Catálogo: tomate é Frutos, feijão-vagem é Grãos e vagens; desmarcar tira', () => {
+    abrir();
+    const tipos = GRUPOS_SUGESTAO.map(g => g.id).join() === Object.keys(CATEGORIAS).join()
+      && grupoDaPlanta(planta('tomate-cereja') || planta('tomate')) === 'frutos' && grupoDaPlanta(planta('feijao-vagem') || todasPlantas().find(p => /feij.o-vagem/i.test(p.nome))) === 'outras';
+    clicar('[data-tipo-plano="frutos"]'); clicar('[data-tipo-plano="outras"]');
+    const sobra = propostaPlano.zonas.flatMap(r => r.novas).filter(x => ['frutos', 'outras'].includes(grupoDaPlanta(x.p))).map(x => x.id);
+    fecharPlano();
+    return (tipos && !sobra.length) || JSON.stringify({ tipos, sobra });
+  });
+
+  teste('as opções do Sugerir voltam ao padrão ao abrir de novo (outro canteiro)', () => {
+    abrir();
+    clicar('[data-tipo-plano="flores"]'); clicar('[data-op="manter"]');
+    opcoesPlano.sobra = 'livre'; fecharPlano();
+    zonaAtiva = estado.zonas.find(z => TIPOS_PLANO.includes(z.tipo)).id;
+    abrirSugestaoPlano('canteiro');
+    const ok = opcoesPlano.grupos.has('flores') && opcoesPlano.manter && opcoesPlano.sobra === 'outras' && opcoesPlano.mesesSel.size === 1;
+    fecharPlano();
+    return ok || JSON.stringify({ g: [...opcoesPlano.grupos], m: opcoesPlano.manter, s: opcoesPlano.sobra });
   });
 
   teste('sair da caixa de quantidade pelo teclado atualiza a janela na hora', () => {
@@ -279,7 +308,7 @@
 
   teste('× aparece na janela (vista dos canteiros)', () => {
     abrir();
-    return document.querySelectorAll('#modalPlano [data-tirar-planta]').length > 0 || 'sem ×';
+    return document.querySelectorAll('#modalPlano [data-tirar-sug]').length > 0 || 'sem ×';
   });
 
   teste('lista: ↻, ×, quantidade, como começa e mês sempre visíveis (nomes longos encurtam)', () => {

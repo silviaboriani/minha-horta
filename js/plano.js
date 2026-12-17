@@ -377,16 +377,9 @@ function variedadesNoFim(lista) {
 //  Painel "Plantas desta área" (aba Mapa)
 // ---------------------------------------------------------------------
 
-// Grupos das sugestões
-const GRUPOS_SUGESTAO = [
-  { id: 'vegetais', nome: 'Vegetais', icone: '🥬' },
-  { id: 'frutas', nome: 'Frutas', icone: '🍓' },
-  { id: 'ervas', nome: 'Ervas e temperos', icone: '🌿' },
-  { id: 'graos', nome: 'Grãos e feijões', icone: '🌾' },
-  { id: 'flores', nome: 'Flores', icone: '🌼' },
-];
-const FRUTAS = ['morango', 'melancia', 'melao', 'physalis'];
-const grupoDaPlanta = p => (FRUTAS.includes(p.id) ? 'frutas' : GRAOS.includes(p.id) ? 'graos' : p.cat === 'ervas' ? 'ervas' : p.cat === 'flores' ? 'flores' : 'vegetais');
+// Grupos das sugestões: os mesmos tipos do Catálogo (em todo o app)
+const GRUPOS_SUGESTAO = Object.entries(CATEGORIAS).map(([id, c]) => ({ id, nome: c.nome, icone: c.emoji }));
+const grupoDaPlanta = p => (CATEGORIAS[p.cat] ? p.cat : 'folhas');
 
 // abrir = true: o clique abre a planta (Combinam, Manter longe, + Pôr); senão, põe direto
 function linhaSugestao(r, abrir = false) {

@@ -1056,9 +1056,6 @@ Object.assign(PLANTAS_BASE.find(p => p.id === 'pimentas'), { nome: 'Pimentas (ou
     { nome: 'Malagueta' }, { nome: 'Cumari' }, { nome: 'Habanero' }, { nome: 'De bode' }] });
 // Melão: mesmas regras, só galeria
 PLANTAS_BASE.find(p => p.id === 'melao').variedades = ['Amarelo', 'Cantaloupe (rendilhado)', 'Gália', 'Pele-de-sapo', 'Orange (honeydew)'].map(nome => ({ nome }));
-// Grãos e feijões secos: grupo próprio nas sugestões
-const GRAOS = ['feijao', 'feijao-de-corda', 'fava', 'grao-de-bico', 'lentilha', 'ervilha-grao', 'edamame', 'amendoim',
-  'arroz', 'trigo', 'aveia', 'cevada', 'centeio', 'milho-pipoca', 'trigo-sarraceno', 'quinoa', 'amaranto'];
 
 // Adubação verde de verão (usada pelo ✨ Sugerir plano quando sobra espaço). Estimativa: guias de adubação verde.
 PLANTAS_BASE.push(P('feijao-de-porco', 'Feijão-de-porco (adubação verde)', 'outras', '🌱', { ...LEG, alias: ['canavalia', 'adubacao verde'],
