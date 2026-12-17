@@ -841,7 +841,9 @@ function moverCartaoEstufa(onde, de, para, depois) {
   const nova = moverNaOrdem(chaves, de, para, depois);
   if (nova === chaves) return;
   registrar();
-  estado.ordemEstufa = { ...(estado.ordemEstufa || {}), [onde]: nova };
+  // as chaves que não estão na tela (pacotinhos de outros meses) mantêm a ordem que já tinham
+  const fora = onde === 'chao' ? (estado.ordemEstufa?.chao || []).filter(k => !chaves.includes(k)) : [];
+  estado.ordemEstufa = { ...(estado.ordemEstufa || {}), [onde]: [...nova, ...fora] };
   mudou();
 }
 // Plantas planejadas para o mês (1–12): id → 'mao' (à mão) ou 'plano' (do ✨ Sugerir)
@@ -967,6 +969,11 @@ function montarEventosMinhas(lugar) {
     const b = el.getBoundingClientRect();
     return { el, depois: ev.clientX > b.left + b.width / 2 };
   };
+  // num campo (pés, canteiro), o cartão deixa de ser arrastável para dar para selecionar o texto
+  lugar.addEventListener('pointerdown', ev => {
+    const el = ev.target.closest?.('.estufa [data-arrastar]');
+    if (el) el.draggable = !ev.target.closest('input, select, textarea');
+  });
   lugar.addEventListener('dragstart', ev => {
     const el = ev.target.closest?.('.estufa [data-arrastar]');
     if (!el) return;

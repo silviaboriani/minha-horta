@@ -93,7 +93,7 @@ async function limparEstufa() {
 // Botão "Limpar planejados" da Estufa (mês 1–12): tira os planejados à mão; os do ✨ Sugerir só se marcar (saem dos canteiros)
 async function limparPlanejados(mes) {
   const mao = planejadasNoMes(estado.semearPlanejado, mes);
-  const sug = planoDoMes(mes, bandejasNaEstufa()).semear.flatMap(g => g.falta);
+  const sug = planoDoMes(mes, bandejasNaEstufa()).semear.flatMap(g => g.falta).filter(x => x.z.origem?.[x.e.entrada] === 'plano');   // só os que o ✨ pôs (os postos à mão no canteiro ficam)
   if (!mao.length && !sug.length) return;
   const nomeMes = MESES[mes - 1].toLowerCase();
   const v = await perguntar({ titulo: `🧹 Limpar planejados de ${nomeMes}?`, ok: '🧹 Limpar', perigo: true,

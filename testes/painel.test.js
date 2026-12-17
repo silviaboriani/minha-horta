@@ -979,9 +979,10 @@
     const bs = () => [...document.querySelectorAll('#areaMinhas [data-arrastar^="bancada|"]')];
     arrastar(bs()[2], bs()[0], false);   // a 3ª vai para o começo
     const moveu = bancada() === 'tomate,alface,couve' && antes === 'alface,couve,tomate';
+    estado.ordemEstufa.chao = ['outro|1'];   // ordem de outro mês: não pode sumir
     const ps = () => [...document.querySelectorAll('#areaMinhas [data-arrastar^="chao|mao|"]')];
     arrastar(ps()[0], ps()[1], true);   // a 1ª depois da 2ª
-    const chaoMoveu = chao() === 'chao|mao|m1,chao|mao|m0';
+    const chaoMoveu = chao() === 'chao|mao|m1,chao|mao|m0' && estado.ordemEstufa.chao.includes('outro|1');
     arrastar(bs()[0], ps()[0], false);   // bandeja no chão: não muda nada
     const separado = bancada() === 'tomate,alface,couve' && chao() === 'chao|mao|m1,chao|mao|m0';
     desfazer(); renderMinhas();
@@ -1011,7 +1012,7 @@
       comSug = planoDoMes(hoje, bandejasNaEstufa()).semear.flatMap(g => g.falta).length === 0 && !document.querySelector('[data-limpar-planejados]');
     }
     trocarModo('mapa');
-    return (temOpcao && soMeus && comSug) || JSON.stringify({ sugAntes, temOpcao, soMeus, comSug });
+    return (sugAntes > 0 && temOpcao && soMeus && comSug) || JSON.stringify({ sugAntes, temOpcao, soMeus, comSug });
   });
 
   teste('Estufa: duas bandejas da mesma planta para o mesmo canteiro — levar uma não leva a outra; a plantinha mostra quantas há', () => {

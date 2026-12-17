@@ -1661,7 +1661,6 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-semanas button.on { background: var(--verde-medio); border-color: var(--verde-medio); color: #fff; }
 .es-pacote > .principal { display: block; margin: 10px auto 0; }
 .es-pacote .es-tag { display: block; margin-top: 4px; }
-.es-pacote .es-linha { margin-top: 6px; text-align: left; }
 .es-pac-tirar { position: absolute; top: 6px; right: 6px; border: 0; background: none; color: var(--suave); padding: 2px 4px; cursor: pointer; }
 .ico { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .es-rot .ico { width: 19px; height: 19px; color: var(--verde-escuro); margin-right: -5px; }
@@ -1701,10 +1700,6 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-mais.es-pl { position: relative; }
 .es-pl .es-nb { position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px;
   background: var(--verde-escuro); color: #fff; font-size: 10px; line-height: 14px; text-align: center; }
-/* pacotinho aberto: pés numa linha, canteiro embaixo, sem sair do cartão */
-.es-pacote .es-linha { flex-wrap: wrap; justify-content: center; }
-.es-pacote .es-linha .es-seta { display: none; }
-.es-pacote .es-linha select { width: 100%; max-width: 100%; box-sizing: border-box; }
 /* bancada: uma prateleira (tábua) embaixo de cada linha de bandejas; os pés ficam embaixo da última */
 .es-dentro .es-prateleira:has(.es-muda) { overflow-x: clip; row-gap: 30px; margin-bottom: 19px; }
 .es-dentro .es-prateleira:has(.es-muda) .es-muda { position: relative; margin-bottom: 9px; }
@@ -1724,3 +1719,5 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-dentro .es-prateleira:has(.es-muda) .es-muda::before { bottom: -31px;
   background: linear-gradient(var(--verde-fundo) 0 calc(100% - 31px), transparent calc(100% - 31px) calc(100% - 12px), var(--verde-fundo) calc(100% - 12px)); }
 .es-dentro .es-prateleira:has(.es-muda)::after { display: none; }
+/* Safari antigo (sem overflow-x: clip): esconde as pontas das tábuas sem deixar a página rolar de lado */
+@supports not (overflow-x: clip) { .es-dentro .es-prateleira:has(.es-muda) { overflow: hidden; padding-bottom: 1px; } }
