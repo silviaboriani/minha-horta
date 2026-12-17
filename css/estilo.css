@@ -10,7 +10,8 @@
   --apagado: #a39880;
   --verde: #5e7b3a;          /* ação principal */
   --verde-escuro: #46602a;   /* passar o mouse, texto verde */
-  --verde-medio: #8fae6b;    /* plantar */
+  --verde-medio: #8fae6b;    /* espaço ocupado, bordas */
+  --verde-plantar: #b9cf98;  /* plantar (mais suave que o espaço ocupado) */
   --verde-borda: #c9d6ae;
   --verde-claro: #e3ead3;    /* crescendo */
   --verde-fundo: #f1f4e8;
@@ -598,7 +599,7 @@ body.modo-mapa .aviso { top: 62px; }
 .gantt td { height: 22px; background: var(--papel); border-radius: 4px; text-align: center; font-size: var(--t-pequena); }
 .gantt td.sel { box-shadow: inset 0 0 0 2px var(--verde); }
 .gantt td.bandeja, .legenda-st i.bandeja { background: var(--terra-claro); }
-.gantt td.plantar, .legenda-st i.plantar { background: var(--verde-medio); }
+.gantt td.plantar, .legenda-st i.plantar { background: var(--verde-plantar); }
 .gantt td.crescendo, .legenda-st i.crescendo { background: var(--verde-claro); }
 .gantt td.colher, .legenda-st i.colher { background: var(--terracota-medio); }
 .gantt .zona-linha th { font-weight: 600; padding-top: 10px; cursor: pointer; }
