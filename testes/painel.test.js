@@ -850,11 +850,22 @@
     const pura = planejadasNoMes([{ id: 'a', mes: 3 }, { id: 'b', mes: 4 }], 3).map(s => s.id).join() === 'a';
     // planejar pelo 📋 da lista ao lado (filtro Todos); de novo no mesmo mês não repete
     filtroSementes = 'todos'; buscaSementes = 'tagetes'; renderMinhas();
-    document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').click();
-    const marcado = document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').classList.contains('on');
-    document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').click();   // de novo: tira
-    const tirouDeNovo = !estado.semearPlanejado.length && !document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').classList.contains('on');
-    document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').click();
+    // 📋 pergunta o canteiro; pode repetir: 1ª num canteiro (entra nele como muda), 2ª "Ainda não sei"
+    const planejar = async canteiro => {
+      document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').click(); await pausa();
+      $('dialogoCaixa').querySelector('.pl-canteiro').value = canteiro;
+      $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
+    };
+    const zc = zonasPlantaveis().find(z => !(z.plantas || []).includes('tagetes'));
+    await planejar(String(zc.id));
+    const entrou = zc.plantas.includes('tagetes') && zc.origem.tagetes === 'prancheta' && zc.comeco.tagetes === 'muda' && !estado.semearPlanejado.length;
+    const pacCant = [...document.querySelectorAll('.es-pacote')].find(c => c.textContent.includes('Tagetes') && c.textContent.includes(zc.nome));
+    await planejar('');
+    const marcado = document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"]').classList.contains('on')
+      && document.querySelector('#painelMinhas [data-es-planejar-planta="tagetes"] .es-nb')?.textContent === String(planejadasNaTela(hoje).get('tagetes'));
+    // ✕ do pacotinho com canteiro: sai do plano e do canteiro; o sem canteiro fica
+    document.querySelector(`[data-es-tirar-prancheta="${zc.id}|tagetes"]`).click();
+    const tirouDeNovo = entrou && !!pacCant && !zc.plantas.includes('tagetes') && estado.semearPlanejado.length === 1;
     buscaSementes = '';
     estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: 'alface', qtd: 6, unidade: 'células', estufa: true })); mudou();
     const plantinha = document.querySelector('#painelMinhas [data-es-semear="alface"]')?.classList.contains('on') && !document.querySelector('#painelMinhas [data-es-semear="tagetes"]')?.classList.contains('on');
@@ -888,11 +899,16 @@
     estado = migrar(criarExemploHorta()); mudou();
     const hoje = new Date().getMonth() + 1, pausa = () => new Promise(r => setTimeout(r, 50));
     mesSol = hoje - 1; vistaEstufa = 'mes'; trocarModo('estufa'); renderMinhas();
-    // a prancheta de uma do plano (✨ Sugerir) só avisa: não cria outra à mão
+    // a prancheta de uma que já está no plano (✨) pergunta o canteiro de mais uma; cancelar não muda nada
     abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano(); document.querySelectorAll('.modal-fundo').forEach(m => m.classList.add('oculto')); trocarModo('estufa');
-    const doPl = [...planejadasNaTela(hoje).entries()].find(([, v]) => v === 'plano')?.[0];
-    const antesPl = estado.semearPlanejado.length; if (doPl) planejarPlanta(doPl, hoje);
-    const ambiguo = !doPl || estado.semearPlanejado.length === antesPl;
+    const doPl = [...planejadasNaTela(hoje).keys()][0], nAntes = planejadasNaTela(hoje).get(doPl);
+    let ambiguo = false;
+    if (doPl) {
+      const pr = planejarPlanta(doPl, hoje); await pausa();
+      const pergunta = !!$('dialogoCaixa').querySelector('.pl-canteiro');
+      $('dialogoCaixa').querySelector('[data-resp="nao"]').click(); await pr;
+      ambiguo = pergunta && !estado.semearPlanejado.length && planejadasNaTela(hoje).get(doPl) === nAntes;
+    }
     estado.semearPlanejado = [{ id: 'k1', planta: 'tagetes', mes: hoje, ano: anoDoMes(hoje) }]; mudou();
     document.querySelector('[data-es-semear-planejada="k1"]').click(); await pausa();
     $('dialogoCaixa').querySelector('[data-resp="nao"]').click(); await pausa();

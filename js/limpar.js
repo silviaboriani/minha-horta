@@ -92,20 +92,22 @@ async function limparEstufa() {
 
 // Botão "Limpar planejados" da Estufa (mês 1–12): tira os planejados à mão; os do ✨ Sugerir só se marcar (saem dos canteiros)
 async function limparPlanejados(mes) {
-  const mao = planejadasNoMes(estado.semearPlanejado, mes);
+  const mao = planejadasNoMes(estado.semearPlanejado, mes), pran = daPrancheta(mes);   // os seus: sem canteiro e os que você pôs num canteiro pela 📋
   const sug = planoDoMes(mes, bandejasNaEstufa()).semear.flatMap(g => g.falta).filter(x => x.z.origem?.[x.e.entrada] === 'plano');   // só os que o ✨ pôs (os postos à mão no canteiro ficam)
-  if (!mao.length && !sug.length) return;
+  const meus = mao.length + pran.length;
+  if (!meus && !sug.length) return;
   const nomeMes = MESES[mes - 1].toLowerCase();
   const v = await perguntar({ titulo: `🧹 Limpar planejados de ${nomeMes}?`, ok: '🧹 Limpar', perigo: true,
-    texto: mao.length ? `Sai: ${mao.length} ${plural(mao.length, 'planejado', 'planejados')} por você. ↶ desfaz.` : 'Nada planejado por você neste mês. ↶ desfaz.',
+    texto: meus ? `Sai: ${meus} ${plural(meus, 'planejado', 'planejados')} por você. ↶ desfaz.` : 'Nada planejado por você neste mês. ↶ desfaz.',
     corpo: sug.length ? `<label class="lp-sug"><input type="checkbox" data-lp-sug> Também os do ✨ Sugerir (${sug.length}) — saem dos canteiros</label>` : '',
     ler: box => ({ sug: !!box.querySelector('[data-lp-sug]')?.checked }) });
-  if (!v || (!mao.length && !v.sug)) return;
+  if (!v || (!meus && !v.sug)) return;
   registrar();
   estado.semearPlanejado = (estado.semearPlanejado || []).filter(s => s.mes !== mes);
+  for (const x of pran) tirarPlantio(x.z, x.e.entrada);
   if (v.sug) for (const x of sug) tirarPlantio(x.z, x.e.entrada);
   mudou();
-  const n = mao.length + (v.sug ? sug.length : 0);
+  const n = meus + (v.sug ? sug.length : 0);
   avisarOk(`🧹 ${n} ${plural(n, 'planejado removido', 'planejados removidos')}. ↶ desfaz.`);
 }
 

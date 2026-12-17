@@ -578,7 +578,7 @@ function aplicarPlano() {
   fecharPlano();
   if (naEstufa) filtroSementes = 'sugestao';   // na aba Estufa, a lista já abre no que o plano pede
   mudou();
-  avisarOk(`${n} ${plural(n, 'plantio adicionado', 'plantios adicionados')}.${naEstufa ? ' As que começam na estufa aparecem na aba Estufa, em ✨ Sugestão.' : ''} Ctrl+Z desfaz.`);
+  avisarOk(`${n} ${plural(n, 'plantio adicionado', 'plantios adicionados')}.${naEstufa ? ' As que começam na estufa aparecem na aba Estufa, em 📋 Do plano.' : ''} Ctrl+Z desfaz.`);
 }
 
 function fecharPlano() {

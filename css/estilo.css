@@ -1692,8 +1692,8 @@ body .es-pac-nome { font-weight: 700 !important; }
 .es-muda .es-plaquinha { background: var(--pac, #fbf3df); border-color: var(--pac-b, #d9c2a8); }
 #dialogoCaixa .lp-sug { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
 /* plantinha da lista: número de bandejas já na estufa */
-.es-mais.es-pl { position: relative; }
-.es-pl .es-nb { position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px;
+.es-mais.es-pl, .es-mais.es-plan { position: relative; }
+:is(.es-pl, .es-plan) .es-nb { position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px;
   background: var(--verde-escuro); color: #fff; font-size: 10px; line-height: 14px; text-align: center; }
 /* bancada: uma prateleira (tábua) embaixo de cada linha de bandejas; os pés ficam embaixo da última */
 .es-dentro .es-prateleira:has(.es-muda) { overflow-x: clip; row-gap: 30px; margin-bottom: 19px; }
