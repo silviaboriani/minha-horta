@@ -130,9 +130,6 @@ function proximoMesDeSemear(p, mesHoje) {
 const ONDE_SEMEAR = { muda: 'estufa', direto: 'canteiro', ambos: 'ambos' };
 const ondeSemear = p => (!p.perene && ONDE_SEMEAR[p.forma]) || null;   // perene: planta-se uma vez, fica fora
 const TXT_ONDE = { estufa: '🪴 na estufa', canteiro: '🌱 direto no canteiro', ambos: '🪴 estufa ou 🌱 canteiro' };
-// Como começa (para a lista da Estufa): de semente (também as perenes) ou o pedaço que se planta
-const TXT_FORMA = { rama: '🌿 rama', bulbo: '🧄 dente ou bulbo', tuberculo: '🥔 pedaço com broto', rebento: '🌱 rebento', estaca: '🌿 estaca', fruto: '🍈 fruto brotado' };
-const textoComeco = p => TXT_ONDE[ONDE_SEMEAR[p.forma]] || TXT_FORMA[p.forma] || '';
 const temSemente = (id, e = estado) => (e.sementes || []).includes(id);
 const comecaNaBandeja = p => ['estufa', 'ambos'].includes(ondeSemear(p));
 const quantasTenho = (e = estado) => (e.sementes || []).filter(id => plantaPorId(id)).length;   // "🌰 tenho para plantar"
@@ -764,7 +761,7 @@ function htmlItemSemente(p, m, naEstufa, detalheHtml = null, celulas = 0, atrasa
   return `<li class="es-item${naEstufa.has(p.id) ? ' na-estufa' : ''}${atrasada ? ' atrasada' : ''}"${naEstufa.has(p.id) ? ' title="Já tem bandeja na estufa"' : ''}>
       <span class="e">${escapar(p.emoji || '🌱')}</span>
       <span class="n"><b>${escapar(p.nome)}</b>${naLista(p.id) ? ' <span class="estrela">★</span>' : ''}
-        <small>${detalheHtml != null ? detalheHtml : textoComeco(p)}</small></span>
+        ${detalheHtml != null ? `<small>${detalheHtml}</small>` : ''}</span>
       <button class="es-tenho ${temSemente(p.id) ? 'on' : ''}" data-es-tenho="${escapar(p.id)}" title="${temSemente(p.id) ? 'Tenho para plantar (clique para tirar)' : 'Marcar que tenho para plantar (semente, dente, rama…)'}" aria-label="Tenho ${escapar(p.nome)} para plantar" aria-pressed="${temSemente(p.id)}">${ICONE_SEMENTE}</button>
       <button class="es-mais es-plan${pl ? ' on' : ''}" data-es-planejar-planta="${escapar(p.id)}" title="${pl ? `Planejada para ${mesTela}: ${pl} ${plural(pl, 'pacotinho', 'pacotinhos')} — clique para planejar mais um` : `Planejar para ${mesTela}`}" aria-label="Planejar ${escapar(p.nome)} para ${mesTela}" aria-pressed="${!!pl}">${ICONE_PLANO}${pl ? `<span class="es-nb">${pl}</span>` : ''}</button>
       <button class="es-mais es-pl${naEstufa.has(p.id) ? ' on' : ''}" data-es-semear="${escapar(p.id)}" ${celulas ? `data-celulas="${celulas}"` : ''}${mesPlantar ? ` data-mes-plantar="${mesPlantar}"` : ''} aria-pressed="${naEstufa.has(p.id)}" title="${naEstufa.has(p.id) ? `Na estufa: ${nb} ${plural(nb, 'bandeja', 'bandejas')} — clique para pôr mais uma` : celulas ? `Pôr na estufa: bandeja com ${celulas} células` : `Pôr na estufa agora${(p.sem || []).includes(m) ? '' : ' (fora da época de semear)'}`}" aria-label="Pôr ${escapar(p.nome)} na estufa">${ICONE_ESTUFA}${nb ? `<span class="es-nb">${nb}</span>` : ''}</button>

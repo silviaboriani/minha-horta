@@ -430,7 +430,7 @@
     caixa().querySelector('[data-es-filtro="todos"]').click();
     const semente = todasPlantas().find(q => q.forma === 'bulbo');   // alho: o dente é a "semente"
     if (!caixa().querySelector(`[data-es-tenho="${direta.id}"]`) || !caixa().querySelector(`[data-es-tenho="${semente.id}"]`)) return 'Todos não mostra as de semear direto ou as de dente';
-    if (!/direto no canteiro/.test(caixa().querySelector(`[data-es-tenho="${direta.id}"]`).closest('.es-item').textContent)) return 'sem "direto no canteiro"';
+    if (caixa().querySelector(`[data-es-tenho="${direta.id}"]`).closest('.es-item').querySelector('small')) return 'Todos: a linha "direto no canteiro / estufa" saiu (tudo pode começar na bandeja)';
     caixa().querySelector(`[data-es-tenho="${p.id}"]`).click();
     const marcou = estado.sementes.includes(p.id) && caixa().querySelector(`[data-es-tenho="${p.id}"]`).classList.contains('on')
       && ativo() === 'todos';   // o filtro não muda ao marcar
