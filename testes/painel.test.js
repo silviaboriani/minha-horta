@@ -1080,11 +1080,16 @@
     const conta = !!bt && bt.textContent.includes(`Semear todos (${n})`);
     bt.click(); await pausa();
     const linhas = $('dialogoCaixa').querySelectorAll('[data-pl-cel]').length === n && $('dialogoCaixa').textContent.includes(z.nome);
+    // o sem canteiro escolhe aqui: ➜ Ainda não sei ✎ abre os botõezinhos
+    const outro = zonasPlantaveis().find(q => q.id !== z.id);
+    $('dialogoCaixa').querySelector('[data-pl-abrir]').click();
+    $('dialogoCaixa').querySelector(`.pl-linha:has([data-pl-abrir]) [data-pl-cant="${outro.id}"]`).click();
+    const mostrou = $('dialogoCaixa').querySelector('[data-pl-abrir]').textContent.includes(outro.nome);
     $('dialogoCaixa').querySelector('[data-resp="sim"]').click(); await pausa();
     const bs = bandejasNaEstufa();
-    const semeou = bs.length === n && bs.some(r => r.planta === 'cosmos' && !r.zona) && bs.some(r => r.planta === 'alho-poro' && r.zona === z.id) && !estado.semearPlanejado.length;
+    const semeou = bs.length === n && bs.some(r => r.planta === 'cosmos' && !r.zona && r.destino === outro.id) && bs.some(r => r.planta === 'alho-poro' && r.zona === z.id) && !estado.semearPlanejado.length;
     trocarModo('mapa');
-    return (conta && linhas && semeou) || JSON.stringify({ conta, n, txt: bt?.textContent, linhas, semeou, bs: bs.length });
+    return (conta && linhas && mostrou && semeou) || JSON.stringify({ conta, n, txt: bt?.textContent, linhas, mostrou, semeou, bs: bs.length });
   });
 
   // REGRA DAS LETRAS: nada abaixo de 12. Acrescentar aqui cada tela ou janela nova.

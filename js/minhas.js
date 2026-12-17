@@ -304,9 +304,9 @@ const ICONE_ESTUFA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><p
 // 📋 da lista: planejar a planta para o mês que está na tela 
 // Botõezinhos para escolher o canteiro (cabem 2 ou 40: quebram linha e rolam); o escolhido fica em .pl-canteiro
 // com o mês (1–12) em que a muda vai: bolinha de ocupação (○ livre ◐ cabe mais ● cheio) em cada canteiro
-const htmlEscolherCanteiro = (zonas, atual = '', mes = null, naoSei = true) => `<input type="hidden" class="pl-canteiro" value="${escapar(String(atual))}">
+const htmlEscolherCanteiro = (zonas, atual = '', mes = null, naoSei = true) => `<div class="pl-escolha"><input type="hidden" class="pl-canteiro" value="${escapar(String(atual))}">
   <div class="pl-cants" role="radiogroup" aria-label="Canteiro">${[...(naoSei ? [{ id: '', nome: 'Ainda não sei', cor: '' }] : []), ...zonas].map(z =>
-    `<button type="button" role="radio" class="${String(z.id) === String(atual) ? 'on' : ''}" aria-checked="${String(z.id) === String(atual)}" data-pl-cant="${z.id}">${z.cor ? `<span class="pl-cor" style="background:${escapar(z.cor)}"></span>` : ''}${escapar(z.nome)}${mes && z.id ? htmlOcupacao(z.id, mes) : ''}</button>`).join('')}</div>${mes ? `<div class="pl-legenda">${SVG_SITUACAO.livre} livre · ${SVG_SITUACAO.espaco} cabe mais · ${SVG_SITUACAO.cheio} cheio — em ${MESES[mes - 1].toLowerCase()}</div>` : ''}`;
+    `<button type="button" role="radio" class="${String(z.id) === String(atual) ? 'on' : ''}" aria-checked="${String(z.id) === String(atual)}" data-pl-cant="${z.id}">${z.cor ? `<span class="pl-cor" style="background:${escapar(z.cor)}"></span>` : ''}${escapar(z.nome)}${mes && z.id ? htmlOcupacao(z.id, mes) : ''}</button>`).join('')}</div>${mes ? `<div class="pl-legenda">${SVG_SITUACAO.livre} livre · ${SVG_SITUACAO.espaco} cabe mais · ${SVG_SITUACAO.cheio} cheio — em ${MESES[mes - 1].toLowerCase()}</div>` : ''}</div>`;
 const htmlOcupacao = (zid, mes) => { const s = situacaoEspaco(zid, mes); return s ? `<span class="pl-sit ${s.tipo}" title="${s.nome}">${SVG_SITUACAO[s.tipo]}</span>` : ''; };
 // Plantios postos num canteiro pela 📋 (origem 'prancheta') para semear no mês (1–12): [{ z, entrada }]
 const daPrancheta = mes => planoDoMes(mes, bandejasNaEstufa()).semear.flatMap(g => g.itens).filter(x => x.z.origem?.[x.e.entrada] === 'prancheta');
@@ -399,24 +399,27 @@ async function semearDoPlano(chaves) {
   if (!grupos.size) return;
   // pergunta as células de cada bandeja, já com as do plano
   const lista = [...grupos.values()].map(l => ({ l, p: l[0].p || l[0].e.p, plano: l[0].mao ? 12 : celulasPara(l.reduce((s, x) => s + x.pes, 0)), onde: l[0].z?.nome || '' }));
+  const zonas = zonasPlantaveis().sort(ordemNome);
+  // sem canteiro (da 📋 com "Ainda não sei"): dá para escolher aqui
+  const escolha = x => x.l[0].mao && zonas.length ? `<div class="pl-onde"><button type="button" class="link" data-pl-abrir>➜ Ainda não sei ✎</button></div>${htmlEscolherCanteiro(zonas, '', mesDePlantarAMuda(x.p, x.l[0].mao.mes)).replace('<div class="pl-escolha">', '<div class="pl-escolha" hidden>')}` : '';
   const um = lista.length === 1;
   const v = await perguntar({ titulo: um ? `Semear ${lista[0].p.nome}` : `Semear ${lista.length} bandejas`, ok: '🌰 Semear',
     texto: um ? `Quantas células?${lista[0].l[0].mao ? '' : `<br><small>Para seguir o plano: ${lista[0].plano} células.</small>`}` : 'Quantas células em cada uma?<br><small>Já vem o que o plano pede.</small>',
-    corpo: `<div class="pl-celulas">${lista.map((x, i) => `<label>${um ? '' : `<span>${escapar(x.p.emoji || '🌱')} ${escapar(x.p.nome)}${x.onde ? ` <small>${escapar(x.onde)}</small>` : ''}</span>`}<input type="number" min="1" step="1" value="${x.plano}" data-pl-cel="${i}" aria-label="Células de ${escapar(x.p.nome)}"></label>`).join('')}</div>`,
-    ler: box => lista.map((x, i) => Math.round(Number(box.querySelector(`[data-pl-cel="${i}"]`).value))) });
+    corpo: `<div class="pl-celulas">${lista.map((x, i) => `<div class="pl-linha" data-pl-i="${i}"><label>${um ? '' : `<span>${escapar(x.p.emoji || '🌱')} ${escapar(x.p.nome)}</span>`}<input type="number" min="1" step="1" value="${x.plano}" data-pl-cel="${i}" aria-label="Células de ${escapar(x.p.nome)}"></label>${x.onde ? `<div class="pl-onde">➜ ${escapar(x.onde)}</div>` : escolha(x)}</div>`).join('')}</div>`,
+    ler: box => lista.map((x, i) => ({ n: Math.round(Number(box.querySelector(`[data-pl-cel="${i}"]`).value)), cant: Number(box.querySelector(`[data-pl-i="${i}"] .pl-canteiro`)?.value) || null })) });
   if (!v) return;
-  if (v.some(n => !(n > 0))) { avisarErro('Escreva quantas células, por exemplo 12.'); return; }
+  if (v.some(o => !(o.n > 0))) { avisarErro('Escreva quantas células, por exemplo 12.'); return; }
   registrar();
   const feitas = [];
   for (const [i, { l, p }] of lista.entries()) {
-    const n = v[i];
+    const { n, cant } = v[i];
     if (l[0].mao) {
-      estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: p.id, qtd: n, unidade: 'células', estufa: true }));
+      estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: p.id, qtd: n, unidade: 'células', estufa: true, ...(cant ? { destino: cant } : {}) }));
       estado.semearPlanejado = estado.semearPlanejado.filter(q => q !== l[0].mao);
     } else estado.diario.push(novoRegistro({ tipo: 'semeadura', planta: p.id, qtd: n, unidade: 'células', estufa: true, zona: l[0].z.id, entrada: l[0].e.entrada,
       ...(l.length > 1 ? { destinos: l.map(x => ({ zona: x.z.id, entrada: x.e.entrada })) } : {}) }));
     if (!temSemente(p.id)) estado.sementes = [...(estado.sementes || []), p.id];
-    feitas.push({ p, n, zonas: l.map(x => x.z?.nome).filter(Boolean) });
+    feitas.push({ p, n, zonas: cant ? [zonaPorId(cant).nome] : l.map(x => x.z?.nome).filter(Boolean) });
   }
   mudou();
   avisarOk(feitas.length === 1 ? `🌰 ${feitas[0].p.nome}: ${feitas[0].n} células na Estufa${feitas[0].zonas.length ? `, para ${feitas[0].zonas.join(', ')}` : ''}. (Ctrl+Z desfaz)`
@@ -977,9 +980,17 @@ function montarMinhas() {
   document.addEventListener('click', ev => {
     const b = ev.target.closest('.pl-cants [data-pl-cant]');
     if (!b) return;
-    const box = b.closest('#dialogoCaixa');
-    box.querySelectorAll('.pl-cants [data-pl-cant]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
-    box.querySelector('.pl-canteiro').value = b.dataset.plCant;
+    const w = b.closest('.pl-escolha');
+    w.querySelectorAll('.pl-cants [data-pl-cant]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+    w.querySelector('.pl-canteiro').value = b.dataset.plCant;
+    // na janela de semear várias: o nome escolhido aparece na linha, e a escolha fecha
+    const linha = w.closest('.pl-linha');
+    if (linha) { linha.querySelector('[data-pl-abrir]').textContent = `➜ ${b.dataset.plCant ? zonaPorId(Number(b.dataset.plCant))?.nome : 'Ainda não sei'} ✎`; w.hidden = true; }
+  });
+  // abre/fecha os botõezinhos de uma linha
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('#dialogoCaixa [data-pl-abrir]');
+    if (b) { const w = b.closest('.pl-linha').querySelector('.pl-escolha'); w.hidden = !w.hidden; }
   });
 }
 function montarEventosMinhas(lugar) {

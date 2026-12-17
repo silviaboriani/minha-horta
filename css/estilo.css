@@ -1664,7 +1664,13 @@ body .es-pac-nome { font-weight: 700 !important; }
 .ico { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .es-rot .ico { width: 19px; height: 19px; color: var(--verde-escuro); margin-right: -5px; }
 .es-mais .ico { width: 17px; height: 17px; vertical-align: middle; }
-#dialogoCaixa .pl-celulas label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+#dialogoCaixa .pl-celulas label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 0; }
+#dialogoCaixa .pl-linha { padding-bottom: 6px; border-bottom: 1px solid var(--borda); margin-bottom: 4px; }
+#dialogoCaixa .pl-linha:last-child { border-bottom: 0; }
+#dialogoCaixa .pl-onde { color: var(--suave); padding-left: 20px; }
+#dialogoCaixa .pl-onde button { color: var(--verde-escuro); padding: 0; text-decoration: none; }
+#dialogoCaixa .pl-linha .pl-escolha { padding: 6px 0 0 20px; }
+#dialogoCaixa .pl-celulas { max-height: 60vh; overflow-y: auto; }
 #dialogoCaixa .pl-celulas input { width: 80px; }
 /* marcados: cheios de cor, desenho branco */
 .es-tenho.on { background: var(--terracota); border-color: var(--terracota); color: #fff; }
