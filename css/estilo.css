@@ -1655,17 +1655,12 @@ body .totais .rotulo { font-family: system-ui, -apple-system, "Segoe UI", Roboto
 .es-pac-nome { font-family: var(--letra-titulo); font-style: italic; font-size: var(--t-secao); color: var(--verde-escuro); margin: 2px 0; }
 body .es-pac-nome { font-weight: 700 !important; }
 .es-pacote .sub { color: var(--suave); }
-.es-semana-rot { color: var(--suave); margin: 8px 0 3px; }
-.es-semanas { display: inline-flex; gap: 3px; }
-.es-semanas button { width: 22px; height: 22px; padding: 0; border: 1px solid #d9c2a8; border-radius: 4px; background: #fff; font-size: var(--t-corpo); line-height: 1; cursor: pointer; }
-.es-semanas button.on { background: var(--verde-medio); border-color: var(--verde-medio); color: #fff; }
 .es-pacote > .principal { display: block; margin: 10px auto 0; }
 .es-pacote .es-tag { display: block; margin-top: 4px; }
 .es-pac-tirar { position: absolute; top: 6px; right: 6px; border: 0; background: none; color: var(--suave); padding: 2px 4px; cursor: pointer; }
 .ico { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .es-rot .ico { width: 19px; height: 19px; color: var(--verde-escuro); margin-right: -5px; }
 .es-mais .ico { width: 17px; height: 17px; vertical-align: middle; }
-.es-pacote .es-semanas { display: flex; justify-content: center; }
 #dialogoCaixa .pl-celulas label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
 #dialogoCaixa .pl-celulas input { width: 80px; }
 /* marcados: cheios de cor, desenho branco */
