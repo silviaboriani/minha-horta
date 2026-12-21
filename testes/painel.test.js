@@ -555,22 +555,29 @@
       && tagEstufa === todas.filter(({ x }) => x.como === 'estufa').length;
     return (soCanteiros && certo && muda && naSugestao && estufaOk) || JSON.stringify({ soCanteiros, certo, muda, naSugestao, abreNosCanteiros, tagEstufa, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
   });
-  teste('lista do canteiro: fundo verde quando combina, vermelho quando não combina (vermelho ganha); o aviso quebra a linha', () => {
-    const p = todasPlantas()[0], base = { p, ok: true, motivos: [], etiquetas: [{ tipo: 'ruim', texto: '🚫 não combina com ' + 'Abobrinha, '.repeat(12) }] };
-    const cls = r => { const d = document.createElement('div'); d.innerHTML = linhaSugestao(r); return d.firstElementChild.classList; };
+  teste('lista do canteiro: faixa à esquerda mais verde quanto mais combina (1, 2, 3+), vermelha se não combina (ganha); uma informação por linha, com "não combina" antes de "combina" na mesma linha', () => {
+    const p = todasPlantas()[0];
+    const ruim = { tipo: 'ruim', icone: 'nao', texto: 'não combina com ' + 'Abobrinha, '.repeat(12) };
+    const bem = { nivel: 'bem', icone: 'combina', combina: true, texto: 'combina com Alface' };
+    const base = { p, ok: true, motivos: [bem, { nivel: 'bem', icone: 'sol', texto: 'sol ok' }, { nivel: 'info', icone: 'espaco', texto: 'cabem até 8' }], etiquetas: [] };
+    const el = r => { const d = document.createElement('div'); d.innerHTML = linhaSugestao(r); return d.firstElementChild; };
     const r = {
-      verde: cls({ ...base, etiquetas: [], combina: true }).contains('combina'),
-      vermelho: cls({ ...base, naoCombina: true, combina: true }).contains('nao-combina') && !cls({ ...base, naoCombina: true, combina: true }).contains('combina'),
-      semNada: !cls({ ...base, etiquetas: [] }).contains('combina'),
-      naoServeSemVerde: !cls({ ...base, ok: false, etiquetas: [], combina: true }).contains('combina'),
+      graus: [1, 2, 3, 5].map(n => el({ ...base, combina: n }).classList.contains(`combina-${Math.min(3, n)}`)).every(Boolean),
+      vermelho: el({ ...base, combina: 2, naoCombina: true, etiquetas: [ruim] }).classList.contains('nao-combina') && !el({ ...base, combina: 2, naoCombina: true, etiquetas: [ruim] }).className.includes('combina-'),
+      semNada: !el({ ...base, motivos: [], combina: 0 }).className.includes('combina'),
+      naoServeSemVerde: !el({ ...base, ok: false, combina: 2 }).className.includes('combina-'),
     };
+    const s = el({ ...base, combina: 1, naoCombina: true, etiquetas: [ruim] });
+    const linhas = [...s.querySelectorAll('.linha-info')];
+    r.umaPorLinha = linhas.length === 3 && linhas.every(l => l.querySelector('svg.ico'));
+    const pri = [...linhas[0].querySelectorAll('.info-sug')].map(e => e.className);
+    r.ladoALado = pri.length === 2 && pri[0].includes('ruim') && pri[1].includes('bem');
+    r.semEmoji = !/[\u{1F300}-\u{1FAFF}]/u.test(s.querySelector('.infos').textContent);
     // o aviso longo fica dentro do cartão
     trocarModo('mapa');
-    const caixa = document.createElement('div'); caixa.style.width = '260px'; caixa.innerHTML = linhaSugestao({ ...base, naoCombina: true });
-    document.body.appendChild(caixa);
-    const sug = caixa.firstElementChild, tag = sug.querySelector('.tag-sug');
-    r.quebra = tag.getBoundingClientRect().right <= sug.getBoundingClientRect().right + 1;
-    r.cor = getComputedStyle(sug).backgroundColor !== getComputedStyle(document.body).backgroundColor;
+    const caixa = document.createElement('div'); caixa.style.width = '260px'; caixa.appendChild(s); document.body.appendChild(caixa);
+    r.quebra = s.querySelector('.info-sug.ruim').getBoundingClientRect().right <= s.getBoundingClientRect().right + 1;
+    r.faixa = getComputedStyle(s).boxShadow.includes('inset');
     caixa.remove();
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });

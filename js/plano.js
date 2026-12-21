@@ -314,38 +314,38 @@ function sugestoesPara(z, texto, opc = {}) {
     const ativos = mesesAtivos(p, inicio);
     const junto = entsAqui.filter(o => o.id && seCruzam(ativos, o.ativos)).map(o => o.id);
     const juntoViz = entsViz.filter(o => o.id && seCruzam(ativos, o.ativos));
-    if (mesesBons(p).includes(mesEpoca)) { pontos += 3; if (temMelhor(p)) motivos.push({ nivel: 'bem', texto: '📅 melhor época' }); }
-    else if (mesesDeIrProCanteiro(p).includes(mesEpoca)) { pontos += 1; motivos.push({ nivel: 'info', texto: '📅 dá para plantar' }); }
-    else { ok = false; motivos.push({ nivel: 'atencao', texto: `📅 época: ${faixaMeses(mesesDeIrProCanteiro(p))}` }); }
+    if (mesesBons(p).includes(mesEpoca)) { pontos += 3; if (temMelhor(p)) motivos.push({ nivel: 'bem', icone: 'epoca', texto: 'melhor época' }); }
+    else if (mesesDeIrProCanteiro(p).includes(mesEpoca)) { pontos += 1; motivos.push({ nivel: 'info', icone: 'epoca', texto: 'época possível' }); }
+    else { ok = false; motivos.push({ nivel: 'atencao', icone: 'epoca', texto: `época: ${faixaMeses(mesesDeIrProCanteiro(p))}` }); }
 
-    if (horas === null || horas >= p.sol) { pontos += 2; if (horas !== null) motivos.push({ nivel: 'bem', texto: `${NIVEIS_SOL[p.sol]?.icone || '☀️'} sol ok` }); }
-    else if (horas >= p.sol - 1.5) { pontos -= 1; motivos.push({ nivel: 'atencao', texto: '⛅ sol um pouco curto' }); }
-    else { ok = false; motivos.push({ nivel: 'mal', texto: `☁️ precisa de ${p.sol} h de sol` }); }
+    if (horas === null || horas >= p.sol) { pontos += 2; if (horas !== null) motivos.push({ nivel: 'bem', icone: 'sol', texto: 'sol ok' }); }
+    else if (horas >= p.sol - 1.5) { pontos -= 1; motivos.push({ nivel: 'atencao', icone: 'nuvem', texto: 'sol um pouco curto' }); }
+    else { ok = false; motivos.push({ nivel: 'mal', icone: 'nuvem', texto: `precisa de ${p.sol} h de sol` }); }
 
     const etiquetas = [];
     const ruins = [...new Set(junto.filter(o => saoInimigas(p.id, o)))];
-    if (ruins.length) { pontos -= 6; etiquetas.push({ tipo: 'ruim', texto: `🚫 não combina com ${ruins.map(nomePlanta).join(', ')}` }); }
+    if (ruins.length) { pontos -= 6; etiquetas.push({ tipo: 'ruim', icone: 'nao', texto: `não combina com ${ruins.map(nomePlanta).join(', ')}` }); }
     const boas = [...new Set(junto.filter(o => saoAmigas(p.id, o)))];
-    if (boas.length) { pontos += 2 * boas.length; motivos.push({ nivel: 'bem', texto: `🤝 combina com ${boas.map(nomePlanta).join(', ')}` }); }
+    if (boas.length) { pontos += 2 * boas.length; motivos.push({ nivel: 'bem', icone: 'combina', combina: true, texto: `combina com ${boas.map(nomePlanta).join(', ')}` }); }
 
     const ruinsV = [...new Set(juntoViz.filter(v => saoInimigas(p.id, v.id)).map(v => v.id))];
-    if (ruinsV.length) { pontos -= 2; etiquetas.push({ tipo: 'perto', texto: `⚠️ ${ruinsV.map(nomePlanta).join(', ')} no canteiro vizinho` }); }
+    if (ruinsV.length) { pontos -= 2; etiquetas.push({ tipo: 'perto', icone: 'alerta', texto: `${ruinsV.map(nomePlanta).join(', ')} no canteiro vizinho` }); }
     const boasV = [...new Set(juntoViz.filter(v => saoAmigas(p.id, v.id)).map(v => v.id))].filter(id => !boas.includes(id));
-    if (boasV.length) { pontos += Math.min(3, boasV.length); motivos.push({ nivel: 'bem', texto: `🤝 vizinha de ${boasV.slice(0, 3).map(nomePlanta).join(', ')}` }); }
+    if (boasV.length) { pontos += Math.min(3, boasV.length); motivos.push({ nivel: 'bem', icone: 'vizinha', texto: `vizinha de ${boasV.slice(0, 3).map(nomePlanta).join(', ')}` }); }
 
     const livre = livreNosMeses(area, entsAqui, ativos, sugsAqui);
     const cabem = cabemPes(livre, p);
-    if (cabem < 1) { ok = false; motivos.push({ nivel: 'mal', texto: livre < area ? '📏 não cabe no espaço livre' : '📏 precisa de mais espaço' }); }
-    else if (cabem < minPes(p)) { ok = false; motivos.push({ nivel: 'mal', texto: `📏 só cabem ${cabem}` }); }
-    else if (livre < area) motivos.push({ nivel: 'info', texto: `📏 cabem até ${cabem}` });
+    if (cabem < 1) { ok = false; motivos.push({ nivel: 'mal', icone: 'espaco', texto: livre < area ? 'não cabe no espaço livre' : 'precisa de mais espaço' }); }
+    else if (cabem < minPes(p)) { ok = false; motivos.push({ nivel: 'mal', icone: 'espaco', texto: `só cabem ${cabem}` }); }
+    else if (livre < area) motivos.push({ nivel: 'info', icone: 'espaco', texto: `cabem até ${cabem}` });
     pontos += pontosDeEspaco(livre, p);
     const rotS = conflitoRotacao(z.id, p, inicio, ativos, entsAqui, null);
-    if (rotS) { pontos -= 3; motivos.push({ nivel: 'atencao', texto: `🔄 ${rotS.split(' (mesma')[0]} (mesma família)` }); }
+    if (rotS) { pontos -= 3; motivos.push({ nivel: 'atencao', icone: 'rotacao', texto: `${rotS.split(' (mesma')[0]} (mesma família)` }); }
     // Evita repetir a mesma cultura em outro canteiro na mesma época
     const repetida = p.cat === 'flores' ? [] : repetidaEmOutras(an, z.id, p.id, ativos);
-    if (repetida.length) { pontos -= 4; etiquetas.push({ tipo: 'repetida', texto: `🔁 já plantada em ${repetida.slice(0, 2).map(v => v.nome).join(', ')}` }); }
+    if (repetida.length) { pontos -= 4; etiquetas.push({ tipo: 'repetida', icone: 'repetida', texto: `já plantada em ${repetida.slice(0, 2).map(v => v.nome).join(', ')}` }); }
     if (naLista(p.id)) pontos += 1;
-    return { p, ok, pontos, motivos, etiquetas, naoCabe: naoCabe(livre, p), inicio: null, combina: boas.length > 0, naoCombina: ruins.length > 0 };
+    return { p, ok, pontos, motivos, etiquetas, naoCabe: naoCabe(livre, p), inicio: null, combina: boas.length, naoCombina: ruins.length > 0 };
   });
 
   const ordem = (t ? res : res.filter(r => r.ok))
@@ -381,16 +381,35 @@ function variedadesNoFim(lista) {
 const GRUPOS_SUGESTAO = Object.entries(CATEGORIAS).map(([id, c]) => ({ id, nome: c.nome, icone: c.emoji }));
 const grupoDaPlanta = p => (CATEGORIAS[p.cat] ? p.cat : 'folhas');
 
+// Ícones de traço (uma cor só, seguem a cor do texto), no lugar dos emojis das informações
+const ICONES = {
+  sol: 'M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7',
+  nuvem: 'M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878',
+  epoca: 'M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2zM16 3v4M8 3v4M4 11h16',
+  espaco: 'M3 12h18M3 8v8M21 8v8M8 10.5v3M12 10.5v3M16 10.5v3',
+  combina: 'M5 12l5 5l10 -10',
+  nao: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M5.7 5.7l12.6 12.6',
+  vizinha: 'M4 12h16M8 8l-4 4l4 4M16 8l4 4l-4 4',
+  alerta: 'M12 9v4M12 16h.01M10.24 3.957l-8.422 14.06a2 2 0 0 0 1.7 2.983h16.845a2 2 0 0 0 1.7 -2.983l-8.423 -14.06a2 2 0 0 0 -3.4 0z',
+  rotacao: 'M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4',
+  repetida: 'M8 8m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2zM16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2',
+};
+const icone = nome => ICONES[nome] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[nome]}"/></svg>` : '';
+const infoSug = (classe, i) => `<span class="info-sug ${classe}">${icone(i.icone)}${escapar(i.texto)}</span>`;
+// Quanto combina com o que já está no canteiro: 0 a 3 (a faixa à esquerda fica mais verde); vermelho se não combina
+const grauCombina = r => r.naoCombina ? 'nao-combina' : r.ok && r.combina ? `combina-${Math.min(3, r.combina)}` : '';
+
 // abrir = true: o clique abre a planta (Combinam, Manter longe, + Pôr); senão, põe direto
+// Uma informação por linha; "não combina" e "combina" ficam lado a lado na 1ª linha (o que não combina primeiro)
 function linhaSugestao(r, abrir = false) {
-  const etiquetas = r.etiquetas.map(t => `<span class="tag-sug ${t.tipo}">${escapar(t.texto)}</span>`).join('');
-  // fundo verde: combina com o que já está no canteiro; vermelho: não combina (o vermelho ganha)
-  const par = r.naoCombina ? 'nao-combina' : r.ok && r.combina ? 'combina' : '';
-  return `<button class="sug ${r.ok ? '' : 'ruim'} ${par} ${r.naoCabe ? 'nao-cabe' : ''} ${r.etiquetas.length ? 'com-etiqueta' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${r.naoCabe ? ' title="Não cabe no espaço livre deste canteiro"' : ''}>
+  const ruim = r.etiquetas.filter(t => t.tipo === 'ruim'), bem = r.motivos.filter(m => m.combina);
+  const relacao = ruim.length || bem.length ? `<span class="linha-info">${ruim.map(t => infoSug('ruim', t)).join('')}${bem.map(m => infoSug('bem', m)).join('')}</span>` : '';
+  const outras = [...r.etiquetas.filter(t => t.tipo !== 'ruim').map(t => ({ ...t, nivel: t.tipo })), ...r.motivos.filter(m => !m.combina)]
+    .slice(0, relacao ? 3 : 4).map(i => `<span class="linha-info">${infoSug(i.nivel, i)}</span>`).join('');
+  return `<button class="sug ${r.ok ? '' : 'ruim'} ${grauCombina(r)} ${r.naoCabe ? 'nao-cabe' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${r.naoCabe ? ' title="Não cabe no espaço livre deste canteiro"' : ''}>
       <span class="e">${escapar(r.p.emoji)}</span>
       <span class="n"><b>${escapar(r.p.nome)}</b>${naLista(r.p.id) ? ' <span class="estrela">★</span>' : ''}${r.p.nativa ? ' <span class="selo-nativa mini">nativa</span>' : ''}
-        ${etiquetas ? `<span class="etiquetas">${etiquetas}</span>` : ''}
-        <span class="motivos">${r.motivos.slice(0, 3).map(m => `<span class="${m.nivel}">${escapar(m.texto)}</span>`).join('')}</span></span>
+        <span class="infos">${relacao}${outras}</span></span>
       <span class="mais">${abrir ? (sugAberta === r.p.id ? '▾' : '▸') : '+'}</span>
     </button>`;
 }

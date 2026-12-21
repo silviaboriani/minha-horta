@@ -499,11 +499,15 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .sug .e { font-size: var(--t-secao); line-height: 1.2; }
 .sug .n { flex: 1; min-width: 0; font-size: var(--t-nota); }
 .sug .estrela { color: var(--amarelo); font-size: var(--t-mini); }
-.sug .motivos { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: var(--t-mini); margin-top: 2px; }
-.sug .motivos .bem { color: var(--verde); }
-.sug .motivos .atencao { color: var(--terracota); }
-.sug .motivos .mal { color: var(--tijolo); }
-.sug .motivos .info { color: var(--suave); }
+/* informações da planta: uma por linha, com ícone de traço; "não combina" e "combina" lado a lado */
+.sug .infos { display: block; margin-top: 2px; }
+.sug .linha-info { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: var(--t-mini); line-height: 1.5; }
+.info-sug { display: inline-flex; align-items: baseline; gap: 4px; color: var(--suave); overflow-wrap: anywhere; }
+.info-sug .ico { flex: none; width: 1.1em; height: 1.1em; align-self: center; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.info-sug.bem { color: var(--verde); }
+.info-sug:is(.atencao, .perto) { color: var(--terracota); }
+.info-sug:is(.mal, .ruim) { color: var(--tijolo); }
+.info-sug.repetida { color: var(--ceu-escuro); }
 .sug .mais { font-size: var(--t-secao); color: var(--verde); font-weight: 600; line-height: 1.1; }
 .sug.ruim { background: var(--folha); }
 .sug.ruim .n b { color: var(--suave); }
@@ -851,17 +855,12 @@ button.link:hover { background: none; color: var(--verde); }
 .sit-linha.livre { color: var(--ceu); }
 
 /* Sugestões por grupo, com etiquetas */
-.sug .etiquetas { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
-.tag-sug { font-size: var(--t-mini); font-weight: 600; border-radius: 99px; padding: 1px 7px; }
-.tag-sug.ruim { background: var(--tijolo-fundo); color: var(--tijolo); }
-.tag-sug.perto { background: var(--terracota-fundo); color: var(--terracota); }
-.tag-sug.repetida { background: var(--ceu-fundo); color: var(--ceu-escuro); }
-.sug.com-etiqueta { background: var(--folha); }
-/* lista do canteiro: verde = combina com o que já está ali; vermelho = não combina */
-.sug.combina { background: var(--verde-fundo); border-color: var(--verde-borda); }
-.sug.nao-combina { background: var(--tijolo-fundo); border-color: var(--tijolo-claro); }
-/* o aviso quebra a linha dentro do cartão (não sai da página) */
-.sug .tag-sug { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+/* lista do canteiro: faixa à esquerda — mais verde quanto mais combina com o que já está ali (1, 2, 3+); vermelha se não combina */
+.sug.combina-1 { box-shadow: inset 4px 0 0 var(--verde-borda); }
+.sug.combina-2 { box-shadow: inset 4px 0 0 var(--verde-medio); }
+.sug.combina-3 { box-shadow: inset 4px 0 0 var(--verde); }
+.sug.nao-combina { box-shadow: inset 4px 0 0 var(--tijolo); }
+.sug:is(.combina-1, .combina-2, .combina-3, .nao-combina) { padding-left: 11px; }
 .ver-mais { width: 100%; font-size: var(--t-pequena); padding: 4px; border-style: dashed; color: var(--suave); }
 
 /* Melhores meses x possíveis */
@@ -1620,7 +1619,7 @@ small, sub, sup { font-size: var(--t-corpo); }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--verde); }
 
 /* Etiquetas: um estilo só (a cor diz o que é) */
-.pilula, .tag-sug, .selo-nativa, .tag-como, .tag-colhe:not(:empty), .es-tag, .es-ja, .r-qtd {
+.pilula, .selo-nativa, .tag-como, .tag-colhe:not(:empty), .es-tag, .es-ja, .r-qtd {
   display: inline-block; font-size: var(--t-mini); line-height: 1.5; padding: 1px 8px; border-radius: 99px; border: 0; white-space: nowrap;
 }
 
