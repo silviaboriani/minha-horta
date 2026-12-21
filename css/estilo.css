@@ -510,6 +510,22 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .gantt td.plantar.semente, .legenda-st i.plantar.semente { color: #b45309; }
 .gantt td.colher, .legenda-st i.colher { color: #c2410c; }
 .gantt td.florindo, .legenda-st i.florindo { color: #d6336c; }
+/* menuzinho de como começar (✨ Sugerir › ver nos meses) */
+.gantt td[data-como-plano] { cursor: pointer; }
+.gantt td[data-como-plano]:hover { box-shadow: inset 0 0 0 2px var(--verde-escuro); }
+.menu-como { position: fixed; z-index: 1000; width: 250px; background: var(--folha); border: 1px solid var(--borda-forte); border-radius: 10px; padding: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.12); font-size: var(--t-nota); }
+.menu-como > .nota { margin: 2px 6px 6px; }
+.menu-como .op-como { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px; border: 0; border-radius: 6px; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.menu-como .op-como:hover:not(:disabled), .menu-como .op-como.on { background: var(--papel); }
+.menu-como .op-como:disabled { color: var(--suave); cursor: default; }
+.menu-como .op-como .tx { flex: 1; display: flex; flex-direction: column; }
+.menu-como .op-como .tx .nota { margin: 0; }
+.menu-como .op-como .ok { color: var(--verde-escuro); }
+.menu-como .op-como .ico { width: 16px; height: 16px; stroke-width: 2; }
+.menu-como .op-como.direto .ic { color: #b45309; }
+.menu-como .op-como.estufa .ic { color: #1f8a70; }
+.menu-como .op-como.comprada .ic { color: #2e7d1e; }
+.menu-como .op-como:disabled .ic { color: var(--suave); }
 .sug-info { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 3px; }
 .sug-info .info-sug { display: flex; align-items: flex-start; font-size: var(--t-nota); line-height: 1.4; }
 .sug-info .info-sug .ico { margin-top: 2px; }

@@ -487,6 +487,41 @@
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 
+  teste('opcoesDeComeco (puro): semear, estufa (só se dá tempo; senão "Já passou") e comprar; sem escolha para quem não aceita muda ou vai por pedaço', () => {
+    const alface = planta('alface'), cenoura = planta('cenoura'), batata = todasPlantas().find(p => p.forma === 'rama');
+    const mb = mesesNaBandeja(alface), hoje = 1, longe = mesMais(hoje, mb), perto = mesMais(hoje, mb - 1);
+    const o = opcoesDeComeco(alface, longe, hoje), op = opcoesDeComeco(alface, perto, hoje);
+    const r = {
+      tres: o.map(x => x.como).join() === 'direto,estufa,comprada',
+      daTempo: o[1].pode && o[1].semear === mesMais(longe, -mb) && /^semear em /.test(o[1].nota),
+      passou: !op[1].pode && /^Já passou/.test(op[1].nota),
+      semEscolha: opcoesDeComeco(cenoura, 5, 1).length === 0 && (!batata || opcoesDeComeco(batata, 5, 1).length === 0),
+    };
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
+  teste('ver nos meses: clicar no mês de plantar abre o menuzinho; escolher "Fazer muda na estufa" põe a casinha antes e fica guardado (teste de uso 21/12)', () => {
+    abrir(); opcoesPlano.verMeses = true; renderModalPlano();
+    const hoje = new Date().getMonth() + 1;
+    const alvo = todasNovas(propostaPlano).find(({ x }) => x.como === 'direto' && opcoesDeComeco(x.p, x.inicio, hoje)[1]?.pode);
+    if (!alvo) { fecharPlano(); return 'nenhuma sugestão semeada direto que possa ir para a estufa'; }
+    const td = () => document.querySelector(`#modalPlano [data-qtd-plano="${alvo.chave}"]`)?.closest('tr').querySelector('td.plantar');
+    td().click();
+    const menu = document.querySelector('.menu-como');
+    const r = { menu: !!menu, tres: menu?.querySelectorAll('.op-como').length === 3, marcada: !!menu?.querySelector('.op-como.direto.on') };
+    menu?.querySelector('.op-como.estufa')?.click();
+    const x = todasNovas(propostaPlano).find(q => q.chave === alvo.chave)?.x;
+    const linha = td()?.closest('tr');
+    r.fechou = !document.querySelector('.menu-como');
+    r.estufa = x?.como === 'estufa' && !!linha?.querySelector('td.na-bandeja') && !td().classList.contains('semente');
+    r.guardada = Object.values(estado.sugestao.como || {}).includes('estufa');
+    // fora do menu fecha sem mudar
+    td().click(); document.body.click();
+    r.foraFecha = !document.querySelector('.menu-como');
+    opcoesPlano.verMeses = false; fecharPlano();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
   teste('nada novo em nenhum canteiro: uma mensagem só, com o que fazer (sem repetir "Sem novidade") (teste de uso 16/12)', () => {
     abrir();
     let achou = false;

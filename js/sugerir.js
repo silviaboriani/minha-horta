@@ -152,6 +152,18 @@ function comoComeca(p, m, mesHoje) {
   return { como: 'direto', semear: m };
 }
 
+// As escolhas de como começar uma planta que vai ao canteiro no mês m (pura). Vazio quando não há escolha:
+// a planta não aceita muda, ou é plantada por pedaço (rama, dente, rebento). Estufa só se dá tempo de semear na bandeja.
+function opcoesDeComeco(p, m, mesHoje) {
+  if (!aceitaMuda(p) || !semeiaNoCanteiro(p, 'semente')) return [];
+  const mb = mesesNaBandeja(p), semear = mesMais(m, -mb), daTempo = (m - mesHoje + 12) % 12 >= mb;
+  return [
+    { como: 'direto', pode: true, semear: m, texto: 'Semear no canteiro' },
+    { como: 'estufa', pode: daTempo, semear, texto: 'Fazer muda na estufa', nota: daTempo ? `semear em ${MESES[semear - 1].toLowerCase()}` : `Já passou (semear em ${MESES_CURTOS[semear - 1]})` },
+    { como: 'comprada', pode: true, semear: null, texto: 'Comprar a muda' },
+  ];
+}
+
 function gerarPlano(zonas, inicio) {
   const an = analiseHorta();
   const sol = solMedioPorMes();
@@ -365,7 +377,7 @@ function outraSugestao() {
   const antes = combinacaoDoPlano(propostaPlano.zonas), evitar = [...new Set([...(estado.sugestao?.evitar || []), ...agora])].slice(-30);   // as 30 mais recentes
   propostaPlano.editadas = {};
   for (let i = 0; i < 6; i++) {
-    estado.sugestao = { semente: novaSemente(), pulados: [], evitar };   // as da sugestão anterior perdem pontos
+    estado.sugestao = { semente: novaSemente(), pulados: [], evitar, como: estado.sugestao?.como };   // as da sugestão anterior perdem pontos; as escolhas de como começar ficam
     regerarPlano();
     if (combinacaoDoPlano(propostaPlano.zonas) !== antes) { salvar(); return; }
   }
@@ -398,6 +410,10 @@ function regerarPlano() {
       x.zonaOrig = r.zona.id;
       const q = propostaPlano.editadas[chaveEditada(r, x)];
       if (q !== undefined) { x.qtd = q; x.area = q * areaDePe(x.p); }
+      // como começar, escolhido pela pessoa no menuzinho do mês de plantar (fica guardado na sugestão)
+      const esc = !x.adubo && estado.sugestao?.como?.[chaveEditada(r, x)];
+      const op = esc && opcoesDeComeco(x.p, x.inicio, new Date().getMonth() + 1).find(o => o.como === esc && o.pode);
+      if (op) { x.como = op.como; x.semear = op.semear; }
     }
   }
   renderModalPlano();
@@ -538,12 +554,42 @@ function mesesNaBandejaDe(x) {
   return meses;
 }
 
+// No mês de plantar de uma sugestão: clicar abre o menuzinho de como começar (quando há escolha)
+function plantarDaSugestao(x, chave) {
+  if (x.adubo || !opcoesDeComeco(x.p, x.inicio, new Date().getMonth() + 1).length) return { titulo: semeiaNoCanteiro(x.p, 'semente') ? 'Semear no canteiro (esta planta não vai por muda)' : null };
+  const agora = { direto: 'Semear no canteiro', estufa: 'Muda da estufa', comprada: 'Muda comprada' }[x.como] || '';
+  return { attrs: `data-como-plano="${chave}"`, titulo: `${agora} — clique para mudar` };
+}
+// O menuzinho (perto da célula clicada)
+function abrirMenuComo(td) {
+  fecharMenuComo();
+  const chave = td.dataset.comoPlano, [zi, j] = chave.split(':').map(Number), r = propostaPlano.zonas[zi], x = r.novas[j];
+  const ICONES_COMO = { direto: ICONE_SEMENTE, estufa: ICONE_ESTUFA, comprada: ICONE_BROTO };
+  const ops = opcoesDeComeco(x.p, x.inicio, new Date().getMonth() + 1);
+  const menu = document.createElement('div');
+  menu.className = 'menu-como';
+  menu.innerHTML = `<p class="nota">${escapar(x.p.nome)} em ${MESES[x.inicio - 1].toLowerCase()}: como começa?</p>${ops.map(o => `
+    <button class="op-como ${o.como} ${o.como === x.como ? 'on' : ''}" ${o.pode ? `data-escolher-como="${chave}|${o.como}"` : 'disabled'}>
+      <span class="ic">${ICONES_COMO[o.como]}</span><span class="tx">${o.texto}${o.nota ? `<span class="nota">${o.nota}</span>` : ''}</span>${o.como === x.como ? '<span class="ok">✓</span>' : ''}</button>`).join('')}`;
+  document.body.appendChild(menu);
+  const c = td.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(c.left, innerWidth - w - 8)) + 'px';
+  menu.style.top = (c.bottom + 4 + h > innerHeight ? c.top - h - 4 : c.bottom + 4) + 'px';
+}
+const fecharMenuComo = () => document.querySelectorAll('.menu-como').forEach(m => m.remove());
+function escolherComo(k) {
+  const [chave, como] = k.split('|'), [zi, j] = chave.split(':').map(Number), r = propostaPlano.zonas[zi], x = r.novas[j];
+  const g = estado.sugestao || (estado.sugestao = { semente: novaSemente(), pulados: [] });
+  g.como = { ...(g.como || {}), [chaveEditada(r, x)]: como };
+  salvar(); fecharMenuComo(); regerarPlano();
+}
+
 function linhaPreview(x, nova, chave) {
   const e = { p: x.p, inicio: x.inicio, comeco: x.como ? (x.como === 'direto' ? 'semente' : 'muda') : x.comeco };
   const qtd = nova ? ` ${caixaQtd(x, chave)}` : (x.qtd ? ` <small>×${x.qtd}</small>` : '');
   return `<tr class="${nova ? 'nova' : 'atual'} ${nova && !x.qtd ? 'zerada' : ''}"><th title="${nova ? '' : 'já está no canteiro'}">
       <div class="linha-pl">${nova ? botaoTrocar(x) + botaoTirar(x) + botaoNunca(x) : ''}<span class="nome-pl" title="${escapar(x.p.nome)}${nova ? `: ${escapar(x.motivos.join(' · '))}` : ''}">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span>${nova ? marcaTrelica(x) : ''}${qtd}
-      <span class="quando">${nova ? MESES_CURTOS[x.inicio - 1] : 'atual'}</span></div></th>${celulasAno(e, propostaPlano.ordem, i => mostrarMes(x, i), mesesNaBandejaDe(x))}</tr>`;
+      <span class="quando">${nova ? MESES_CURTOS[x.inicio - 1] : 'atual'}</span></div></th>${celulasAno(e, propostaPlano.ordem, i => mostrarMes(x, i), mesesNaBandejaDe(x), nova ? plantarDaSugestao(x, chave) : null)}</tr>`;
 }
 
 function renderModalPlano() {
@@ -699,7 +745,7 @@ function aplicarPlano() {
 }
 
 function fecharPlano() {
-  propostaPlano = null;
+  propostaPlano = null; fecharMenuComo();
   $('modalPlano').classList.add('oculto');
 }
 
@@ -730,8 +776,17 @@ function montarSugerir() {
     propostaPlano.editadas[chaveEditada(propostaPlano.zonas[zi], x)] = x.qtd;
   };
   modal.addEventListener('input', ev => { if (ev.target.dataset.qtdPlano !== undefined && ev.target.value !== '') guardarQtd(ev.target); });
+  // menuzinho de como começar: fica fora do modal (no corpo da página), então ouve os cliques da página
+  document.addEventListener('click', ev => {
+    const esc = ev.target.closest('[data-escolher-como]');
+    if (esc) { escolherComo(esc.dataset.escolherComo); return; }
+    if (!ev.target.closest('.menu-como, [data-como-plano]')) fecharMenuComo();
+  });
+  modal.addEventListener('scroll', fecharMenuComo, true);
   modal.addEventListener('click', ev => {
     if (ev.target === modal) { fecharPlano(); return; }
+    const tdComo = ev.target.closest('[data-como-plano]');
+    if (tdComo) { abrirMenuComo(tdComo); return; }
     const acao = ev.target.closest('[data-plano]')?.dataset.plano;
     const trocar = ev.target.closest('[data-trocar-planta]');
     if (trocar) {

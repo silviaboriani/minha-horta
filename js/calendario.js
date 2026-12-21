@@ -92,12 +92,13 @@ const ordemMeses = inicio => Array.from({ length: 12 }, (_, k) => (inicio - 1 + 
 // "mostrar(i)" esconde meses que são só o ciclo se repetindo
 // Símbolos de traço da grade (a cor de cada um vem do CSS): semente, muda, cesta e flor; a casinha da estufa é ICONE_ESTUFA
 const ICONE_CESTA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.5 9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M8 10l2-5M16 10l-2-5M9 14v3M15 14v3M12 14v3"/></svg>';
-const ICONE_FLOR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l3 3l3 -3l3 3l3 -3v6a6 6 0 0 1 -12 0z"/><path d="M12 16v5"/></svg>';   // tulipa
+const ICONE_FLOR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="5.5" r="3.3"/><circle cx="18.5" cy="12" r="3.3"/><circle cx="12" cy="18.5" r="3.3"/><circle cx="5.5" cy="12" r="3.3"/></svg>';   // flor: miolo e 4 pétalas   // tulipa
 // No mês de plantar: vai como semente (semeada direto) ou como muda / pedaço (plantada)? (pura)
 const vaiComoSemente = e => semeiaNoCanteiro(e.p, e.comeco || (e.p.forma === 'muda' ? 'muda' : 'semente'));
 
-// naBandeja (opcional): meses (0–11) em que a muda está na bandeja da estufa (contorno do vasinho)
-function celulasAno(e, ordem, mostrar, naBandeja) {
+// naBandeja (opcional): meses (0–11) em que a muda está na bandeja da estufa (a casinha)
+// plantar (opcional): { attrs, titulo } para a célula do mês de plantar (ex.: o menuzinho de como começar, no ✨ Sugerir)
+function celulasAno(e, ordem, mostrar, naBandeja, plantar) {
   const virada = ordem && ordem[0] !== 0;
   return (ordem || ordemMeses(1)).map(i => {
     const m = i + 1;
@@ -109,8 +110,9 @@ function celulasAno(e, ordem, mostrar, naBandeja) {
     const vis = e.p ? statusVisto(e.p, st) : st;
     const semente = st === 'plantar' && !!e.p && vaiComoSemente(e);
     const icone = st === 'plantar' ? (semente ? ICONE_SEMENTE : ICONE_BROTO) : vis === 'florindo' ? ICONE_FLOR : st === 'colher' ? ICONE_CESTA : '';
-    const titulo = st === 'plantar' ? (semente ? 'Semear no canteiro' : 'Plantar a muda no canteiro') : st ? STATUS[e.p ? statusVisto(e.p, st) : st].nome : 'fora do canteiro';
-    return `<td class="${cls} ${semente ? 'semente' : ''} ${i === mesSol ? 'sel' : ''} ${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: ${titulo}">${icone}</td>`;
+    const titulo = st === 'plantar' ? (plantar?.titulo || (semente ? 'Semear no canteiro' : 'Plantar a muda no canteiro')) : st ? STATUS[e.p ? statusVisto(e.p, st) : st].nome : 'fora do canteiro';
+    const attrs = st === 'plantar' && plantar?.attrs ? ' ' + plantar.attrs : '';
+    return `<td class="${cls} ${semente ? 'semente' : ''} ${i === mesSol ? 'sel' : ''} ${virada && i === 0 ? 'virada' : ''}"${attrs} title="${MESES[i]}: ${titulo}">${icone}</td>`;
   }).join('');
 }
 
