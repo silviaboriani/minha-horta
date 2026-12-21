@@ -286,6 +286,26 @@ const cabemPes = (livre, p) => Math.floor(livre / areaDePe(p) + 1e-9);
 // Não cabe: nem o mínimo de pés que vale a pena plantar
 const naoCabe = (livre, p) => cabemPes(livre, p) < Math.max(1, minPes(p));
 
+// O que aparece ao abrir uma planta da lista do canteiro (pura): época, sol, espaço e colheita, cada um com uma explicação curta.
+// d = { mes (1–12), inicio, ativos, horas (null = sem medida), livre, area (m²), cabem }
+function detalhesDaSugestao(p, d) {
+  const mes = MESES[d.mes - 1].toLowerCase(), bons = mesesBons(p), possiveis = mesesDeIrProCanteiro(p);
+  const det = [];
+  if (bons.includes(d.mes) && temMelhor(p)) det.push({ icone: 'epoca', nivel: 'bem', titulo: 'Melhor época', texto: `${mes} é um dos melhores meses para plantar.` });
+  else if (bons.includes(d.mes)) det.push({ icone: 'epoca', nivel: 'bem', titulo: 'Boa época', texto: `dá para plantar em ${mes}.` });
+  else if (possiveis.includes(d.mes)) det.push({ icone: 'epoca', nivel: 'info', titulo: 'Época possível', texto: `dá para plantar em ${mes}, mas não é o ideal. Melhor: ${faixaMeses(bons)}.` });
+  else det.push({ icone: 'epoca', nivel: 'atencao', titulo: 'Fora de época', texto: `plante em ${faixaMeses(possiveis)}.` });
+  if (d.horas === null) det.push({ icone: 'sol', nivel: 'info', titulo: 'Sol', texto: `precisa de ${p.sol} h por dia (o sol deste canteiro ainda não foi medido).` });
+  else if (d.horas >= p.sol) det.push({ icone: 'sol', nivel: 'bem', titulo: 'Sol ok', texto: `precisa de ${p.sol} h por dia; aqui bate ≈ ${fmt(d.horas, 1)} h.` });
+  else det.push({ icone: 'nuvem', nivel: d.horas >= p.sol - 1.5 ? 'atencao' : 'mal', titulo: d.horas >= p.sol - 1.5 ? 'Sol um pouco curto' : 'Pouco sol', texto: `precisa de ${p.sol} h por dia; aqui bate ≈ ${fmt(d.horas, 1)} h.` });
+  const pe = fmt(areaDePe(p), 2);
+  if (d.cabem < Math.max(1, minPes(p))) det.push({ icone: 'espaco', nivel: 'mal', titulo: 'Não cabe', texto: `cada pé precisa de ≈ ${pe} m²; sobram ≈ ${fmt(Math.max(0, d.livre), 2)} m² nesses meses.` });
+  else det.push({ icone: 'espaco', nivel: 'info', titulo: `Cabem até ${d.cabem} ${d.cabem === 1 ? 'pé' : 'pés'}`, texto: `cada pé precisa de ≈ ${pe} m²${d.livre < d.area ? '; conta só o espaço livre nesses meses' : ''}.` });
+  const flor = ehFlor(p), colhe = [...d.ativos].filter(m => statusNoMes(p, d.inicio, m) === 'colher');
+  if (colhe.length) det.push({ icone: 'epoca', nivel: 'info', titulo: flor ? 'Flores' : 'Colheita', texto: `plantando em ${MESES[d.inicio - 1].toLowerCase()}, ${flor ? 'floresce' : 'colhe'} em ${faixaMeses(colhe)}.` });
+  return det;
+}
+
 // Lista de sugestões (ou resultados da busca) para uma área
 // opc.mes: avaliar outro mês
 function sugestoesPara(z, texto, opc = {}) {
@@ -345,7 +365,11 @@ function sugestoesPara(z, texto, opc = {}) {
     const repetida = p.cat === 'flores' ? [] : repetidaEmOutras(an, z.id, p.id, ativos);
     if (repetida.length) { pontos -= 4; etiquetas.push({ tipo: 'repetida', icone: 'repetida', texto: `já plantada em ${repetida.slice(0, 2).map(v => v.nome).join(', ')}` }); }
     if (naLista(p.id)) pontos += 1;
-    return { p, ok, pontos, motivos, etiquetas, naoCabe: naoCabe(livre, p), inicio: null, combina: boas.length, naoCombina: ruins.length > 0 };
+    // ao abrir a planta: as explicações, e os avisos (rotação, vizinho, repetida) como estão
+    const detalhes = [...detalhesDaSugestao(p, { mes: mesEpoca, inicio, ativos, horas, livre, area, cabem }),
+      ...etiquetas.filter(e => e.tipo !== 'ruim').map(e => ({ icone: e.icone, nivel: e.tipo, titulo: '', texto: e.texto })),
+      ...motivos.filter(m => m.icone === 'rotacao').map(m => ({ icone: m.icone, nivel: m.nivel, titulo: 'Rotação', texto: `${m.texto}: plantas da mesma família seguidas cansam a terra e passam doenças.` }))];
+    return { p, ok, pontos, motivos, etiquetas, detalhes, naoCabe: naoCabe(livre, p), inicio: null, combina: boas.length, naoCombina: ruins.length > 0 };
   });
 
   const ordem = (t ? res : res.filter(r => r.ok))
@@ -433,7 +457,9 @@ function htmlSugAberta(z, r) {
   const nomes = ids => ids.map(plantaPorId).filter(Boolean).sort((a, b) => aqui.has(b.id) - aqui.has(a.id) || a.nome.localeCompare(b.nome, 'pt'))
     .map(q => `<span class="chip-rel ${aqui.has(q.id) ? 'aqui' : ''}" title="${aqui.has(q.id) ? 'Já está neste canteiro' : ''}">${escapar(q.emoji)} ${escapar(q.nome)}</span>`).join('') || '<span class="nota">—</span>';
   const rel = relacoes(r.p.id);
+  const info = (r.detalhes || []).map(i => `<li class="info-sug ${i.nivel}">${icone(i.icone)}<span>${i.titulo ? `<b>${escapar(i.titulo)}</b>: ` : ''}${escapar(i.texto)}</span></li>`).join('');
   return `<div class="sug-detalhe">
+      ${info ? `<div class="rel"><span class="rotulo-rel">Neste canteiro</span><ul class="sug-info">${info}</ul></div>` : ''}
       <div class="rel"><span class="rotulo-rel">Combinam</span>${nomes(rel.amigas)}</div>
       <div class="rel mal"><span class="rotulo-rel">Manter longe</span>${nomes(rel.inimigas)}</div>
       <button class="principal" data-add-planta="${escapar(r.p.id)}">+ Pôr no canteiro</button>

@@ -585,6 +585,39 @@
     caixa.remove();
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
+  teste('detalhesDaSugestao (puro): época explicada (melhor / possível, com o melhor mês / fora), sol com as horas, quantos cabem e colheita', () => {
+    const p = todasPlantas().find(q => temMelhor(q) && mesesDeIrProCanteiro(q).some(m => !mesesBons(q).includes(m)));
+    const fora = [...Array(12)].map((_, i) => i + 1).find(m => !mesesDeIrProCanteiro(p).includes(m));
+    const possivel = mesesDeIrProCanteiro(p).find(m => !mesesBons(p).includes(m)), bom = mesesBons(p)[0];
+    const d = (mes, extra = {}) => detalhesDaSugestao(p, { mes, inicio: mes, ativos: mesesAtivos(p, mes), horas: p.sol + 1, livre: 4, area: 4, cabem: 10, ...extra });
+    const tit = det => det.map(x => x.titulo).join(' / ');
+    const r = {
+      melhor: tit(d(bom)).startsWith('Melhor época'),
+      possivel: d(possivel)[0].titulo === 'Época possível' && d(possivel)[0].texto.includes('não é o ideal') && d(possivel)[0].texto.includes('Melhor:'),
+      fora: fora === undefined || d(fora)[0].titulo === 'Fora de época',
+      sol: d(bom)[1].titulo === 'Sol ok' && d(bom)[1].texto.includes('h'), solCurto: d(bom, { horas: p.sol - 0.5 })[1].titulo === 'Sol um pouco curto',
+      semMedida: d(bom, { horas: null })[1].texto.includes('não foi medido'),
+      cabem: d(bom)[2].titulo === 'Cabem até 10 pés', naoCabe: d(bom, { cabem: 0, livre: 0.1 })[2].titulo === 'Não cabe',
+      colheita: d(bom).some(x => ['Colheita', 'Flores'].includes(x.titulo)),
+    };
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+  teste('lista do canteiro: abrir uma planta mostra "Neste canteiro" com as explicações; o nome da planta tem a letra do Catálogo', () => {
+    estado = migrar(criarExemploHorta()); invalidarSol(); trocarModo('mapa');
+    zonaAtiva = estado.zonas.find(z => z.nome === 'Canteiro 1').id; buscaPlanta = ''; mudou();
+    const linha = document.querySelector('.sug[data-abrir-sug]'); if (!linha) return 'sem lista';
+    const st = e => { const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.fontStyle, s.fontWeight].join('|'); };
+    const nome = st(linha.querySelector('.n > b'));
+    linha.click();
+    const info = [...document.querySelectorAll('.sug-detalhe .sug-info li')].map(li => li.textContent);
+    const r = { titulo: [...document.querySelectorAll('.sug-detalhe .rotulo-rel')].some(e => e.textContent === 'Neste canteiro'),
+      epoca: info.some(s => /época/i.test(s)), espaco: info.some(s => /cabe/i.test(s)), sol: info.some(s => /sol/i.test(s)) };
+    sugAberta = null; trocarModo('plantas');
+    const c = document.querySelector('.card-planta .c-nome');
+    r.letra = !!c && st(c) === nome && nome.includes('14px');
+    trocarModo('mapa');
+    return Object.values(r).every(Boolean) || JSON.stringify({ ...r, info, nome });
+  });
   teste('Catálogo: o cartão mostra 🌰 quando você tem para plantar', () => {
     abrir(); const p = todasPlantas()[0];
     estado.sementes = []; const sem = !cardPlanta(p).includes('c-semente');
@@ -834,7 +867,7 @@
     det?.querySelector('[data-add-planta]').click();
     const pos = (z.plantas || []).some(x => idDaEntrada(x) === id);
     const fechou = !$('zPlantio').querySelector('.sug-detalhe');
-    return (grupos > 0 && igual(rotulos, ['Combinam', 'Manter longe']) === true && pos && fechou) || JSON.stringify({ grupos, rotulos, pos, fechou });
+    return (grupos > 0 && igual(rotulos, ['Neste canteiro', 'Combinam', 'Manter longe']) === true && pos && fechou) || JSON.stringify({ grupos, rotulos, pos, fechou });
   });
 
   teste('Canteiro: "ver mais" mostra o resto do tipo', () => {

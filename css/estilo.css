@@ -503,6 +503,10 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .sug .infos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin-top: 1px; font-size: var(--t-mini); line-height: 1.35; }
 .outros-meses-lista .titulo-mes { margin: 8px 0 4px; }
 .outros-meses-lista .nada-mes { margin: 0 0 4px 6px; }
+.sug-info { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 3px; }
+.sug-info .info-sug { display: flex; align-items: flex-start; font-size: var(--t-nota); line-height: 1.4; }
+.sug-info .info-sug .ico { margin-top: 2px; }
+.sug-info b { font-weight: 600; }
 .sug .sep-info { color: var(--borda-forte); }
 .info-sug { display: inline-flex; align-items: baseline; gap: 4px; color: var(--suave); overflow-wrap: anywhere; }
 .info-sug .ico { flex: none; width: 1.1em; height: 1.1em; align-self: center; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1586,10 +1590,10 @@ h1, h2, h3, body .tit, .painel h2, .mp-secao h3, .ano-topo h3, .modal h3, .modal
 body :is(h1, h2, h3, .tit, .painel h2, .mp-secao h3, .ano-topo h3, .modal h3, .mp-topo h2, .d-topo h3, h3.grupo):not(.mp-cartao h3):not(.nome-horta) { font-weight: 700 !important; }   /* título: itálico e negrito */
 /* subtítulo */
 h4, h5, .tarefas > summary, body .mp-cartao h3, .z-titulo b, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot,
-.rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot, .es-lista .es-mes, .titulo-mes {
+.rotulo, .grupo-op .rotulo, .grupo-sug-titulo, .sug-detalhe .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot, .es-lista .es-mes, .titulo-mes, .sug .n > b, .linha-planta > b {
   font-family: var(--letra-titulo); font-size: var(--t-secao); font-style: italic; color: var(--texto);
 }
-body :is(h4, h5, .tarefas > summary, .mp-cartao h3, .z-titulo b, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .rotulo, .grupo-sug-titulo, .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot, .es-lista .es-mes, .titulo-mes):not(.canteiro-t > summary) { font-weight: 700 !important; }   /* subtítulo: itálico e negrito */
+body :is(h4, h5, .tarefas > summary, .mp-cartao h3, .z-titulo b, .c-nome, .bloco-topo b, .es-cab b, .mp-nome, .es-rot, .rotulo, .grupo-sug-titulo, .rotulo-rel, .grupo-zonas .nome, .grupos-vazios .rot, .es-lista .es-mes, .titulo-mes, .sug .n > b, .linha-planta > b):not(.canteiro-t > summary) { font-weight: 700 !important; }   /* subtítulo: itálico e negrito */
 /* faixa dos subtítulos de lista (grupos das Áreas, das tarefas, da lista de sementes e os meses das plantas do canteiro) */
 .grupo-zonas, .tarefas:not(.canteiro-t) > summary, .es-lista .es-mes, .titulo-mes { background: var(--papel) !important; border-bottom: 0 !important; border-radius: 4px !important; padding: 4px 6px !important; }
 /* nome da horta */
