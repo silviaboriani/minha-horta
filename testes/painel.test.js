@@ -555,31 +555,30 @@
       && tagEstufa === todas.filter(({ x }) => x.como === 'estufa').length;
     return (soCanteiros && certo && muda && naSugestao && estufaOk) || JSON.stringify({ soCanteiros, certo, muda, naSugestao, abreNosCanteiros, tagEstufa, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
   });
-  teste('lista do canteiro: faixa à esquerda mais verde quanto mais combina (1, 2, 3+), vermelha se não combina (ganha); no cartão só combina e avisos, um por linha ("não combina" antes de "combina" na mesma linha); o que está bem vai na dica', () => {
+  teste('lista do canteiro: bolinhas ao lado do nome (●○○ a ●●●) dizem quanto combina; uma vermelha se não combina (ganha); no cartão só combina e avisos, numa linha com |, "não combina" primeiro; o que está bem vai na dica', () => {
     const p = todasPlantas()[0];
     const ruim = { tipo: 'ruim', icone: 'nao', texto: 'não combina com ' + 'Abobrinha, '.repeat(12) };
     const bem = { nivel: 'bem', icone: 'combina', combina: true, texto: 'combina com Alface' };
     const base = { p, ok: true, motivos: [bem, { nivel: 'bem', icone: 'sol', texto: 'sol ok' }, { nivel: 'info', icone: 'espaco', texto: 'cabem até 8' }, { nivel: 'atencao', icone: 'nuvem', texto: 'sol um pouco curto' }], etiquetas: [] };
     const el = r => { const d = document.createElement('div'); d.innerHTML = linhaSugestao(r); return d.firstElementChild; };
+    const cheias = r => el(r).querySelectorAll('.bolinhas i.sim').length;
     const r = {
-      graus: [1, 2, 3, 5].map(n => el({ ...base, combina: n }).classList.contains(`combina-${Math.min(3, n)}`)).every(Boolean),
-      vermelho: el({ ...base, combina: 2, naoCombina: true, etiquetas: [ruim] }).classList.contains('nao-combina') && !el({ ...base, combina: 2, naoCombina: true, etiquetas: [ruim] }).className.includes('combina-'),
-      semNada: !el({ ...base, motivos: [], combina: 0 }).className.includes('combina'),
-      naoServeSemVerde: !el({ ...base, ok: false, combina: 2 }).className.includes('combina-'),
+      graus: [1, 2, 3, 5].map(n => cheias({ ...base, combina: n }) === Math.min(3, n) && el({ ...base, combina: n }).querySelectorAll('.bolinhas i').length === 3).every(Boolean),
+      vermelha: (() => { const s = el({ ...base, combina: 2, naoCombina: true, etiquetas: [ruim] }); return s.querySelectorAll('.bolinhas i').length === 1 && !!s.querySelector('.bolinhas i.nao'); })(),
+      semNada: !el({ ...base, motivos: [], combina: 0 }).querySelector('.bolinhas'),
+      naoServeSemVerde: !el({ ...base, ok: false, combina: 2 }).querySelector('.bolinhas'),
+      semFaixa: !el({ ...base, combina: 2 }).className.includes('combina'),
     };
     const s = el({ ...base, combina: 1, naoCombina: true, etiquetas: [ruim] });
-    const linhas = [...s.querySelectorAll('.linha-info')];
-    r.umaPorLinha = linhas.length === 2 && linhas.every(l => l.querySelector('svg.ico')) && linhas[1].textContent.includes('sol um pouco curto');
+    const infos = [...s.querySelectorAll('.infos .info-sug')].map(e => e.className);
+    r.umaLinha = infos.length === 3 && infos[0].includes('ruim') && infos[1].includes('bem') && infos[2].includes('atencao') && s.querySelectorAll('.infos .sep-info').length === 2 && [...s.querySelectorAll('.info-sug')].every(e => e.querySelector('svg.ico'));
     r.bemNaDica = !s.querySelector('.infos').textContent.includes('sol ok') && s.title.includes('sol ok') && s.title.includes('cabem até 8');
     r.semNadaSemLinha = !el({ ...base, motivos: [{ nivel: 'bem', icone: 'sol', texto: 'sol ok' }], combina: 0 }).querySelector('.infos');
-    const pri = [...linhas[0].querySelectorAll('.info-sug')].map(e => e.className);
-    r.ladoALado = pri.length === 2 && pri[0].includes('ruim') && pri[1].includes('bem');
     r.semEmoji = !/[\u{1F300}-\u{1FAFF}]/u.test(s.querySelector('.infos').textContent);
     // o aviso longo fica dentro do cartão
     trocarModo('mapa');
     const caixa = document.createElement('div'); caixa.style.width = '260px'; caixa.appendChild(s); document.body.appendChild(caixa);
     r.quebra = s.querySelector('.info-sug.ruim').getBoundingClientRect().right <= s.getBoundingClientRect().right + 1;
-    r.faixa = getComputedStyle(s).boxShadow.includes('inset');
     caixa.remove();
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
@@ -644,9 +643,16 @@
     const botao = box.querySelector('[data-outros-meses]')?.textContent || '';
     box.querySelector('[data-outros-meses]')?.click();
     const outros = [...$('zPlantio').querySelectorAll('.outros-meses > li b')].map(b => b.textContent);
+    const meses = [...$('zPlantio').querySelectorAll('.outros-meses-lista .titulo-mes')].map(e => e.textContent);
     outrosMesesAbertos.delete(z.id); mesSol = mesAntes; invalidarSol();
-    const ok = doMes.length === 1 && doMes[0].includes(p1.nome) && botao.includes('(1)') && outros.length === 1 && outros[0].includes(p2.nome);
-    return ok || JSON.stringify({ doMes, botao, outros });
+    const ok = doMes.length === 1 && doMes[0].includes(p1.nome) && botao.includes('(1)') && outros.length === 1 && outros[0].includes(p2.nome) && meses.join() === 'Novembro';
+    return ok || JSON.stringify({ doMes, botao, outros, meses });
+  });
+
+  teste('porMesDePlantar (puro): um grupo por mês a partir do mês escolhido, até o último com planta; mês vazio no meio fica com []', () => {
+    const g = porMesDePlantar([{ inicio: 2 }, { inicio: 12 }, { inicio: 2 }, { inicio: 3 }, { inicio: 5 }], 10);   // a partir de novembro
+    const r = g.map(x => x.mes + ':' + x.itens.length).join(' ');
+    return igual(r, '12:1 1:0 2:2 3:1 4:0 5:1') === true && porMesDePlantar([], 3).length === 0 || r;
   });
 
   teste('planoDaEstufa (puro): só as de muda que começam na bandeja; semear = transplantar − meses na bandeja', () => {
@@ -1257,7 +1263,7 @@
     filtroSementes = null; trocarModo('mapa');
     return Object.values(r).every(Boolean) || JSON.stringify({ ...r, titulos });
   });
-  teste('padrão visual: os títulos de grupo de lista (Áreas, Tarefas, lista de sementes) têm a mesma letra de subtítulo e a mesma faixa', () => {
+  teste('padrão visual: os títulos de grupo de lista (Áreas, Tarefas, lista de sementes, meses das plantas do canteiro) têm a mesma letra de subtítulo e a mesma faixa', () => {
     abrir(); filtroSementes = 'todos';
     const estilo = e => { const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.fontStyle, s.fontWeight, s.backgroundColor].join('|'); };
     const letra = e => e ? estilo(e).split('|').slice(0, 4).join('|') : 'faltou', fundo = e => e ? getComputedStyle(e).backgroundColor : 'faltou';
@@ -1265,6 +1271,8 @@
     const medir = (texto, caixa) => { r.letras.push(letra(document.querySelector(texto))); r.fundos.push(fundo(document.querySelector(caixa))); };
     trocarModo('mapa');
     medir('.grupo-zonas .nome', '.grupo-zonas'); medir('.tarefas:not(.canteiro-t) > summary', '.tarefas:not(.canteiro-t) > summary');
+    const zc = estado.zonas.find(z => (z.plantas || []).length > 1); zonaAtiva = zc.id; outrosMesesAbertos.add(zc.id); mudou();
+    medir('#zPlantio .titulo-mes', '#zPlantio .titulo-mes'); outrosMesesAbertos.delete(zc.id);
     trocarModo('estufa');
     medir('#painelMinhas .es-lista .es-mes', '#painelMinhas .es-lista .es-mes');
     trocarModo('mapa'); filtroSementes = null;

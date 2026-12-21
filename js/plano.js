@@ -396,23 +396,27 @@ const ICONES = {
 };
 const icone = nome => ICONES[nome] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[nome]}"/></svg>` : '';
 const infoSug = (classe, i) => `<span class="info-sug ${classe}">${icone(i.icone)}${escapar(i.texto)}</span>`;
-// Quanto combina com o que já está no canteiro: 0 a 3 (a faixa à esquerda fica mais verde); vermelho se não combina
-const grauCombina = r => r.naoCombina ? 'nao-combina' : r.ok && r.combina ? `combina-${Math.min(3, r.combina)}` : '';
+// Quanto combina com o que já está no canteiro: bolinhas ao lado do nome (●○○ a ●●●); uma vermelha se não combina (ganha)
+function bolinhasCombina(r) {
+  if (r.naoCombina) return '<span class="bolinhas" title="Não combina com algo deste canteiro"><i class="nao"></i></span>';
+  if (!r.ok || !r.combina) return '';
+  const n = Math.min(3, r.combina);
+  return `<span class="bolinhas" title="Combina com ${r.combina} ${r.combina === 1 ? 'planta' : 'plantas'} deste canteiro">${'<i class="sim"></i>'.repeat(n)}${'<i></i>'.repeat(3 - n)}</span>`;
+}
 
 // abrir = true: o clique abre a planta (Combinam, Manter longe, + Pôr); senão, põe direto
-// No cartão, só o que ajuda a decidir, uma por linha: "não combina" e "combina" lado a lado na 1ª linha
-// (o que não combina primeiro), depois os avisos. O que está bem (sol ok, época, espaço) fica na dica.
+// No cartão, só o que ajuda a decidir, numa linha separada por |: "não combina" primeiro, "combina", depois os avisos.
+// O que está bem (sol ok, época, espaço) fica na dica.
 const AVISO = new Set(['mal', 'atencao', 'perto', 'repetida']);
 function linhaSugestao(r, abrir = false) {
   const ruim = r.etiquetas.filter(t => t.tipo === 'ruim'), bem = r.motivos.filter(m => m.combina);
-  const relacao = ruim.length || bem.length ? `<span class="linha-info">${ruim.map(t => infoSug('ruim', t)).join('')}${bem.map(m => infoSug('bem', m)).join('')}</span>` : '';
-  const todas = [...r.etiquetas.filter(t => t.tipo !== 'ruim').map(t => ({ ...t, nivel: t.tipo })), ...r.motivos.filter(m => !m.combina)];
-  const outras = todas.filter(i => AVISO.has(i.nivel)).map(i => `<span class="linha-info">${infoSug(i.nivel, i)}</span>`).join('');
+  const avisos = [...r.etiquetas.filter(t => t.tipo !== 'ruim').map(t => ({ ...t, nivel: t.tipo })), ...r.motivos.filter(m => !m.combina)].filter(i => AVISO.has(i.nivel));
+  const infos = [...ruim.map(t => infoSug('ruim', t)), ...bem.map(m => infoSug('bem', m)), ...avisos.map(i => infoSug(i.nivel, i))].join('<span class="sep-info">|</span>');
   const dica = [r.naoCabe ? 'Não cabe no espaço livre deste canteiro' : '', ...r.etiquetas, ...r.motivos].map(i => i.texto ?? i).filter(Boolean).join(' · ');
-  return `<button class="sug ${r.ok ? '' : 'ruim'} ${grauCombina(r)} ${r.naoCabe ? 'nao-cabe' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${dica ? ` title="${escapar(dica)}"` : ''}>
+  return `<button class="sug ${r.ok ? '' : 'ruim'} ${r.naoCabe ? 'nao-cabe' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${dica ? ` title="${escapar(dica)}"` : ''}>
       <span class="e">${escapar(r.p.emoji)}</span>
-      <span class="n"><b>${escapar(r.p.nome)}</b>${naLista(r.p.id) ? ' <span class="estrela">★</span>' : ''}${r.p.nativa ? ' <span class="selo-nativa mini">nativa</span>' : ''}
-        ${relacao || outras ? `<span class="infos">${relacao}${outras}</span>` : ''}</span>
+      <span class="n"><b>${escapar(r.p.nome)}</b>${bolinhasCombina(r)}${naLista(r.p.id) ? ' <span class="estrela">★</span>' : ''}${r.p.nativa ? ' <span class="selo-nativa mini">nativa</span>' : ''}
+        ${infos ? `<span class="infos">${infos}</span>` : ''}</span>
       <span class="mais">${abrir ? (sugAberta === r.p.id ? '▾' : '▸') : '+'}</span>
     </button>`;
 }
@@ -461,6 +465,19 @@ function htmlSugestoes(z) {
 }
 
 const outrosMesesAbertos = new Set();   // canteiros com "Nos outros meses" aberto
+// Plantas do canteiro por mês de plantar (pura): um grupo por mês, a partir do mês escolhido (0–11), até o último com planta;
+// os meses vazios no meio vêm com itens = []
+function porMesDePlantar(plantas, mes0) {
+  const pos = m => (m - 1 - mes0 + 12) % 12;
+  const ordem = [...plantas].sort((a, b) => pos(a.inicio) - pos(b.inicio));
+  if (!ordem.length) return [];
+  const grupos = [];
+  for (let k = pos(ordem[0].inicio); k <= pos(ordem.at(-1).inicio); k++) {
+    const mes = (mes0 + k) % 12 + 1;
+    grupos.push({ mes, itens: ordem.filter(x => x.inicio === mes) });
+  }
+  return grupos;
+}
 const plantasAbertas = new Set(); // "zona|entrada" das plantas abertas (com todos os controles)
 
 // Faixa curta no topo: sol do mês, quanto está ocupado e o botão ✨ Sugerir
@@ -728,7 +745,8 @@ function renderPlantio(z) {
   const linhas = (info?.plantas || []).filter(noMes).map(linhaPlanta).join('');
   const verOutras = outrosMesesAbertos.has(z.id);
   const htmlOutras = outras.length ? `<button class="ver-outros-meses" data-outros-meses>${verOutras ? '▾' : '▸'} Nos outros meses (${outras.length})</button>
-      ${verOutras ? `<ul class="plantas-area outros-meses">${outras.map(linhaPlanta).join('')}</ul>` : ''}` : '';
+      ${verOutras ? `<div class="outros-meses-lista">${porMesDePlantar(outras, mesSol).map(g => `<div class="titulo-mes">${MESES[g.mes - 1]}</div>${g.itens.length
+        ? `<ul class="plantas-area outros-meses">${g.itens.map(linhaPlanta).join('')}</ul>` : '<p class="nota nada-mes">Nada para plantar.</p>'}`).join('')}</div>` : ''}` : '';
 
   box.innerHTML = `
     <div class="plantio">
