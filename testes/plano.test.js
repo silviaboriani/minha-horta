@@ -495,6 +495,24 @@
     return (a === b && c !== a && c === d && Number.isFinite(estado.sugestao?.semente)) || JSON.stringify({ igualAoAbrir: a === b, outra: c !== a, guardouOutra: c === d });
   });
 
+  teste('"Outra sugestão" num canteiro só, mês só: cada clique traz uma combinação nova (não fica indo e voltando entre duas) (teste de uso 21/12)', () => {
+    estado = migrar(criarExemploHorta()); invalidarSol(); estado.semPlano = []; delete estado.sugestao;
+    document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
+    const combo = () => propostaPlano.zonas.flatMap(r => r.novas.map(x => x.p.id)).sort().join(',');
+    // um canteiro com mais de uma opção (o 1º clique já muda)
+    let vistas = null;
+    for (const q of estado.zonas.filter(q => TIPOS_PLANO.includes(q.tipo))) {
+      delete estado.sugestao; zonaAtiva = q.id; abrirSugestaoPlano('zona'); opcoesPlano.verMeses = false;
+      const v = [combo()];
+      if (v[0]) { clicar('[data-plano="outra"]'); v.push(combo()); }
+      if (v[0] && v[1] !== v[0]) { clicar('[data-plano="outra"]'); v.push(combo()); vistas = v; }
+      fecharPlano();
+      if (vistas) break;
+    }
+    if (!vistas) return true;   // nenhum canteiro com mais de uma opção neste mês: nada a conferir
+    return vistas[2] !== vistas[0] || JSON.stringify(vistas);   // o 2º clique não volta para a primeira
+  });
+
   teste('"Outra sugestão" sem outra combinação possível: avisa na janela (em vez de repetir em outra ordem)', () => {
     abrir();
     const orig = gerarPlano;

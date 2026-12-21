@@ -273,7 +273,7 @@ function gerarPlano(zonas, inicio) {
           const emOutros = p.cat === 'flores' ? 0 : Object.entries(plantiosPorZona).filter(([zid, lista]) =>
             Number(zid) !== z.id && lista.some(x => x.id === p.id && seCruzam(ativos, x.ativos))).length;
           const pontos = 2 * amigas.length + 0.5 * Math.min(3, amigasViz.length) + (naLista(p.id) ? 1 : 0)
-            + (categoriaNova ? 1.5 : 0) - 3 * vezesAqui - 2 * emOutros - 1.5 * (usadasNoPlano[p.id] || 0) - (evitar.has(baseDe(p)) ? 4 : 0) - (rotacao ? 4 : 0) + (mesesBons(p).includes(m) ? 2 : 0) + sorte(`${z.id}|${p.id}|${m}`) * 2
+            + (categoriaNova ? 1.5 : 0) - 3 * vezesAqui - 2 * emOutros - 1.5 * (usadasNoPlano[p.id] || 0) - (evitar.has(baseDe(p)) ? 12 : 0) - (rotacao ? 4 : 0) + (mesesBons(p).includes(m) ? 2 : 0) + sorte(`${z.id}|${p.id}|${m}`) * 2
             + (grande ? 9 * rel - 5 : 0)   // espaçosa: prefere os canteiros grandes, evita os pequenos
             + (comoComeca(p, m, mesHoje).como === 'estufa' ? BONUS_ESTUFA : 0);   // sempre ter o que começar na estufa
           const noGrande = grande && 9 * rel - 5 > 0;
@@ -360,7 +360,9 @@ function refazerCanteiro(zid) {
 }
 // ↻ Outra sugestão: sorteia de novo até vir outra combinação (algumas tentativas); se não houver, avisa
 function outraSugestao() {
-  const antes = combinacaoDoPlano(propostaPlano.zonas), evitar = [...new Set(propostaPlano.zonas.flatMap(r => r.novas.map(x => baseDe(x.p))))];
+  // evita as que já apareceram nos cliques seguidos (não só as da última), para não ficar indo e voltando entre duas
+  const agora = propostaPlano.zonas.flatMap(r => r.novas.map(x => baseDe(x.p)));
+  const antes = combinacaoDoPlano(propostaPlano.zonas), evitar = [...new Set([...(estado.sugestao?.evitar || []), ...agora])].slice(-30);   // as 30 mais recentes
   propostaPlano.editadas = {};
   for (let i = 0; i < 6; i++) {
     estado.sugestao = { semente: novaSemente(), pulados: [], evitar };   // as da sugestão anterior perdem pontos
