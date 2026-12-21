@@ -1181,8 +1181,13 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .gantt.editavel .linha-pl .nome-pl { flex: 1 1 auto; min-width: 0; max-width: none; padding-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gantt.editavel .linha-pl > :not(.nome-pl) { flex: none; }
 .gantt.editavel input.qtd-plano { width: 52px; padding: 1px 4px; font-size: var(--t-pequena); text-align: right; font-variant-numeric: tabular-nums; }
-.gantt.editavel tr > th:first-child { min-width: 300px; max-width: 340px; }
-.gantt .mais-pl { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: var(--t-pequena); font-weight: 500; }
+.gantt.editavel tr:first-child th:first-child { width: 380px; }   /* nome com mais espaço + ↻ × + quantidade + mês */
+.gantt.editavel select { width: 64px; margin-left: 0; }   /* mesma largura em todas as linhas: tudo alinhado */
+.gantt.editavel td.sel { box-shadow: none; }   /* sem a marca escura do mês escolhido (o mês já aparece no cabeçalho) */
+.gantt.editavel .zona-linha th, .gantt.editavel .zona-linha td { padding-top: 2px; padding-bottom: 2px; }
+.gantt.editavel tr.entre-zonas td { height: 14px; background: none; padding: 0; }
+.gantt .mais-pl { margin-left: 8px; padding: 0 8px; line-height: 18px; border-radius: 999px; font-size: var(--t-pequena); font-weight: 500; }
+.ano-topo .explica-ano { margin: 2px 0 8px; }
 .menu-plantas .busca-pl { width: 100%; margin: 0 0 4px; }
 .menu-plantas .op-como .ic { width: 18px; text-align: center; }
 .gantt.preview th :is(.tirar-pl, .nunca-pl, .trocar-pl) { border: 0; background: none; color: var(--suave); padding: 0 4px 0 0; vertical-align: middle; }

@@ -251,6 +251,7 @@ function tabelaAno(zonas, compacta) {
     const ents = an.entradasPorZona[z.id] || [];
     const info = an.porZona[z.id];
     if (!compacta) {
+      if (corpo) corpo += `<tr class="entre-zonas" aria-hidden="true"><td colspan="${ordem.length + 1}"></td></tr>`;   // espaço entre os canteiros
       corpo += `<tr class="zona-linha" data-zona-sel="${z.id}"><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}<button class="mais-pl" data-ano-add="${z.id}" title="Pôr mais uma planta neste canteiro (em ${MESES[mesSol].toLowerCase()})">+ planta</button></th>${ordem.map(i => {
         const m = i + 1;
         const nAtivas = ents.filter(e => e.ativos.has(m)).length;
@@ -279,11 +280,11 @@ function renderAno() {
   $('areaAno').innerHTML = `
     <div class="ano-topo">
       <h3>Plano do ano <button class="pequeno" data-vista="mes" style="margin-left:8px">🗺 Voltar ao mapa do mês</button></h3>
+      <p class="nota explica-ano">Aqui você muda o plano na hora: ↻ troca a planta, × tira, a caixinha é a quantidade de pés e o seletor é o mês de plantar (“·” = fora da época). Clique no mês de plantar para escolher como a planta começa. Ctrl+Z desfaz.</p>
       <div class="legenda-st">${legendaGrade()}
-        <span class="nota">% = espaço ocupado (plantas com quantidade)</span></div>
+        <span class="nota">% = espaço ocupado</span></div>
     </div>
-    ${zonas.length ? tabelaAno(zonas, false) : '<p class="vazio">Nenhum canteiro com plantas ainda.</p>'}
-    <p class="nota" style="margin-top:12px">Aqui você muda o plano na hora: ↻ troca a planta, × tira, a caixinha é a quantidade de pés e o seletor é o mês de plantar (“·” = fora da época). Clique no mês de plantar para escolher como a planta começa. Ctrl+Z desfaz.</p>`;
+    ${zonas.length ? tabelaAno(zonas, false) : '<p class="vazio">Nenhum canteiro com plantas ainda.</p>'}`;
 }
 
 // ---------------------------------------------------------------------
