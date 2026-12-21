@@ -457,20 +457,21 @@
     return fora.length === 0 || JSON.stringify(fora.slice(0, 5));
   });
 
-  teste('ver nos meses: a muda que vem da estufa mostra o contorno do vasinho nos meses de bandeja (do semear até antes de ir ao canteiro); as outras não', () => {
+  teste('ver nos meses: a muda que vem da estufa mostra a casinha da estufa nos meses de bandeja (do semear até antes de ir ao canteiro); as outras não; nada ao lado do nome', () => {
     abrir(); opcoesPlano.verMeses = true; renderModalPlano();
-    const r = { estufa: 0, certas: 0, outrasCom: 0 };
+    const r = { estufa: 0, certas: 0, outrasCom: 0, semVasinho: !document.querySelector('#modalPlano .da-estufa') };
+    const daEstufa = new Set(todasNovas(propostaPlano).filter(({ x }) => x.como === 'estufa').map(({ chave }) => chave));
     for (const tr of document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa) tr.nova')) {
       const tds = [...tr.querySelectorAll('td')], band = tds.map((td, k) => td.classList.contains('na-bandeja') ? k : -1).filter(k => k >= 0);
       const plantar = tds.findIndex(td => td.classList.contains('plantar'));
-      if (tr.querySelector('.da-estufa')) {
+      if (daEstufa.has(tr.querySelector('[data-qtd-plano]')?.dataset.qtdPlano)) {
         r.estufa++;
         const seguidas = band.every((k, j) => k === plantar - band.length + j);
         if (band.length && seguidas && tds[band[0]].querySelector('svg.ico')) r.certas++;
       } else if (band.length) r.outrasCom++;
     }
     opcoesPlano.verMeses = false; fecharPlano();
-    return (r.estufa > 0 && r.certas === r.estufa && r.outrasCom === 0) || JSON.stringify(r);
+    return (r.estufa > 0 && r.certas === r.estufa && r.outrasCom === 0 && r.semVasinho) || JSON.stringify(r);
   });
 
   teste('nada novo em nenhum canteiro: uma mensagem só, com o que fazer (sem repetir "Sem novidade") (teste de uso 16/12)', () => {

@@ -1536,7 +1536,6 @@ body .es-placa { font-weight: 700 !important; }
 .bloco-plano.bloco-estufa { background: var(--verde-fundo); border-color: var(--verde-medio); }
 .bloco-estufa tr.mesma-planta th, .bloco-estufa tr.mesma-planta td { border-top-color: transparent; }
 .bloco-estufa .cel-es { color: var(--verde-escuro); font-size: var(--t-mini); white-space: nowrap; }
-.linha-pl .da-estufa { font-size: var(--t-mini); }
 
 /* ===== Caderno de horta: letra de livro nos títulos e nomes ===== */
 h1, h3, .nome-horta, .modal.inicio h2, .mp-topo h2, .d-topo h3 { font-family: var(--letra-titulo); font-weight: 400; }

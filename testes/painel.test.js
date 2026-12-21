@@ -535,7 +535,7 @@
     const estufaNoPlano = new Set(doEs.map(({ x }) => x.id + '|' + x.semear + '|' + x.inicio)).size;   // uma linha por bandeja
     const semeaduras = estufaNoPlano;   // um 🌰 por bandeja
     const nomesEs = new Set(doEs.map(({ x }) => x.id)).size;   // o nome só na 1ª linha de cada planta
-    const emoji = !!document.querySelector('#modalPlano .bloco-plano:not(.bloco-estufa) .da-estufa') === estufaNoPlano > 0;
+    const emoji = !!document.querySelector('#modalPlano .bloco-plano:not(.bloco-estufa) td.na-bandeja') === estufaNoPlano > 0;   // a casinha nos meses de bandeja (sem vasinho ao lado do nome)
     const todas = todasNovas(propostaPlano);
     const certo = todas.every(({ x }) => x.como !== 'estufa' || (comecaNaBandeja(x.p) && x.semear === mesMais(x.inicio, -mesesNaBandeja(x.p))));
     const alvo = todas.find(({ x }) => x.como === 'estufa');
