@@ -296,7 +296,7 @@ async function semearNaEstufa(id, celulas, mesPlantar = null, variedade = '') {
 // Ícones de traço (como a lupa da busca): 📋 planejados · 🌱 na estufa
 const ICONE_PLANO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 12h.01M13 12h2M9 16h.01M13 16h2"/></svg>';
 const ICONE_SEMENTE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3.5 3.5-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-2.5-7.5-6-11z"/><path d="M12 9v9"/></svg>';
-const ICONE_ESTUFA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M12 9a6 6 0 0 0-6-6H3v2a6 6 0 0 0 6 6h3"/><path d="M12 11a6 6 0 0 1 6-6h3v1a6 6 0 0 1-6 6h-3"/><path d="M12 15V9"/></svg>';
+const ICONE_ESTUFA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3z"/><path d="M12 4v16M3 15h18"/></svg>';   // casinha de estufa (contorno)
 // 📋 da lista: planejar a planta para o mês que está na tela 
 // Botõezinhos para escolher o canteiro (cabem 2 ou 40: quebram linha e rolam); o escolhido fica em .pl-canteiro
 // com o mês (1–12) em que a muda vai: bolinha de ocupação (○ livre ◐ cabe mais ● cheio) em cada canteiro
