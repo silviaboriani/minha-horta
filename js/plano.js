@@ -372,7 +372,7 @@ function sugestoesPara(z, texto, opc = {}) {
     return { p, ok, pontos, motivos, etiquetas, detalhes, naoCabe: naoCabe(livre, p), inicio: null, combina: boas.length, naoCombina: ruins.length > 0 };
   });
 
-  const ordem = (t ? res : res.filter(r => r.ok))
+  const ordem = (t || opc.todas ? res : res.filter(r => r.ok))   // todas: as que servem primeiro, depois as outras (menuzinho do Plano do ano)
     .sort((a, b) => (b.ok - a.ok) || (a.etiquetas.length - b.etiquetas.length) || (b.pontos - a.pontos) || a.p.nome.localeCompare(b.p.nome, 'pt'));
   return (t ? ordem : variedadesNoFim(ordem)).slice(0, t ? 25 : 999);
 }
@@ -533,8 +533,8 @@ function htmlResumoArea(z, info, st, cl) {
   return `<div class="resumo-area ${info && info.excesso ? 'mal' : ''}"><div class="linha1">${linhaSol}</div>${semNorte}${ocup}</div>`;
 }
 
-function definirQuantidade(entrada, n) {
-  const z = zonaPorId(zonaAtiva);
+function definirQuantidade(entrada, n, zonaId = zonaAtiva) {
+  const z = zonaPorId(zonaId);
   if (!z) return;
   n = Math.max(0, Math.floor(Number(n) || 0));
   if ((z.qtd[entrada] || 0) === n) return;
@@ -794,6 +794,50 @@ function renderPlantio(z) {
   $('zResumoArea').innerHTML = htmlResumoArea(z, info, st, cl);
 }
 
+// ---------- Ações do plano (no cartão do canteiro e no Plano do ano) ----------
+const CAMPOS_DA_ENTRADA = ['qtd', 'plantio', 'pos', 'origem', 'comeco', 'compra', 'viaEstufa'];
+// Nome livre para mais um plantio da planta no canteiro (alface, alface#2…)
+function entradaLivre(z, id) {
+  let e = id, n = 2;
+  while ((z.plantas || []).includes(e)) e = `${id}#${n++}`;
+  return e;
+}
+function tirarPlanta(zonaId, entrada) {
+  const z = zonaPorId(zonaId);
+  if (!z || !(z.plantas || []).includes(entrada)) return;
+  registrar();
+  z.plantas = z.plantas.filter(t => t !== entrada);
+  for (const k of CAMPOS_DA_ENTRADA) if (z[k]) delete z[k][entrada];
+  if (posicionando && posicionando.entrada === entrada) posicionando = null;
+  if (ultimaAdicionada && ultimaAdicionada.id === idDaEntrada(entrada)) ultimaAdicionada = null;
+  mudou();
+}
+// Troca a planta por outra no mesmo lugar da lista e no mesmo mês de plantar (a quantidade e o começo voltam ao padrão)
+function trocarPlanta(zonaId, entrada, novoId) {
+  const z = zonaPorId(zonaId), p = plantaPorId(novoId);
+  if (!z || !p || !(z.plantas || []).includes(entrada)) return;
+  registrar();
+  const mes = (analiseHorta().entradasPorZona[z.id] || []).find(q => q.entrada === entrada)?.inicio || z.plantio?.[entrada], antes = nomePlanta(entrada);   // o mês que aparece na grade
+  for (const k of CAMPOS_DA_ENTRADA) if (z[k]) delete z[k][entrada];
+  const nova = entradaLivre({ plantas: z.plantas.filter(t => t !== entrada) }, novoId);
+  z.plantas = z.plantas.map(t => t === entrada ? nova : t);
+  z.plantio = { ...(z.plantio || {}), [nova]: mes || inicioPadrao(p, mesSol + 1) };
+  mudou();
+  avisarOk(`${antes} → ${p.nome}. (Ctrl+Z desfaz)`);
+}
+// Mais uma planta no canteiro, no mês escolhido (Plano do ano: "+ planta")
+function plantarNoPlano(zonaId, id, mes) {
+  const z = zonaPorId(zonaId), p = plantaPorId(id);
+  if (!z || !p) return;
+  registrar();
+  const entrada = entradaLivre(z, id);
+  z.plantas = [...(z.plantas || []), entrada];
+  for (const k of CAMPOS_DA_ENTRADA) if (z[k]) delete z[k][entrada];
+  z.plantio = { ...(z.plantio || {}), [entrada]: mes };
+  mudou();
+  avisarOk(`${p.nome} no ${z.nome}, plantar em ${MESES[mes - 1].toLowerCase()}. (Ctrl+Z desfaz)`);
+}
+
 function adicionarPlanta(entrada, mes = null) {
   const z = zonaPorId(zonaAtiva);
   if (!z || (z.plantas || []).includes(entrada)) return;
@@ -837,23 +881,7 @@ function montarPlano() {
     const addT = ev.target.closest('[data-add-texto]');
     if (addT) { adicionarPlanta(addT.dataset.addTexto.trim()); return; }
     const rem = ev.target.closest('[data-remover-planta]');
-    if (rem) {
-      const z = zonaPorId(zonaAtiva);
-      if (!z) return;
-      registrar();
-      z.plantas = z.plantas.filter(t => t !== rem.dataset.removerPlanta);
-      delete z.qtd[rem.dataset.removerPlanta];
-      delete z.plantio[rem.dataset.removerPlanta];
-      if (z.pos) delete z.pos[rem.dataset.removerPlanta];
-      if (z.origem) delete z.origem[rem.dataset.removerPlanta];
-      if (z.comeco) delete z.comeco[rem.dataset.removerPlanta];
-      if (z.compra) delete z.compra[rem.dataset.removerPlanta];
-      if (z.viaEstufa) delete z.viaEstufa[rem.dataset.removerPlanta];
-      if (posicionando && posicionando.entrada === rem.dataset.removerPlanta) posicionando = null;
-      if (ultimaAdicionada && ultimaAdicionada.id === idDaEntrada(rem.dataset.removerPlanta)) ultimaAdicionada = null;
-      mudou();
-      return;
-    }
+    if (rem) { tirarPlanta(zonaAtiva, rem.dataset.removerPlanta); return; }
     const ver = ev.target.closest('[data-ver-planta]');
     if (ver) {
       verNoCatalogo(ver.dataset.verPlanta);

@@ -1173,6 +1173,18 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .fora-plano button { font-size: var(--t-pequena); padding: 2px 8px; border-radius: 99px; background: var(--tijolo-fundo); border: 1px solid var(--tijolo-claro); color: var(--suave); text-decoration: line-through; }
 .fora-plano button:hover { text-decoration: none; }
 
+.gantt.editavel th :is(.tirar-pl, .trocar-pl) { border: 0; background: none; color: var(--suave); padding: 0 4px 0 0; vertical-align: middle; cursor: pointer; }
+.gantt.editavel .trocar-pl.vazio { display: inline-block; width: 13px; }
+.gantt.editavel th .trocar-pl:hover { color: var(--verde); }
+.gantt.editavel th .tirar-pl:hover { color: var(--tijolo); }
+.gantt.editavel .linha-pl { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.gantt.editavel .linha-pl .nome-pl { flex: 1 1 auto; min-width: 0; max-width: none; padding-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gantt.editavel .linha-pl > :not(.nome-pl) { flex: none; }
+.gantt.editavel input.qtd-plano { width: 52px; padding: 1px 4px; font-size: var(--t-pequena); text-align: right; font-variant-numeric: tabular-nums; }
+.gantt.editavel tr > th:first-child { min-width: 300px; max-width: 340px; }
+.gantt .mais-pl { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: var(--t-pequena); font-weight: 500; }
+.menu-plantas .busca-pl { width: 100%; margin: 0 0 4px; }
+.menu-plantas .op-como .ic { width: 18px; text-align: center; }
 .gantt.preview th :is(.tirar-pl, .nunca-pl, .trocar-pl) { border: 0; background: none; color: var(--suave); padding: 0 4px 0 0; vertical-align: middle; }
 .gantt.preview tr.atual th .nome-pl { padding-left: 14px; }
 

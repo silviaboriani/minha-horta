@@ -748,6 +748,43 @@
     return Object.values(r).every(Boolean) || JSON.stringify(r) + ' ' + $('zPlantio').innerHTML.slice(0, 300);
   });
 
+  teste('Plano do ano (tela Ano): ↻ trocar, × tirar, quantidade e "+ planta" mudam o canteiro na hora; Ctrl+Z desfaz (teste de uso 21/12)', () => {
+    estado = migrar(criarExemploHorta()); invalidarSol(); trocarModo('mapa');
+    vistaCal = 'ano'; renderCalendario();
+    const area = $('areaAno'), r = {};
+    const z = zonasPlantaveis().find(q => (q.plantas || []).length >= 2 && q.tipo === 'canteiro');
+    const linhas = () => [...area.querySelectorAll('[data-ano-tirar]')].filter(b => b.dataset.anoTirar.startsWith(z.id + '|'));
+    r.titulo = /Plano do ano/.test(area.textContent);
+    r.botoes = linhas().length === z.plantas.length && !!area.querySelector(`[data-qtd-ano^="${z.id}|"]`) && !!area.querySelector(`[data-ano-add="${z.id}"]`);
+    // quantidade
+    const ent0 = z.plantas[0], q = area.querySelector(`[data-qtd-ano="${z.id}|${encodeURIComponent(ent0)}"]`);
+    q.value = '7'; q.dispatchEvent(new Event('change', { bubbles: true }));
+    r.qtd = z.qtd[ent0] === 7;
+    // trocar (pelo menuzinho)
+    const ent1 = zonaPorId(z.id).plantas[1], mes1 = analiseHorta().entradasPorZona[z.id].find(q => q.entrada === ent1).inicio;
+    area.querySelector(`[data-ano-trocar="${z.id}|${encodeURIComponent(ent1)}"]`)?.click();
+    const op = document.querySelector('.menu-plantas [data-ano-escolher]');
+    const novoId = op?.dataset.anoEscolher.split('|')[3];
+    op?.click();
+    const zz = zonaPorId(z.id), nova = zz.plantas[1];
+    r.trocou = !!novoId && idDaEntrada(nova) === novoId && !zz.plantas.includes(ent1) && zz.plantio[nova] === mes1;
+    r.menuFechou = !document.querySelector('.menu-plantas');
+    // + planta
+    const antes = zz.plantas.length;
+    area.querySelector(`[data-ano-add="${z.id}"]`).click();
+    document.querySelector('.menu-plantas [data-ano-escolher]')?.click();
+    r.mais = zonaPorId(z.id).plantas.length === antes + 1 && zonaPorId(z.id).plantio[zonaPorId(z.id).plantas.at(-1)] === mesSol + 1;
+    // tirar
+    const ult = zonaPorId(z.id).plantas.at(-1);
+    area.querySelector(`[data-ano-tirar="${z.id}|${encodeURIComponent(ult)}"]`).click();
+    r.tirou = !zonaPorId(z.id).plantas.includes(ult);
+    // desfazer volta o que foi tirado
+    desfazer();
+    r.desfez = zonaPorId(z.id).plantas.includes(ult);
+    vistaCal = 'mes'; renderCalendario();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
   teste('planoDaEstufa (puro): só as de muda que começam na bandeja; semear = transplantar − meses na bandeja', () => {
     const alface = plantaPorId('alface'), cenoura = plantaPorId('cenoura');
     const z = { id: 1, nome: 'C1' };

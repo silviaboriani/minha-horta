@@ -811,7 +811,9 @@ function montarSugerir() {
   document.addEventListener('click', ev => {
     const esc = ev.target.closest('[data-escolher-como]');
     if (esc) { escolherComo(esc.dataset.escolherComo); return; }
-    if (!ev.target.closest('.menu-como, [data-como-plano], [data-como-cal], [data-como-info]')) fecharMenuComo();
+    const pl = ev.target.closest('[data-ano-escolher]');
+    if (pl) { escolherNoMenuPlantas(pl.dataset.anoEscolher); return; }
+    if (!ev.target.closest('.menu-como, [data-como-plano], [data-como-cal], [data-como-info], [data-ano-add], [data-ano-trocar]')) fecharMenuComo();
   });
   document.addEventListener('scroll', fecharMenuComo, true);   // rolar qualquer coisa fecha (o menu não acompanha)
   modal.addEventListener('click', ev => {

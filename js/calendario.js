@@ -186,6 +186,62 @@ function selectPlantio(z, e) {
     `<option value="${i + 1}" ${i + 1 === e.inicio ? 'selected' : ''}>${m}${mesesDeIrProCanteiro(e.p).includes(i + 1) ? '' : ' ·'}</option>`).join('')}</select>`;
 }
 
+// Plano do ano: uma linha por plantio, com ↻ trocar, × tirar, quantidade e mês (vale na hora; Ctrl+Z desfaz)
+function linhaEditavel(z, e, nome) {
+  const k = `${z.id}|${encodeURIComponent(e.entrada)}`, rot = escapar(rotuloEntrada(z, e.entrada));
+  const trocar = e.p && !e.naTerra ? `<button class="trocar-pl" data-ano-trocar="${k}" title="Trocar ${rot} por outra planta" aria-label="Trocar ${rot} por outra planta">↻</button>` : '<span class="trocar-pl vazio"></span>';
+  const tirar = `<button class="tirar-pl" data-ano-tirar="${k}" title="Tirar ${rot} do canteiro" aria-label="Tirar ${rot} do canteiro">×</button>`;
+  const qtd = e.p ? `<input type="number" class="qtd-plano" min="0" step="1" value="${e.qtd || ''}" placeholder="–" data-qtd-ano="${k}" title="Quantos pés (vazio = sem quantidade)">` : '';
+  return `<div class="linha-pl">${trocar}${tirar}<span class="nome-pl" title="${rot}${e.naTerra ? ' (já plantada)' : ''}">${nome}</span>${qtd}${selectPlantio(z, e)}</div>`;
+}
+// Menuzinho de escolher planta (↻ trocar e "+ planta"): as que servem no canteiro naquele mês, com busca
+function abrirMenuPlantas(alvo, z, mes, titulo, valor) {
+  fecharMenuComo();
+  const menu = document.createElement('div');
+  menu.className = 'menu-como menu-plantas';
+  menu.innerHTML = `<p class="nota">${escapar(titulo)}</p><input type="search" class="busca-pl" placeholder="Buscar planta…" aria-label="Buscar planta"><div class="lista-pl"></div>`;
+  const lista = () => {
+    const t = menu.querySelector('.busca-pl').value.trim();
+    const res = sugestoesPara(z, t, { mes, todas: true }).slice(0, 8);
+    menu.querySelector('.lista-pl').innerHTML = res.length ? res.map(r => `<button class="op-como" data-ano-escolher="${escapar(valor(r.p.id))}" title="${escapar(r.ok ? 'Serve neste canteiro em ' + MESES[mes - 1].toLowerCase() : 'Fora de época ou não cabe bem')}">
+      <span class="ic">${escapar(r.p.emoji)}</span><span class="tx">${escapar(r.p.nome)}${r.ok ? '' : '<span class="nota">não é o ideal aqui</span>'}</span></button>`).join('')
+      : '<p class="nota">Nada encontrado.</p>';
+  };
+  lista();
+  menu.querySelector('.busca-pl').addEventListener('input', lista);
+  document.body.appendChild(menu);
+  const c = alvo.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(c.left, innerWidth - w - 8)) + 'px';
+  menu.style.top = Math.max(8, c.bottom + 4 + h > innerHeight ? c.top - h - 4 : c.bottom + 4) + 'px';
+  menu.querySelector('.busca-pl').focus({ preventScroll: true });
+}
+// Cliques do Plano do ano
+function cliqueAno(ev) {
+  const add = ev.target.closest('[data-ano-add]');
+  if (add) {
+    const z = zonaPorId(Number(add.dataset.anoAdd)), mes = mesSol + 1;
+    if (z) abrirMenuPlantas(add, z, mes, `${z.nome}: o que plantar em ${MESES[mes - 1].toLowerCase()}?`, id => `add|${z.id}|${id}|${mes}`);
+    return true;
+  }
+  const tr = ev.target.closest('[data-ano-trocar]');
+  if (tr) {
+    const [zid, ent] = tr.dataset.anoTrocar.split('|'), z = zonaPorId(Number(zid)), entrada = decodeURIComponent(ent);
+    const e = (analiseHorta().entradasPorZona[z?.id] || []).find(q => q.entrada === entrada);
+    if (e) abrirMenuPlantas(tr, z, e.inicio, `Trocar ${rotuloEntrada(z, entrada)} por (plantar em ${MESES[e.inicio - 1].toLowerCase()}):`, id => `trocar|${z.id}|${ent}|${id}`);
+    return true;
+  }
+  const ti = ev.target.closest('[data-ano-tirar]');
+  if (ti) { const [zid, ent] = ti.dataset.anoTirar.split('|'); tirarPlanta(Number(zid), decodeURIComponent(ent)); return true; }
+  return false;
+}
+// Escolha no menuzinho de plantas
+function escolherNoMenuPlantas(v) {
+  const [acao, zid, a, b] = v.split('|');
+  fecharMenuComo();
+  if (acao === 'add') plantarNoPlano(Number(zid), a, Number(b));
+  else if (acao === 'trocar') trocarPlanta(Number(zid), decodeURIComponent(a), b);
+}
+
 function tabelaAno(zonas, compacta) {
   const an = analiseHorta(), ordem = ordemMeses(new Date().getMonth() + 1), virada = i => ordem[0] !== 0 && i === 0 ? 'virada' : '';
   const cab = `<tr><th>${compacta ? '' : 'Área / planta'}</th>${ordem.map(i =>
@@ -195,7 +251,7 @@ function tabelaAno(zonas, compacta) {
     const ents = an.entradasPorZona[z.id] || [];
     const info = an.porZona[z.id];
     if (!compacta) {
-      corpo += `<tr class="zona-linha" data-zona-sel="${z.id}"><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}</th>${ordem.map(i => {
+      corpo += `<tr class="zona-linha" data-zona-sel="${z.id}"><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}<button class="mais-pl" data-ano-add="${z.id}" title="Pôr mais uma planta neste canteiro (em ${MESES[mesSol].toLowerCase()})">+ planta</button></th>${ordem.map(i => {
         const m = i + 1;
         const nAtivas = ents.filter(e => e.ativos.has(m)).length;
         const pct = info && info.area ? Math.round(info.usoMes[m] / info.area * 100) : 0;
@@ -204,10 +260,14 @@ function tabelaAno(zonas, compacta) {
       }).join('')}</tr>`;
     }
     for (const e of ents) {
-      corpo += `<tr><th><span class="nome-pl">${e.p ? escapar(e.p.emoji) + ' ' : ''}${escapar(rotuloEntrada(z, e.entrada))}${e.qtd ? ` <small>×${e.qtd}</small>` : ''}</span>${selectPlantio(z, e)}</th>${celulasAno(e, ordem, null, bandejaDoCanteiro(e), plantarDoCanteiro(z, e))}</tr>`;
+      const nome = `${e.p ? escapar(e.p.emoji) + ' ' : ''}${escapar(rotuloEntrada(z, e.entrada))}`;
+      const cab = compacta
+        ? `<span class="nome-pl">${nome}${e.qtd ? ` <small>×${e.qtd}</small>` : ''}</span>${selectPlantio(z, e)}`
+        : linhaEditavel(z, e, nome);
+      corpo += `<tr><th>${cab}</th>${celulasAno(e, ordem, null, bandejaDoCanteiro(e), plantarDoCanteiro(z, e))}</tr>`;
     }
   }
-  return `<table class="gantt ${compacta ? 'compacta' : ''}">${cab}${corpo}</table>`;
+  return `<table class="gantt ${compacta ? 'compacta' : 'editavel'}">${cab}${corpo}</table>`;
 }
 
 // Legenda das grades: os mesmos símbolos das células
@@ -218,12 +278,12 @@ function renderAno() {
   const zonas = zonasPlantaveis().filter(z => (z.plantas || []).length).sort(ordemNome);
   $('areaAno').innerHTML = `
     <div class="ano-topo">
-      <h3>O ano inteiro da horta <button class="pequeno" data-vista="mes" style="margin-left:8px">🗺 Voltar ao mapa do mês</button></h3>
+      <h3>Plano do ano <button class="pequeno" data-vista="mes" style="margin-left:8px">🗺 Voltar ao mapa do mês</button></h3>
       <div class="legenda-st">${legendaGrade()}
         <span class="nota">% = espaço ocupado (plantas com quantidade)</span></div>
     </div>
     ${zonas.length ? tabelaAno(zonas, false) : '<p class="vazio">Nenhum canteiro com plantas ainda.</p>'}
-    <p class="nota" style="margin-top:12px">Mude o mês de plantio no seletor ao lado do nome (“·” = fora da época). Para plantar de novo no mesmo ano, use “🔁 plantar de novo” no canteiro.</p>`;
+    <p class="nota" style="margin-top:12px">Aqui você muda o plano na hora: ↻ troca a planta, × tira, a caixinha é a quantidade de pés e o seletor é o mês de plantar (“·” = fora da época). Clique no mês de plantar para escolher como a planta começa. Ctrl+Z desfaz.</p>`;
 }
 
 // ---------------------------------------------------------------------
@@ -386,7 +446,7 @@ function montarCalendario() {
       return;
     }
     if (ev.target.closest('select')) return;
-    if (cliqueComo(ev)) return;
+    if (cliqueAno(ev) || cliqueComo(ev)) return;
     const zs = ev.target.closest('[data-zona-sel]');
     if (zs) {
       zonaAtiva = Number(zs.dataset.zonaSel);
@@ -397,6 +457,8 @@ function montarCalendario() {
   const mudanca = ev => {
     const s = ev.target.closest('[data-plantio-cal]');
     if (s) definirPlantio(Number(s.dataset.zona), s.dataset.plantioCal, s.value);
+    const q = ev.target.closest('[data-qtd-ano]');
+    if (q) { const [zid, ent] = q.dataset.qtdAno.split('|'); definirQuantidade(decodeURIComponent(ent), q.value, Number(zid)); }
   };
   // lembra quais grupos a pessoa abriu ou fechou (o painel é redesenhado o tempo todo)
   $('painelCal').addEventListener('toggle', ev => {

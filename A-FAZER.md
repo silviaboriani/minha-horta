@@ -165,6 +165,9 @@ Escolher plantas, ver sugestões, saber o próximo passo.
   - [x] Parte 3 (14/12): no canteiro, "Plantas desta área" e "Combinam com o que já está aqui" só com o mês escolhido; as dos outros meses ficam em "▸ Nos outros meses", fechado.
   - [x] (14/12) Bloco 🪴 Estufa: uma linha por planta, com todas as vezes que ela passa pela bandeja.
   - [x] (17/12, v24) Estufa: sem semanas; um pacotinho e uma bandeja por canteiro. A 📋 pergunta o canteiro (botõezinhos com a ocupação) ou "Ainda não sei"; o planejado pela 📋 sempre vira pacotinho. Bandeja: um botão só "Levar ao canteiro ›". "Semear todos (N)" inclui os sem canteiro e deixa escolher ali. Ícone da sugestão em traço, marcando o que veio do Sugerir plano. No fim da lista da Estufa, os mesmos botões da Horta (carrinho e sininho novos). Regra das letras: nada abaixo de 12, com teste.
+- [ ] (Silvia, 21/12) **Plano do ano** — gerenciar o plano sem pedir sugestão. "O ano inteiro" (botão Ano, no mapa) vira o lugar de editar:
+  - [ ] Etapa 1: linhas editáveis como as do Sugerir — ↻ trocar, × tirar, quantidade, mês, como começa (menuzinho), "+ planta"; vale na hora, Ctrl+Z desfaz.
+  - [ ] Etapa 2: ✨ sugerir dentro do plano — sugestões como linhas claras tracejadas com ✓ aceitar / × recusar, sem mexer no que já está; o botão "Sugerir plano" passa a abrir esta tela.
 - [ ] (Silvia, 14/12) **Estufa opcional** — nem todo mundo gosta de começar de semente. No começo, escolher "com estufa" ou "sem estufa", com uma explicação de para que serve a estufa; poder mudar depois nas informações da horta. Sem estufa: a aba Estufa some e a sugestão usa semente direto no canteiro ou muda comprada.
 - [ ] (Silvia, 14/12) **Guardado para a janela de mudas (opção 2, "cara de estufa")**, a aplicar no que vier do item acima:
   - em vez de "plantar em", escrever "transplantar para a horta em";
