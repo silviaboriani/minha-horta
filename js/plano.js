@@ -406,12 +406,14 @@ function bolinhasCombina(r) {
 
 // abrir = true: o clique abre a planta (Combinam, Manter longe, + Pôr); senão, põe direto
 // No cartão, só o que ajuda a decidir, numa linha separada por |: "não combina" primeiro, "combina", depois os avisos.
-// O que está bem (sol ok, época, espaço) fica na dica.
+// Sem combina nem aviso, uma linha cinza com a época e o espaço (para o cartão não ficar vazio); o resto fica na dica.
 const AVISO = new Set(['mal', 'atencao', 'perto', 'repetida']);
 function linhaSugestao(r, abrir = false) {
   const ruim = r.etiquetas.filter(t => t.tipo === 'ruim'), bem = r.motivos.filter(m => m.combina);
   const avisos = [...r.etiquetas.filter(t => t.tipo !== 'ruim').map(t => ({ ...t, nivel: t.tipo })), ...r.motivos.filter(m => !m.combina)].filter(i => AVISO.has(i.nivel));
-  const infos = [...ruim.map(t => infoSug('ruim', t)), ...bem.map(m => infoSug('bem', m)), ...avisos.map(i => infoSug(i.nivel, i))].join('<span class="sep-info">|</span>');
+  const destaque = [...ruim.map(t => infoSug('ruim', t)), ...bem.map(m => infoSug('bem', m)), ...avisos.map(i => infoSug(i.nivel, i))];
+  const neutras = r.motivos.filter(m => ['epoca', 'espaco'].includes(m.icone)).map(m => infoSug('info', m));
+  const infos = (destaque.length ? destaque : neutras).join('<span class="sep-info">|</span>');
   const dica = [r.naoCabe ? 'Não cabe no espaço livre deste canteiro' : '', ...r.etiquetas, ...r.motivos].map(i => i.texto ?? i).filter(Boolean).join(' · ');
   return `<button class="sug ${r.ok ? '' : 'ruim'} ${r.naoCabe ? 'nao-cabe' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${dica ? ` title="${escapar(dica)}"` : ''}>
       <span class="e">${escapar(r.p.emoji)}</span>

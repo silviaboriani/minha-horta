@@ -574,6 +574,9 @@
     r.umaLinha = infos.length === 3 && infos[0].includes('ruim') && infos[1].includes('bem') && infos[2].includes('atencao') && s.querySelectorAll('.infos .sep-info').length === 2 && [...s.querySelectorAll('.info-sug')].every(e => e.querySelector('svg.ico'));
     r.bemNaDica = !s.querySelector('.infos').textContent.includes('sol ok') && s.title.includes('sol ok') && s.title.includes('cabem até 8');
     r.semNadaSemLinha = !el({ ...base, motivos: [{ nivel: 'bem', icone: 'sol', texto: 'sol ok' }], combina: 0 }).querySelector('.infos');
+    // sem combina nem aviso: linha cinza com época e espaço (não fica vazio)
+    const neutro = el({ ...base, combina: 0, motivos: [{ nivel: 'bem', icone: 'sol', texto: 'sol ok' }, { nivel: 'bem', icone: 'epoca', texto: 'melhor época' }, { nivel: 'info', icone: 'espaco', texto: 'cabem até 34' }] });
+    r.neutra = [...neutro.querySelectorAll('.infos .info-sug.info')].map(e => e.textContent).join() === 'melhor época,cabem até 34';
     r.semEmoji = !/[\u{1F300}-\u{1FAFF}]/u.test(s.querySelector('.infos').textContent);
     // o aviso longo fica dentro do cartão
     trocarModo('mapa');
