@@ -494,14 +494,14 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .sugestoes .rotulo { margin: 4px 0 5px; }
 .sug {
   display: flex; align-items: flex-start; gap: 7px; width: 100%; text-align: left;
-  padding: 6px 8px; margin-bottom: 3px; border-radius: 6px;
+  padding: 4px 8px; margin-bottom: 3px; border-radius: 6px;
 }
 .sug .e { font-size: var(--t-secao); line-height: 1.2; }
 .sug .n { flex: 1; min-width: 0; font-size: var(--t-nota); }
 .sug .estrela { color: var(--amarelo); font-size: var(--t-mini); }
 /* informações da planta: uma por linha, com ícone de traço; "não combina" e "combina" lado a lado */
-.sug .infos { display: block; margin-top: 2px; }
-.sug .linha-info { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: var(--t-mini); line-height: 1.5; }
+.sug .infos { display: block; margin-top: 1px; }
+.sug .linha-info { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: var(--t-mini); line-height: 1.35; }
 .info-sug { display: inline-flex; align-items: baseline; gap: 4px; color: var(--suave); overflow-wrap: anywhere; }
 .info-sug .ico { flex: none; width: 1.1em; height: 1.1em; align-self: center; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .info-sug.bem { color: var(--verde); }

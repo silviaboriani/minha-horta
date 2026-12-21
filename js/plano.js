@@ -400,16 +400,19 @@ const infoSug = (classe, i) => `<span class="info-sug ${classe}">${icone(i.icone
 const grauCombina = r => r.naoCombina ? 'nao-combina' : r.ok && r.combina ? `combina-${Math.min(3, r.combina)}` : '';
 
 // abrir = true: o clique abre a planta (Combinam, Manter longe, + Pôr); senão, põe direto
-// Uma informação por linha; "não combina" e "combina" ficam lado a lado na 1ª linha (o que não combina primeiro)
+// No cartão, só o que ajuda a decidir, uma por linha: "não combina" e "combina" lado a lado na 1ª linha
+// (o que não combina primeiro), depois os avisos. O que está bem (sol ok, época, espaço) fica na dica.
+const AVISO = new Set(['mal', 'atencao', 'perto', 'repetida']);
 function linhaSugestao(r, abrir = false) {
   const ruim = r.etiquetas.filter(t => t.tipo === 'ruim'), bem = r.motivos.filter(m => m.combina);
   const relacao = ruim.length || bem.length ? `<span class="linha-info">${ruim.map(t => infoSug('ruim', t)).join('')}${bem.map(m => infoSug('bem', m)).join('')}</span>` : '';
-  const outras = [...r.etiquetas.filter(t => t.tipo !== 'ruim').map(t => ({ ...t, nivel: t.tipo })), ...r.motivos.filter(m => !m.combina)]
-    .slice(0, relacao ? 3 : 4).map(i => `<span class="linha-info">${infoSug(i.nivel, i)}</span>`).join('');
-  return `<button class="sug ${r.ok ? '' : 'ruim'} ${grauCombina(r)} ${r.naoCabe ? 'nao-cabe' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${r.naoCabe ? ' title="Não cabe no espaço livre deste canteiro"' : ''}>
+  const todas = [...r.etiquetas.filter(t => t.tipo !== 'ruim').map(t => ({ ...t, nivel: t.tipo })), ...r.motivos.filter(m => !m.combina)];
+  const outras = todas.filter(i => AVISO.has(i.nivel)).map(i => `<span class="linha-info">${infoSug(i.nivel, i)}</span>`).join('');
+  const dica = [r.naoCabe ? 'Não cabe no espaço livre deste canteiro' : '', ...r.etiquetas, ...r.motivos].map(i => i.texto ?? i).filter(Boolean).join(' · ');
+  return `<button class="sug ${r.ok ? '' : 'ruim'} ${grauCombina(r)} ${r.naoCabe ? 'nao-cabe' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${dica ? ` title="${escapar(dica)}"` : ''}>
       <span class="e">${escapar(r.p.emoji)}</span>
       <span class="n"><b>${escapar(r.p.nome)}</b>${naLista(r.p.id) ? ' <span class="estrela">★</span>' : ''}${r.p.nativa ? ' <span class="selo-nativa mini">nativa</span>' : ''}
-        <span class="infos">${relacao}${outras}</span></span>
+        ${relacao || outras ? `<span class="infos">${relacao}${outras}</span>` : ''}</span>
       <span class="mais">${abrir ? (sugAberta === r.p.id ? '▾' : '▸') : '+'}</span>
     </button>`;
 }

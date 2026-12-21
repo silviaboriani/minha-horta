@@ -555,11 +555,11 @@
       && tagEstufa === todas.filter(({ x }) => x.como === 'estufa').length;
     return (soCanteiros && certo && muda && naSugestao && estufaOk) || JSON.stringify({ soCanteiros, certo, muda, naSugestao, abreNosCanteiros, tagEstufa, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
   });
-  teste('lista do canteiro: faixa à esquerda mais verde quanto mais combina (1, 2, 3+), vermelha se não combina (ganha); uma informação por linha, com "não combina" antes de "combina" na mesma linha', () => {
+  teste('lista do canteiro: faixa à esquerda mais verde quanto mais combina (1, 2, 3+), vermelha se não combina (ganha); no cartão só combina e avisos, um por linha ("não combina" antes de "combina" na mesma linha); o que está bem vai na dica', () => {
     const p = todasPlantas()[0];
     const ruim = { tipo: 'ruim', icone: 'nao', texto: 'não combina com ' + 'Abobrinha, '.repeat(12) };
     const bem = { nivel: 'bem', icone: 'combina', combina: true, texto: 'combina com Alface' };
-    const base = { p, ok: true, motivos: [bem, { nivel: 'bem', icone: 'sol', texto: 'sol ok' }, { nivel: 'info', icone: 'espaco', texto: 'cabem até 8' }], etiquetas: [] };
+    const base = { p, ok: true, motivos: [bem, { nivel: 'bem', icone: 'sol', texto: 'sol ok' }, { nivel: 'info', icone: 'espaco', texto: 'cabem até 8' }, { nivel: 'atencao', icone: 'nuvem', texto: 'sol um pouco curto' }], etiquetas: [] };
     const el = r => { const d = document.createElement('div'); d.innerHTML = linhaSugestao(r); return d.firstElementChild; };
     const r = {
       graus: [1, 2, 3, 5].map(n => el({ ...base, combina: n }).classList.contains(`combina-${Math.min(3, n)}`)).every(Boolean),
@@ -569,7 +569,9 @@
     };
     const s = el({ ...base, combina: 1, naoCombina: true, etiquetas: [ruim] });
     const linhas = [...s.querySelectorAll('.linha-info')];
-    r.umaPorLinha = linhas.length === 3 && linhas.every(l => l.querySelector('svg.ico'));
+    r.umaPorLinha = linhas.length === 2 && linhas.every(l => l.querySelector('svg.ico')) && linhas[1].textContent.includes('sol um pouco curto');
+    r.bemNaDica = !s.querySelector('.infos').textContent.includes('sol ok') && s.title.includes('sol ok') && s.title.includes('cabem até 8');
+    r.semNadaSemLinha = !el({ ...base, motivos: [{ nivel: 'bem', icone: 'sol', texto: 'sol ok' }], combina: 0 }).querySelector('.infos');
     const pri = [...linhas[0].querySelectorAll('.info-sug')].map(e => e.className);
     r.ladoALado = pri.length === 2 && pri[0].includes('ruim') && pri[1].includes('bem');
     r.semEmoji = !/[\u{1F300}-\u{1FAFF}]/u.test(s.querySelector('.infos').textContent);
