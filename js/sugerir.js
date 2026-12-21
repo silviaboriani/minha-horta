@@ -530,12 +530,20 @@ function linhaDaSugestao(x, chave, r) {
   </div>`;
 }
 
+// Meses (0–11) em que a muda fica na bandeja: do mês de semear até o mês antes de ir para o canteiro (pura)
+function mesesNaBandejaDe(x) {
+  if (x.como !== 'estufa' || !x.semear) return null;
+  const meses = new Set();
+  for (let m = x.semear; m !== x.inicio; m = mesMais(m, 1)) meses.add(m - 1);
+  return meses;
+}
+
 function linhaPreview(x, nova, chave) {
   const e = { p: x.p, inicio: x.inicio };
   const qtd = nova ? ` ${caixaQtd(x, chave)}` : (x.qtd ? ` <small>×${x.qtd}</small>` : '');
   return `<tr class="${nova ? 'nova' : 'atual'} ${nova && !x.qtd ? 'zerada' : ''}"><th title="${nova ? '' : 'já está no canteiro'}">
       <div class="linha-pl">${nova ? botaoTrocar(x) + botaoTirar(x) + botaoNunca(x) : ''}<span class="nome-pl" title="${escapar(x.p.nome)}${nova ? `: ${escapar(x.motivos.join(' · '))}` : ''}">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span>${nova && x.como === 'estufa' ? `<span class="da-estufa" title="Muda da estufa: semear em ${MESES[x.semear - 1].toLowerCase()}">🪴</span>` : ''}${nova ? marcaTrelica(x) : ''}${qtd}
-      <span class="quando">${nova ? MESES_CURTOS[x.inicio - 1] : 'atual'}</span></div></th>${celulasAno(e, propostaPlano.ordem, i => mostrarMes(x, i))}</tr>`;
+      <span class="quando">${nova ? MESES_CURTOS[x.inicio - 1] : 'atual'}</span></div></th>${celulasAno(e, propostaPlano.ordem, i => mostrarMes(x, i), mesesNaBandejaDe(x))}</tr>`;
 }
 
 function renderModalPlano() {

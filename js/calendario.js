@@ -90,11 +90,14 @@ function escolherMes(i) {
 const ordemMeses = inicio => Array.from({ length: 12 }, (_, k) => (inicio - 1 + k) % 12);
 // Opcional: "ordem" começa noutro mês e marca a virada do ano (antes de janeiro);
 // "mostrar(i)" esconde meses que são só o ciclo se repetindo
-function celulasAno(e, ordem, mostrar) {
+// naBandeja (opcional): meses (0–11) em que a muda está na bandeja da estufa (contorno do vasinho)
+function celulasAno(e, ordem, mostrar, naBandeja) {
   const virada = ordem && ordem[0] !== 0;
   return (ordem || ordemMeses(1)).map(i => {
     const m = i + 1;
-    if (mostrar && !mostrar(i)) return `<td class="${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: fora do canteiro"></td>`;
+    if (mostrar && !mostrar(i)) return naBandeja?.has(i)
+      ? `<td class="na-bandeja ${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: na bandeja da estufa">${ICONE_ESTUFA}</td>`
+      : `<td class="${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: fora do canteiro"></td>`;
     const st = e.p ? (mostrar ? statusNoMes(e.p, e.inicio, m) : statusNaFaixa(e, m)) : 'crescendo';   // com mostrar: a linha do tempo é de quem chama (✨ Sugerir)
     const cls = (e.p ? statusVisto(e.p, st) : st) || '';
     const vis = e.p ? statusVisto(e.p, st) : st;
