@@ -168,7 +168,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
 - [ ] (Silvia, 21/12) **Plano do ano** — gerenciar o plano sem pedir sugestão. "O ano inteiro" (botão Ano, no mapa) vira o lugar de editar:
   - [x] Etapa 1: linhas editáveis como as do Sugerir — ↻ trocar, × tirar, quantidade, mês, como começa (menuzinho), "+ planta"; vale na hora, Ctrl+Z desfaz.
   - [x] (21/12) Faixa de meses fixa abaixo do menu, igual em Horta, Estufa, Minhas Plantas e Diário (some no Catálogo); um mês e Mês · Ano para o app todo; Sol e sombra na faixa.
-  - [ ] Etapa 2: ✨ sugerir dentro do plano — sugestões como linhas claras tracejadas com ✓ aceitar / × recusar, sem mexer no que já está; o botão "Sugerir plano" passa a abrir esta tela.
+  - [x] Etapa 2 (21/12): ✨ sugerir dentro do plano — sugestões como linhas claras tracejadas com ✓ aceitar / × recusar, sem mexer no que já está; o botão "Sugerir plano" passa a abrir esta tela.
 - [ ] (Silvia, 14/12) **Estufa opcional** — nem todo mundo gosta de começar de semente. No começo, escolher "com estufa" ou "sem estufa", com uma explicação de para que serve a estufa; poder mudar depois nas informações da horta. Sem estufa: a aba Estufa some e a sugestão usa semente direto no canteiro ou muda comprada.
 - [ ] (Silvia, 14/12) **Guardado para a janela de mudas (opção 2, "cara de estufa")**, a aplicar no que vier do item acima:
   - em vez de "plantar em", escrever "transplantar para a horta em";
@@ -187,7 +187,7 @@ Escolher plantas, ver sugestões, saber o próximo passo.
     - [x] Trocar de aba volta ao mês de hoje.
     - Canteiros com nome de planta: tudo bem, o nome é da pessoa.
     - [ ] **Conversar antes de construir:** meses futuros — "próximo: …" aponta para o passado; nos meses que vêm, ações limitadas (ex.: comprar sementes).
-    - [ ] **Repensar a janela do Sugerir plano:** muita informação, difícil de ler, opções demais sem dizer o que é obrigatório. Junto: a sugestão de dezembro só muda se a pessoa quiser (hoje muda ao marcar Ano todo); sugestões mais concisas.
+    - [ ] **Repensar a janela do Sugerir plano:** muita informação, difícil de ler, opções demais sem dizer o que é obrigatório. (21/12: a janela saiu, as sugestões estão no Plano do ano; as opções continuam as mesmas.) Junto: a sugestão de dezembro só muda se a pessoa quiser (hoje muda ao marcar Ano todo); sugestões mais concisas.
     - [ ] Rever as legendas (📅 Ano da Estufa: ➜, 🌰, o que já está semeado).
     - [ ] Explicar melhor "quatro linhas do tempo das mesmas plantas" (a da sugestão, Minhas Plantas, Ano da Horta, Ano da Estufa) — a Silvia não entendeu o item; mostrar com imagens.
     - [ ] (seção 8) A barra de cima (Horta · Estufa · … · Diário) passa da tela numa janela de 1024 px.

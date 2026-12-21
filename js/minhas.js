@@ -254,7 +254,7 @@ function escolherComeco(zonaId, entrada, como) {
   const p = plantaPorId(idDaEntrada(entrada)), e = (analiseHorta().entradasPorZona[z.id] || []).find(q => q.entrada === entrada);
   if (como === 'estufa' && p && e) {
     const msg = `${p.nome}: adicionada à Estufa — semear em ${MESES[mesMais(e.inicio, -mesesNaBandeja(p)) - 1].toLowerCase()}.`;
-    if (propostaPlano) propostaPlano.aviso = msg; else avisarOk(msg);   // com o ✨ Sugerir aberto, o aviso vai dentro da janela
+    avisarOk(msg);
   }
 }
 

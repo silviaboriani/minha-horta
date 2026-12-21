@@ -132,8 +132,8 @@ function chegouDaNuvem(d) {
   if (!nuvem.id) return;
   if (!d) { perdeuAcesso(); return; }
   nuvem.dados = d;
-  // enviando, arrastando, com a janela do plano aberta ou digitando num campo: espera, para não mexer por baixo
-  if (nuvem.enviando || ponteiro || propostaPlano || digitando()) { setTimeout(() => { if (nuvem.dados === d) chegouDaNuvem(d); }, 700); return; }
+  // enviando, arrastando ou digitando num campo: espera, para não mexer por baixo
+  if (nuvem.enviando || ponteiro || digitando()) { setTimeout(() => { if (nuvem.dados === d) chegouDaNuvem(d); }, 700); return; }
   if (d.versao > nuvem.versao || !nuvem.base) {
     const aqui = JSON.parse(JSON.stringify(estado));
     const aquiTxt = JSON.stringify(aqui);

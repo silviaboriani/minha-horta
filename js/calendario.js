@@ -207,7 +207,7 @@ function linhaEditavel(z, e, nome) {
   const trocar = e.p && !e.naTerra ? `<button class="trocar-pl" data-ano-trocar="${k}" title="Trocar ${rot} por outra planta" aria-label="Trocar ${rot} por outra planta">↻</button>` : '<span class="trocar-pl vazio"></span>';
   const tirar = `<button class="tirar-pl" data-ano-tirar="${k}" title="Tirar ${rot} do canteiro" aria-label="Tirar ${rot} do canteiro">×</button>`;
   const qtd = e.p ? `<input type="number" class="qtd-plano" min="0" step="1" value="${e.qtd || ''}" placeholder="–" data-qtd-ano="${k}" title="Quantos pés (vazio = sem quantidade)">` : '';
-  return `<div class="linha-pl">${trocar}${tirar}<span class="nome-pl" title="${rot}${e.naTerra ? ' (já plantada)' : ''}">${nome}</span>${qtd}${selectPlantio(z, e)}</div>`;
+  return `<div class="linha-pl">${trocar}${tirar}<span class="nome-pl" title="${rot}${e.naTerra ? ' (já plantada)' : ''}">${nome}</span>${qtd}${selectPlantio(z, e)}${propostaPlano ? '<span class="aceitar-pl vazio" aria-hidden="true"></span>' : ''}</div>`;   // com sugestões: o lugar do ✓, para alinhar
 }
 // Menuzinho de escolher planta (↻ trocar e "+ planta"): as que servem no canteiro naquele mês, com busca
 function abrirMenuPlantas(alvo, z, mes, titulo, valor) {
@@ -269,20 +269,26 @@ function tabelaAno(zonas, jeito = 'leitura') {
     const info = an.porZona[z.id];
     if (!compacta) {
       if (corpo) corpo += `<tr class="entre-zonas" aria-hidden="true"><td colspan="${ordem.length + 1}"></td></tr>`;   // espaço entre os canteiros
-      corpo += `<tr class="zona-linha"${jeito === 'leitura' ? '' : ` data-zona-sel="${z.id}"`}><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}${jeito === 'editavel' ? `<button class="mais-pl" data-ano-add="${z.id}" title="Pôr mais uma planta neste canteiro (em ${MESES[mesSol].toLowerCase()})">+ planta</button>` : ''}</th>${ordem.map(i => {
+      corpo += `<tr class="zona-linha"${jeito === 'leitura' ? '' : ` data-zona-sel="${z.id}"`}><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}${jeito === 'editavel' ? `<button class="mais-pl" data-ano-add="${z.id}" title="Pôr mais uma planta neste canteiro (em ${MESES[mesSol].toLowerCase()})">+ planta</button><button class="mais-pl" data-sugerir-plano="zona" data-zona="${z.id}" title="Sugerir o que plantar neste canteiro"><i class="ico-sug" aria-hidden="true"></i> sugerir</button>` : ''}</th>${ordem.map(i => {
         const m = i + 1;
         const nAtivas = ents.filter(e => e.ativos.has(m)).length;
-        const pct = info && info.area ? Math.round(info.usoMes[m] / info.area * 100) : 0;
+        const comSug = jeito === 'editavel' && propostaPlano?.ids.includes(z.id), troca = comSug && !opcoesPlano.manter;   // sem "Manter": as sugestões substituem o que está
+        const uso = (troca ? 0 : info?.usoMes[m] || 0) + (comSug ? usoSugerido(z.id, m) : 0);   // com as sugestões, o % já as conta
+        const pct = info && info.area ? Math.round(uso / info.area * 100) : 0;
         const txt = pct ? `${pct}%` : nAtivas ? '' : '·';
         return `<td class="${i === mesSol ? 'sel' : ''} ${pct > 100 ? 'excesso' : ''} ${virada(i)}" title="${MESES[i]}: ${nAtivas} ${plural(nAtivas, 'planta', 'plantas')} no canteiro${pct ? `, ${pct}% do espaço` : ''}">${txt}</td>`;
       }).join('')}</tr>`;
     }
-    for (const e of ents) {
+    // na ordem da grade: o que já está na terra primeiro, depois pelo mês de plantar; as ✨ sugestões (tracejadas) entram no mês delas
+    const pos = m => (m == null ? 99 : (m - ordem[0] - 1 + 12) % 12);
+    const linhas = ents.map(e => {
       const nome = `${e.p ? escapar(e.p.emoji) + ' ' : ''}${escapar(rotuloEntrada(z, e.entrada))}`;
       const cab = jeito === 'editavel' ? linhaEditavel(z, e, nome)
         : `<span class="nome-pl">${nome}${e.qtd ? ` <small>×${e.qtd}</small>` : ''}</span>${compacta ? selectPlantio(z, e) : ''}`;
-      corpo += `<tr><th>${cab}</th>${celulasAno(e, ordem, null, bandejaDoCanteiro(e), jeito === 'leitura' ? null : plantarDoCanteiro(z, e))}</tr>`;
-    }
+      return { p: e.naTerra || !e.p ? -1 : pos(e.inicio), html: `<tr><th>${cab}</th>${celulasAno(e, ordem, null, bandejaDoCanteiro(e), jeito === 'leitura' ? null : plantarDoCanteiro(z, e))}</tr>` };
+    });
+    if (jeito === 'editavel') linhas.push(...linhasSugeridas(z).map(l => ({ p: pos(l.inicio) + 0.5, html: l.html })));
+    corpo += linhas.sort((a, b) => a.p - b.p).map(l => l.html).join('');
   }
   return `<table class="gantt ${jeito}">${cab}${corpo}</table>`;
 }
@@ -292,15 +298,22 @@ const legendaGrade = () => [['plantar semente', ICONE_SEMENTE, 'Semear no cantei
   ['colher', ICONE_CESTA, 'Colher'], ['florindo', ICONE_FLOR, 'Florindo']].map(([c, ic, nome]) => `<span><i class="${c}">${ic}</i>${nome}</span>`).join('');
 
 function renderAno() {
-  const zonas = zonasPlantaveis().filter(z => (z.plantas || []).length).sort(ordemNome);
+  const pr = propostaPlano;
+  if (pr && pr.base !== analiseHorta()) { regerarPlano(); return; }   // o plano mudou (aceitar, Ctrl+Z, trocar…): sugere de novo em volta
+  // com sugestões: também os canteiros vazios que receberam alguma (e o canteiro pedido, mesmo sem nada)
+  const comSug = z => pr && pr.zonas.some(r => r.zona.id === z.id && (r.novas.length || pr.escopo !== 'horta' || (fixasDoPlano()?.tiradas || []).includes(z.id)));
+  const zonas = zonasPlantaveis().filter(z => (z.plantas || []).length || comSug(z)).sort(ordemNome);
   $('areaAno').innerHTML = `
     <div class="ano-topo">
       <h3>Plano do ano</h3>
       <p class="nota explica-ano">Aqui você muda o plano na hora: ↻ troca a planta, × tira, a caixinha é a quantidade de pés e o seletor é o mês de plantar (“·” = fora da época). Clique no mês de plantar para escolher como a planta começa. Ctrl+Z desfaz.</p>
       <div class="legenda-st">${legendaGrade()}
         <span class="nota">% = espaço ocupado</span></div>
+      ${pr ? '' : '<button class="btn-sugerir sugerir-ano" data-sugerir-plano="horta"><i class="ico-sug" aria-hidden="true"></i> Sugerir plano para a horta toda</button>'}
     </div>
-    ${zonas.length ? tabelaAno(zonas, 'editavel') : '<p class="vazio">Nenhum canteiro com plantas ainda.</p>'}`;
+    ${pr ? htmlBarraSugestoes() : ''}
+    ${zonas.length ? tabelaAno(zonas, 'editavel') : '<p class="vazio">Nenhum canteiro com plantas ainda.</p>'}
+    ${pr ? htmlEstufaSugerida() : ''}`;
 }
 
 // ---------------------------------------------------------------------
@@ -458,7 +471,7 @@ function montarCalendario() {
     const vista = ev.target.closest('[data-vista]');
     if (vista) { trocarVista(vista.dataset.vista); return; }
     if (ev.target.closest('select')) return;
-    if (cliqueAno(ev) || cliqueComo(ev)) return;
+    if (cliqueSugestao(ev) || cliqueAno(ev) || cliqueComo(ev)) return;
     const zs = ev.target.closest('[data-zona-sel]');
     if (zs) {
       zonaAtiva = Number(zs.dataset.zonaSel);

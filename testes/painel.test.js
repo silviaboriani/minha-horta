@@ -127,11 +127,11 @@
     return (sugs.length > 0 && sugs.every(s => s.classList.contains('nao-cabe'))) || `sugestões ${sugs.length}`;
   });
 
-  teste('✨ Sugerir o que plantar aqui abre a janela do Sugerir plano só deste canteiro', () => {
+  teste('✨ Sugerir o que plantar aqui abre o Plano do ano com sugestões só deste canteiro', () => {
     abrir();
     document.querySelector('#zPlantio [data-sugerir-plano="zona"]').click();
-    const ok = !!propostaPlano && propostaPlano.zonas.length === 1 && propostaPlano.zonas[0].zona.id === zonaAtiva;
-    fecharPlano();
+    const ok = !!propostaPlano && propostaPlano.zonas.length === 1 && propostaPlano.zonas[0].zona.id === zonaAtiva && vistaCal === 'ano';
+    fecharPlano(); vistaCal = 'mes'; aplicarVisibilidadeModo();
     return ok || 'não abriu só com este canteiro';
   });
 
@@ -517,17 +517,15 @@
       .map(x => `${x.como}:${x.semear}`);
     return igual(r, ['estufa:12', 'comprada:null', 'estufa:12', 'direto:12', 'direto:1']);
   });
-  await teste('Sugerir (um só, também na Estufa): abre nos canteiros, com o bloco 🪴 Estufa; só a vista dos canteiros; a caixinha muda os pés; aplicar marca muda e vai para a ✨ Sugestão', async () => {
+  await teste('Sugerir (um só, também na Estufa): abre no Plano do ano da Horta, com o bloco 🪴 Estufa; a caixinha muda os pés; aceitar marca muda e ela aparece na ✨ Sugestão da Estufa', async () => {
     abrir(); estado.diario = []; trocarModo('estufa');
     filtroSementes = 'sugestao'; renderMinhas();
     document.querySelector('#painelMinhas [data-sugerir-plano="horta"]').click();
-    Object.assign(opcoesPlano, { por: 'plantar', manter: true, verMeses: false });   // abre nos meses; o teste olha a lista primeiro
+    Object.assign(opcoesPlano, { por: 'plantar', manter: true });
     const m = new Date().getMonth() + 1;
     opcoesPlano.mesesSel = new Set([mesMais(m, 2), mesMais(m, 3)]); regerarPlano();
-    const abreNosCanteiros = !!document.querySelector('#modalPlano .bloco-plano .linha-sug');
-    const tagEstufa = document.querySelectorAll('#modalPlano .linha-sug:not(.es-sug) .tag-como.na-estufa').length;
-    opcoesPlano.verMeses = true; renderModalPlano();   // a tabela da estufa fica em "📅 ver nos meses"
-    const blocoEs = document.querySelector('#modalPlano .bloco-estufa');
+    const abreNosCanteiros = modo === 'mapa' && vistaCal === 'ano' && !!document.querySelector('#areaAno tr.sugerida');
+    const blocoEs = document.querySelector('#areaAno .bloco-estufa');
     const linhasEs = blocoEs ? blocoEs.querySelectorAll('tr.nova').length : -1;
     const nomesNoBloco = blocoEs ? [...blocoEs.querySelectorAll('tr.nova .nome-pl')].filter(s => s.textContent.trim()).length : -1;
     const sementesEs = blocoEs ? [...blocoEs.querySelectorAll('td')].filter(td => td.textContent.includes('🌰')).length : -1;
@@ -535,25 +533,24 @@
     const estufaNoPlano = new Set(doEs.map(({ x }) => x.id + '|' + x.semear + '|' + x.inicio)).size;   // uma linha por bandeja
     const semeaduras = estufaNoPlano;   // um 🌰 por bandeja
     const nomesEs = new Set(doEs.map(({ x }) => x.id)).size;   // o nome só na 1ª linha de cada planta
-    const emoji = !!document.querySelector('#modalPlano .bloco-plano:not(.bloco-estufa) td.na-bandeja') === estufaNoPlano > 0;   // a casinha nos meses de bandeja (sem vasinho ao lado do nome)
+    const emoji = !!document.querySelector('#areaAno tr.sugerida td.na-bandeja') === estufaNoPlano > 0;   // a casinha nos meses de bandeja (sem vasinho ao lado do nome)
     const todas = todasNovas(propostaPlano);
     const certo = todas.every(({ x }) => x.como !== 'estufa' || (comecaNaBandeja(x.p) && x.semear === mesMais(x.inicio, -mesesNaBandeja(x.p))));
     const alvo = todas.find(({ x }) => x.como === 'estufa');
     if (!alvo) { fecharPlano(); trocarModo('mapa'); return 'nenhuma sugestão começa na estufa'; }
-    const soCanteiros = !document.querySelector('#modalPlano [data-vista-plano], #modalPlano .cartao-pl');   // só a vista dos canteiros (teste de uso, 15/12)
-    opcoesPlano.verMeses = false; renderModalPlano();
-    const caixa = document.querySelector(`#modalPlano [data-qtd-plano="${alvo.chave}"]`);
+    const soCanteiros = !document.querySelector('#areaAno [data-vista-plano], #areaAno .cartao-pl');   // só a vista dos canteiros (teste de uso, 15/12)
+    const caixa = document.querySelector(`#areaAno [data-qtd-plano="${alvo.chave}"]`);
     caixa.value = '7'; caixa.dispatchEvent(new Event('input', { bubbles: true })); caixa.dispatchEvent(new Event('change', { bubbles: true }));
     const outro = alvo.r.zona;
     aplicarPlano();
     const zz = zonaPorId(outro.id);
     const chave = zz.plantas.find(q => idDaEntrada(q) === alvo.x.id && zz.plantio[q] === alvo.x.inicio);
     const muda = !!chave && zz.comeco?.[chave] === 'muda' && zz.qtd[chave] === 7;
+    trocarModo('estufa'); filtroSementes = 'sugestao'; renderMinhas();
     const naSugestao = !!document.querySelector(`#painelMinhas .es-lista [data-es-semear="${alvo.x.id}"][data-celulas]`);
-    trocarModo('mapa');
-    const estufaOk = abreNosCanteiros && linhasEs === estufaNoPlano && sementesEs === semeaduras && nomesNoBloco === nomesEs && emoji
-      && tagEstufa === todas.filter(({ x }) => x.como === 'estufa').length;
-    return (soCanteiros && certo && muda && naSugestao && estufaOk) || JSON.stringify({ soCanteiros, certo, muda, naSugestao, abreNosCanteiros, tagEstufa, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
+    vistaCal = 'mes'; trocarModo('mapa');
+    const estufaOk = abreNosCanteiros && linhasEs === estufaNoPlano && sementesEs === semeaduras && nomesNoBloco === nomesEs && emoji;
+    return (soCanteiros && certo && muda && naSugestao && estufaOk) || JSON.stringify({ soCanteiros, certo, muda, naSugestao, abreNosCanteiros, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
   });
   teste('lista do canteiro: bolinhas ao lado do nome (●○○ a ●●●) dizem quanto combina; uma vermelha se não combina (ganha); no cartão só combina e avisos, numa linha com |, "não combina" primeiro; o que está bem vai na dica', () => {
     const p = todasPlantas()[0];
@@ -832,7 +829,7 @@
 
   teste('Estufa: faixa de meses; no mês, pacotinhos do plano (sem pés e canteiro: isso fica na bandeja semeada); em Ano, a tabela de bandejas', () => {
     estado = migrar(criarExemploHorta()); mudou();
-    abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano();
+    abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano(); vistaCal = 'mes';
     trocarModo('estufa');
     const an = analiseHorta(), plano = planoDaEstufa(zonasPlantaveis(), an.entradasPorZona, (e, z) => pesDaEntrada(an, z, e));
     const mes = plano[0]?.semear;
@@ -1133,7 +1130,7 @@
     const hoje = new Date().getMonth() + 1, pausa = () => new Promise(r => setTimeout(r, 50));
     mesSol = hoje - 1; vistaCal = 'mes'; trocarModo('estufa'); renderMinhas();
     // a prancheta de uma que já está no plano (✨) pergunta o canteiro de mais uma; cancelar não muda nada
-    abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano(); document.querySelectorAll('.modal-fundo').forEach(m => m.classList.add('oculto')); trocarModo('estufa');
+    abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano(); vistaCal = 'mes'; document.querySelectorAll('.modal-fundo').forEach(m => m.classList.add('oculto')); trocarModo('estufa');
     const doPl = [...planejadasNaTela(hoje).keys()][0], nAntes = planejadasNaTela(hoje).get(doPl);
     let ambiguo = false;
     if (doPl) {
@@ -1225,7 +1222,7 @@
   await teste('Estufa: 🧹 Limpar planejados tira os meus; os do ✨ Sugerir só marcando (saem dos canteiros); outros meses ficam', async () => {
     estado = migrar(criarExemploHorta()); mudou();
     const pausa = () => new Promise(q => setTimeout(q, 40)), hoje = new Date().getMonth() + 1, outro = hoje % 12 + 1;
-    abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano(); document.querySelectorAll('.modal-fundo').forEach(m => m.classList.add('oculto'));
+    abrirSugestaoPlano('horta'); document.querySelector('[data-ano-todo]').click(); aplicarPlano(); vistaCal = 'mes'; document.querySelectorAll('.modal-fundo').forEach(m => m.classList.add('oculto'));
     estado.semearPlanejado = [{ id: 'a', planta: 'tagetes', mes: hoje, ano: anoDoMes(hoje) }, { id: 'b', planta: 'cosmos', mes: outro, ano: anoDoMes(outro) }];
     mesSol = hoje - 1; vistaCal = 'mes'; mudou(); trocarModo('estufa'); renderMinhas();
     const sugAntes = planoDoMes(hoje, bandejasNaEstufa()).semear.flatMap(g => g.falta).length;
@@ -1444,6 +1441,57 @@
     trocarModo('mapa'); filtroSementes = null;
     return (new Set(r.letras).size === 1 && r.letras[0].includes('14px') && new Set(r.fundos).size === 1 && r.fundos[0] !== 'rgba(0, 0, 0, 0)') || JSON.stringify(r);
   });
+  teste('Plano do ano com ✨ sugestões: tracejadas e misturadas por mês; ✓ aceita (as outras ficam); Ctrl+Z desfaz e a sugestão volta; "sugerir" do canteiro; Fechar (teste de uso 21/12)', () => {
+    estado = migrar(criarExemploHorta()); invalidarSol(); estado.semPlano = []; vistaCal = 'mes'; trocarModo('estufa');
+    const conta = () => estado.zonas.reduce((s, z) => s + (z.plantas || []).length, 0), n0 = conta();
+    document.querySelector('[data-sugerir-plano="horta"]').click();   // da Estufa: vai para a Horta › Ano
+    const r = { abriu: modo === 'mapa' && vistaCal === 'ano' && !!document.querySelector('#areaAno .sug-plano') && !document.getElementById('modalPlano'),
+      tracejadas: !!document.querySelector('#areaAno tr.sugerida') && getComputedStyle(document.querySelector('#areaAno tr.sugerida th')).borderTopStyle === 'dashed' };
+    const b = document.querySelector('#areaAno [data-aceitar-sug]'), nome = b.closest('tr').querySelector('.nome-pl').textContent.trim();
+    const linhas0 = document.querySelectorAll('#areaAno tr.sugerida:not(.vazia)').length;
+    b.click();
+    r.aceitou = conta() === n0 + 1 && !!propostaPlano && document.querySelectorAll('#areaAno tr.sugerida:not(.vazia)').length >= linhas0 - 1
+      && [...document.querySelectorAll('#areaAno table.editavel tr:not(.sugerida) .nome-pl')].some(s => s.textContent.trim() === nome);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
+    r.desfez = conta() === n0 && [...document.querySelectorAll('#areaAno tr.sugerida .nome-pl')].some(s => s.textContent.trim() === nome);
+    const z = zonasPlantaveis().find(q => q.tipo === 'canteiro');
+    document.querySelector(`#areaAno [data-sugerir-plano="zona"][data-zona="${z.id}"]`)?.click();
+    r.doCanteiro = propostaPlano?.zonas.length === 1 && propostaPlano.zonas[0].zona.id === z.id;
+    document.querySelector('[data-plano="cancelar"]').click();
+    r.fechou = !propostaPlano && !document.querySelector('#areaAno tr.sugerida') && !!document.querySelector('#areaAno [data-sugerir-plano="horta"]');
+    vistaCal = 'mes'; aplicarVisibilidadeModo(); mudou();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
+  teste('Sugestões (revisão 21/12): depois de um × (plano travado), ✓ e Ctrl+Z devolvem a sugestão; sem "Manter", o ✓ sozinho não vale; o canteiro sugerido some = fecha sem erro; um clique abre uma vez só', () => {
+    estado = migrar(criarExemploHorta()); invalidarSol(); estado.semPlano = []; delete estado.sugestao; vistaCal = 'mes'; trocarModo('mapa'); mudou();
+    const r = {};
+    let aberturas = 0; const orig = abrirSugestaoPlano; abrirSugestaoPlano = (...a) => { aberturas++; return orig(...a); };
+    zonaAtiva = null; atualizarPaineis(); document.querySelector('#painelCal [data-sugerir-plano="horta"]').click();
+    abrirSugestaoPlano = orig; r.umaVez = aberturas === 1;
+    document.querySelector('[data-ano-todo]').click();
+    const zs = propostaPlano.zonas.find(q => q.novas.length >= 2);
+    const tira = zs.novas[0], fica = zs.novas[1], nomeFica = fica.p.nome;
+    document.querySelector(`#areaAno [data-tirar-sug="${chavePulo(zs.zona.id, tira.id, tira.inicio)}"]`).click();   // trava o plano
+    const ch = [...document.querySelectorAll('#areaAno [data-aceitar-sug]')].find(b => b.closest('tr').querySelector('.nome-pl').textContent.includes(nomeFica) && propostaPlano.zonas[b.dataset.aceitarSug.split(':')[0]].zona.id === zs.zona.id);
+    ch.click();
+    const sugDe = () => propostaPlano.zonas.find(q => q.zona.id === zs.zona.id).novas.filter(y => y.id === fica.id && y.inicio === fica.inicio).length;
+    r.semDuplicar = sugDe() === 0;
+    desfazer();
+    r.voltou = sugDe() === 1;
+    // sem "Manter": ✓ desligado
+    document.querySelector('#areaAno [data-op="manter"]').click();
+    r.semManter = !!document.querySelector('#areaAno [data-aceitar-sug][disabled]');
+    fecharPlano();
+    // canteiro sugerido some
+    const z = zonasPlantaveis().find(q => q.tipo === 'canteiro');
+    abrirSugestaoPlano('zona', z.id);
+    registrar(); estado.zonas = estado.zonas.filter(q => q.id !== z.id);
+    try { mudou(); r.semErro = !propostaPlano; } catch (e) { r.semErro = false; }
+    desfazer(); vistaCal = 'mes'; aplicarVisibilidadeModo(); mudou();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
   await teste('nenhum texto abaixo de 12 (telas e janelas)', async () => {
     estado = migrar(criarExemploHorta()); estado.diario = [];
     const pausa = () => new Promise(q => setTimeout(q, 60)), hoje = new Date().getMonth() + 1;
@@ -1468,7 +1516,10 @@
     await janela('planejar', () => planejarPlanta('alface', hoje));
     await janela('semear', () => semearNaEstufa('alface', 0));
     await janela('limpar planejados', () => limparPlanejados(hoje));
-    trocarModo('mapa');
+    // o Plano do ano, com as ✨ sugestões
+    abrirSugestaoPlano('horta'); await pausa(); conferir('plano do ano com sugestões', $('areaAno'));
+    fecharPlano(); vistaCal = 'mes';
+    trocarModo('mapa'); aplicarVisibilidadeModo();
     return !miudas.length || miudas.slice(0, 8).join(' | ');
   });
 

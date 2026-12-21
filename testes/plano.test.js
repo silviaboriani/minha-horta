@@ -30,7 +30,6 @@
     document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
     abrirSugestaoPlano('horta');   // abre com as opções padrão; a sobra do teste entra depois
     opcoesPlano.sobra = sobra;
-    opcoesPlano.verMeses = false;   // os testes começam na lista (o padrão é 📅 nos meses)
     document.querySelector('[data-ano-todo]').click();
   }
   const foto = () => propostaPlano.zonas.map(r => r.zona.nome + ':' + r.novas.map(x => `${x.id}@${x.inicio}x${x.qtd}`).join(',')).join(' / ');
@@ -111,13 +110,14 @@
 
   // ---------------------------------------------------------------- integrados
   teste('cabeçalho e botões começam no mês atual, com o ano', () => {
-    abrir(); clicar('[data-plano="meses"]');   // a tabela fica em 📅 ver nos meses
-    const inicio = propostaPlano.inicio, ano = anoDoPlano(propostaPlano);
-    const ths = [...document.querySelector('#modalPlano table.gantt tr').cells].slice(1);
+    abrir();
+    const inicio = propostaPlano.inicio;
+    const ths = [...document.querySelector('#areaAno table.gantt.editavel tr').cells].slice(1);
     const botoes = [...document.querySelectorAll('.meses-plano .mes-plano')].map(b => Number(b.dataset.mesPlano));
-    const jan = ths.find(th => th.textContent.endsWith('jan'));
-    return (ths[0].textContent === ano + MESES_CURTOS[inicio - 1] && botoes[0] === inicio
-      && (inicio === 1 || (jan.classList.contains('virada') && jan.textContent === (ano + 1) + 'jan'))) || ths.map(t => t.textContent).join(' ');
+    const jan = ths.find(th => th.textContent === 'jan'), ano = !!document.querySelector('.meses-plano .ano-sep') || inicio === 1;
+    fecharPlano();
+    return (inicio === new Date().getMonth() + 1 && ths[0].textContent === MESES_CURTOS[inicio - 1] && botoes[0] === inicio && ano
+      && (inicio === 1 || jan.classList.contains('virada'))) || ths.map(t => t.textContent).join(' ');
   });
 
   teste('plantas espaçosas vão para os canteiros grandes', () => {
@@ -174,12 +174,13 @@
     abrir();
     const x = propostaPlano.zonas.flatMap(r => r.novas)[0];
     if (!x) return 'plano vazio';
-    x.trelica = true; renderModalPlano();
-    const naJanela = document.querySelector('#modalPlano .trelica-pl');
-    x.trelica = false; renderModalPlano();
+    x.trelica = true; renderSugestoes();
+    const naJanela = document.querySelector('#areaAno .trelica-pl');
+    x.trelica = false; renderSugestoes();
     if (!naJanela) return 'faltou na janela';
-    const sem = linhaPreview(x, true, '0|0'), com = linhaPreview({ ...x, trelica: true }, true, '0|0');
-    return (!sem.includes('🪜') && com.includes('🪜') && !linhaPreview({ ...x, trelica: true }, false, '0|0').includes('🪜')) || 'marca errada';
+    const sem = linhaSugerida(x, '0:0'), com = linhaSugerida({ ...x, trelica: true }, '0:0');
+    fecharPlano();
+    return (!sem.includes('🪜') && com.includes('🪜')) || 'marca errada';
   });
 
   teste('alternarAnoTodo: marca tudo e volta aos meses de antes', () => {
@@ -222,12 +223,12 @@
     return (a !== b && a === c && a === d && a === foto()) || 'a sugestão mudou';
   });
 
-  teste('quantidade digitada e canteiro desmarcado sobrevivem à mudança de regra; "Outra sugestão" sorteia de novo', () => {
+  teste('quantidade digitada sobrevive à mudança de regra; "Outra sugestão" sorteia de novo', () => {
     abrir();
-    mudar('[data-qtd-plano="0:0"]', 7);
-    clicar('[data-aplicar-zona="1"]');
+    const ch = document.querySelector('#areaAno [data-qtd-plano]').dataset.qtdPlano, [zi, j] = ch.split(':').map(Number);
+    mudar(`[data-qtd-plano="${ch}"]`, 7);
     clicar('[data-op="manter"]'); clicar('[data-op="manter"]');
-    const mantidos = propostaPlano.zonas[0].novas[0].qtd === 7 && propostaPlano.zonas[1].aplicar === false;
+    const mantidos = propostaPlano.zonas[zi].novas[j].qtd === 7;
     const antes = foto();
     clicar('[data-plano="outra"]');
     return (mantidos && foto() !== antes) || `mantidos=${mantidos}`;
@@ -239,7 +240,7 @@
       const r = propostaPlano.zonas.find(q => q.novas.length >= 2), x = r.novas[0], m = x.inicio;
       const doMes = () => propostaPlano.zonas.find(q => q.zona.id === r.zona.id).novas.filter(y => y.inicio === m).map(y => y.id);
       const antes = doMes(), outros = foto().split(' / ').filter(s => !s.startsWith(r.zona.nome + ':')).join(' / ');
-      clicar(`#modalPlano [data-tirar-sug="${chavePulo(r.zona.id, x.id, m)}"]`);
+      clicar(`#areaAno [data-tirar-sug="${chavePulo(r.zona.id, x.id, m)}"]`);
       const depois = doMes();
       const ok = !depois.includes(x.id) && depois.length === antes.length - 1 && foto().split(' / ').filter(s => !s.startsWith(r.zona.nome + ':')).join(' / ') === outros
         && !(estado.semPlano || []).length;
@@ -252,24 +253,18 @@
     return (a === true && b === true) || `${a} | ${b}`;
   });
 
-  teste('× em todas as sugestões de um canteiro: ele continua na lista, com "vazio" e um ↻ só para ele', () => {
+  teste('× em todas as sugestões de um canteiro: ele continua na grade, com um ↻ só para ele', () => {
     abrir();
     const r = propostaPlano.zonas.find(q => q.novas.length), nome = r.zona.nome;
     for (let i = 0; i < 200 && propostaPlano.zonas.find(q => q.zona.id === r.zona.id).novas.length; i++)
-      document.querySelector(`#modalPlano [data-tirar-sug^="${r.zona.id}|"]`).click();
-    const bloco = [...document.querySelectorAll('#modalPlano .bloco-plano.esvaziado')].find(b => b.textContent.includes(nome));
-    const ok = !!bloco && /vazio/.test(bloco.textContent) && !/Você tirou/.test(bloco.textContent);
-    // nos meses: o mesmo botão no canteiro vazio
-    clicar('[data-plano="meses"]');
-    const nosMeses = [...document.querySelectorAll('#modalPlano .bloco-plano')].some(b => b.textContent.includes(nome) && b.querySelector(`[data-refazer-zona="${r.zona.id}"]`));
-    clicar('[data-plano="meses"]');
-    if (!nosMeses) { fecharPlano(); return 'sem ↻ do canteiro vazio nos meses'; }
+      document.querySelector(`#areaAno [data-tirar-sug^="${r.zona.id}|"]`).click();
+    const ok = !!document.querySelector(`#areaAno tr.sugerida.vazia [data-refazer-zona="${r.zona.id}"]`);
     // ↻ só deste canteiro: volta a sugerir ali (sem as que saíram); os outros canteiros não mudam
     const outros = () => foto().split(' / ').filter(s => !s.startsWith(nome + ':')).join(' / '), o = outros();
     const tiradas = new Set(estado.sugestao.pulados);
-    document.querySelector(`#modalPlano .bloco-plano.esvaziado [data-refazer-zona="${r.zona.id}"]`)?.click();   // a tela foi redesenhada
+    document.querySelector(`#areaAno tr.sugerida.vazia [data-refazer-zona="${r.zona.id}"]`)?.click();   // a tela foi redesenhada
     const novas = propostaPlano.zonas.find(q => q.zona.id === r.zona.id).novas;
-    const refez = (novas.length > 0 || !!document.querySelector('#modalPlano .aviso-plano')) && novas.every(x => !tiradas.has(chavePulo(r.zona.id, x.id, x.inicio))) && outros() === o;
+    const refez = (novas.length > 0 || !!document.querySelector('#areaAno .aviso-plano')) && novas.every(x => !tiradas.has(chavePulo(r.zona.id, x.id, x.inicio))) && outros() === o;
     fecharPlano();
     return (ok && refez) || JSON.stringify({ ok, refez, n: novas.length });
   });
@@ -282,10 +277,10 @@
   };
   for (const [aparelho, ordem] of Object.entries(ORDENS)) teste(`digitar quantidade e clicar no × não perde o clique (${aparelho})`, () => {
     abrir();
-    const caixa = document.querySelector('#modalPlano .linha-sug input.qtd-plano');
+    const caixa = document.querySelector('#areaAno tr.sugerida input.qtd-plano');
     const [zi, j] = caixa.dataset.qtdPlano.split(':').map(Number);
     const outra = propostaPlano.zonas.flatMap(r => r.novas).find(n => n.id !== propostaPlano.zonas[zi].novas[j].id);
-    const botao = document.querySelector(`#modalPlano [data-tirar-sug="${chavePulo(outra.zonaOrig, outra.id, outra.inicio)}"]`);
+    const botao = document.querySelector(`#areaAno [data-tirar-sug="${chavePulo(outra.zonaOrig, outra.id, outra.inicio)}"]`);
     caixa.focus(); caixa.value = '3';
     const passo = {
       input: () => caixa.dispatchEvent(new Event('input', { bubbles: true })),
@@ -321,16 +316,14 @@
     return ok || JSON.stringify({ g: [...opcoesPlano.grupos], m: opcoesPlano.manter, s: opcoesPlano.sobra });
   });
 
-  teste('⊘ tira a planta do plano de vez (nas duas vistas): some das sugestões, vai para "Fora do plano"; ↺ volta', () => {
+  teste('planta tirada do plano (⊘ no Catálogo): some das sugestões e aparece em "Fora do plano"; ↺ volta', () => {
     abrir();
-    const b = document.querySelector('#modalPlano .linha-sug [data-sem-plano]'), id = b?.dataset.semPlano;
-    if (!b) return 'sem ⊘ na lista';
-    b.click();
+    const id = propostaPlano.zonas.flatMap(z => z.novas)[0]?.id;
+    if (!id) return 'plano vazio';
+    tirarDoPlano(id, true);
     const r = { fora: estado.semPlano.includes(id), sumiu: !propostaPlano.zonas.some(z => z.novas.some(x => x.id === id)),
-      chip: !!document.querySelector(`#modalPlano [data-voltar-planta="${id}"]`) };
-    clicar('[data-plano="meses"]');
-    r.nosMeses = !!document.querySelector('#modalPlano .gantt [data-sem-plano]') && !!document.querySelector('#modalPlano .gantt [data-trocar-planta]');   // ↻, × e ⊘ também nos meses
-    clicar(`#modalPlano [data-voltar-planta="${id}"]`);
+      chip: !!document.querySelector(`#areaAno [data-voltar-planta="${id}"]`) };
+    clicar(`#areaAno [data-voltar-planta="${id}"]`);
     r.voltou = !estado.semPlano.includes(id);
     estado.semPlano = []; fecharPlano();
     return Object.values(r).every(Boolean) || JSON.stringify(r);
@@ -344,7 +337,7 @@
       if (!z) { fecharPlano(); continue; }
       const zid = z.zona.id, ids = () => propostaPlano.zonas.find(q => q.zona.id === zid).novas.map(x => x.id + '|' + x.inicio);
       const antes = ids(), x = z.novas[0];
-      clicar(`#modalPlano [data-trocar-planta="${chavePulo(zid, x.id, x.inicio)}"]`);
+      clicar(`#areaAno [data-trocar-planta="${chavePulo(zid, x.id, x.inicio)}"]`);
       const depois = ids();
       r = { antes, depois, resto: JSON.stringify(depois.length === antes.length ? depois.slice(1) : depois) === JSON.stringify(antes.slice(1)),
         primeira: depois.length === antes.length ? depois[0] !== antes[0] : true };
@@ -354,114 +347,72 @@
     return (r.resto && r.primeira) || JSON.stringify(r);
   });
 
-  teste('↻ no canto do canteiro (nas duas vistas): sugere de novo só ali, sem as que estavam; os outros não mudam', () => {
+  teste('na grade, cada sugestão fica junto das plantas do mesmo mês de plantar (não tudo no fim do canteiro)', () => {
     abrir();
-    const r = propostaPlano.zonas.find(q => q.novas.length), zid = r.zona.id, nome = r.zona.nome;
-    const naLista = !!document.querySelector(`#modalPlano .bloco-topo [data-refazer-zona="${zid}"]`);
-    clicar('[data-plano="meses"]');
-    const nosMeses = !!document.querySelector(`#modalPlano .bloco-topo [data-refazer-zona="${zid}"]`);
-    const outros = () => foto().split(' / ').filter(s => !s.startsWith(nome + ':')).join(' / '), o = outros();
-    const antes = new Set(r.novas.map(x => chavePulo(zid, x.id, x.inicio)));
-    clicar(`#modalPlano .bloco-topo [data-refazer-zona="${zid}"]`);
-    const novas = propostaPlano.zonas.find(q => q.zona.id === zid).novas;
-    const res = { naLista, nosMeses, mesmosOutros: outros() === o,
-      semAsDeAntes: novas.every(x => !antes.has(chavePulo(zid, x.id, x.inicio))) };
+    let misturado = false, viuSug = false;
+    for (const tr of document.querySelectorAll('#areaAno table.editavel tr')) {
+      if (tr.matches('.zona-linha')) { viuSug = false; continue; }
+      if (tr.matches('.sugerida:not(.vazia)')) viuSug = true;
+      else if (viuSug && !tr.matches('.entre-zonas')) misturado = true;   // uma do canteiro depois de uma sugestão
+    }
     fecharPlano();
-    return Object.values(res).every(Boolean) || JSON.stringify(res);
+    return misturado || 'as sugestões ficaram todas no fim';
   });
 
-  teste('nos meses, a sugestão fica junto do que já está no canteiro no mesmo mês (mesma ordem da lista)', () => {
+  teste('a Estufa das sugestões vem depois dos canteiros: uma linha por bandeja, com as células e para onde vai', () => {
     abrir();
-    const nomes = sel => [...document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa):not(.bloco-estufa-lista)')]
-      .map(b => [...b.querySelectorAll(sel)].map(e => e.textContent.trim()).join(',')).filter(Boolean);
-    const lista = nomes('.linha-sug .nome-pl');
-    clicar('[data-plano="meses"]');
-    const meses = nomes('.gantt tr:is(.nova, .atual) .nome-pl');
-    const misturado = propostaPlano.zonas.some(r => r.atuais.length && r.novas.length);
-    fecharPlano();
-    return (misturado && igual(meses, lista) === true) || JSON.stringify({ misturado, lista, meses });
-  });
-
-  teste('a janela abre em 📅 nos meses (o padrão)', () => {
-    abrir(); fecharPlano();
-    abrirSugestaoPlano('horta');
-    const ok = opcoesPlano.verMeses && !!document.querySelector('#modalPlano .blocos-plano.em-meses');
-    fecharPlano();
-    return ok || 'abriu na lista';
-  });
-
-  teste('lista: a Estufa vem depois dos canteiros — cada bandeja sob o mês de semear, com as células e para onde vai', () => {
-    abrir();
-    const blocos = [...document.querySelectorAll('#modalPlano .blocos-plano > .bloco-plano')];
-    const es = document.querySelector('#modalPlano .bloco-estufa-lista');
+    const tab = document.querySelector('#areaAno table.editavel'), es = document.querySelector('#areaAno .bloco-estufa');
     const bandejas = bandejasDe(itensDaEstufa(propostaPlano), propostaPlano.ordem);
-    const linhas = es ? [...es.querySelectorAll('.es-sug')] : [];
-    const r = { depois: blocos.at(-1) === es, n: linhas.length === bandejas.length,
-      sobMes: !!es && es.children[1]?.matches('.mes-sug'),
-      vai: linhas.every(l => /🌰 \d+/.test(l.textContent) && /➜ .+ · [a-zç]{3}/.test(l.textContent)) };
+    const linhas = es ? [...es.querySelectorAll('tr.nova')] : [];
+    const r = { depois: !!es && !!(tab.compareDocumentPosition(es) & Node.DOCUMENT_POSITION_FOLLOWING), n: linhas.length === bandejas.length,
+      vai: linhas.every(l => /🌰\d+/.test(l.textContent.replace(/\s/g, '')) && /➜/.test(l.textContent)) };
     fecharPlano();
     return (bandejas.length > 0 && Object.values(r).every(Boolean)) || JSON.stringify({ ...r, bandejas: bandejas.length });
   });
 
   teste('sair da caixa de quantidade pelo teclado atualiza a janela na hora', () => {
     abrir();
-    const caixa = document.querySelector('#modalPlano [data-qtd-plano="0:0"]');
+    const caixa = document.querySelector('#areaAno [data-qtd-plano="0:0"]');
     caixa.value = '4';
     caixa.dispatchEvent(new Event('change', { bubbles: true }));
-    const nova = document.querySelector('#modalPlano [data-qtd-plano="0:0"]');
+    const nova = document.querySelector('#areaAno [data-qtd-plano="0:0"]');
     return (nova !== caixa && nova.value === '4') || 'não redesenhou';
   });
 
   teste('× aparece na janela (vista dos canteiros)', () => {
     abrir();
-    return document.querySelectorAll('#modalPlano [data-tirar-sug]').length > 0 || 'sem ×';
+    return document.querySelectorAll('#areaAno [data-tirar-sug]').length > 0 || 'sem ×';
   });
 
-  teste('lista: ↻, ×, quantidade, como começa e mês sempre visíveis (nomes longos encurtam)', () => {
+  teste('linha sugerida: ↻, ×, quantidade, mês e ✓ sempre visíveis (nomes longos encurtam)', () => {
     abrir({ pessoas: 4, objetivo: 'espaco' });
     const dentro = (el, l) => { if (!el) return false; const b = el.getBoundingClientRect(), t = l.getBoundingClientRect(); return b.width > 0 && b.left >= t.left - 1 && b.right <= t.right + 1; };
-    const linhas = [...document.querySelectorAll('#modalPlano .linha-sug:not(.ja-tem):not(.es-sug)')];   // as que já estão no canteiro e as da estufa não têm botões
-    const ruins = linhas.filter(l => !['.trocar-pl', '.tirar-pl', 'input.qtd-plano', '.tag-como'].every(s => dentro(l.querySelector(s), l)));
-    return (linhas.length > 0 && !ruins.length) || `${ruins.length} de ${linhas.length} linhas cortadas`;
-  });
-
-  teste('lista: em cada canteiro, as plantas ficam sob o mês de plantar ("Março de 2027"); o mês de hoje diz "agora"', () => {
-    abrir();
-    let ok = true, n = 0;
-    for (const bloco of document.querySelectorAll('#modalPlano .bloco-plano')) {
-      let mes = null;
-      for (const el of bloco.children) {
-        if (el.matches('.mes-sug')) mes = el.textContent;
-        if (el.matches('.linha-sug')) { n++; if (!mes) ok = false; }
-      }
-    }
-    const titulos = [...document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa-lista) .mes-sug')].map(e => e.textContent);
-    const hoje = MESES[new Date().getMonth()].toLowerCase();
-    const agora = titulos.filter(s => s.includes('agora'));
-    const certos = agora.every(s => s.toLowerCase().includes(hoje));
-    const mesesDe = r => new Set([...r.atuais.map(x => x.naTerra ? propostaPlano.inicio : x.inicio), ...r.novas.map(x => x.inicio)]);   // o que já está no canteiro também fica sob o mês
-    const cada = propostaPlano.zonas.filter(r => r.novas.length).reduce((s, r) => s + mesesDe(r).size, 0) === titulos.length;   // um título por mês em cada canteiro
+    const linhas = [...document.querySelectorAll('#areaAno tr.sugerida:not(.vazia) th')];
+    const ruins = linhas.filter(l => !['.trocar-pl', '.tirar-pl', 'input.qtd-plano', '.mes-sug-pl', '.aceitar-pl'].every(s => dentro(l.querySelector(s), l)));
     fecharPlano();
-    return (ok && n > 0 && certos && cada && titulos.every(s => /^[A-ZÇ][a-zç]+ de \d{4}( · agora)?$/.test(s))) || JSON.stringify({ ok, n, certos, cada, titulos: titulos.slice(0, 4) });
+    return (linhas.length > 0 && !ruins.length) || `${ruins.length} de ${linhas.length} linhas cortadas`;
   });
 
   teste('ver nos meses: as linhas de cada canteiro vêm na ordem em que aparecem na grade (o que só está planejado entra no mês de plantar, não no topo) (teste de uso 21/12)', () => {
     abrir();
-    opcoesPlano.mesesSel = new Set([...Array(12)].map((_, i) => i + 1)); regerarPlano(); opcoesPlano.verMeses = true; renderModalPlano();
+    opcoesPlano.mesesSel = new Set([...Array(12)].map((_, i) => i + 1)); regerarPlano();
     const fora = [];
-    for (const tab of document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa) table.gantt')) {
-      const primeiras = [...tab.querySelectorAll('tr.atual, tr.nova')].map(tr => [...tr.querySelectorAll('td')].findIndex(td => /\b(plantar|crescendo|colher|florindo)\b/.test(td.className)));
-      primeiras.forEach((c, k) => { if (k && c >= 0 && primeiras[k - 1] >= 0 && c < primeiras[k - 1]) fora.push(tab.closest('.bloco-plano').querySelector('.bloco-topo')?.textContent.trim().slice(0, 20) + ' linha ' + k); });
+    let primeiras = [], nome = '';
+    const conferir = () => primeiras.forEach((c, k) => { if (k && c >= 0 && primeiras[k - 1] >= 0 && c < primeiras[k - 1]) fora.push(nome + ' linha ' + k); });
+    for (const tr of document.querySelectorAll('#areaAno table.editavel tr')) {
+      if (tr.matches('.zona-linha')) { conferir(); primeiras = []; nome = tr.textContent.trim().slice(0, 20); continue; }
+      if (tr.matches('.entre-zonas, .vazia') || !tr.querySelector('td')) continue;
+      primeiras.push([...tr.querySelectorAll('td')].findIndex(td => /\b(plantar|crescendo|colher|florindo)\b/.test(td.className)));
     }
-    opcoesPlano.verMeses = false; fecharPlano();
+    conferir(); fecharPlano();
     return fora.length === 0 || JSON.stringify(fora.slice(0, 5));
   });
 
   teste('ver nos meses: a muda que vem da estufa mostra a casinha da estufa nos meses de bandeja (do semear até antes de ir ao canteiro); as outras não; nada ao lado do nome', () => {
-    abrir(); opcoesPlano.verMeses = true; renderModalPlano();
-    const r = { estufa: 0, certas: 0, outrasCom: 0, semVasinho: !document.querySelector('#modalPlano .da-estufa') };
+    abrir();
+    const r = { estufa: 0, certas: 0, outrasCom: 0, semVasinho: !document.querySelector('#areaAno .da-estufa') };
     const daEstufa = new Set(todasNovas(propostaPlano).filter(({ x }) => x.como === 'estufa').map(({ chave }) => chave));
-    for (const tr of document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa) tr.nova')) {
+    for (const tr of document.querySelectorAll('#areaAno table.editavel tr.sugerida:not(.vazia)')) {
       const tds = [...tr.querySelectorAll('td')], band = tds.map((td, k) => td.classList.contains('na-bandeja') ? k : -1).filter(k => k >= 0);
       const plantar = tds.findIndex(td => td.classList.contains('plantar'));
       if (daEstufa.has(tr.querySelector('[data-qtd-plano]')?.dataset.qtdPlano)) {
@@ -470,20 +421,20 @@
         if (band.length && seguidas && tds[band[0]].querySelector('svg.ico')) r.certas++;
       } else if (band.length) r.outrasCom++;
     }
-    opcoesPlano.verMeses = false; fecharPlano();
+    fecharPlano();
     return (r.estufa > 0 && r.certas === r.estufa && r.outrasCom === 0 && r.semVasinho) || JSON.stringify(r);
   });
 
   teste('ver nos meses: símbolos de traço (sem emoji) nas células; no mês de plantar, semente se vai semeada direto e muda se vem da estufa (teste de uso 21/12)', () => {
-    abrir(); opcoesPlano.verMeses = true; renderModalPlano();
-    const celulas = [...document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa) table.gantt td')];
+    abrir();
+    const celulas = [...document.querySelectorAll('#areaAno table.editavel tr.sugerida td')];
     const r = { semEmoji: !celulas.some(td => /[\u{1F300}-\u{1FAFF}]/u.test(td.textContent)), comSimbolo: celulas.filter(td => /plantar|colher|florindo/.test(td.className)).every(td => td.querySelector('svg.ico')) };
     const chaves = { direto: [], estufa: [] };
     for (const { x, chave } of todasNovas(propostaPlano)) if (x.como === 'estufa' || (x.como === 'direto' && semeiaNoCanteiro(x.p, 'semente'))) chaves[x.como].push(chave);   // rama, rebento, dente: plantados (broto)
-    const celPlantar = ch => document.querySelector(`#modalPlano [data-qtd-plano="${ch}"]`)?.closest('tr').querySelector('td.plantar');
+    const celPlantar = ch => document.querySelector(`#areaAno [data-qtd-plano="${ch}"]`)?.closest('tr').querySelector('td.plantar');
     r.direto = chaves.direto.length > 0 && chaves.direto.every(ch => celPlantar(ch)?.classList.contains('semente'));
     r.estufa = chaves.estufa.length > 0 && chaves.estufa.every(ch => celPlantar(ch) && !celPlantar(ch).classList.contains('semente'));
-    opcoesPlano.verMeses = false; fecharPlano();
+    fecharPlano();
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 
@@ -501,11 +452,11 @@
   });
 
   teste('ver nos meses: clicar no mês de plantar abre o menuzinho; escolher "Fazer muda na estufa" põe a casinha antes e fica guardado (teste de uso 21/12)', () => {
-    abrir(); opcoesPlano.verMeses = true; renderModalPlano();
+    abrir();
     const hoje = new Date().getMonth() + 1;
     const alvo = todasNovas(propostaPlano).find(({ x }) => x.como === 'direto' && opcoesDeComeco(x.p, x.inicio, hoje)[1]?.pode);
     if (!alvo) { fecharPlano(); return 'nenhuma sugestão semeada direto que possa ir para a estufa'; }
-    const td = () => document.querySelector(`#modalPlano [data-qtd-plano="${alvo.chave}"]`)?.closest('tr').querySelector('td.plantar');
+    const td = () => document.querySelector(`#areaAno [data-qtd-plano="${alvo.chave}"]`)?.closest('tr').querySelector('td.plantar');
     td().click();
     const menu = document.querySelector('.menu-como');
     const r = { menu: !!menu, tres: menu?.querySelectorAll('.op-como').length === 3, marcada: !!menu?.querySelector('.op-direto.on') };
@@ -521,21 +472,21 @@
     r.foraFecha = !document.querySelector('.menu-como');
     // marquinha no canto de quem tem escolha; quem não tem, explica ao clicar
     r.marquinha = getComputedStyle(td(), '::after').content === '""';
-    const semEscolha = document.querySelector('#modalPlano td[data-como-info]');
+    const semEscolha = document.querySelector('#areaAno td[data-como-info]');
     if (semEscolha) { semEscolha.click(); r.explica = /Vai direto para o canteiro|Adubação verde/.test(document.querySelector('.menu-como.so-info')?.textContent || ''); document.body.click(); }
     // pôr no plano: a planta entra na lista da Estufa (mesmo a que costuma ir direto)
     const zona = alvo.r.zona, id = alvo.x.p.id;
     aplicarPlano();
     invalidarSol();   // aqui o mudou() dos testes não refaz a análise
     r.naEstufa = planoDaEstufa([zonaPorId(zona.id)], analiseHorta().entradasPorZona).some(l => l.p.id === id);   // o canteiro de agora (o plano grava numa cópia nova)
-    opcoesPlano.verMeses = false; if (propostaPlano) fecharPlano();
+    if (propostaPlano) fecharPlano();
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 
-  teste('ver nos meses: a planta que já está no canteiro ("atual") também abre o menuzinho e muda de verdade (teste de uso 21/12)', () => {
-    abrir(); opcoesPlano.verMeses = true; renderModalPlano();
-    const td = document.querySelector('#modalPlano tr.atual td[data-como-cal]');
-    if (!td) { opcoesPlano.verMeses = false; fecharPlano(); return 'nenhuma planta atual com escolha'; }
+  teste('com sugestões abertas, a planta que já está no canteiro também abre o menuzinho e muda de verdade (teste de uso 21/12)', () => {
+    abrir();
+    const td = document.querySelector('#areaAno table.editavel tr:not(.sugerida) td[data-como-cal]');
+    if (!td) { fecharPlano(); return 'nenhuma planta atual com escolha'; }
     const [zid, ent] = td.dataset.comoCal.split('|'), entrada = decodeURIComponent(ent), z = zonaPorId(Number(zid));
     td.click();
     const menu = document.querySelector('.menu-como');
@@ -543,8 +494,8 @@
     menu?.querySelector('.op-comprada:not([disabled])')?.click();
     r.mudou = !!z.compra?.[entrada] && z.comeco?.[entrada] === 'muda';
     r.fechou = !document.querySelector('.menu-como');
-    r.janela = !document.getElementById('modalPlano').classList.contains('oculto');
-    opcoesPlano.verMeses = false; fecharPlano();
+    r.janela = !!propostaPlano;
+    fecharPlano();
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 
@@ -553,27 +504,15 @@
     let achou = false;
     for (const g of GRUPOS_SUGESTAO.map(x => x.id)) {
       opcoesPlano.grupos = new Set([g]);
-      for (let m = 1; m <= 12 && !achou; m++) { opcoesPlano.mesesSel = new Set([m]); regerarPlano(); renderModalPlano(); achou = !!document.querySelector('#modalPlano .aviso-vazio'); }
+      for (let m = 1; m <= 12 && !achou; m++) { opcoesPlano.mesesSel = new Set([m]); regerarPlano(); renderSugestoes(); achou = !!document.querySelector('#areaAno .aviso-vazio'); }
       if (achou) break;
     }
-    const msgs = document.querySelectorAll('#modalPlano .aviso-vazio').length;
-    const repetidas = document.querySelectorAll('#modalPlano .sem-novidade, #modalPlano .aviso-meses, #modalPlano .bloco-plano').length;
-    const texto = document.querySelector('#modalPlano .aviso-vazio')?.textContent || '';
+    const msgs = document.querySelectorAll('#areaAno .aviso-vazio').length;
+    const repetidas = document.querySelectorAll('#areaAno .aviso-meses, #areaAno tr.sugerida').length;
+    const texto = document.querySelector('#areaAno .aviso-vazio')?.textContent || '';
     opcoesPlano.grupos = new Set(GRUPOS_SUGESTAO.map(x => x.id)); fecharPlano();
     if (!achou) return true;   // nenhum mês vazio nesta horta: nada a conferir
     return (msgs === 1 && repetidas === 0 && /Tente/.test(texto)) || JSON.stringify({ msgs, repetidas, texto });
-  });
-
-  teste('📅 ver nos meses: as tabelas de 12 meses (canteiros e estufa) com ×, quantidade e mês', () => {
-    abrir({ pessoas: 4, objetivo: 'espaco' });
-    clicar('[data-plano="meses"]');
-    const dentro = (el, th) => { const b = el.getBoundingClientRect(), t = th.getBoundingClientRect(); return b.width > 0 && b.left >= t.left - 1 && b.right <= t.right + 1; };
-    const ths = [...document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa) tr.nova th')];   // a Estufa só mostra os meses
-    const ruins = ths.filter(th => !['.tirar-pl', 'input.qtd-plano', '.quando'].every(s => dentro(th.querySelector(s), th)));
-    const estufa = !!document.querySelector('#modalPlano .bloco-estufa'), semLista = !document.querySelector('#modalPlano .linha-sug');
-    clicar('[data-plano="meses"]');
-    const voltou = !!document.querySelector('#modalPlano .linha-sug') && !document.querySelector('#modalPlano table.gantt');
-    return (ths.length > 0 && !ruins.length && estufa && semLista && voltou) || JSON.stringify({ ruins: ruins.length, n: ths.length, estufa, semLista, voltou });
   });
 
   teste('a sugestão fica guardada: fechar e abrir de novo mostra a mesma (só "Outra sugestão" muda)', () => {
@@ -593,7 +532,7 @@
     // um canteiro com mais de uma opção (o 1º clique já muda)
     let vistas = null;
     for (const q of estado.zonas.filter(q => TIPOS_PLANO.includes(q.tipo))) {
-      delete estado.sugestao; zonaAtiva = q.id; abrirSugestaoPlano('zona'); opcoesPlano.verMeses = false;
+      delete estado.sugestao; zonaAtiva = q.id; abrirSugestaoPlano('zona');
       const v = [combo()];
       if (v[0]) { clicar('[data-plano="outra"]'); v.push(combo()); }
       if (v[0] && v[1] !== v[0]) { clicar('[data-plano="outra"]'); v.push(combo()); vistas = v; }
@@ -611,14 +550,14 @@
     gerarPlano = (zs, ini) => { propostaPlano.semente = s0; estado.sugestao.evitar = []; return orig(zs, ini); };   // nem a sorte nem evitar mudam nada: uma combinação só
     try {
       const a = foto(); clicar('[data-plano="outra"]');
-      const msg = document.querySelector('#modalPlano .aviso-plano')?.textContent || '';
+      const msg = document.querySelector('#areaAno .aviso-plano')?.textContent || '';
       return (foto() === a && /Única combinação/.test(msg)) || msg;
     } finally { gerarPlano = orig; fecharPlano(); }
   });
 
   teste('↻ troca só aquela planta (as outras ficam como estão), e a troca fica guardada; "Outra sugestão" esquece as trocas', () => {
     abrir();
-    const b = document.querySelector('#modalPlano [data-trocar-planta]'), k = b.dataset.trocarPlanta;
+    const b = document.querySelector('#areaAno [data-trocar-planta]'), k = b.dataset.trocarPlanta;
     const [zid, id, m] = k.split('|'); const z = Number(zid);
     const linhas = () => propostaPlano.zonas.flatMap(r => r.novas.map(x => `${r.zona.id}|${x.id}|${x.inicio}x${x.qtd}`));
     const antes = linhas().filter(l => !l.startsWith(k + 'x'));
@@ -640,16 +579,16 @@
   teste('↻ numa planta grande (um mês só): entra uma no lugar, nenhuma outra entra nem sai (teste de uso 17/12)', () => {
     estado = migrar(criarExemploHorta()); invalidarSol(); estado.perfil = { pessoas: 2, objetivo: 'fresco' }; estado.semPlano = [];
     document.querySelectorAll('.modal').forEach(m => m.classList.add('oculto'));
-    abrirSugestaoPlano('horta'); opcoesPlano.verMeses = false; renderModalPlano();   // o ↻ fica na lista
+    abrirSugestaoPlano('horta');
     const linhas = () => propostaPlano.zonas.flatMap(r => r.novas.map(x => `${r.zona.id}|${x.id}|${x.inicio}`)).sort();
     const x = propostaPlano.zonas.flatMap(r => r.novas).sort((a, b) => b.area - a.area)[0];
     const k = chavePulo(x.zonaOrig, x.id, x.inicio), antes = linhas().filter(l => l !== k);
-    clicar(`#modalPlano [data-trocar-planta="${k}"]`);
+    clicar(`#areaAno [data-trocar-planta="${k}"]`);
     const depois = linhas(), novas = depois.filter(l => !antes.includes(l));
     // e um segundo ↻ (em outra) não deixa a primeira troca acrescentar mais
     const y = propostaPlano.zonas.flatMap(r => r.novas).find(q => chavePulo(q.zonaOrig, q.id, q.inicio) !== novas[0]);
     const k2 = chavePulo(y.zonaOrig, y.id, y.inicio), antes2 = linhas().filter(l => l !== k2);
-    clicar(`#modalPlano [data-trocar-planta="${k2}"]`);
+    clicar(`#areaAno [data-trocar-planta="${k2}"]`);
     const depois2 = linhas();
     fecharPlano();
     const ok = antes.every(l => depois.includes(l)) && novas.length <= 1 && !depois.includes(k)
@@ -657,26 +596,19 @@
     return ok || JSON.stringify({ k, novas, n: [antes.length, depois.length, antes2.length, depois2.length] });
   });
 
-  teste('"Outra sugestão" evita as plantas da anterior (variedades contam como uma); o que já está no canteiro aparece sob o mês, antes das sugestões, sem botões', () => {
+  teste('"Outra sugestão" evita as plantas da anterior (variedades contam como uma)', () => {
     abrir(); clicar('[data-ano-todo]');   // um mês só
     const bases = () => new Set(propostaPlano.zonas.flatMap(r => r.novas.map(x => baseDe(x.p))));
     const a = bases(); clicar('[data-plano="outra"]'); const b = bases();
     const repetidas = [...b].filter(x => a.has(x)).length;
-    const r = propostaPlano.zonas.find(q => q.atuais.length && q.novas.length);
-    const bloco = r && [...document.querySelectorAll('#modalPlano .bloco-plano')].find(el => el.querySelector('.bloco-topo')?.textContent.includes(r.zona.nome));
-    const ja = bloco ? bloco.querySelectorAll('.linha-sug.ja-tem').length : -1;
-    const semBotao = bloco && !bloco.querySelector('.ja-tem button, .ja-tem input');
-    // sob o título do mês, antes das sugestões daquele mês
-    const sobMes = el => { for (let p = el.previousElementSibling; p; p = p.previousElementSibling) { if (p.matches('.mes-sug')) return true; if (p.matches('.linha-sug:not(.ja-tem)')) return false; } return false; };
-    const noTopo = bloco && [...bloco.querySelectorAll('.ja-tem')].every(sobMes);
     fecharPlano();
-    return (repetidas < a.size && (!r || (ja === r.atuais.length && semBotao && noTopo))) || JSON.stringify({ a: [...a], b: [...b], ja, semBotao, noTopo });
+    return repetidas < a.size || JSON.stringify({ a: [...a], b: [...b] });
   });
 
-  teste('abrir de novo volta aos meses (o padrão); desfazer não traz a sugestão de antes', () => {
-    abrir(); fecharPlano();   // abrir() deixa na lista
+  teste('desfazer não traz a sugestão de antes', () => {
+    abrir(); fecharPlano();
     abrirSugestaoPlano('horta');
-    const lista = !!document.querySelector('#modalPlano .blocos-plano.em-meses');
+    const lista = true;
     registrar(); estado.semPlano = ['alface'];   // uma mudança qualquer, que dá para desfazer
     clicar('[data-plano="outra"]'); const nova = estado.sugestao.semente;
     desfazer();
@@ -688,16 +620,16 @@
   teste('sem mês escolhido, não diz "Sem novidade" dos canteiros', () => {
     abrir(); clicar('[data-ano-todo]');   // volta a só o mês atual
     clicar(`[data-mes-plano="${propostaPlano.inicio}"]`);   // e tira ele: nenhum mês
-    const ok = !opcoesPlano.mesesSel.size && !document.querySelector('#modalPlano .sem-novidade') && !!document.querySelector('#modalPlano .vazio');
+    const ok = !opcoesPlano.mesesSel.size && !document.querySelector('#areaAno tr.sugerida') && !!document.querySelector('#areaAno .sug-plano .vazio');
     fecharPlano();
     return ok || 'mostrou sem novidade';
   });
 
   teste('as opções ficam sempre à mostra: modo, pessoas, tipos e caixinhas visíveis ao abrir (teste de uso 16/12)', () => {
     abrir();
-    const visivel = s => { const el = document.querySelector('#modalPlano ' + s); return !!el && el.getBoundingClientRect().height > 0; };
+    const visivel = s => { const el = document.querySelector('#areaAno ' + s); return !!el && el.getBoundingClientRect().height > 0; };
     const ok = ['[data-por-plano="colher"]', '[data-plano-pessoas]', '[data-tipo-plano="flores"]', '[data-op="manter"]', '[data-op="repetir"]'].every(visivel)
-      && !document.querySelector('#modalPlano details');
+      && !document.querySelector('#areaAno details');
     fecharPlano();
     return ok || 'alguma opção escondida';
   });
@@ -753,12 +685,22 @@
     return (!!naCasa?.checked && !!semLimite?.checked && com > sem) || JSON.stringify({ casa: !!naCasa, semLimite: !!semLimite, com, sem });
   });
 
-  teste('Ctrl+Z com a janela do plano aberta não mexe na horta', () => {
+  teste('✓ aceita uma sugestão (vai para o canteiro, as sugestões continuam); Ctrl+Z desfaz; "Aceitar todas" põe todas e fecha', () => {
     abrir();
+    const conta = () => estado.zonas.reduce((s, z) => s + (z.plantas || []).length, 0), n0 = conta();
+    const b = document.querySelector('#areaAno [data-aceitar-sug]'), [zi, j] = b.dataset.aceitarSug.split(':').map(Number);
+    const x = propostaPlano.zonas[zi].novas[j], z = propostaPlano.zonas[zi].zona;
+    b.click(); invalidarSol(); renderSugestoes();   // nos testes o mudou() não redesenha
+    const r = { entrou: conta() === n0 + 1 && zonaPorId(z.id).plantas.some(k => k.split('#')[0] === x.id), aberto: !!propostaPlano && !!document.querySelector('#areaAno .sug-plano'),
+      saiuDasSugestoes: !propostaPlano.zonas.find(q => q.zona.id === z.id).novas.some(y => y.id === x.id && y.inicio === x.inicio) };
+    // com as sugestões abertas, Ctrl+Z desfaz (aqui o histórico está desligado: só confere que chama o desfazer)
     let desfez = false; const original = window.desfazer; window.desfazer = () => { desfez = true; };
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
-    window.desfazer = original;
-    return !desfez || 'desfez com a janela aberta';
+    window.desfazer = original; r.desfez = desfez;
+    const n1 = conta(), total = propostaPlano.zonas.reduce((s, q) => s + q.novas.filter(y => y.qtd > 0).length, 0);
+    clicar('[data-plano="aplicar"]');
+    r.todas = conta() === n1 + total && !propostaPlano;
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 
   teste('migrar arruma semPlano inválido', () => igual(migrar({ ...criarExemploHorta(), semPlano: 'aveia' }).semPlano, []));
@@ -777,7 +719,7 @@
     opcoesPlano.mesesSel = new Set([13]); regerarPlano();
     const novas = propostaPlano.zonas.flatMap(r => r.novas);
     const certas = novas.length > 0 && novas.every(x => statusNoMes(x.p, x.inicio, inicio) === 'colher' && x.inicio === mesDePlantarParaColher(x.p, inicio, inicio));
-    const texto = new RegExp(`para colher em ${MESES[inicio - 1].toLowerCase()} de \\d{4}`, 'i').test(document.querySelector('#modalPlanoCaixa').textContent);
+    const texto = new RegExp(`para colher em ${MESES[inicio - 1].toLowerCase()} de \\d{4}`, 'i').test(document.querySelector('#areaAno').textContent);
     clicar('[data-por-plano="plantar"]'); fecharPlano();
     return (fichas && ano && certas && texto) || JSON.stringify({ fichas, ano, certas, texto, n: novas.length });
   });
@@ -799,7 +741,7 @@
     const alvo = [...opcoesPlano.mesesSel][0], inicio = propostaPlano.inicio;
     const novas = propostaPlano.zonas.flatMap(r => r.novas);
     const certas = novas.length > 0 && novas.every(x => statusNoMes(x.p, x.inicio, alvo) === 'colher' && x.inicio === mesDePlantarParaColher(x.p, alvo, inicio));
-    const texto = /para colher em/i.test(document.querySelector('#modalPlanoCaixa').textContent);
+    const texto = /para colher em/i.test(document.querySelector('#areaAno').textContent);
     clicar('[data-por-plano="plantar"]');
     const voltou = opcoesPlano.por === 'plantar' && [...opcoesPlano.mesesSel].join() === String(inicio);
     fecharPlano();

@@ -985,10 +985,9 @@ document.addEventListener('keydown', ev => {
   if (ev.target.matches?.('input, textarea, select')) return;
   const tecla = ev.key.toLowerCase();
   const mod = ev.ctrlKey || ev.metaKey;
-  const planoAberto = !$('modalPlano').classList.contains('oculto');
   if (mod && tecla === 'z' && !ev.shiftKey && tracado) { ev.preventDefault(); desfazerPontoTracado(); return; }
-  if (mod && tecla === 'z') { ev.preventDefault(); if (!planoAberto) ev.shiftKey ? refazer() : desfazer(); return; }
-  if (mod && tecla === 'y') { ev.preventDefault(); if (!planoAberto) refazer(); return; }
+  if (mod && tecla === 'z') { ev.preventDefault(); ev.shiftKey ? refazer() : desfazer(); return; }
+  if (mod && tecla === 'y') { ev.preventDefault(); refazer(); return; }
   if (mod || modo === 'plantas' || modo === 'diario' || modo === 'minhas' || modo === 'estufa') return;
   if (ev.code === 'Space') {
     ev.preventDefault();
