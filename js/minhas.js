@@ -17,7 +17,6 @@
 let vistaMinhas = (() => { try { return localStorage.getItem('horta.vistaMinhas') === 'planta' ? 'planta' : 'canteiro'; } catch { return 'canteiro'; } })();
 let filtroSementes = null;         // painel da Estufa: 'sugestao' | 'tenho' | 'favoritos' | 'todos' (null: decide ao abrir)
 let buscaSementes = '';
-let vistaEstufa = 'mes';           // faixa de meses da Estufa: 'mes' (o mês escolhido, mesSol) | 'ano'
 let plantaMinhas = null;           // planta escolhida, mostrada no painel da direita ("zonaId|entrada")
 
 // ---------------------------------------------------------------------
@@ -673,6 +672,14 @@ function htmlItemPlanta({ z, e, comeco, fase }, rotulo) {
   </li>`;
 }
 
+// Minhas Plantas › Ano: o ano inteiro de cada canteiro, só para ver (mudar é no Plano do ano, na Horta)
+function htmlAnoMinhas() {
+  const zonas = zonasPlantaveis().filter(z => (z.plantas || []).length).sort(ordemNome);
+  if (!zonas.length) return '<p class="mp-vazio">Ainda não há plantas nos canteiros.</p>';
+  return `<p class="nota">O ano inteiro, a partir de agora. Para mudar o plano, abra a <b>Horta</b> em <b>Ano</b>.</p>
+    <div class="legenda-st">${legendaGrade()}</div>${tabelaAno(zonas, 'leitura')}`;
+}
+
 function htmlHorta() {
   const m = mesSol + 1, todas = plantacoes(m);
   const noCanteiro = todas.filter(x => x.fase);
@@ -824,8 +831,7 @@ function htmlLateralSementes() {
 
 function htmlEstufa() {
   const hoje = hojeISO(), m = new Date().getMonth() + 1, bandejas = bandejasNaEstufa(estado.diario, hoje);
-  const faixa = `<div class="faixa-meses faixa-estufa">${htmlFaixaMeses(vistaEstufa, 'Mês', 'Ver o que fazer na estufa no mês escolhido', 'Ver o ano inteiro da estufa')}</div>`;
-  if (vistaEstufa === 'ano') return faixa + htmlAnoEstufa();
+  if (vistaCal === 'ano') return htmlAnoEstufa();   // a faixa de meses (Mês · Ano) fica no alto do app
   const sel = mesSol + 1, agora = sel === m, nomeMes = MESES[sel - 1].toLowerCase();
   const { semear, levar, comprar } = planoDoMes(sel, bandejas);
   const paraSemear = agora ? semear.filter(g => g.falta.length) : semear;
@@ -843,7 +849,7 @@ function htmlEstufa() {
     c.zonas.push(...g.falta.map(x => x.z.nome)); return mp.set(k, c); }, new Map()).values()];
   const compraHtml = porPlanta.length ? `<p class="es-vao es-comprar" title="Não dá mais tempo de fazer a muda na estufa">🛒 Comprar mudas: ${porPlanta.map(c =>
     `<b>${escapar(c.p.nome)}</b> ➜ ${escapar([...new Set(c.zonas)].join(', '))}${c.inicio === sel ? '' : ` em ${MESES_CURTOS[c.inicio - 1].toLowerCase()}`}`).join(' · ')}</p>` : '';
-  return faixa + `<div class="estufa">
+  return `<div class="estufa">
       <div class="es-vidro"><div class="es-placa">Minha estufa${agora ? '' : ` · ${nomeMes}`}</div></div>
       ${frio ? '<p class="es-frio">❄️ Noites frias: guarde as bandejas em lugar protegido (dentro de casa ou numa estufinha) — no frio as mudas podem levar 1–2 semanas a mais.</p>' : ''}
       ${agora ? `<div class="es-dentro"><div class="es-rot">${ICONE_ESTUFA} Na estufa${bandejas.length ? '<button class="link es-limpar" data-limpar-estufa>🧹 Limpar estufa</button>' : ''}</div>
@@ -1023,9 +1029,8 @@ function renderMinhas() {
   box.innerHTML = `<div class="mp-topo">
       <h2>Minhas Plantas</h2>
       <div class="seg mp-vista"><button class="${vistaMinhas === 'canteiro' ? 'ativa' : ''}" data-mp-vista="canteiro">Por canteiro</button><button class="${vistaMinhas === 'planta' ? 'ativa' : ''}" data-mp-vista="planta">Por planta</button></div>
-      <div class="mp-mes"><button data-mp-mes="-1" title="Mês anterior">‹</button><b>${MESES[mesSol]}</b><button data-mp-mes="1" title="Próximo mês">›</button></div>
     </div>
-    ${htmlHorta()}`;
+    ${vistaCal === 'ano' ? htmlAnoMinhas() : htmlHorta()}`;
 }
 
 // "12|alface#2" → [12, "alface#2"] (só o primeiro "|" separa: o nome pode ter outro)
@@ -1053,7 +1058,7 @@ function montarMinhas() {
 }
 function montarEventosMinhas(lugar) {
   lugar.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-mes], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-variedade], [data-es-var-pacote], [data-es-semear-plano], [data-es-levar-todos], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-tirar-prancheta], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
+    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-variedade], [data-es-var-pacote], [data-es-semear-plano], [data-es-levar-todos], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-tirar-prancheta], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
     if (!b) return;
     const d = b.dataset;
     if (d.verPlanta) { verNoCatalogo(d.verPlanta); return; }
@@ -1072,7 +1077,6 @@ function montarEventosMinhas(lugar) {
       renderMinhas();
     }
     else if (d.mpEstufa !== undefined) abrirEstufa();
-    else if (d.mpMes) escolherMes(mesSol + Number(d.mpMes));
     else if (d.mpHorta) abrirNaHorta(Number(d.mpHorta));
     else if (d.esSemear) semearNaEstufa(d.esSemear, Number(d.celulas) || 0, Number(d.mesPlantar) || null);
     else if (d.esTenho) alternarSemente(d.esTenho);
@@ -1087,9 +1091,6 @@ function montarEventosMinhas(lugar) {
     else if (d.esTirarPrancheta) tirarDaPrancheta(d.esTirarPrancheta);
     else if (d.esTirarPlanejada) tirarPlanejada(d.esTirarPlanejada);
     else if (d.esSemearPlanejada) semearPlanejada(d.esSemearPlanejada);
-    else if (d.mesCal !== undefined) { vistaEstufa = 'mes'; escolherMes(Number(d.mesCal)); }
-    else if (d.mesPasso) { vistaEstufa = 'mes'; escolherMes(mesSol + Number(d.mesPasso)); }
-    else if (d.vista) { vistaEstufa = d.vista; renderMinhas(); }
   });
   // Arrastar cartões da Estufa (bancada ou chão); a linha verde mostra onde cai
   let arrastando = null;

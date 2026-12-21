@@ -73,8 +73,23 @@ function htmlFaixaMeses(vista, mesTxt = 'Mês', mesDica = 'Ver o mapa no mês es
     <button class="vista ${vista === 'mes' ? 'ativo' : ''}" data-vista="mes" title="${mesDica}">${mesTxt}</button>
     <button class="vista ${vista === 'ano' ? 'ativo' : ''}" data-vista="ano" title="${anoDica}">Ano</button>`;
 }
+// O que "Mês" e "Ano" mostram em cada aba (as dicas dos botões)
+const DICAS_FAIXA = {
+  mapa: ['Ver o mapa no mês escolhido', 'Plano do ano: todos os canteiros, o ano inteiro'],
+  estufa: ['Ver o que fazer na estufa no mês escolhido', 'Ver o ano inteiro da estufa'],
+  minhas: ['Ver as plantas no mês escolhido', 'Ver o ano inteiro das plantas'],
+  diario: ['Ver os registros do mês escolhido (de todos os anos)', 'Ver o diário inteiro'],
+};
 function renderFaixaMeses() {
-  $('faixaMeses').innerHTML = htmlFaixaMeses(vistaCal);
+  const d = DICAS_FAIXA[modo];
+  if (d) $('faixaMeses').innerHTML = htmlFaixaMeses(vistaCal, 'Mês', d[0], d[1]);
+}
+// Mês · Ano: vale para todas as abas
+function trocarVista(v) {
+  vistaCal = v === 'ano' ? 'ano' : 'mes';
+  aplicarVisibilidadeModo();
+  atualizarPaineis();
+  if (modo === 'mapa' && vistaCal === 'mes') requestAnimationFrame(() => { redimensionarCanvas(); ajustar(); });
 }
 
 function escolherMes(i) {
@@ -242,17 +257,19 @@ function escolherNoMenuPlantas(v) {
   else if (acao === 'trocar') trocarPlanta(Number(zid), decodeURIComponent(a), b);
 }
 
-function tabelaAno(zonas, compacta) {
+// jeito: 'compacta' (painel do canteiro), 'editavel' (Plano do ano) ou 'leitura' (Minhas Plantas › Ano)
+function tabelaAno(zonas, jeito = 'leitura') {
+  const compacta = jeito === 'compacta';
   const an = analiseHorta(), ordem = ordemMeses(new Date().getMonth() + 1), virada = i => ordem[0] !== 0 && i === 0 ? 'virada' : '';
   const cab = `<tr><th>${compacta ? '' : 'Área / planta'}</th>${ordem.map(i =>
-    `<th class="${i === mesSol ? 'sel' : ''} ${virada(i)}" data-mes-cal="${i}" title="${MESES[i]}${virada(i) ? ' — ano que vem' : ''}">${compacta ? MESES_LETRA[i] : MESES_CURTOS[i]}</th>`).join('')}</tr>`;
+    `<th class="${i === mesSol ? 'sel' : ''} ${virada(i)}" ${jeito === 'leitura' ? '' : `data-mes-cal="${i}"`} title="${MESES[i]}${virada(i) ? ' — ano que vem' : ''}">${compacta ? MESES_LETRA[i] : MESES_CURTOS[i]}</th>`).join('')}</tr>`;
   let corpo = '';
   for (const z of zonas) {
     const ents = an.entradasPorZona[z.id] || [];
     const info = an.porZona[z.id];
     if (!compacta) {
       if (corpo) corpo += `<tr class="entre-zonas" aria-hidden="true"><td colspan="${ordem.length + 1}"></td></tr>`;   // espaço entre os canteiros
-      corpo += `<tr class="zona-linha" data-zona-sel="${z.id}"><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}<button class="mais-pl" data-ano-add="${z.id}" title="Pôr mais uma planta neste canteiro (em ${MESES[mesSol].toLowerCase()})">+ planta</button></th>${ordem.map(i => {
+      corpo += `<tr class="zona-linha"${jeito === 'leitura' ? '' : ` data-zona-sel="${z.id}"`}><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}${jeito === 'editavel' ? `<button class="mais-pl" data-ano-add="${z.id}" title="Pôr mais uma planta neste canteiro (em ${MESES[mesSol].toLowerCase()})">+ planta</button>` : ''}</th>${ordem.map(i => {
         const m = i + 1;
         const nAtivas = ents.filter(e => e.ativos.has(m)).length;
         const pct = info && info.area ? Math.round(info.usoMes[m] / info.area * 100) : 0;
@@ -262,13 +279,12 @@ function tabelaAno(zonas, compacta) {
     }
     for (const e of ents) {
       const nome = `${e.p ? escapar(e.p.emoji) + ' ' : ''}${escapar(rotuloEntrada(z, e.entrada))}`;
-      const cab = compacta
-        ? `<span class="nome-pl">${nome}${e.qtd ? ` <small>×${e.qtd}</small>` : ''}</span>${selectPlantio(z, e)}`
-        : linhaEditavel(z, e, nome);
-      corpo += `<tr><th>${cab}</th>${celulasAno(e, ordem, null, bandejaDoCanteiro(e), plantarDoCanteiro(z, e))}</tr>`;
+      const cab = jeito === 'editavel' ? linhaEditavel(z, e, nome)
+        : `<span class="nome-pl">${nome}${e.qtd ? ` <small>×${e.qtd}</small>` : ''}</span>${compacta ? selectPlantio(z, e) : ''}`;
+      corpo += `<tr><th>${cab}</th>${celulasAno(e, ordem, null, bandejaDoCanteiro(e), jeito === 'leitura' ? null : plantarDoCanteiro(z, e))}</tr>`;
     }
   }
-  return `<table class="gantt ${compacta ? 'compacta' : 'editavel'}">${cab}${corpo}</table>`;
+  return `<table class="gantt ${jeito}">${cab}${corpo}</table>`;
 }
 
 // Legenda das grades: os mesmos símbolos das células
@@ -278,14 +294,13 @@ const legendaGrade = () => [['plantar semente', ICONE_SEMENTE, 'Semear no cantei
 function renderAno() {
   const zonas = zonasPlantaveis().filter(z => (z.plantas || []).length).sort(ordemNome);
   $('areaAno').innerHTML = `
-    <div class="faixa-meses">${htmlFaixaMeses('ano')}</div>
     <div class="ano-topo">
       <h3>Plano do ano</h3>
       <p class="nota explica-ano">Aqui você muda o plano na hora: ↻ troca a planta, × tira, a caixinha é a quantidade de pés e o seletor é o mês de plantar (“·” = fora da época). Clique no mês de plantar para escolher como a planta começa. Ctrl+Z desfaz.</p>
       <div class="legenda-st">${legendaGrade()}
         <span class="nota">% = espaço ocupado</span></div>
     </div>
-    ${zonas.length ? tabelaAno(zonas, false) : '<p class="vazio">Nenhum canteiro com plantas ainda.</p>'}`;
+    ${zonas.length ? tabelaAno(zonas, 'editavel') : '<p class="vazio">Nenhum canteiro com plantas ainda.</p>'}`;
 }
 
 // ---------------------------------------------------------------------
@@ -421,7 +436,7 @@ function renderAnoZona(z) {
   const box = $('zAno'), comPlantas = !!z && TIPOS_PLANTAVEIS.includes(z.tipo) && !!(z.plantas || []).length;
   $('zMais').classList.toggle('oculto', !comPlantas);   // canteiro vazio: nada de ano nem de limpar
   if (!comPlantas) { box.innerHTML = ''; return; }
-  box.innerHTML = `<h4>Ano deste canteiro</h4>${tabelaAno([z], true)}`;
+  box.innerHTML = `<h4>Ano deste canteiro</h4>${tabelaAno([z], 'compacta')}`;
 }
 
 // ---------------------------------------------------------------------
@@ -441,12 +456,7 @@ function montarCalendario() {
     const passo = ev.target.closest('[data-mes-passo]');
     if (passo) { escolherMes(mesSol + Number(passo.dataset.mesPasso)); return; }
     const vista = ev.target.closest('[data-vista]');
-    if (vista) {
-      vistaCal = vista.dataset.vista;
-      renderCalendario();
-      if (vistaCal === 'mes') requestAnimationFrame(() => { redimensionarCanvas(); ajustar(); });
-      return;
-    }
+    if (vista) { trocarVista(vista.dataset.vista); return; }
     if (ev.target.closest('select')) return;
     if (cliqueAno(ev) || cliqueComo(ev)) return;
     const zs = ev.target.closest('[data-zona-sel]');

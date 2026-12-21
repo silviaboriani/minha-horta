@@ -1467,6 +1467,7 @@ function atualizarTerreno() {
 }
 
 function atualizarPaineis() {
+  renderFaixaMeses();
   atualizarListaZonas();
   atualizarFormZona();
   atualizarTerreno();
@@ -1672,7 +1673,7 @@ $('btnIrNorte').onclick = irParaNorte;
 document.querySelectorAll('[data-aba]').forEach(b => {
   b.onclick = () => {
     const antes = modo;
-    if (b.dataset.aba !== modo) mesSol = new Date().getMonth();   // cada aba abre no mês de hoje (o mês escolhido não passa de uma aba para outra)
+    // (21/12) o mês escolhido vale para todas as abas: a faixa de meses é uma só, no alto
     trocarModo(b.dataset.aba);
     if (antes !== modo) ajustar();
   };

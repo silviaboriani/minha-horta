@@ -179,6 +179,9 @@ function cartaoRegistro(r) {
   </div>`;
 }
 
+// Registros de um mês (1–12), de todos os anos (pura)
+const registrosDoMes = (lista, m) => lista.filter(r => Number(r.data.slice(5, 7)) === m);
+
 function renderDiario() {
   if (modo !== 'diario') return;
   // Filtros
@@ -192,11 +195,12 @@ function renderDiario() {
       `<option value="${escapar(id)}" ${filtroDiario.planta === id ? 'selected' : ''}>${escapar(nomePlanta(id))}</option>`).join('')}</select></label>
     <label>Ano <select data-filtro="ano"><option value="">Todos</option>${anos.map(a => `<option ${filtroDiario.ano === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label>`;
 
-  // Linha do tempo
-  const lista = registrosFiltrados();
-  let html = '';
+  // Linha do tempo (faixa de meses: Mês = o mês escolhido, de todos os anos; Ano = o diário inteiro)
+  const todos = registrosFiltrados(), m = mesSol + 1, doMes = vistaCal === 'mes';
+  const lista = doMes ? registrosDoMes(todos, m) : todos;
+  let html = doMes && estado.diario.length ? `<p class="nota diario-vista">${MESES[mesSol]}, de todos os anos. Para ver o diário inteiro, escolha <b>Ano</b> no alto.</p>` : '';
   const totais = resumoColheitas(lista);
-  if (totais) html += `<div class="totais"><span class="rotulo">🧺 Colhido${filtroDiario.ano ? ` em ${filtroDiario.ano}` : ''}:</span> ${totais}</div>`;
+  if (totais) html += `<div class="totais"><span class="rotulo">🧺 Colhido${doMes ? ` em ${MESES[mesSol].toLowerCase()}` : ''}${filtroDiario.ano ? ` ${doMes ? 'de' : 'em'} ${filtroDiario.ano}` : ''}:</span> ${totais}</div>`;
   let mesAtualGrupo = '';
   for (const r of lista) {
     const g = r.data.slice(0, 7);
@@ -206,7 +210,8 @@ function renderDiario() {
     }
     html += cartaoRegistro(r);
   }
-  if (!lista.length) {
+  if (!lista.length && estado.diario.length) html += `<p class="mp-vazio">${doMes ? `Nada registrado em ${MESES[mesSol].toLowerCase()}` : 'Nada registrado'}${todos.length < estado.diario.length ? ' com estes filtros' : ''}.</p>`;
+  else if (!lista.length) {
     html += `<div class="vazio-diario"><div style="font-size:40px">📔</div>
       <p><b>O diário está vazio.</b></p>
       <p class="nota">Anote o que plantou, colheu e observou, com fotos: pelos botões ✓ das tarefas ou em “+ Novo registro”. O app usa isso na rotação de culturas e para acertar os dias até a colheita.</p></div>`;

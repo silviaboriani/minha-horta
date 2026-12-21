@@ -67,7 +67,7 @@ html, body { margin: 0; height: 100%; }
 body {
   background: var(--fundo);
   display: grid;
-  grid-template-rows: 54px 1fr 30px;
+  grid-template-rows: 54px auto 1fr 30px;   /* menu, faixa de meses (some no Catálogo), conteúdo, rodapé */
   overflow: hidden;
   font-size: var(--t-corpo);
 }
@@ -607,8 +607,14 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .faixa-meses button.mes.hoje:not(.ativo) { box-shadow: inset 0 0 0 2px var(--amarelo); }
 .faixa-meses button.ativo { background: var(--verde); color: #fff; font-weight: 600; }
 .faixa-meses .sep { width: 1px; height: 20px; background: var(--borda); margin: 0 4px; }
-body.modo-mapa .aviso { top: 62px; }
-.area-ano .faixa-meses { position: sticky; top: 0; left: auto; transform: none; margin: 0 auto 12px; width: fit-content; }   /* no mesmo lugar que sobre o mapa */
+/* Faixa fixa logo abaixo do menu: a mesma em Horta, Estufa, Minhas Plantas e Diário */
+/* mesma cor da barra de cima; os meses ficam sempre no centro e o Sol e sombra num lugar fixo à direita deles
+   (some fora da Horta sem empurrar os meses) */
+.faixa-app { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 4px 10px; background: var(--painel); border-bottom: 1px solid var(--borda); min-width: 0; }
+.faixa-app .faixa-meses { grid-column: 2; position: static; transform: none; max-width: 100%; background: none; border: 0; box-shadow: none; }
+.faixa-app .ver-sol { grid-column: 3; justify-self: start; }
+/* cada parte na sua linha (no Catálogo a faixa some e as outras não sobem) */
+body > .topo { grid-row: 1; } body > .faixa-app { grid-row: 2; } body > .layout { grid-row: 3; } body > .status { grid-row: 4; }   /* no mesmo lugar que sobre o mapa */
 
 /* Legenda lateral */
 .legenda-lista { list-style: none; padding: 0; margin: 0 0 10px; font-size: var(--t-nota); line-height: 1.9; }
@@ -628,7 +634,7 @@ body.modo-mapa .aviso { top: 62px; }
 .tarefas.vazio-t .nota { display: inline; font-weight: 400; }
 
 /* Linha do tempo */
-.area-ano { overflow: auto; padding: 10px 20px 40px; min-width: 0; background: var(--papel-escuro); scrollbar-gutter: stable both-edges; }   /* mesmo fundo do mapa; barra de meses centrada igual */
+.area-ano { overflow: auto; padding: 14px 20px 40px; min-width: 0; background: var(--papel-escuro); }   /* mesmo fundo do mapa */
 .area-ano > .gantt { min-width: 640px; }
 .area-ano > .gantt.editavel { min-width: 900px; }   /* nome + controles (380 px) + 12 meses legíveis */   /* janela estreita: rola para o lado em vez de espremer os meses */
 .ano-topo { margin-bottom: 10px; }   /* título, explicação embaixo, legenda */
@@ -650,6 +656,7 @@ body.modo-mapa .aviso { top: 62px; }
 .gantt td.crescendo, .legenda-st i.crescendo { background: var(--verde-claro); }
 .gantt td.colher, .legenda-st i.colher { background: #f6d3bd; }
 .gantt .zona-linha th { font-weight: 600; padding-top: 10px; cursor: pointer; }
+.gantt.leitura .zona-linha th, .gantt.leitura th { cursor: default; }
 .gantt .zona-linha th .amostra { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin-right: 6px; }
 .gantt .zona-linha td { background: none; color: var(--suave); font-size: var(--t-mini); height: auto; padding-top: 10px; }
 .gantt .zona-linha td.excesso { color: var(--tijolo); font-weight: 600; }
@@ -659,6 +666,9 @@ body.modo-mapa .aviso { top: 62px; }
 .gantt.compacta tr:first-child th:first-child { width: 112px; }
 .gantt.compacta .nome-pl { padding-left: 0; max-width: 64px; }
 .gantt.compacta td { height: 18px; font-size: 9px; }
+/* lateral estreita: sem lugar para os símbolos, ficam só as cores dos quadradinhos */
+#zAno { container-type: inline-size; }
+@container (max-width: 300px) { .gantt.compacta td svg, .gantt.compacta td .sb { display: none; } }
 
 /* Linha de ciclo no painel do Mapa */
 .ciclo-linha { font-size: var(--t-pequena); color: var(--suave); margin-top: 3px; }
@@ -1008,7 +1018,7 @@ body { grid-template-columns: minmax(0, 1fr); }
   .topo { gap: 8px; padding: 0 10px; }
   .marca { min-width: 0; }
   .nome-horta { max-width: 140px; }
-  .topo .rot { display: none; }
+  .topo .rot, .faixa-app .rot { display: none; }
   .so-estreito { display: inline; }
   .topo .sep { margin: 0 2px; }
   .abas button { padding: 6px 10px; }
@@ -1364,20 +1374,20 @@ body.guia-construcoes #ferramentas button:not([data-f="construcao"]), body.guia-
 .ic-sit { display: inline-flex; vertical-align: -3px; color: var(--suave); }
 .chip-grupo .ic-grupo { display: inline-flex; vertical-align: -3px; color: var(--suave); margin-right: 3px; }
 /* Desenho guiado: barra do passo em cima do mapa, abaixo dos meses */
-.barra-guia { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px 10px;
+.barra-guia { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px 10px;
   flex-wrap: wrap; justify-content: center; text-align: center; background: var(--verde-fundo); border: 1px solid var(--verde-borda); border-radius: 10px;
   padding: 6px 8px 6px 12px; box-shadow: 0 3px 12px rgba(0,0,0,.08); font-size: var(--t-corpo); width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; }
 .barra-guia .passo { color: var(--suave); font-size: var(--t-pequena); }
 .barra-guia button { white-space: nowrap; }
 body:not(.guiado) .barra-guia, .barra-guia:empty { display: none; }
-body.guiado .aviso { top: 108px; }
+body.guiado .aviso { top: 60px; }
 /* mensagem por cima do mapa: verde = deu certo, vermelho = deu errado (laranja = dica) */
 .aviso.ok { background: var(--verde-fundo); border-color: var(--verde); color: var(--verde); }
 .aviso.erro { background: var(--tijolo-fundo); border-color: var(--tijolo); color: var(--tijolo); }
 
 /* Filtro "☀️ Sol e sombra" da aba Horta: botão na faixa dos meses e o quadro num canto do mapa */
 button.ver-sol.ativo { background: var(--amarelo); border-color: var(--amarelo); color: var(--amarelo-escuro); font-weight: 600; }
-.quadro-sol { position: absolute; left: 12px; top: 64px; z-index: 4; width: 290px; max-width: calc(100% - 24px); max-height: calc(100% - 16px);   /* preso por cima: o que muda embaixo não mexe no desenho */
+.quadro-sol { position: absolute; left: 12px; top: 12px; z-index: 4; width: 290px; max-width: calc(100% - 24px); max-height: calc(100% - 16px);   /* preso por cima: o que muda embaixo não mexe no desenho */
   overflow: auto; background: var(--folha); border: 1px solid var(--borda); border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.12); font-size: var(--t-nota); }
 .quadro-sol .qs-topo { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 12px; position: sticky; top: 0; background: var(--folha); border-bottom: 1px solid var(--borda);
   cursor: move; touch-action: none; user-select: none; }   /* arraste pela barra para mudar o quadro de lugar */
@@ -1430,8 +1440,7 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 .mp-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
 .mp-topo h2 { margin: 0; font-size: var(--t-titulo); }
 .mp-vista button { padding: 5px 12px; }
-.mp-mes { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.mp-mes b { min-width: 6em; text-align: center; }
+
 .mp-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; align-items: start; }
 .mp-cartao { background: var(--folha); border: 1px solid var(--borda); border-radius: 12px; padding: 10px 14px 6px; }
 .mp-cartao h3 { margin: 0 0 4px; font-size: var(--t-corpo); display: flex; align-items: baseline; gap: 8px; }
@@ -1516,7 +1525,7 @@ body.modo-minhas .painel.esquerda, body.modo-minhas #abaEsq, body.modo-estufa .p
 body .es-placa { font-weight: 700 !important; }
 .es-frio { margin: 4px 0 8px; font-size: var(--t-nota); color: var(--ceu-escuro); background: var(--ceu-fundo); border-radius: 8px; padding: 6px 10px; }
 .es-prateleira { background: var(--terracota-fundo); border-bottom: 7px solid var(--terracota); border-radius: 10px; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.faixa-meses.faixa-estufa { position: sticky; top: 0; left: auto; transform: none; margin: 0 auto 14px; width: fit-content; }
+
 .es-destinos { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-pequena); color: var(--verde-escuro); }
 .es-rot { display: flex; align-items: center; gap: 10px; font-size: var(--t-corpo); font-weight: 600; color: var(--verde-escuro); margin: 12px 2px 6px; }
 .es-rot:first-of-type { margin-top: 4px; }

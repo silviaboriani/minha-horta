@@ -29,10 +29,6 @@
       <button data-aba="diario">Diário</button>
     </nav>
     <div class="acoes-topo">
-      <span class="grupo-zoom" data-modo="mapa">
-        <button id="btnVerSol" class="ver-sol" data-ver-sol title="Mostrar as horas de sol e as sombras no mapa" aria-label="Sol e sombra">☀️<span class="rot"> Sol e sombra</span></button>
-        <span class="sep"></span>
-      </span>
       <button id="btnDesfazer" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button>
       <button id="btnRefazer" title="Refazer (Ctrl+Y)" aria-label="Refazer">↷</button>
       <span class="grupo-zoom" data-modo="mapa">
@@ -44,6 +40,12 @@
       </span>
     </div>
   </header>
+
+  <!-- Faixa fixa de meses (Horta, Estufa, Minhas Plantas e Diário): um mês e uma vista (Mês · Ano) para o app inteiro -->
+  <div class="faixa-app" id="faixaApp" data-modo="mapa estufa minhas diario">
+    <div class="faixa-meses" id="faixaMeses"></div>
+    <button id="btnVerSol" class="ver-sol" data-ver-sol data-modo="mapa" title="Mostrar as horas de sol e as sombras no mapa" aria-label="Sol e sombra">☀️<span class="rot"> Sol e sombra</span></button>
+  </div>
 
   <main class="layout">
     <button class="aba-painel esq" id="abaEsq" aria-label="Recolher ou mostrar painel da esquerda">‹</button>
@@ -179,7 +181,6 @@
     <div class="area-ano oculto" id="areaAno" data-modo="mapa"></div>
 
     <div class="area-mapa" id="areaMapa" data-modo="mapa">
-      <div class="faixa-meses" id="faixaMeses" data-modo="mapa"></div>
       <div class="barra-guia" id="barraGuia"></div>
       <canvas id="mapa"></canvas>
       <div class="dica" id="dica"></div>
