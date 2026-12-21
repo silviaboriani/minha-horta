@@ -556,32 +556,56 @@ function mesesNaBandejaDe(x) {
 
 // No mês de plantar de uma sugestão: clicar abre o menuzinho de como começar (quando há escolha)
 function plantarDaSugestao(x, chave) {
-  if (x.adubo || !opcoesDeComeco(x.p, x.inicio, new Date().getMonth() + 1).length) return { titulo: semeiaNoCanteiro(x.p, 'semente') ? 'Semear no canteiro (esta planta não vai por muda)' : null };
+  if (x.adubo || !opcoesDeComeco(x.p, x.inicio, new Date().getMonth() + 1).length) return semEscolhaDeComeco(x.p, x.adubo);
   const agora = { direto: 'Semear no canteiro', estufa: 'Muda da estufa', comprada: 'Muda comprada' }[x.como] || '';
   return { attrs: `data-como-plano="${chave}"`, titulo: `${agora} — clique para mudar` };
 }
-// O menuzinho (perto da célula clicada)
-function abrirMenuComo(td) {
+// O menuzinho de como começar, perto da célula clicada (no ✨ Sugerir e no calendário do canteiro).
+// valor(o): o que vai em data-escolher-como ("plano|zona:índice|como" ou "cal|zona|entrada|como")
+function abrirMenuComoEm(td, p, mes, atual, valor) {
   fecharMenuComo();
-  const chave = td.dataset.comoPlano, [zi, j] = chave.split(':').map(Number), r = propostaPlano.zonas[zi], x = r.novas[j];
   const ICONES_COMO = { direto: ICONE_SEMENTE, estufa: ICONE_ESTUFA, comprada: ICONE_BROTO };
-  const ops = opcoesDeComeco(x.p, x.inicio, new Date().getMonth() + 1);
+  const ops = opcoesDeComeco(p, mes, new Date().getMonth() + 1);
   const menu = document.createElement('div');
   menu.className = 'menu-como';
-  menu.innerHTML = `<p class="nota">${escapar(x.p.nome)} em ${MESES[x.inicio - 1].toLowerCase()}: como começa?</p>${ops.map(o => `
-    <button class="op-como ${o.como} ${o.como === x.como ? 'on' : ''}" ${o.pode ? `data-escolher-como="${chave}|${o.como}"` : 'disabled'}>
-      <span class="ic">${ICONES_COMO[o.como]}</span><span class="tx">${o.texto}${o.nota ? `<span class="nota">${o.nota}</span>` : ''}</span>${o.como === x.como ? '<span class="ok">✓</span>' : ''}</button>`).join('')}`;
+  menu.innerHTML = `<p class="nota">${escapar(p.nome)} em ${MESES[mes - 1].toLowerCase()}: como começa?</p>${ops.map(o => `
+    <button class="op-como op-${o.como} ${o.como === atual ? 'on' : ''}" ${o.pode ? `data-escolher-como="${escapar(valor(o))}"` : 'disabled'}>
+      <span class="ic">${ICONES_COMO[o.como]}</span><span class="tx">${o.texto}${o.nota ? `<span class="nota">${o.nota}</span>` : ''}</span>${o.como === atual ? '<span class="ok">✓</span>' : ''}</button>`).join('')}`;
   document.body.appendChild(menu);
   const c = td.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
   menu.style.left = Math.max(8, Math.min(c.left, innerWidth - w - 8)) + 'px';
   menu.style.top = (c.bottom + 4 + h > innerHeight ? c.top - h - 4 : c.bottom + 4) + 'px';
 }
+// Sem escolha de como começar: clicar explica (em vez de parecer que não funcionou)
+function semEscolhaDeComeco(p, adubo) {
+  const texto = adubo ? 'Adubação verde: vai direto para o canteiro, por semente.'
+    : semeiaNoCanteiro(p, 'semente') ? 'Vai direto para o canteiro, por semente (não se faz muda).' : 'Vai direto para o canteiro (rama, dente ou pedaço da planta).';
+  return { attrs: `data-como-info="${escapar(texto)}"`, titulo: texto };
+}
+function abrirInfoComo(td) {
+  fecharMenuComo();
+  const menu = document.createElement('div');
+  menu.className = 'menu-como so-info';
+  menu.innerHTML = `<p class="nota">${escapar(td.dataset.comoInfo)}</p>`;
+  document.body.appendChild(menu);
+  const c = td.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(c.left, innerWidth - w - 8)) + 'px';
+  menu.style.top = (c.bottom + 4 + h > innerHeight ? c.top - h - 4 : c.bottom + 4) + 'px';
+}
+function abrirMenuComo(td) {
+  const chave = td.dataset.comoPlano, [zi, j] = chave.split(':').map(Number), x = propostaPlano.zonas[zi].novas[j];
+  abrirMenuComoEm(td, x.p, x.inicio, x.como, o => `plano|${chave}|${o.como}`);
+}
 const fecharMenuComo = () => document.querySelectorAll('.menu-como').forEach(m => m.remove());
-function escolherComo(k) {
-  const [chave, como] = k.split('|'), [zi, j] = chave.split(':').map(Number), r = propostaPlano.zonas[zi], x = r.novas[j];
+function escolherComo(v) {
+  const [onde, ...resto] = v.split('|');
+  if (onde === 'cal') { escolherComeco(Number(resto[0]), decodeURIComponent(resto[1]), resto[2]); fecharMenuComo(); return; }
+  const [chave, como] = resto, [zi, j] = chave.split(':').map(Number), r = propostaPlano.zonas[zi], x = r.novas[j];
   const g = estado.sugestao || (estado.sugestao = { semente: novaSemente(), pulados: [] });
   g.como = { ...(g.como || {}), [chaveEditada(r, x)]: como };
   salvar(); fecharMenuComo(); regerarPlano();
+  const novo = todasNovas(propostaPlano).find(q => q.chave === chave)?.x;
+  if (como === 'estufa' && novo?.como === 'estufa') avisoNoPlano(`${novo.p.nome}: adicionada à Estufa — semear em ${MESES[novo.semear - 1].toLowerCase()}.`);
 }
 
 function linhaPreview(x, nova, chave) {
@@ -734,6 +758,7 @@ function aplicarPlano() {
       z.origem[chave] = 'plano';
       z.comeco = { ...(z.comeco || {}), [chave]: x.como === 'direto' ? 'semente' : 'muda' };   // estufa ou comprada = muda
       if (x.como === 'comprada') z.compra = { ...(z.compra || {}), [chave]: true }; else if (z.compra) delete z.compra[chave];
+      if (x.como === 'estufa' && !comecaNaBandeja(x.p)) z.viaEstufa = { ...(z.viaEstufa || {}), [chave]: true }; else if (z.viaEstufa) delete z.viaEstufa[chave];   // escolhida no menuzinho
       n++;
     }
   }
@@ -780,13 +805,15 @@ function montarSugerir() {
   document.addEventListener('click', ev => {
     const esc = ev.target.closest('[data-escolher-como]');
     if (esc) { escolherComo(esc.dataset.escolherComo); return; }
-    if (!ev.target.closest('.menu-como, [data-como-plano]')) fecharMenuComo();
+    if (!ev.target.closest('.menu-como, [data-como-plano], [data-como-cal], [data-como-info]')) fecharMenuComo();
   });
-  modal.addEventListener('scroll', fecharMenuComo, true);
+  document.addEventListener('scroll', fecharMenuComo, true);   // rolar qualquer coisa fecha (o menu não acompanha)
   modal.addEventListener('click', ev => {
     if (ev.target === modal) { fecharPlano(); return; }
     const tdComo = ev.target.closest('[data-como-plano]');
     if (tdComo) { abrirMenuComo(tdComo); return; }
+    const tdInfo = ev.target.closest('[data-como-info]');
+    if (tdInfo) { abrirInfoComo(tdInfo); return; }
     const acao = ev.target.closest('[data-plano]')?.dataset.plano;
     const trocar = ev.target.closest('[data-trocar-planta]');
     if (trocar) {

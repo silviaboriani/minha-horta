@@ -126,6 +126,7 @@ function entradasDaZona(z) {
     return { entrada, id, p, inicio, ativos, qtd: z.qtd?.[entrada] > 0 ? z.qtd[entrada] : 0, pos, posArea: pos.length * lado * lado,
       comeco,     // 'semente' (semeada direto) ou 'muda' (comprada ou da Estufa)
       compra: comeco === 'muda' && !!z.compra?.[entrada],   // muda comprada (o plano decidiu): não passa pela Estufa
+      viaEstufa: comeco === 'muda' && !z.compra?.[entrada] && !!z.viaEstufa?.[entrada],   // a pessoa escolheu fazer a muda na Estufa (mesmo as que costumam ir direto)
       naTerra: plantadoNoDiario(z.id, id, entrada, !!p?.perene) };   // já plantado: aparece também nos meses antes do mês de plantar
   });
 }

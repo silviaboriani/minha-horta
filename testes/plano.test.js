@@ -508,17 +508,27 @@
     const td = () => document.querySelector(`#modalPlano [data-qtd-plano="${alvo.chave}"]`)?.closest('tr').querySelector('td.plantar');
     td().click();
     const menu = document.querySelector('.menu-como');
-    const r = { menu: !!menu, tres: menu?.querySelectorAll('.op-como').length === 3, marcada: !!menu?.querySelector('.op-como.direto.on') };
-    menu?.querySelector('.op-como.estufa')?.click();
+    const r = { menu: !!menu, tres: menu?.querySelectorAll('.op-como').length === 3, marcada: !!menu?.querySelector('.op-direto.on') };
+    menu?.querySelector('.op-estufa')?.click();
     const x = todasNovas(propostaPlano).find(q => q.chave === alvo.chave)?.x;
     const linha = td()?.closest('tr');
     r.fechou = !document.querySelector('.menu-como');
     r.estufa = x?.como === 'estufa' && !!linha?.querySelector('td.na-bandeja') && !td().classList.contains('semente');
     r.guardada = Object.values(estado.sugestao.como || {}).includes('estufa');
+    r.aviso = /adicionada à Estufa/.test(propostaPlano.aviso || '');
     // fora do menu fecha sem mudar
     td().click(); document.body.click();
     r.foraFecha = !document.querySelector('.menu-como');
-    opcoesPlano.verMeses = false; fecharPlano();
+    // marquinha no canto de quem tem escolha; quem não tem, explica ao clicar
+    r.marquinha = getComputedStyle(td(), '::after').content === '""';
+    const semEscolha = document.querySelector('#modalPlano td[data-como-info]');
+    if (semEscolha) { semEscolha.click(); r.explica = /Vai direto para o canteiro|Adubação verde/.test(document.querySelector('.menu-como.so-info')?.textContent || ''); document.body.click(); }
+    // pôr no plano: a planta entra na lista da Estufa (mesmo a que costuma ir direto)
+    const zona = alvo.r.zona, id = alvo.x.p.id;
+    aplicarPlano();
+    invalidarSol();   // aqui o mudou() dos testes não refaz a análise
+    r.naEstufa = planoDaEstufa([zonaPorId(zona.id)], analiseHorta().entradasPorZona).some(l => l.p.id === id);   // o canteiro de agora (o plano grava numa cópia nova)
+    opcoesPlano.verMeses = false; if (propostaPlano) fecharPlano();
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 

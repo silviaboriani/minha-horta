@@ -96,13 +96,31 @@ const ICONE_FLOR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><cir
 // No mês de plantar: vai como semente (semeada direto) ou como muda / pedaço (plantada)? (pura)
 const vaiComoSemente = e => semeiaNoCanteiro(e.p, e.comeco || (e.p.forma === 'muda' ? 'muda' : 'semente'));
 
+// Calendário do canteiro: como a planta começa hoje ('direto', 'estufa' ou 'comprada')
+// (muda sem "comprada": da Estufa se a pessoa escolheu ou se a planta costuma começar na bandeja; senão, comprada)
+const comoDoCanteiro = e => e.comeco === 'muda' ? (!e.compra && (e.viaEstufa || comecaNaBandeja(e.p)) ? 'estufa' : 'comprada') : 'direto';
+// Meses (0–11) de bandeja de uma planta do canteiro que vem da Estufa e ainda não foi plantada (só os antes do mês de plantar)
+function bandejaDoCanteiro(e) {
+  if (!e.p || e.naTerra || comoDoCanteiro(e) !== 'estufa') return null;
+  const mb = mesesNaBandeja(e.p), meses = new Set();
+  for (let k = mb; k >= 1; k--) { const m = mesMais(e.inicio, -k); if (posNaFaixa(m) < posNaFaixa(e.inicio)) meses.add(m - 1); }
+  return meses;
+}
+// Mês de plantar no calendário do canteiro: clicar abre o menuzinho (se ainda não foi plantada e há escolha)
+function plantarDoCanteiro(z, e) {
+  if (!e.p || e.naTerra) return null;
+  if (!opcoesDeComeco(e.p, e.inicio, new Date().getMonth() + 1).length) return semEscolhaDeComeco(e.p);
+  const agora = { direto: 'Semear no canteiro', estufa: 'Muda da estufa', comprada: 'Muda comprada' }[comoDoCanteiro(e)];
+  return { attrs: `data-como-cal="${z.id}|${encodeURIComponent(e.entrada)}"`, titulo: `${agora} — clique para mudar` };
+}
+
 // naBandeja (opcional): meses (0–11) em que a muda está na bandeja da estufa (a casinha)
 // plantar (opcional): { attrs, titulo } para a célula do mês de plantar (ex.: o menuzinho de como começar, no ✨ Sugerir)
 function celulasAno(e, ordem, mostrar, naBandeja, plantar) {
   const virada = ordem && ordem[0] !== 0;
   return (ordem || ordemMeses(1)).map(i => {
     const m = i + 1;
-    if (mostrar && !mostrar(i)) return naBandeja?.has(i)
+    if ((mostrar && !mostrar(i)) || (!mostrar && naBandeja?.has(i))) return naBandeja?.has(i)
       ? `<td class="na-bandeja ${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: na bandeja da estufa">${ICONE_ESTUFA}</td>`
       : `<td class="${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: fora do canteiro"></td>`;
     const st = e.p ? (mostrar ? statusNoMes(e.p, e.inicio, m) : statusNaFaixa(e, m)) : 'crescendo';   // com mostrar: a linha do tempo é de quem chama (✨ Sugerir)
@@ -140,7 +158,7 @@ function tabelaAno(zonas, compacta) {
       }).join('')}</tr>`;
     }
     for (const e of ents) {
-      corpo += `<tr><th><span class="nome-pl">${e.p ? escapar(e.p.emoji) + ' ' : ''}${escapar(rotuloEntrada(z, e.entrada))}${e.qtd ? ` <small>×${e.qtd}</small>` : ''}</span>${selectPlantio(z, e)}</th>${celulasAno(e, ordem)}</tr>`;
+      corpo += `<tr><th><span class="nome-pl">${e.p ? escapar(e.p.emoji) + ' ' : ''}${escapar(rotuloEntrada(z, e.entrada))}${e.qtd ? ` <small>×${e.qtd}</small>` : ''}</span>${selectPlantio(z, e)}</th>${celulasAno(e, ordem, null, bandejaDoCanteiro(e), plantarDoCanteiro(z, e))}</tr>`;
     }
   }
   return `<table class="gantt ${compacta ? 'compacta' : ''}">${cab}${corpo}</table>`;
@@ -320,6 +338,15 @@ function montarCalendario() {
       return;
     }
     if (ev.target.closest('select')) return;
+    const info = ev.target.closest('[data-como-info]');
+    if (info) { abrirInfoComo(info); return; }
+    const comoCal = ev.target.closest('[data-como-cal]');
+    if (comoCal) {
+      const [zid, ent] = comoCal.dataset.comoCal.split('|'), z = zonaPorId(Number(zid)), entrada = decodeURIComponent(ent);
+      const e = (analiseHorta().entradasPorZona[z?.id] || []).find(q => q.entrada === entrada);
+      if (e) abrirMenuComoEm(comoCal, e.p, e.inicio, comoDoCanteiro(e), o => `cal|${z.id}|${ent}|${o.como}`);
+      return;
+    }
     const zs = ev.target.closest('[data-zona-sel]');
     if (zs) {
       zonaAtiva = Number(zs.dataset.zonaSel);

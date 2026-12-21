@@ -193,7 +193,7 @@ function planoDaEstufa(zonas, entradasPorZona, pes = e => e.qtd || 1) {
   const l = [];
   for (const z of zonas) {
     for (const e of entradasPorZona[z.id] || []) {
-      if (!e.p || e.p.perene || e.comeco !== 'muda' || e.compra || !comecaNaBandeja(e.p)) continue;
+      if (!e.p || e.p.perene || e.comeco !== 'muda' || e.compra || !(comecaNaBandeja(e.p) || e.viaEstufa)) continue;
       const n = pes(e, z);
       l.push({ z, e, p: e.p, semear: mesMais(e.inicio, -mesesNaBandeja(e.p)), inicio: e.inicio, pes: n, celulas: celulasPara(n) });
     }
@@ -237,8 +237,23 @@ function trocarComeco(zonaId, entrada) {
   z.comeco = z.comeco || {};
   z.comeco[entrada] = comecoDe(z, entrada, p) === 'muda' ? 'semente' : 'muda';
   if (z.compra) delete z.compra[entrada];   // escolha à mão: comprada ou da Estufa
+  if (z.viaEstufa) delete z.viaEstufa[entrada];
   mudou();
   avisarOk(`${nomePlanta(entrada)}: ${z.comeco[entrada] === 'muda' ? '🌱 vai como muda (comprada ou da Estufa)' : '🌰 vou semear direto no canteiro'}.`);
+}
+
+// Escolha no menuzinho do calendário do canteiro: semear no canteiro, muda da Estufa ou muda comprada
+function escolherComeco(zonaId, entrada, como) {
+  const z = zonaPorId(zonaId);
+  if (!z) return;
+  registrar();
+  z.comeco = { ...(z.comeco || {}), [entrada]: como === 'direto' ? 'semente' : 'muda' };
+  z.compra = { ...(z.compra || {}) }; z.viaEstufa = { ...(z.viaEstufa || {}) };
+  if (como === 'comprada') z.compra[entrada] = true; else delete z.compra[entrada];
+  if (como === 'estufa') z.viaEstufa[entrada] = true; else delete z.viaEstufa[entrada];
+  mudou();
+  const p = plantaPorId(idDaEntrada(entrada)), e = (analiseHorta().entradasPorZona[z.id] || []).find(q => q.entrada === entrada);
+  if (como === 'estufa' && p && e) avisarOk(`${p.nome}: adicionada à Estufa — semear em ${MESES[mesMais(e.inicio, -mesesNaBandeja(p)) - 1].toLowerCase()}.`);
 }
 
 async function marcarPasso(zonaId, entrada, passoId) {
@@ -480,7 +495,7 @@ function moverPlantio(zonaId, entrada, destinoId) {
   registrar();
   const id = idDaEntrada(entrada), chave = chaveLivre(d, id);
   d.plantas = [...(d.plantas || []), chave];
-  for (const campo of ['plantio', 'qtd', 'origem', 'comeco', 'compra', 'pos']) {
+  for (const campo of ['plantio', 'qtd', 'origem', 'comeco', 'compra', 'viaEstufa', 'pos']) {
     if (d[campo]) delete d[campo][chave];   // restos antigos
     if (campo !== 'pos' && z[campo] && entrada in z[campo]) d[campo] = { ...(d[campo] || {}), [chave]: z[campo][entrada] };
   }
@@ -490,7 +505,7 @@ function moverPlantio(zonaId, entrada, destinoId) {
     for (const q of r.destinos || []) if (q.zona === z.id && q.entrada === entrada) { q.zona = d.id; q.entrada = chave; }
   }
   z.plantas = z.plantas.filter(t => t !== entrada);
-  for (const campo of ['plantio', 'qtd', 'origem', 'comeco', 'compra', 'pos']) if (z[campo]) delete z[campo][entrada];   // a posição marcada não vale no outro canteiro
+  for (const campo of ['plantio', 'qtd', 'origem', 'comeco', 'compra', 'viaEstufa', 'pos']) if (z[campo]) delete z[campo][entrada];   // a posição marcada não vale no outro canteiro
   mudou();
   avisarOk(`${plantaPorId(id)?.nome || id} vai para ${d.nome}.`);
 }

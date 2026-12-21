@@ -691,6 +691,29 @@
     return igual(r, '12:1 1:0 2:2 3:1 4:0 5:1') === true && porMesDePlantar([], 3).length === 0 || r;
   });
 
+  teste('calendário do canteiro: clicar no mês de plantar abre o menuzinho; "Fazer muda na estufa" põe na lista da Estufa (mesmo a que costuma ir direto), mostra a casinha e avisa (teste de uso 21/12)', () => {
+    estado = migrar(criarExemploHorta()); invalidarSol(); trocarModo('mapa');
+    const z = zonasPlantaveis().find(q => q.tipo === 'canteiro'), p = todasPlantas().find(q => q.id === 'rucula');
+    const hoje = new Date().getMonth() + 1, mes = mesMais(hoje, mesesNaBandeja(p) + 1);
+    z.plantas = [p.id]; z.qtd = { [p.id]: 6 }; z.plantio = { [p.id]: mes }; z.comeco = {}; z.compra = {}; z.viaEstufa = {};
+    zonaAtiva = z.id; mudou();
+    const td = () => $('zAno').querySelector('td[data-como-cal]');
+    const r = { celula: !!td(), semente: !!td()?.classList.contains('semente'), antes: !planoDaEstufa([z], analiseHorta().entradasPorZona).some(l => l.p.id === p.id) };
+    td()?.click();
+    const menu = document.querySelector('.menu-como');
+    r.menu = !!menu && !!menu.querySelector('.op-direto.on');
+    $('aviso').textContent = '';
+    menu?.querySelector('.op-estufa')?.click();
+    r.naEstufa = planoDaEstufa([z], analiseHorta().entradasPorZona).some(l => l.p.id === p.id);
+    r.casinha = !!$('zAno').querySelector('td.na-bandeja') && !td()?.classList.contains('semente');
+    r.aviso = /adicionada à Estufa/.test($('aviso').textContent);
+    r.fechou = !document.querySelector('.menu-como');
+    // e voltar a semear tira da Estufa
+    td()?.click(); document.querySelector('.menu-como .op-direto')?.click();
+    r.voltou = !planoDaEstufa([z], analiseHorta().entradasPorZona).some(l => l.p.id === p.id) && !z.viaEstufa?.[p.id];
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
   teste('planoDaEstufa (puro): só as de muda que começam na bandeja; semear = transplantar − meses na bandeja', () => {
     const alface = plantaPorId('alface'), cenoura = plantaPorId('cenoura');
     const z = { id: 1, nome: 'C1' };

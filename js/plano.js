@@ -798,7 +798,7 @@ function adicionarPlanta(entrada, mes = null) {
   if (!z || (z.plantas || []).includes(entrada)) return;
   registrar();
   z.plantas = [...(z.plantas || []), entrada];
-  for (const k of ['comeco', 'compra', 'origem', 'pos', 'qtd']) if (z[k]) delete z[k][entrada];   // restos de uma planta antiga com o mesmo nome
+  for (const k of ['comeco', 'compra', 'viaEstufa', 'origem', 'pos', 'qtd']) if (z[k]) delete z[k][entrada];   // restos de uma planta antiga com o mesmo nome
   const id = idDaEntrada(entrada);
   // Mês de plantio: o escolhido (ex.: para colher em tal mês), o mês planejado, ou o próximo mês bom para ela
   if (id) z.plantio[entrada] = mes || inicioPadrao(plantaPorId(id), mesSol + 1);
@@ -847,6 +847,7 @@ function montarPlano() {
       if (z.origem) delete z.origem[rem.dataset.removerPlanta];
       if (z.comeco) delete z.comeco[rem.dataset.removerPlanta];
       if (z.compra) delete z.compra[rem.dataset.removerPlanta];
+      if (z.viaEstufa) delete z.viaEstufa[rem.dataset.removerPlanta];
       if (posicionando && posicionando.entrada === rem.dataset.removerPlanta) posicionando = null;
       if (ultimaAdicionada && ultimaAdicionada.id === idDaEntrada(rem.dataset.removerPlanta)) ultimaAdicionada = null;
       mudou();
