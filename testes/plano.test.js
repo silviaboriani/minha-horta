@@ -474,6 +474,19 @@
     return (r.estufa > 0 && r.certas === r.estufa && r.outrasCom === 0 && r.semVasinho) || JSON.stringify(r);
   });
 
+  teste('ver nos meses: símbolos de traço (sem emoji) nas células; no mês de plantar, semente se vai semeada direto e muda se vem da estufa (teste de uso 21/12)', () => {
+    abrir(); opcoesPlano.verMeses = true; renderModalPlano();
+    const celulas = [...document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa) table.gantt td')];
+    const r = { semEmoji: !celulas.some(td => /[\u{1F300}-\u{1FAFF}]/u.test(td.textContent)), comSimbolo: celulas.filter(td => /plantar|colher|florindo/.test(td.className)).every(td => td.querySelector('svg.ico')) };
+    const chaves = { direto: [], estufa: [] };
+    for (const { x, chave } of todasNovas(propostaPlano)) if (x.como === 'estufa' || (x.como === 'direto' && semeiaNoCanteiro(x.p, 'semente'))) chaves[x.como].push(chave);   // rama, rebento, dente: plantados (broto)
+    const celPlantar = ch => document.querySelector(`#modalPlano [data-qtd-plano="${ch}"]`)?.closest('tr').querySelector('td.plantar');
+    r.direto = chaves.direto.length > 0 && chaves.direto.every(ch => celPlantar(ch)?.classList.contains('semente'));
+    r.estufa = chaves.estufa.length > 0 && chaves.estufa.every(ch => celPlantar(ch) && !celPlantar(ch).classList.contains('semente'));
+    opcoesPlano.verMeses = false; fecharPlano();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
   teste('nada novo em nenhum canteiro: uma mensagem só, com o que fazer (sem repetir "Sem novidade") (teste de uso 16/12)', () => {
     abrir();
     let achou = false;

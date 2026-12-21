@@ -167,7 +167,7 @@ function gerarPlano(zonas, inicio) {
     plantiosPorZona[z.id] = replanejar ? [] : (an.entradasPorZona[z.id] || []).filter(e => e.p).map(e => {
       const x = an.porZona[z.id]?.plantas.find(q => q.entrada === e.entrada);
       const qtd = e.qtd || x?.sugestao || 0;
-      const pl = { id: e.id, p: e.p, inicio: e.inicio, ativos: e.ativos, area: e.pos?.length ? e.posArea : qtd * areaDePe(e.p), atual: true, naTerra: e.naTerra, entrada: e.entrada, qtd: e.qtd };
+      const pl = { id: e.id, p: e.p, inicio: e.inicio, ativos: e.ativos, area: e.pos?.length ? e.posArea : qtd * areaDePe(e.p), atual: true, naTerra: e.naTerra, entrada: e.entrada, qtd: e.qtd, comeco: e.comeco };
       pl.janela = naJanela(pl);
       return pl;
     });
@@ -539,7 +539,7 @@ function mesesNaBandejaDe(x) {
 }
 
 function linhaPreview(x, nova, chave) {
-  const e = { p: x.p, inicio: x.inicio };
+  const e = { p: x.p, inicio: x.inicio, comeco: x.como ? (x.como === 'direto' ? 'semente' : 'muda') : x.comeco };
   const qtd = nova ? ` ${caixaQtd(x, chave)}` : (x.qtd ? ` <small>×${x.qtd}</small>` : '');
   return `<tr class="${nova ? 'nova' : 'atual'} ${nova && !x.qtd ? 'zerada' : ''}"><th title="${nova ? '' : 'já está no canteiro'}">
       <div class="linha-pl">${nova ? botaoTrocar(x) + botaoTirar(x) + botaoNunca(x) : ''}<span class="nome-pl" title="${escapar(x.p.nome)}${nova ? `: ${escapar(x.motivos.join(' · '))}` : ''}">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span>${nova ? marcaTrelica(x) : ''}${qtd}

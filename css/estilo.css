@@ -11,7 +11,7 @@
   --verde: #5e7b3a;          /* ação principal */
   --verde-escuro: #46602a;   /* passar o mouse, texto verde */
   --verde-medio: #8fae6b;    /* espaço ocupado, bordas */
-  --verde-plantar: #b9cf98;  /* plantar (mais suave que o espaço ocupado) */
+  --verde-plantar: #d2e2b8;  /* plantar (mais suave que o espaço ocupado; o símbolo colorido é que chama a atenção) */
   --verde-borda: #c9d6ae;
   --verde-claro: #e3ead3;    /* crescendo */
   --verde-fundo: #f1f4e8;
@@ -503,8 +503,13 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .sug .infos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin-top: 1px; font-size: var(--t-mini); line-height: 1.35; }
 .outros-meses-lista .titulo-mes { margin: 8px 0 4px; }
 .outros-meses-lista .nada-mes { margin: 0 0 4px 6px; }
-.gantt td.na-bandeja { text-align: center; color: var(--verde-escuro); }
-.gantt td.na-bandeja .ico { width: 14px; height: 14px; vertical-align: middle; }
+/* símbolos de traço da grade: cores vivas, fundo claro */
+.gantt td .ico { width: 14px; height: 14px; vertical-align: middle; stroke-width: 2; }
+.gantt td.na-bandeja { text-align: center; color: #1f8a70; }
+.gantt td.plantar, .legenda-st i.plantar { color: #2e7d1e; }
+.gantt td.plantar.semente, .legenda-st i.plantar.semente { color: #b45309; }
+.gantt td.colher, .legenda-st i.colher { color: #c2410c; }
+.gantt td.florindo, .legenda-st i.florindo { color: #d6336c; }
 .sug-info { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 3px; }
 .sug-info .info-sug { display: flex; align-items: flex-start; font-size: var(--t-nota); line-height: 1.4; }
 .sug-info .info-sug .ico { margin-top: 2px; }
@@ -601,7 +606,8 @@ body.modo-mapa .aviso { top: 62px; }
 .ano-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .ano-topo h3 { margin: 0; font-size: var(--t-secao); }
 .legenda-st { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--t-pequena); align-items: center; }
-.legenda-st i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; }
+.legenda-st i { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 16px; border-radius: 3px; margin-right: 4px; vertical-align: -3px; }
+.legenda-st i .ico { width: 13px; height: 13px; }
 .legenda-st .nota { margin: 0; }
 
 .gantt { border-collapse: separate; border-spacing: 2px; font-size: var(--t-nota); width: 100%; table-layout: fixed; background: var(--folha); border-radius: 8px; padding: 6px; }
@@ -614,7 +620,7 @@ body.modo-mapa .aviso { top: 62px; }
 .gantt td.bandeja, .legenda-st i.bandeja { background: var(--terra-claro); }
 .gantt td.plantar, .legenda-st i.plantar { background: var(--verde-plantar); }
 .gantt td.crescendo, .legenda-st i.crescendo { background: var(--verde-claro); }
-.gantt td.colher, .legenda-st i.colher { background: var(--terracota-medio); }
+.gantt td.colher, .legenda-st i.colher { background: #f6d3bd; }
 .gantt .zona-linha th { font-weight: 600; padding-top: 10px; cursor: pointer; }
 .gantt .zona-linha th .amostra { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin-right: 6px; }
 .gantt .zona-linha td { background: none; color: var(--suave); font-size: var(--t-mini); height: auto; padding-top: 10px; }
@@ -683,7 +689,7 @@ body.editando .editar-desenho { background: var(--laranja); border-color: var(--
 .bloco-topo .refazer-topo:hover { color: var(--verde); background: none; }
 .gantt.preview tr:first-child th:first-child { width: 340px; }   /* nome + ×, ⊘, ↻, quantidade e mês */
 .gantt.preview .nome-pl { max-width: 120px; }
-.gantt.preview .quando { font-size: var(--t-mini); color: var(--terra); margin-left: 4px; }
+.gantt.preview .quando { font-size: var(--t-mini); color: var(--terra); margin-left: 4px; width: 32px; text-align: left; }   /* largura fixa: os quadradinhos ficam alinhados */
 .gantt.preview tr.atual th { color: var(--suave); }
 .gantt.preview tr.atual td { opacity: .55; }
 .gantt.preview tr.nova th { cursor: help; }
@@ -889,7 +895,7 @@ button.link:hover { background: none; color: var(--verde); }
 .legenda-cal .f { background: var(--flor); margin-left: 8px; }
 .cal-planta td.f { background: var(--flor); }
 .cal-planta td.k { background: var(--terra-claro); }
-.gantt td.florindo, .legenda-st i.florindo { background: var(--flor); }
+.gantt td.florindo, .legenda-st i.florindo { background: #f7dce5; }
 .cuidados { list-style: none; padding: 0; margin: 0 0 6px; font-size: var(--t-nota); }
 .cuidados li { display: flex; gap: 7px; padding: 4px 0; border-bottom: 1px solid var(--papel-escuro); line-height: 1.4; }
 .cuidados .e { font-size: var(--t-corpo); }
@@ -1090,7 +1096,7 @@ html.toque .info-btn { padding: 4px 8px; font-size: var(--t-secao); }
 .tipos-plano { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .chip-tipo { border-radius: 99px; padding: 4px 11px; font-size: var(--t-nota); background: var(--folha); border: 1px solid var(--borda); color: var(--suave); }
 .chip-tipo.on { background: var(--verde-fundo); border-color: var(--verde-medio); color: var(--verde); font-weight: 600; }
-.gantt.preview input.qtd-plano { width: 46px; padding: 1px 4px; font-size: var(--t-pequena); margin-left: 4px; }
+.gantt.preview input.qtd-plano { width: 52px; padding: 1px 4px; font-size: var(--t-pequena); margin-left: 4px; text-align: right; font-variant-numeric: tabular-nums; }
 .gantt.preview tr.zerada th .nome-pl { text-decoration: line-through; color: var(--suave); }
 .gantt.preview tr.zerada td { opacity: .25; }
 .gantt th.janela { background: var(--terra-fundo); color: var(--terra); }

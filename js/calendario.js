@@ -90,6 +90,12 @@ function escolherMes(i) {
 const ordemMeses = inicio => Array.from({ length: 12 }, (_, k) => (inicio - 1 + k) % 12);
 // Opcional: "ordem" começa noutro mês e marca a virada do ano (antes de janeiro);
 // "mostrar(i)" esconde meses que são só o ciclo se repetindo
+// Símbolos de traço da grade (a cor de cada um vem do CSS): semente, muda, cesta e flor; a casinha da estufa é ICONE_ESTUFA
+const ICONE_CESTA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.5 9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M8 10l2-5M16 10l-2-5M9 14v3M15 14v3M12 14v3"/></svg>';
+const ICONE_FLOR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l3 3l3 -3l3 3l3 -3v6a6 6 0 0 1 -12 0z"/><path d="M12 16v5"/></svg>';   // tulipa
+// No mês de plantar: vai como semente (semeada direto) ou como muda / pedaço (plantada)? (pura)
+const vaiComoSemente = e => semeiaNoCanteiro(e.p, e.comeco || (e.p.forma === 'muda' ? 'muda' : 'semente'));
+
 // naBandeja (opcional): meses (0–11) em que a muda está na bandeja da estufa (contorno do vasinho)
 function celulasAno(e, ordem, mostrar, naBandeja) {
   const virada = ordem && ordem[0] !== 0;
@@ -101,9 +107,10 @@ function celulasAno(e, ordem, mostrar, naBandeja) {
     const st = e.p ? (mostrar ? statusNoMes(e.p, e.inicio, m) : statusNaFaixa(e, m)) : 'crescendo';   // com mostrar: a linha do tempo é de quem chama (✨ Sugerir)
     const cls = (e.p ? statusVisto(e.p, st) : st) || '';
     const vis = e.p ? statusVisto(e.p, st) : st;
-    const icone = st === 'plantar' ? '🌱' : vis === 'florindo' ? '🌸' : st === 'colher' ? '🧺' : '';
-    const titulo = st ? STATUS[e.p ? statusVisto(e.p, st) : st].nome : 'fora do canteiro';
-    return `<td class="${cls} ${i === mesSol ? 'sel' : ''} ${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: ${titulo}">${icone}</td>`;
+    const semente = st === 'plantar' && !!e.p && vaiComoSemente(e);
+    const icone = st === 'plantar' ? (semente ? ICONE_SEMENTE : ICONE_BROTO) : vis === 'florindo' ? ICONE_FLOR : st === 'colher' ? ICONE_CESTA : '';
+    const titulo = st === 'plantar' ? (semente ? 'Semear no canteiro' : 'Plantar a muda no canteiro') : st ? STATUS[e.p ? statusVisto(e.p, st) : st].nome : 'fora do canteiro';
+    return `<td class="${cls} ${semente ? 'semente' : ''} ${i === mesSol ? 'sel' : ''} ${virada && i === 0 ? 'virada' : ''}" title="${MESES[i]}: ${titulo}">${icone}</td>`;
   }).join('');
 }
 
@@ -137,12 +144,16 @@ function tabelaAno(zonas, compacta) {
   return `<table class="gantt ${compacta ? 'compacta' : ''}">${cab}${corpo}</table>`;
 }
 
+// Legenda das grades: os mesmos símbolos das células
+const legendaGrade = () => [['plantar semente', ICONE_SEMENTE, 'Semear no canteiro'], ['plantar', ICONE_BROTO, 'Plantar a muda'], ['crescendo', '', 'Crescendo'],
+  ['colher', ICONE_CESTA, 'Colher'], ['florindo', ICONE_FLOR, 'Florindo']].map(([c, ic, nome]) => `<span><i class="${c}">${ic}</i>${nome}</span>`).join('');
+
 function renderAno() {
   const zonas = zonasPlantaveis().filter(z => (z.plantas || []).length).sort(ordemNome);
   $('areaAno').innerHTML = `
     <div class="ano-topo">
       <h3>O ano inteiro da horta <button class="pequeno" data-vista="mes" style="margin-left:8px">🗺 Voltar ao mapa do mês</button></h3>
-      <div class="legenda-st">${Object.entries(STATUS).filter(([k]) => k !== 'bandeja').map(([k, s]) => `<span><i class="${k}"></i>${s.icone} ${s.nome}</span>`).join('')}
+      <div class="legenda-st">${legendaGrade()}
         <span class="nota">% = espaço ocupado (plantas com quantidade)</span></div>
     </div>
     ${zonas.length ? tabelaAno(zonas, false) : '<p class="vazio">Nenhum canteiro com plantas ainda.</p>'}
