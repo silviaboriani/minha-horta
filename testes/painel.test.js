@@ -732,6 +732,22 @@
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 
+  teste('cartão da planta (área selecionada): "Começo" abre o mesmo menuzinho e muda semente/estufa/comprada (teste de uso 21/12)', () => {
+    estado = migrar(criarExemploHorta()); invalidarSol(); trocarModo('mapa');
+    const z = zonasPlantaveis().find(q => q.tipo === 'canteiro'), p = todasPlantas().find(q => q.id === 'rucula');
+    const hoje = new Date().getMonth() + 1, mes = mesMais(hoje, mesesNaBandeja(p) + 1);
+    z.plantas = [p.id]; z.qtd = { [p.id]: 6 }; z.plantio = { [p.id]: mes }; z.comeco = {}; z.compra = {}; z.viaEstufa = {};
+    zonaAtiva = z.id; mesSol = mes - 1; mudou();
+    const btn = () => $('zPlantio').querySelector('.como-btn');
+    if (!btn()) $('zPlantio').querySelector('[data-abrir-planta]')?.click();   // abre o cartão
+    const r = { botao: /Semear no canteiro/.test(btn()?.textContent || '') };
+    btn()?.click();
+    r.menu = !!document.querySelector('.menu-como .op-direto.on');
+    document.querySelector('.menu-como .op-comprada')?.click();
+    r.comprada = !!z.compra?.[p.id] && /Muda comprada/.test(btn()?.textContent || '');
+    return Object.values(r).every(Boolean) || JSON.stringify(r) + ' ' + $('zPlantio').innerHTML.slice(0, 300);
+  });
+
   teste('planoDaEstufa (puro): só as de muda que começam na bandeja; semear = transplantar − meses na bandeja', () => {
     const alface = plantaPorId('alface'), cenoura = plantaPorId('cenoura');
     const z = { id: 1, nome: 'C1' };

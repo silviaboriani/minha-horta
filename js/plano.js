@@ -741,7 +741,8 @@ function renderPlantio(z) {
         <div class="agora-st">${st ? `${simbolo(simboloDoStatus({ p, comeco: x.comeco }, x.status))} ${st.nome} em ${MESES[mesSol].toLowerCase()}` : `Fora do canteiro em ${MESES[mesSol].toLowerCase()}`}</div>
         <div class="grade-planta">
           <span class="rot">Pés</span><span class="val">${pes}</span>
-          <span class="rot">Ciclo</span><span class="val" title="Mês de plantio → ${ehFlor(p) ? 'flores' : 'colheita'}">${mes} → ${ehFlor(p) ? '🌸' : '🧺'} ${fim}</span>
+          <span class="rot">Ciclo</span><span class="val" title="Mês de plantio → ${ehFlor(p) ? 'flores' : 'colheita'}">${mes} → ${simbolo(ehFlor(p) ? 'flor' : 'cesta')} ${fim}</span>
+          ${(c => c ? `<span class="rot">Começo</span><span class="val">${c}</span>` : '')(linhaComeco(z, (an.entradasPorZona[z.id] || []).find(q => q.entrada === x.entrada)))}
         </div>
         <div class="acoes-planta">
           ${p.perene ? '' : `<button class="de-novo" data-sucessao="${e}" title="Adicionar outro plantio desta planta depois da colheita">🔁 Plantar de novo</button>`}

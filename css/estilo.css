@@ -521,6 +521,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .gantt td[data-como-plano], .gantt td[data-como-cal], .gantt td[data-como-info] { cursor: pointer; position: relative; }
 .gantt td[data-como-plano]::after, .gantt td[data-como-cal]::after { content: ""; position: absolute; right: 3px; bottom: 3px; border: 4px solid transparent; border-right-color: var(--verde-escuro); border-bottom-color: var(--verde-escuro); opacity: .7; }
 .gantt td[data-como-plano]:hover, .gantt td[data-como-cal]:hover { box-shadow: inset 0 0 0 2px var(--verde-escuro); }
+.como-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: var(--t-texto); }
 .menu-como.so-info { width: auto; max-width: 260px; }
 .menu-como.so-info .nota { margin: 2px 6px; }
 .menu-como { position: fixed; z-index: 1000; width: 250px; background: var(--folha); border: 1px solid var(--borda-forte); border-radius: 10px; padding: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.12); font-size: var(--t-nota); }

@@ -253,7 +253,10 @@ function escolherComeco(zonaId, entrada, como) {
   if (como === 'estufa') z.viaEstufa[entrada] = true; else delete z.viaEstufa[entrada];
   mudou();
   const p = plantaPorId(idDaEntrada(entrada)), e = (analiseHorta().entradasPorZona[z.id] || []).find(q => q.entrada === entrada);
-  if (como === 'estufa' && p && e) avisarOk(`${p.nome}: adicionada à Estufa — semear em ${MESES[mesMais(e.inicio, -mesesNaBandeja(p)) - 1].toLowerCase()}.`);
+  if (como === 'estufa' && p && e) {
+    const msg = `${p.nome}: adicionada à Estufa — semear em ${MESES[mesMais(e.inicio, -mesesNaBandeja(p)) - 1].toLowerCase()}.`;
+    if (propostaPlano) propostaPlano.aviso = msg; else avisarOk(msg);   // com o ✨ Sugerir aberto, o aviso vai dentro da janela
+  }
 }
 
 async function marcarPasso(zonaId, entrada, passoId) {

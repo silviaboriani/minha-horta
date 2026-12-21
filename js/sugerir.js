@@ -599,7 +599,11 @@ function abrirMenuComo(td) {
 const fecharMenuComo = () => document.querySelectorAll('.menu-como').forEach(m => m.remove());
 function escolherComo(v) {
   const [onde, ...resto] = v.split('|');
-  if (onde === 'cal') { escolherComeco(Number(resto[0]), decodeURIComponent(resto[1]), resto[2]); fecharMenuComo(); return; }
+  if (onde === 'cal') {   // planta que já está no canteiro (calendário, cartão ou linha "atual" do ✨ Sugerir)
+    escolherComeco(Number(resto[0]), decodeURIComponent(resto[1]), resto[2]); fecharMenuComo();
+    if (propostaPlano) renderModalPlano();   // mostra a escolha e o aviso
+    return;
+  }
   const [chave, como] = resto, [zi, j] = chave.split(':').map(Number), r = propostaPlano.zonas[zi], x = r.novas[j];
   const g = estado.sugestao || (estado.sugestao = { semente: novaSemente(), pulados: [] });
   g.como = { ...(g.como || {}), [chaveEditada(r, x)]: como };
@@ -608,12 +612,14 @@ function escolherComo(v) {
   if (como === 'estufa' && novo?.como === 'estufa') avisoNoPlano(`${novo.p.nome}: adicionada à Estufa — semear em ${MESES[novo.semear - 1].toLowerCase()}.`);
 }
 
-function linhaPreview(x, nova, chave) {
-  const e = { p: x.p, inicio: x.inicio, comeco: x.como ? (x.como === 'direto' ? 'semente' : 'muda') : x.comeco };
+function linhaPreview(x, nova, chave, zona) {
+  // a que já está no canteiro: a entrada de verdade (com a escolha de como começa, que dá para mudar aqui mesmo)
+  const real = !nova && zona && (analiseHorta().entradasPorZona[zona.id] || []).find(q => q.entrada === x.entrada);
+  const e = real || { p: x.p, inicio: x.inicio, comeco: x.como ? (x.como === 'direto' ? 'semente' : 'muda') : x.comeco };
   const qtd = nova ? ` ${caixaQtd(x, chave)}` : (x.qtd ? ` <small>×${x.qtd}</small>` : '');
   return `<tr class="${nova ? 'nova' : 'atual'} ${nova && !x.qtd ? 'zerada' : ''}"><th title="${nova ? '' : 'já está no canteiro'}">
       <div class="linha-pl">${nova ? botaoTrocar(x) + botaoTirar(x) + botaoNunca(x) : ''}<span class="nome-pl" title="${escapar(x.p.nome)}${nova ? `: ${escapar(x.motivos.join(' · '))}` : ''}">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span>${nova ? marcaTrelica(x) : ''}${qtd}
-      <span class="quando">${nova ? MESES_CURTOS[x.inicio - 1] : 'atual'}</span></div></th>${celulasAno(e, propostaPlano.ordem, i => mostrarMes(x, i), mesesNaBandejaDe(x), nova ? plantarDaSugestao(x, chave) : null)}</tr>`;
+      <span class="quando">${nova ? MESES_CURTOS[x.inicio - 1] : 'atual'}</span></div></th>${celulasAno(e, propostaPlano.ordem, i => mostrarMes(x, i), real ? bandejaDoCanteiro(real) : mesesNaBandejaDe(x), nova ? plantarDaSugestao(x, chave) : real ? plantarDoCanteiro(zona, real) : null)}</tr>`;
 }
 
 function renderModalPlano() {
@@ -683,7 +689,7 @@ function renderModalPlano() {
     <div class="bloco-plano ${r.aplicar ? '' : 'desligado'}">
       <div class="bloco-topo">${marcar(r, i)}<span class="nota">${r.novas.length ? `${r.novas.length} ${plural(r.novas.length, 'plantio novo', 'plantios novos')}` : esvaziado(r) ? 'vazio' : 'nada a acrescentar — está cheio ou nada serve'}${r.novas.length ? ' ' + refazerTopo(r) : ''}</span></div>
       ${r.atuais.length || r.novas.length ? `<table class="gantt compacta preview">${cab}
-        ${porMes(r).map(it => it.ja ? linhaPreview(it.x, false) : linhaPreview(it.x, true, `${i}:${it.j}`)).join('')}
+        ${porMes(r).map(it => it.ja ? linhaPreview(it.x, false, null, r.zona) : linhaPreview(it.x, true, `${i}:${it.j}`)).join('')}
         ${linhaEspaco(r)}
       </table>` : ''}
       ${esvaziado(r) ? botaoRefazer(r) : ''}
@@ -812,8 +818,7 @@ function montarSugerir() {
     if (ev.target === modal) { fecharPlano(); return; }
     const tdComo = ev.target.closest('[data-como-plano]');
     if (tdComo) { abrirMenuComo(tdComo); return; }
-    const tdInfo = ev.target.closest('[data-como-info]');
-    if (tdInfo) { abrirInfoComo(tdInfo); return; }
+    if (cliqueComo(ev)) return;   // "explica" e as linhas "atual" (o menuzinho do canteiro)
     const acao = ev.target.closest('[data-plano]')?.dataset.plano;
     const trocar = ev.target.closest('[data-trocar-planta]');
     if (trocar) {

@@ -138,6 +138,28 @@ function plantarDoCanteiro(z, e) {
   return { attrs: `data-como-cal="${z.id}|${encodeURIComponent(e.entrada)}"`, titulo: `${agora} — clique para mudar` };
 }
 
+// Cartão da planta (área selecionada): como ela começa, com o mesmo menuzinho (se ainda não foi plantada e há escolha)
+function linhaComeco(z, e) {
+  if (!e?.p || e.p.perene) return '';
+  const k = comoDoCanteiro(e);
+  const sb = simbolo(k === 'direto' ? (vaiComoSemente(e) ? 'semente' : 'broto') : k === 'estufa' ? 'estufa' : 'broto');
+  const pl = plantarDoCanteiro(z, e);
+  if (pl?.attrs) return `<button class="como-btn" ${pl.attrs} title="Mudar como esta planta começa">${sb} ${{ direto: 'Semear no canteiro', estufa: 'Muda da estufa', comprada: 'Muda comprada' }[k]} ▾</button>`;
+  const txt = e.naTerra ? 'Já plantada' : vaiComoSemente(e) ? 'Semear no canteiro' : 'Direto no canteiro';
+  return `<span title="${escapar(pl?.titulo || '')}">${sb} ${txt}</span>`;
+}
+// Clique que abre o menuzinho de como começar (calendário do canteiro e cartão da planta)
+function cliqueComo(ev) {
+  const info = ev.target.closest('[data-como-info]');
+  if (info) { abrirInfoComo(info); return true; }
+  const comoCal = ev.target.closest('[data-como-cal]');
+  if (!comoCal) return false;
+  const [zid, ent] = comoCal.dataset.comoCal.split('|'), z = zonaPorId(Number(zid)), entrada = decodeURIComponent(ent);
+  const e = (analiseHorta().entradasPorZona[z?.id] || []).find(q => q.entrada === entrada);
+  if (e) abrirMenuComoEm(comoCal, e.p, e.inicio, comoDoCanteiro(e), o => `cal|${z.id}|${ent}|${o.como}`);
+  return true;
+}
+
 // naBandeja (opcional): meses (0–11) em que a muda está na bandeja da estufa (a casinha)
 // plantar (opcional): { attrs, titulo } para a célula do mês de plantar (ex.: o menuzinho de como começar, no ✨ Sugerir)
 function celulasAno(e, ordem, mostrar, naBandeja, plantar) {
@@ -364,15 +386,7 @@ function montarCalendario() {
       return;
     }
     if (ev.target.closest('select')) return;
-    const info = ev.target.closest('[data-como-info]');
-    if (info) { abrirInfoComo(info); return; }
-    const comoCal = ev.target.closest('[data-como-cal]');
-    if (comoCal) {
-      const [zid, ent] = comoCal.dataset.comoCal.split('|'), z = zonaPorId(Number(zid)), entrada = decodeURIComponent(ent);
-      const e = (analiseHorta().entradasPorZona[z?.id] || []).find(q => q.entrada === entrada);
-      if (e) abrirMenuComoEm(comoCal, e.p, e.inicio, comoDoCanteiro(e), o => `cal|${z.id}|${ent}|${o.como}`);
-      return;
-    }
+    if (cliqueComo(ev)) return;
     const zs = ev.target.closest('[data-zona-sel]');
     if (zs) {
       zonaAtiva = Number(zs.dataset.zonaSel);
@@ -389,6 +403,7 @@ function montarCalendario() {
     const d = ev.target;
     if (d.dataset && d.dataset.chave) abertoTarefas.set(d.dataset.chave, d.open);
   }, true);
+  $('zPlantio').addEventListener('click', cliqueComo);   // cartão da planta: "Começo"
   for (const id of ['faixaMeses', 'areaAno', 'painelCal', 'zAno']) {
     $(id).addEventListener('click', clique);
     $(id).addEventListener('change', mudanca);

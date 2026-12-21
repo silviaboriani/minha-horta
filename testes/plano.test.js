@@ -532,6 +532,22 @@
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 
+  teste('ver nos meses: a planta que já está no canteiro ("atual") também abre o menuzinho e muda de verdade (teste de uso 21/12)', () => {
+    abrir(); opcoesPlano.verMeses = true; renderModalPlano();
+    const td = document.querySelector('#modalPlano tr.atual td[data-como-cal]');
+    if (!td) { opcoesPlano.verMeses = false; fecharPlano(); return 'nenhuma planta atual com escolha'; }
+    const [zid, ent] = td.dataset.comoCal.split('|'), entrada = decodeURIComponent(ent), z = zonaPorId(Number(zid));
+    td.click();
+    const menu = document.querySelector('.menu-como');
+    const r = { menu: !!menu };
+    menu?.querySelector('.op-comprada:not([disabled])')?.click();
+    r.mudou = !!z.compra?.[entrada] && z.comeco?.[entrada] === 'muda';
+    r.fechou = !document.querySelector('.menu-como');
+    r.janela = !document.getElementById('modalPlano').classList.contains('oculto');
+    opcoesPlano.verMeses = false; fecharPlano();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
   teste('nada novo em nenhum canteiro: uma mensagem só, com o que fazer (sem repetir "Sem novidade") (teste de uso 16/12)', () => {
     abrir();
     let achou = false;
