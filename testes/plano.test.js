@@ -100,10 +100,11 @@
       novaEmOut: meses('abobora', 10, false),                 // só aparece no fim (out do ano que vem)
       atualDeSet: meses('cenoura', 9, true, true).includes('set'),  // já na terra (Diário): não "volta" em set
       futuraEmMar: meses('alface', 3, true)[0],
-      perene: meses('alecrim', 5, true).length,
+      perene: meses('alecrim', 5, true, true).length,         // perene já na terra: o ano todo
+      perenePlanejada: meses('alecrim', 5, true)[0],           // perene só planejada: a partir do mês de plantar
     };
     propostaPlano = null;
-    return igual(r, { novaEmOut: ['out'], atualDeSet: false, futuraEmMar: 'mar', perene: 12 });
+    return igual(r, { novaEmOut: ['out'], atualDeSet: false, futuraEmMar: 'mar', perene: 12, perenePlanejada: 'mai' });
   });
   teste('outros calendários continuam jan–dez', () =>
     (celulasAno({ p: planta('alface'), inicio: 3 }).match(/title="([^:]+):/) || [])[1] === 'Janeiro' || 'não começa em Janeiro');
@@ -438,10 +439,22 @@
     const hoje = MESES[new Date().getMonth()].toLowerCase();
     const agora = titulos.filter(s => s.includes('agora'));
     const certos = agora.every(s => s.toLowerCase().includes(hoje));
-    const mesesDe = r => new Set([...r.atuais.map(x => x.naTerra || x.ativos?.has(propostaPlano.inicio) ? propostaPlano.inicio : x.inicio), ...r.novas.map(x => x.inicio)]);   // o que já está no canteiro também fica sob o mês
+    const mesesDe = r => new Set([...r.atuais.map(x => x.naTerra ? propostaPlano.inicio : x.inicio), ...r.novas.map(x => x.inicio)]);   // o que já está no canteiro também fica sob o mês
     const cada = propostaPlano.zonas.filter(r => r.novas.length).reduce((s, r) => s + mesesDe(r).size, 0) === titulos.length;   // um título por mês em cada canteiro
     fecharPlano();
     return (ok && n > 0 && certos && cada && titulos.every(s => /^[A-ZÇ][a-zç]+ de \d{4}( · agora)?$/.test(s))) || JSON.stringify({ ok, n, certos, cada, titulos: titulos.slice(0, 4) });
+  });
+
+  teste('ver nos meses: as linhas de cada canteiro vêm na ordem em que aparecem na grade (o que só está planejado entra no mês de plantar, não no topo) (teste de uso 21/12)', () => {
+    abrir();
+    opcoesPlano.mesesSel = new Set([...Array(12)].map((_, i) => i + 1)); regerarPlano(); opcoesPlano.verMeses = true; renderModalPlano();
+    const fora = [];
+    for (const tab of document.querySelectorAll('#modalPlano .bloco-plano:not(.bloco-estufa) table.gantt')) {
+      const primeiras = [...tab.querySelectorAll('tr.atual, tr.nova')].map(tr => [...tr.querySelectorAll('td')].findIndex(td => /\b(plantar|crescendo|colher|florindo)\b/.test(td.className)));
+      primeiras.forEach((c, k) => { if (k && c >= 0 && primeiras[k - 1] >= 0 && c < primeiras[k - 1]) fora.push(tab.closest('.bloco-plano').querySelector('.bloco-topo')?.textContent.trim().slice(0, 20) + ' linha ' + k); });
+    }
+    opcoesPlano.verMeses = false; fecharPlano();
+    return fora.length === 0 || JSON.stringify(fora.slice(0, 5));
   });
 
   teste('nada novo em nenhum canteiro: uma mensagem só, com o que fazer (sem repetir "Sem novidade") (teste de uso 16/12)', () => {

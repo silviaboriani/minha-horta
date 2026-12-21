@@ -435,9 +435,10 @@ const naJanela = x => new Set([...x.ativos].filter(m => mostrarMes(x, m - 1)));
 // O calendário do plano é uma linha do tempo de 12 meses, não um ano que se repete:
 // esconde os meses em que o ciclo "voltaria" (ex.: plantada em out → não reaparece em nov–dez do começo)
 function mostrarMes(x, i) {
-  if (x.p.perene) return true;
   const { ordem } = propostaPlano;
   const pos = ordem.indexOf(i), posInicio = ordem.indexOf(x.inicio - 1);
+  // perene: o ano todo só se já está na terra; planejada, aparece a partir do mês de plantar (como no calendário)
+  if (x.p.perene) return !!x.naTerra || pos >= posInicio;
   // já no canteiro (plantio no Diário), antes do começo do plano: vai até acabar o ciclo atual
   if (x.atual && x.naTerra && x.ativos.has(ordem[0] + 1) && posInicio > 0) return pos < posInicio;
   return pos >= posInicio;
@@ -564,7 +565,7 @@ function renderModalPlano() {
   // As linhas de um canteiro, sob o mês: o que já está nele (na terra: no 1º mês do plano) primeiro, depois as sugestões
   // o que já está e as sugestões, juntos por mês; nas duas vistas.
   // O que já está no canteiro no 1º mês do plano (na terra, ou plantado antes e ainda ali, como uma perene) conta nesse mês
-  const naTerraNoInicio = x => x.naTerra || !!x.ativos?.has(pr.inicio);
+  const naTerraNoInicio = x => !!x.naTerra;   // como na grade: o que só está planejado aparece no mês de plantar
   const porMes = r => [...r.atuais.map(x => ({ x, ja: true, m: naTerraNoInicio(x) ? pr.inicio : x.inicio })), ...r.novas.map((x, j) => ({ x, j, m: x.inicio }))]
     .sort((a, b) => posNoPlano(a.m) - posNoPlano(b.m) || !!b.ja - !!a.ja);
   const linhasDoCanteiro = (r, i) => {
