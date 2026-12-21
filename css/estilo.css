@@ -608,7 +608,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .faixa-meses button.ativo { background: var(--verde); color: #fff; font-weight: 600; }
 .faixa-meses .sep { width: 1px; height: 20px; background: var(--borda); margin: 0 4px; }
 body.modo-mapa .aviso { top: 62px; }
-.area-ano .faixa-meses { position: sticky; top: 0; left: auto; transform: none; margin: 0 auto 12px; width: fit-content; }
+.area-ano .faixa-meses { position: sticky; top: 0; left: auto; transform: none; margin: 0 auto 12px; width: fit-content; }   /* no mesmo lugar que sobre o mapa */
 
 /* Legenda lateral */
 .legenda-lista { list-style: none; padding: 0; margin: 0 0 10px; font-size: var(--t-nota); line-height: 1.9; }
@@ -628,7 +628,7 @@ body.modo-mapa .aviso { top: 62px; }
 .tarefas.vazio-t .nota { display: inline; font-weight: 400; }
 
 /* Linha do tempo */
-.area-ano { overflow: auto; padding: 16px 20px 40px; min-width: 0; }
+.area-ano { overflow: auto; padding: 10px 20px 40px; min-width: 0; background: var(--papel-escuro); scrollbar-gutter: stable both-edges; }   /* mesmo fundo do mapa; barra de meses centrada igual */
 .area-ano > .gantt { min-width: 640px; }
 .area-ano > .gantt.editavel { min-width: 900px; }   /* nome + controles (380 px) + 12 meses legíveis */   /* janela estreita: rola para o lado em vez de espremer os meses */
 .ano-topo { margin-bottom: 10px; }   /* título, explicação embaixo, legenda */

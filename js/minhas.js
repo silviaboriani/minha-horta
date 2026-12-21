@@ -824,7 +824,7 @@ function htmlLateralSementes() {
 
 function htmlEstufa() {
   const hoje = hojeISO(), m = new Date().getMonth() + 1, bandejas = bandejasNaEstufa(estado.diario, hoje);
-  const faixa = `<div class="faixa-meses faixa-estufa">${htmlFaixaMeses(vistaEstufa, '🪴 Mês', 'Ver o que fazer na estufa no mês escolhido', 'Ver o ano inteiro da estufa')}</div>`;
+  const faixa = `<div class="faixa-meses faixa-estufa">${htmlFaixaMeses(vistaEstufa, 'Mês', 'Ver o que fazer na estufa no mês escolhido', 'Ver o ano inteiro da estufa')}</div>`;
   if (vistaEstufa === 'ano') return faixa + htmlAnoEstufa();
   const sel = mesSol + 1, agora = sel === m, nomeMes = MESES[sel - 1].toLowerCase();
   const { semear, levar, comprar } = planoDoMes(sel, bandejas);
