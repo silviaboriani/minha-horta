@@ -224,7 +224,7 @@ function sugestoesDaEstufa(manterSemeadas = false) {
 }
 const textoParaOPlano = x => `${x.atrasada ? 'já devia ter começado — semeie logo ou compre mudas' : `para plantar em ${MESES[x.mesPlantar - 1].toLowerCase()}`} · ${x.zonas.map(z => z.nome).join(', ')}`;
 
-const ICONE_BANDEJA = { semente: '🌰', broto: '🌱', aclimatar: '🌱', pronta: '🪴' };
+const ICONE_BANDEJA = { semente: 'estufa', broto: 'estufa', aclimatar: 'estufa', pronta: 'broto' };   // símbolo de cada etapa (pronta: vai como muda)
 
 // ---------------------------------------------------------------------
 //  Ações (eventos chamam estas)
@@ -633,7 +633,7 @@ function htmlItemBandeja(r, rotulo, hoje = hojeISO()) {
       <button class="mp-abrir" data-mp-abrir="${escapar(k)}"  aria-pressed="${plantaMinhas === k}">
         <span class="mp-ic">${escapar(p.emoji || '🌱')}</span>
         <span class="mp-texto"><span class="mp-nome">${escapar(rotulo)}</span><span class="mp-sub">${sub}</span></span>
-        <span class="mp-fase f-bandeja">${ICONE_BANDEJA[st.etapa]} ${TXT_ETAPA_BANDEJA[st.etapa]}</span>
+        <span class="mp-fase f-bandeja">${simbolo(ICONE_BANDEJA[st.etapa])} ${TXT_ETAPA_BANDEJA[st.etapa]}</span>
       </button><span class="mp-comeco vazio"></span></div></li>`;
 }
 // Seção "Estufa" (em cima, na largura toda, a lista em colunas)
@@ -975,15 +975,15 @@ function htmlEstufaResumo() {
     if (!p) return '';
     const st = estadoDaBandeja(p, diasEntre(r.data, hoje));
     const txt = st.etapa === 'pronta' ? '✓ pronta para o canteiro' : st.etapa === 'aclimatar' ? '🌤️ aclimatar esta semana' : st.etapa === 'semente' ? 'germinando' : `semana ${st.semana} de ~${st.semanas}`;
-    return `<li data-abrir-estufa><span class="e">${ICONE_BANDEJA[st.etapa]}</span><span><b>${escapar(p.nome)}</b><div class="sub">${txt}</div></span></li>`;
+    return `<li data-abrir-estufa><span class="e">${simbolo(ICONE_BANDEJA[st.etapa])}</span><span><b>${escapar(p.nome)}</b><div class="sub">${txt}</div></span></li>`;
   }).filter(Boolean);
   const comBandeja = new Set([...bandejas.map(r => r.planta),   // já semeada (bandeja ou canteiro) há pouco: sem lembrete
     ...estado.diario.filter(r => (r.tipo === 'semeadura' || r.tipo === 'plantio') && diasEntre(r.data, hoje) <= 30).map(r => r.planta)]);
   const doPlano = sugestoesDaEstufa().plano.filter(x => x.agora);
   const aMao = planejadasNoMes(estado.semearPlanejado, new Date().getMonth() + 1).filter(s => plantaPorId(s.planta));
-  const pedidas = doPlano.map(x => `<li data-abrir-estufa><span class="e">🌰</span><span><b>Semear ${escapar(x.p.nome)} na bandeja</b><div class="sub">${escapar(textoParaOPlano(x))} · ${x.celulas} células</div></span></li>`)
-    .concat(aMao.map(s => `<li data-abrir-estufa><span class="e">🌰</span><span><b>Semear ${escapar(plantaPorId(s.planta).nome)} na bandeja</b><div class="sub">planejada por você</div></span></li>`));
-  const semear = pedidas.concat(sementesParaAgora(new Date().getMonth() + 1).filter(p => !comBandeja.has(p.id) && !doPlano.some(x => x.p.id === p.id) && !aMao.some(s => s.planta === p.id)).map(p => `<li ${comecaNaBandeja(p) ? 'data-abrir-estufa' : ''}><span class="e">🌰</span><span><b>Semear ${escapar(p.nome)}</b><div class="sub">${
+  const pedidas = doPlano.map(x => `<li data-abrir-estufa><span class="e">${simbolo('semente')}</span><span><b>Semear ${escapar(x.p.nome)} na bandeja</b><div class="sub">${escapar(textoParaOPlano(x))} · ${x.celulas} células</div></span></li>`)
+    .concat(aMao.map(s => `<li data-abrir-estufa><span class="e">${simbolo('semente')}</span><span><b>Semear ${escapar(plantaPorId(s.planta).nome)} na bandeja</b><div class="sub">planejada por você</div></span></li>`));
+  const semear = pedidas.concat(sementesParaAgora(new Date().getMonth() + 1).filter(p => !comBandeja.has(p.id) && !doPlano.some(x => x.p.id === p.id) && !aMao.some(s => s.planta === p.id)).map(p => `<li ${comecaNaBandeja(p) ? 'data-abrir-estufa' : ''}><span class="e">${simbolo('semente')}</span><span><b>Semear ${escapar(p.nome)}</b><div class="sub">${
     { estufa: 'na estufa (bandeja)', canteiro: 'direto no canteiro', ambos: 'na estufa ou direto no canteiro' }[ondeSemear(p)]} — você tem as sementes</div></span></li>`));
   return `<details class="tarefas" data-chave="estufa" ${estaAberto('estufa', semear.length > 0 || itens.some(x => x.includes('pronta') || x.includes('aclimatar'))) ? 'open' : ''}>
     <summary>🪴 Estufa e sementes <span class="qtd">${itens.length + semear.length}</span></summary>

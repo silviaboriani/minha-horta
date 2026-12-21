@@ -714,6 +714,24 @@
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 
+  teste('símbolos de traço iguais em todo lugar: mapa do mês, painel do mês, tarefas da Estufa e legenda do mapa (sem 🌱🌰🪴🧺 de status) (teste de uso 21/12)', () => {
+    estado = migrar(criarExemploHorta()); invalidarSol(); trocarModo('mapa');
+    const r = { legenda: $('legendaMapa').querySelectorAll('.sb').length === 5 };
+    // um mês com plantar e colher em algum canteiro
+    let achou = false;
+    for (let k = 0; k < 12 && !achou; k++) {
+      mesSol = k; invalidarSol(); zonaAtiva = null; atualizarPaineis();
+      const painel = $('painelCal');
+      achou = !!painel.querySelector('.sub-t .sb-semente, .sub-t .sb-broto');
+      if (achou) r.painelSemEmoji = ![...painel.querySelectorAll('.sub-t > span')].some(s => /🌱|🧺/.test(s.textContent));
+    }
+    r.painel = achou;
+    const z = zonasPlantaveis().find(q => linhasCalendario(q, null).some(l => l && l.sb));
+    r.mapa = !!z && linhasCalendario(z, null).every(l => typeof l === 'string' ? !/^(🌱|🪴|🧺|🌸)/.test(l) : !!desenhoDoSimbolo(l.sb));
+    r.cor = !!getComputedStyle(document.documentElement).getPropertyValue('--s-semente').trim();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
   teste('planoDaEstufa (puro): só as de muda que começam na bandeja; semear = transplantar − meses na bandeja', () => {
     const alface = plantaPorId('alface'), cenoura = plantaPorId('cenoura');
     const z = { id: 1, nome: 'C1' };

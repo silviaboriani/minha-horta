@@ -505,11 +505,17 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .outros-meses-lista .nada-mes { margin: 0 0 4px 6px; }
 /* símbolos de traço da grade: cores vivas, fundo claro */
 .gantt td .ico { width: 14px; height: 14px; vertical-align: middle; stroke-width: 2; }
-.gantt td.na-bandeja { text-align: center; color: #1f8a70; }
-.gantt td.plantar, .legenda-st i.plantar { color: #2e7d1e; }
-.gantt td.plantar.semente, .legenda-st i.plantar.semente { color: #b45309; }
-.gantt td.colher, .legenda-st i.colher { color: #c2410c; }
-.gantt td.florindo, .legenda-st i.florindo { color: #d6336c; }
+/* Cores dos símbolos de traço — as mesmas no mapa (o desenho do mapa lê estas variáveis), no painel e nas grades */
+:root { --s-semente: #b45309; --s-broto: #2e7d1e; --s-estufa: #1f8a70; --s-cesta: #c2410c; --s-flor: #d6336c; --s-folha: #5f8a3a; }
+.sb { display: inline-flex; vertical-align: -3px; }
+.sb .ico { width: 15px; height: 15px; stroke-width: 2; }
+.sb-semente { color: var(--s-semente); } .sb-broto { color: var(--s-broto); } .sb-estufa { color: var(--s-estufa); }
+.sb-cesta { color: var(--s-cesta); } .sb-flor { color: var(--s-flor); } .sb-folha { color: var(--s-folha); }
+.gantt td.na-bandeja { text-align: center; color: var(--s-estufa); }
+.gantt td.plantar, .legenda-st i.plantar { color: var(--s-broto); }
+.gantt td.plantar.semente, .legenda-st i.plantar.semente { color: var(--s-semente); }
+.gantt td.colher, .legenda-st i.colher { color: var(--s-cesta); }
+.gantt td.florindo, .legenda-st i.florindo { color: var(--s-flor); }
 /* menuzinho de como começar (✨ Sugerir › ver nos meses) */
 /* dá para escolher: triângulo no canto (como um menu) e contorno ao passar o mouse; sem escolha: clicar explica */
 .gantt td[data-como-plano], .gantt td[data-como-cal], .gantt td[data-como-info] { cursor: pointer; position: relative; }

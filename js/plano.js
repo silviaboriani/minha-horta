@@ -229,7 +229,7 @@ function analiseHorta() {
       }
       mal += problemas.filter(x => x.nivel === 'mal').length;
       atencao += problemas.filter(x => x.nivel === 'atencao').length;
-      plantas.push({ entrada, id, problemas, pes, sugestao, maximo, inicio, status, ativos, areaPe: p ? areaDePe(p) : 0, pos: e.pos, posArea: e.posArea });
+      plantas.push({ entrada, id, problemas, pes, sugestao, maximo, inicio, status, ativos, areaPe: p ? areaDePe(p) : 0, pos: e.pos, posArea: e.posArea, comeco: e.comeco });
     }
     if (mesesExcesso.length) mal++;
     const usado = usoMes[mes];
@@ -738,7 +738,7 @@ function renderPlantio(z) {
         `<option value="${i + 1}" ${i + 1 === x.inicio ? 'selected' : ''}>${m}${mesesDeIrProCanteiro(p).includes(i + 1) ? '' : ' ·'}</option>`).join('')}</select>`;
       const fim = p.perene ? 'a partir de ' + MESES_CURTOS[mesMais(x.inicio, cicloDe(p).c0) - 1] : faixaMeses(colheita);
       detalheHtml = `
-        <div class="agora-st">${st ? `${st.icone} ${st.nome} em ${MESES[mesSol].toLowerCase()}` : `Fora do canteiro em ${MESES[mesSol].toLowerCase()}`}</div>
+        <div class="agora-st">${st ? `${simbolo(simboloDoStatus({ p, comeco: x.comeco }, x.status))} ${st.nome} em ${MESES[mesSol].toLowerCase()}` : `Fora do canteiro em ${MESES[mesSol].toLowerCase()}`}</div>
         <div class="grade-planta">
           <span class="rot">Pés</span><span class="val">${pes}</span>
           <span class="rot">Ciclo</span><span class="val" title="Mês de plantio → ${ehFlor(p) ? 'flores' : 'colheita'}">${mes} → ${ehFlor(p) ? '🌸' : '🧺'} ${fim}</span>

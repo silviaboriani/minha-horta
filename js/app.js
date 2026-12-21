@@ -676,7 +676,11 @@ function desenharRotulos(g, s, X, Y, solZonas, calendario) {
         const col = Math.floor(k / cabem);
         if (col >= colunas) return;
         const lin = k % cabem;
-        g.fillText(cortarTexto(g, solZonas || calendario ? p : '• ' + p, larg - 4), bx + 6 + col * larg, topo + lin * alt);
+        const x = bx + 6 + col * larg, y = topo + lin * alt;
+        if (p && p.sb) {   // Calendário: símbolo de traço (o mesmo das grades) + texto
+          desenharSimbolo(g, p.sb, x, y, fp);
+          g.fillText(cortarTexto(g, p.txt, larg - 8 - fp), x + fp + 4, y);
+        } else g.fillText(cortarTexto(g, solZonas || calendario ? p : '• ' + p, larg - 4), x, y);
       });
     }
     g.restore();

@@ -51,7 +51,8 @@ function linhasCalendario(z, analise) {
   return [
     ...s.ativas.map(e => {
       const ruim = analise?.plantas.find(x => x.entrada === e.entrada)?.problemas.some(q => q.nivel === 'mal');
-      return `${ruim ? '⚠️' : STATUS[statusVisto(e.p, e.status)].icone} ${rotuloEntrada(z, e.entrada)}${e.qtd ? ` ×${e.qtd}` : ''}`;
+      const txt = `${rotuloEntrada(z, e.entrada)}${e.qtd ? ` ×${e.qtd}` : ''}`;
+      return ruim ? `⚠️ ${txt}` : { sb: simboloDoStatus(e, e.status), txt };   // o mapa desenha o símbolo antes do texto
     }),
     ...s.ents.filter(e => !e.p).map(e => `• ${e.entrada}`),
   ];
@@ -94,6 +95,29 @@ const ordemMeses = inicio => Array.from({ length: 12 }, (_, k) => (inicio - 1 + 
 const ICONE_CESTA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.5 9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M8 10l2-5M16 10l-2-5M9 14v3M15 14v3M12 14v3"/></svg>';
 const ICONE_FLOR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="5.5" r="3.3"/><circle cx="18.5" cy="12" r="3.3"/><circle cx="12" cy="18.5" r="3.3"/><circle cx="5.5" cy="12" r="3.3"/></svg>';   // flor: miolo e 4 pétalas   // tulipa
 // No mês de plantar: vai como semente (semeada direto) ou como muda / pedaço (plantada)? (pura)
+const ICONE_FOLHA = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 11 10 6 19 5c-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg>';   // crescendo
+
+// Um símbolo para cada coisa, igual no mapa, no painel e nas grades (a cor de cada um fica no CSS: --s-semente…)
+const desenhoDoSimbolo = k => ({ semente: ICONE_SEMENTE, broto: ICONE_BROTO, estufa: ICONE_ESTUFA, cesta: ICONE_CESTA, flor: ICONE_FLOR, folha: ICONE_FOLHA })[k];
+const simbolo = k => `<span class="sb sb-${k}">${desenhoDoSimbolo(k)}</span>`;
+// O que a planta faz no mês → símbolo (plantar: semente se vai semeada no canteiro, broto se vai como muda ou pedaço)
+function simboloDoStatus(e, st) {
+  if (st === 'plantar') return vaiComoSemente(e) ? 'semente' : 'broto';
+  return { colher: 'cesta', florindo: 'flor', crescendo: 'folha', bandeja: 'estufa' }[statusVisto(e.p, st)];
+}
+// O mesmo símbolo desenhado no mapa (canvas), a partir do mesmo desenho
+function desenharSimbolo(g, k, x, y, tam) {
+  const svg = desenhoDoSimbolo(k);
+  if (!svg) return;
+  g.save();
+  g.translate(x, y); g.scale(tam / 24, tam / 24);
+  g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue(`--s-${k}`).trim() || '#555';
+  g.lineWidth = 2.2; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const m of svg.matchAll(/<path d="([^"]+)"/g)) g.stroke(new Path2D(m[1]));
+  for (const c of svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)) { g.beginPath(); g.arc(+c[1], +c[2], +c[3], 0, Math.PI * 2); g.stroke(); }
+  g.restore();
+}
+
 const vaiComoSemente = e => semeiaNoCanteiro(e.p, e.comeco || (e.p.forma === 'muda' ? 'muda' : 'semente'));
 
 // Calendário do canteiro: como a planta começa hoje ('direto', 'estufa' ou 'comprada')
@@ -231,14 +255,14 @@ function renderPainelCalendario() {
       const subs = [];
       if (st === 'plantar') {
         conta.plantar++;
-        subs.push(subTarefa(z, e, STATUS.plantar.icone, textoPlantar(e.p, e.comeco), 'plantio'));
+        subs.push(subTarefa(z, e, simbolo(simboloDoStatus(e, 'plantar')), textoPlantar(e.p, e.comeco), 'plantio'));
         if (!e.p.perene && !mesesDeIrProCanteiro(e.p).includes(m)) {
           conta.atencao++;
           subs.push(subTarefa(z, e, '📅', `fora da época de plantio (época: ${faixaMeses(mesesDeIrProCanteiro(e.p))})`));
         }
       }
       if (st === 'colher' && ehFlor(e.p)) conta.flor++;
-      else if (st === 'colher') { conta.colher++; subs.push(subTarefa(z, e, STATUS.colher.icone, 'colher', 'colheita')); }
+      else if (st === 'colher') { conta.colher++; subs.push(subTarefa(z, e, simbolo(simboloDoStatus(e, 'colher')), 'colher', 'colheita')); }
       // Cuidados do mês (podar, flores murchas, arrancar, replantar)
       if (st && e.p.cuidados) {
         const flor = [...e.ativos].filter(mm => statusNoMes(e.p, e.inicio, mm) === 'colher');
@@ -256,14 +280,14 @@ function renderPainelCalendario() {
     if (!ativas) { livres.push(`<li data-zona-sel="${z.id}" data-ir-mapa><span class="e ic-sit">${SVG_SITUACAO.livre}</span><span><b>${escapar(z.nome)}</b> está livre<div class="sub">toque para ver o que plantar</div></span></li>`); continue; }
     if (!Object.keys(porGrupo).length) { soCrescendo.push(`<span class="link-zona" data-zona-sel="${z.id}">${escapar(z.nome)}</span>`); continue; }
     const contas = [
-      conta.plantar && `${STATUS.plantar.icone} ${conta.plantar}`, conta.colher && `${STATUS.colher.icone} ${conta.colher}`,
+      conta.plantar && `${simbolo('broto')} ${conta.plantar}`, conta.colher && `${simbolo('cesta')} ${conta.colher}`,
       conta.cuidar && `✂️ ${conta.cuidar}`, conta.atencao && `⚠️ ${conta.atencao}`,
     ].filter(Boolean).join(' · ');
     const chave = `z${z.id}`;
     canteiros.push(`<details class="tarefas canteiro-t" data-chave="${chave}" ${estaAberto(chave, false) ? 'open' : ''}>
       <summary><span class="amostra" style="background:${escapar(z.cor)}"></span><span class="nome-c">${escapar(z.nome)}</span><span class="contas">${contas}</span></summary>
       ${GRUPOS_SUGESTAO.filter(g => porGrupo[g.id]).map(g => `<div class="tipo-t">${g.icone} ${g.nome}</div><ul>${porGrupo[g.id].join('')}</ul>`).join('')}
-      ${conta.flor ? `<div class="sub nota">${STATUS.florindo.icone} ${conta.flor} florindo</div>` : ''}
+      ${conta.flor ? `<div class="sub nota">${simbolo('flor')} ${conta.flor} florindo</div>` : ''}
     </details>`);
   }
   const grupo = (chave, titulo, itens, vazio, aberto = true) => itens.length
@@ -278,7 +302,7 @@ function renderPainelCalendario() {
       ${canteiros.length || soCrescendo.length ? `<details class="tarefas" data-chave="canteiros" ${estaAberto('canteiros', true) ? 'open' : ''}>
         <summary>🥬 Canteiros <span class="qtd">${canteiros.length}</span></summary>
         ${canteiros.join('') || '<p class="nota">Nada a fazer nos canteiros este mês.</p>'}
-        ${soCrescendo.length ? `<p class="nota">${STATUS.crescendo.icone} Só crescendo: ${soCrescendo.join(', ')}</p>` : ''}
+        ${soCrescendo.length ? `<p class="nota">${simbolo('folha')} Só crescendo: ${soCrescendo.join(', ')}</p>` : ''}
       </details>` : '<div class="tarefas vazio-t">🥬 Canteiros: <span class="nota">nada a fazer</span></div>'}
       ${grupo('livres', `<span class="ic-sit">${SVG_SITUACAO.livre}</span> Áreas livres`, livres, '')}
       ${grupo('preparar', '🧰 Preparar', preparar, '')}
@@ -321,6 +345,8 @@ function renderAnoZona(z) {
 // ---------------------------------------------------------------------
 
 function montarCalendario() {
+  $('legendaMapa').innerHTML = [['semente', 'Semear no canteiro'], ['broto', 'Plantar a muda'], ['folha', 'Crescendo'], ['cesta', 'Colher'], ['flor', 'Florindo']]
+    .map(([k, nome]) => `<li>${simbolo(k)} ${nome}</li>`).join('');
   $('btnVerSol').onclick = () => {
     if (vistaCal !== 'mes') { vistaCal = 'mes'; renderCalendario(); requestAnimationFrame(() => { redimensionarCanvas(); ajustar(); }); ligarSol(true); return; }
     ligarSol();
