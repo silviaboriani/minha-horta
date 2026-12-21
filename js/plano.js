@@ -345,7 +345,7 @@ function sugestoesPara(z, texto, opc = {}) {
     const repetida = p.cat === 'flores' ? [] : repetidaEmOutras(an, z.id, p.id, ativos);
     if (repetida.length) { pontos -= 4; etiquetas.push({ tipo: 'repetida', texto: `🔁 já plantada em ${repetida.slice(0, 2).map(v => v.nome).join(', ')}` }); }
     if (naLista(p.id)) pontos += 1;
-    return { p, ok, pontos, motivos, etiquetas, naoCabe: naoCabe(livre, p), inicio: null };
+    return { p, ok, pontos, motivos, etiquetas, naoCabe: naoCabe(livre, p), inicio: null, combina: boas.length > 0, naoCombina: ruins.length > 0 };
   });
 
   const ordem = (t ? res : res.filter(r => r.ok))
@@ -384,7 +384,9 @@ const grupoDaPlanta = p => (CATEGORIAS[p.cat] ? p.cat : 'folhas');
 // abrir = true: o clique abre a planta (Combinam, Manter longe, + Pôr); senão, põe direto
 function linhaSugestao(r, abrir = false) {
   const etiquetas = r.etiquetas.map(t => `<span class="tag-sug ${t.tipo}">${escapar(t.texto)}</span>`).join('');
-  return `<button class="sug ${r.ok ? '' : 'ruim'} ${r.naoCabe ? 'nao-cabe' : ''} ${r.etiquetas.length ? 'com-etiqueta' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${r.naoCabe ? ' title="Não cabe no espaço livre deste canteiro"' : ''}>
+  // fundo verde: combina com o que já está no canteiro; vermelho: não combina (o vermelho ganha)
+  const par = r.naoCombina ? 'nao-combina' : r.ok && r.combina ? 'combina' : '';
+  return `<button class="sug ${r.ok ? '' : 'ruim'} ${par} ${r.naoCabe ? 'nao-cabe' : ''} ${r.etiquetas.length ? 'com-etiqueta' : ''} ${abrir && sugAberta === r.p.id ? 'aberta' : ''}" ${abrir ? 'data-abrir-sug' : 'data-add-planta'}="${escapar(r.p.id)}"${r.inicio ? ` data-mes="${r.inicio}"` : ''}${r.naoCabe ? ' title="Não cabe no espaço livre deste canteiro"' : ''}>
       <span class="e">${escapar(r.p.emoji)}</span>
       <span class="n"><b>${escapar(r.p.nome)}</b>${naLista(r.p.id) ? ' <span class="estrela">★</span>' : ''}${r.p.nativa ? ' <span class="selo-nativa mini">nativa</span>' : ''}
         ${etiquetas ? `<span class="etiquetas">${etiquetas}</span>` : ''}

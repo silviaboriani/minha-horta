@@ -555,6 +555,32 @@
       && tagEstufa === todas.filter(({ x }) => x.como === 'estufa').length;
     return (soCanteiros && certo && muda && naSugestao && estufaOk) || JSON.stringify({ soCanteiros, certo, muda, naSugestao, abreNosCanteiros, tagEstufa, linhasEs, estufaNoPlano, sementesEs, semeaduras, nomesNoBloco, nomesEs, emoji });
   });
+  teste('lista do canteiro: fundo verde quando combina, vermelho quando não combina (vermelho ganha); o aviso quebra a linha', () => {
+    const p = todasPlantas()[0], base = { p, ok: true, motivos: [], etiquetas: [{ tipo: 'ruim', texto: '🚫 não combina com ' + 'Abobrinha, '.repeat(12) }] };
+    const cls = r => { const d = document.createElement('div'); d.innerHTML = linhaSugestao(r); return d.firstElementChild.classList; };
+    const r = {
+      verde: cls({ ...base, etiquetas: [], combina: true }).contains('combina'),
+      vermelho: cls({ ...base, naoCombina: true, combina: true }).contains('nao-combina') && !cls({ ...base, naoCombina: true, combina: true }).contains('combina'),
+      semNada: !cls({ ...base, etiquetas: [] }).contains('combina'),
+      naoServeSemVerde: !cls({ ...base, ok: false, etiquetas: [], combina: true }).contains('combina'),
+    };
+    // o aviso longo fica dentro do cartão
+    trocarModo('mapa');
+    const caixa = document.createElement('div'); caixa.style.width = '260px'; caixa.innerHTML = linhaSugestao({ ...base, naoCombina: true });
+    document.body.appendChild(caixa);
+    const sug = caixa.firstElementChild, tag = sug.querySelector('.tag-sug');
+    r.quebra = tag.getBoundingClientRect().right <= sug.getBoundingClientRect().right + 1;
+    r.cor = getComputedStyle(sug).backgroundColor !== getComputedStyle(document.body).backgroundColor;
+    caixa.remove();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+  teste('Catálogo: o cartão mostra 🌰 quando você tem para plantar', () => {
+    abrir(); const p = todasPlantas()[0];
+    estado.sementes = []; const sem = !cardPlanta(p).includes('c-semente');
+    estado.sementes = [p.id]; const com = cardPlanta(p).includes('🌰');
+    estado.sementes = [];
+    return (sem && com) || JSON.stringify({ sem, com });
+  });
   teste('Catálogo: "⊘ Tirar do plano" marca a planta como Fora do plano (selo no cartão) e desmarca', () => {
     abrir(); estado.semPlano = []; trocarModo('plantas');
     const p = todasPlantas()[0]; plantaAtiva = p.id; renderDetalhe();

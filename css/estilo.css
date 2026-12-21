@@ -396,6 +396,7 @@ h3.grupo span { font-size: var(--t-mini); color: var(--suave); font-weight: 500;
 .c-emoji { font-size: var(--t-titulo); width: 24px; text-align: center; }
 .c-nome { flex: 1; font-weight: 600; font-size: var(--t-corpo); line-height: 1.2; }
 .c-estrela { border: 0; background: none; padding: 0 2px; font-size: var(--t-titulo); color: var(--borda-forte); line-height: 1; }
+.c-semente { font-size: var(--t-corpo); line-height: 1; }   /* 🌰 tenho para plantar, ao lado da ★ */
 .c-estrela:hover { background: none; color: var(--amarelo); }
 .na-lista .c-estrela { color: var(--amarelo); }
 .c-info { display: flex; justify-content: space-between; font-size: var(--t-pequena); color: var(--suave); margin: 6px 0 7px; }
@@ -856,6 +857,11 @@ button.link:hover { background: none; color: var(--verde); }
 .tag-sug.perto { background: var(--terracota-fundo); color: var(--terracota); }
 .tag-sug.repetida { background: var(--ceu-fundo); color: var(--ceu-escuro); }
 .sug.com-etiqueta { background: var(--folha); }
+/* lista do canteiro: verde = combina com o que já está ali; vermelho = não combina */
+.sug.combina { background: var(--verde-fundo); border-color: var(--verde-borda); }
+.sug.nao-combina { background: var(--tijolo-fundo); border-color: var(--tijolo-claro); }
+/* o aviso quebra a linha dentro do cartão (não sai da página) */
+.sug .tag-sug { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
 .ver-mais { width: 100%; font-size: var(--t-pequena); padding: 4px; border-style: dashed; color: var(--suave); }
 
 /* Melhores meses x possíveis */

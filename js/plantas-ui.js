@@ -131,6 +131,7 @@ function cardPlanta(p) {
     <div class="c-topo">
       <span class="c-emoji">${escapar(p.emoji)}</span>
       <span class="c-nome">${escapar(p.nome)}</span>
+      ${temSemente(p.id) ? '<span class="c-semente" title="Tenho para plantar (semente, dente, rama…)">🌰</span>' : ''}
       <button class="c-estrela" data-estrela="${escapar(p.id)}" title="${naLista(p.id) ? 'Tirar dos favoritos' : 'Marcar como favorito'}">${naLista(p.id) ? '★' : '☆'}</button>
     </div>
     <div class="c-info"><span title="${sol.desc}">${sol.icone} ${sol.nome}</span>${selos ? `<span class="c-selos">${selos}</span>` : ''}</div>
