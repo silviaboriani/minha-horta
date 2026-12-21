@@ -629,8 +629,9 @@ body.modo-mapa .aviso { top: 62px; }
 
 /* Linha do tempo */
 .area-ano { overflow: auto; padding: 16px 20px 40px; min-width: 0; }
-.area-ano > .gantt { min-width: 640px; }   /* janela estreita: rola para o lado em vez de espremer os meses */
-.ano-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.area-ano > .gantt { min-width: 640px; }
+.area-ano > .gantt.editavel { min-width: 900px; }   /* nome + controles (380 px) + 12 meses legíveis */   /* janela estreita: rola para o lado em vez de espremer os meses */
+.ano-topo { margin-bottom: 10px; }   /* título, explicação embaixo, legenda */
 .ano-topo h3 { margin: 0; font-size: var(--t-secao); }
 .legenda-st { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--t-pequena); align-items: center; }
 .legenda-st i { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 16px; border-radius: 3px; margin-right: 4px; vertical-align: -3px; }
@@ -643,7 +644,7 @@ body.modo-mapa .aviso { top: 62px; }
 .gantt tr:first-child th:first-child { width: 230px; cursor: default; }
 .gantt tr:first-child th.sel { color: #fff; background: var(--verde); border-radius: 4px; }
 .gantt td { height: 22px; background: var(--papel); border-radius: 4px; text-align: center; font-size: var(--t-pequena); }
-.gantt td.sel { box-shadow: inset 0 0 0 2px var(--verde); }
+.gantt td.sel { filter: brightness(.93); }   /* mês escolhido: os quadradinhos um pouco mais escuros */
 .gantt td.bandeja, .legenda-st i.bandeja { background: var(--terra-claro); }
 .gantt td.plantar, .legenda-st i.plantar { background: var(--verde-plantar); }
 .gantt td.crescendo, .legenda-st i.crescendo { background: var(--verde-claro); }
@@ -1163,7 +1164,7 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 
 /* Plano: calendário a partir do mês atual, com a virada do ano */
 .gantt.preview th small.ano { display: block; font-size: 9.5px; font-weight: 600; color: var(--suave); line-height: 1.1; }
-.gantt .virada { border-left: 2px solid var(--apagado) !important; }
+.gantt .virada { border-left: 8px solid transparent !important; background-clip: padding-box; }   /* virada do ano: um espacinho a mais entre dez e jan */
 .faixa-meses .ano-sep, .meses-plano .ano-sep { align-self: center; font-size: var(--t-mini); font-weight: 600; color: var(--suave); padding: 0 2px 0 6px; border-left: 2px solid var(--borda-forte); margin-left: 2px; }
 
 /* Plano: tirar uma planta ("não quero") */
@@ -1183,9 +1184,8 @@ html.toque .mes-plano { padding: 6px 8px; min-width: 40px; }
 .gantt.editavel input.qtd-plano { width: 52px; padding: 1px 4px; font-size: var(--t-pequena); text-align: right; font-variant-numeric: tabular-nums; }
 .gantt.editavel tr:first-child th:first-child { width: 380px; }   /* nome com mais espaço + ↻ × + quantidade + mês */
 .gantt.editavel select { width: 64px; margin-left: 0; }   /* mesma largura em todas as linhas: tudo alinhado */
-.gantt.editavel td.sel { box-shadow: none; }   /* sem a marca escura do mês escolhido (o mês já aparece no cabeçalho) */
 .gantt.editavel .zona-linha th, .gantt.editavel .zona-linha td { padding-top: 2px; padding-bottom: 2px; }
-.gantt.editavel tr.entre-zonas td { height: 14px; background: none; padding: 0; }
+.gantt.editavel tr.entre-zonas td { height: 24px; background: none; padding: 0; }
 .gantt .mais-pl { margin-left: 8px; padding: 0 8px; line-height: 18px; border-radius: 999px; font-size: var(--t-pequena); font-weight: 500; }
 .ano-topo .explica-ano { margin: 2px 0 8px; }
 .menu-plantas .busca-pl { width: 100%; margin: 0 0 4px; }

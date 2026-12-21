@@ -755,6 +755,7 @@
     const z = zonasPlantaveis().find(q => (q.plantas || []).length >= 2 && q.tipo === 'canteiro');
     const linhas = () => [...area.querySelectorAll('[data-ano-tirar]')].filter(b => b.dataset.anoTirar.startsWith(z.id + '|'));
     r.titulo = /Plano do ano/.test(area.textContent);
+    r.barra = !!area.querySelector('.faixa-meses [data-vista="ano"].ativo') && !!area.querySelector('.faixa-meses [data-vista="mes"]') && !/Voltar ao mapa/.test(area.textContent);
     r.botoes = linhas().length === z.plantas.length && !!area.querySelector(`[data-qtd-ano^="${z.id}|"]`) && !!area.querySelector(`[data-ano-add="${z.id}"]`);
     // quantidade
     const ent0 = z.plantas[0], q = area.querySelector(`[data-qtd-ano="${z.id}|${encodeURIComponent(ent0)}"]`);

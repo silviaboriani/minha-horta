@@ -278,8 +278,9 @@ const legendaGrade = () => [['plantar semente', ICONE_SEMENTE, 'Semear no cantei
 function renderAno() {
   const zonas = zonasPlantaveis().filter(z => (z.plantas || []).length).sort(ordemNome);
   $('areaAno').innerHTML = `
+    <div class="faixa-meses">${htmlFaixaMeses('ano')}</div>
     <div class="ano-topo">
-      <h3>Plano do ano <button class="pequeno" data-vista="mes" style="margin-left:8px">🗺 Voltar ao mapa do mês</button></h3>
+      <h3>Plano do ano</h3>
       <p class="nota explica-ano">Aqui você muda o plano na hora: ↻ troca a planta, × tira, a caixinha é a quantidade de pés e o seletor é o mês de plantar (“·” = fora da época). Clique no mês de plantar para escolher como a planta começa. Ctrl+Z desfaz.</p>
       <div class="legenda-st">${legendaGrade()}
         <span class="nota">% = espaço ocupado</span></div>
