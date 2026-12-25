@@ -1199,10 +1199,10 @@
     const chao = () => [...document.querySelectorAll('#areaMinhas [data-arrastar^="chao|mao|"]')].map(el => el.dataset.arrastar).join();
     const antes = bancada();
     const arrastar = (de, para, depois) => {
-      const dt = new DataTransfer(), b = para.getBoundingClientRect(), x = depois ? b.right - 2 : b.left + 2;
+      const dt = new DataTransfer(), b = para.getBoundingClientRect(), x = depois ? b.right - 2 : b.left + 2, y = b.top + 5;
       de.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
-      para.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x }));
-      para.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x }));
+      para.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: y }));
+      para.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: y }));
       de.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
     };
     const bs = () => [...document.querySelectorAll('#areaMinhas [data-arrastar^="bancada|"]')];
@@ -1216,8 +1216,18 @@
     const separado = bancada() === 'tomate,alface,couve' && chao() === 'chao|mao|m1,chao|mao|m0';
     desfazer(); renderMinhas();
     const desfez = chao() === 'chao|mao|m0,chao|mao|m1';
+    // no vazio depois da última: vai para o fim da fileira (teste de uso 25/12)
+    const cx = [{ left: 0, right: 10, top: 0, bottom: 10 }, { left: 20, right: 30, top: 0, bottom: 10 }, { left: 0, right: 10, top: 20, bottom: 30 }];
+    const perto = maisPerto(cx, 90, 5) === 1 && maisPerto(cx, 90, 25) === 2 && maisPerto(cx, 5, 5) === 0 && maisPerto([], 1, 1) === -1;
+    const ids = () => bs().map(el => el.dataset.arrastar), ordem0 = ids(), ult = bs().at(-1).getBoundingClientRect(), prat = bs()[0].parentElement, dt = new DataTransfer();
+    const ev = (el, tipo) => el.dispatchEvent(new DragEvent(tipo, { bubbles: true, cancelable: true, dataTransfer: dt, clientX: ult.right + 6, clientY: ult.top + 30 }));
+    ev(bs()[0], 'dragstart'); ev(prat, 'dragover');
+    const linha = bs().at(-1).classList.contains('soltar-depois');
+    ev($('areaMinhas'), 'dragover'); const semLinha = !document.querySelector('.soltar-depois, .soltar-antes');
+    ev(prat, 'drop');
+    const noFim = ids().join() === [...ordem0.slice(1), ordem0[0]].join();
     trocarModo('mapa');
-    return (pura && moveu && chaoMoveu && separado && desfez) || JSON.stringify({ pura, antes, b: bancada(), c: chao(), moveu, chaoMoveu, separado, desfez });
+    return (pura && moveu && chaoMoveu && separado && desfez && perto && linha && semLinha && noFim) || JSON.stringify({ perto, linha, semLinha, noFim, pura, antes, b: bancada(), c: chao(), moveu, chaoMoveu, separado, desfez });
   });
 
   await teste('Estufa: 🧹 Limpar planejados tira os meus; os do ✨ Sugerir só marcando (saem dos canteiros); outros meses ficam', async () => {

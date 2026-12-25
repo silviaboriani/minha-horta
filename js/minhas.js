@@ -955,6 +955,16 @@ function moverNaOrdem(chaves, de, para, depois = false) {
   l.splice(l.indexOf(para) + (depois ? 1 : 0), 0, de);
   return l;
 }
+// O retângulo mais perto do ponto: primeiro a fileira, depois o lado → índice, ou -1 sem nenhum (pura)
+function maisPerto(caixas, x, y) {
+  const fora = (v, a, b) => Math.max(a - v, 0, v - b);
+  let melhor = -1, dy = Infinity, dx = Infinity;
+  caixas.forEach((c, i) => {
+    const cy = fora(y, c.top, c.bottom), cx = fora(x, c.left, c.right);
+    if (cy < dy || (cy === dy && cx < dx)) { melhor = i; dy = cy; dx = cx; }
+  });
+  return melhor;
+}
 // Arrastar um cartão da Estufa: onde = 'bancada' (bandejas) ou 'chao' (pacotinhos)
 function moverCartaoEstufa(onde, de, para, depois) {
   const chaves = [...document.querySelectorAll(`#areaMinhas [data-arrastar^="${onde}|"]`)].map(el => el.dataset.arrastar.slice(onde.length + 1));
@@ -1095,11 +1105,13 @@ function montarEventosMinhas(lugar) {
   // Arrastar cartões da Estufa (bancada ou chão); a linha verde mostra onde cai
   let arrastando = null;
   const limparAlvo = () => lugar.querySelectorAll('.soltar-antes, .soltar-depois').forEach(el => el.classList.remove('soltar-antes', 'soltar-depois'));
+  // em cima de um cartão ou no vazio da prateleira (ex.: depois do último): vale o mais perto
   const alvo = ev => {
-    const el = ev.target.closest?.('.estufa [data-arrastar]');
-    if (!el || !arrastando || el.dataset.arrastar.split('|')[0] !== arrastando.split('|')[0]) return null;
-    const b = el.getBoundingClientRect();
-    return { el, depois: ev.clientX > b.left + b.width / 2 };
+    const parte = arrastando && ev.target.closest?.('.es-dentro, .es-chao');
+    if (!parte) return null;
+    const els = [...parte.querySelectorAll(`[data-arrastar^="${arrastando.split('|')[0]}|"]`)], caixas = els.map(el => el.getBoundingClientRect());
+    const i = maisPerto(caixas, ev.clientX, ev.clientY);
+    return i < 0 ? null : { el: els[i], depois: ev.clientX > caixas[i].left + caixas[i].width / 2 };
   };
   // num campo (pés, canteiro), o cartão deixa de ser arrastável para dar para selecionar o texto
   lugar.addEventListener('pointerdown', ev => {
@@ -1115,10 +1127,12 @@ function montarEventosMinhas(lugar) {
   });
   lugar.addEventListener('dragover', ev => {
     const a = alvo(ev);
+    limparAlvo();   // fora do lugar: sem linha verde
     if (!a) return;
     ev.preventDefault(); ev.dataTransfer.dropEffect = 'move';
-    limparAlvo(); if (a.el.dataset.arrastar !== arrastando) a.el.classList.add(a.depois ? 'soltar-depois' : 'soltar-antes');
+    if (a.el.dataset.arrastar !== arrastando) a.el.classList.add(a.depois ? 'soltar-depois' : 'soltar-antes');
   });
+  lugar.addEventListener('dragleave', ev => { if (!lugar.contains(ev.relatedTarget)) limparAlvo(); });
   lugar.addEventListener('drop', ev => {
     const a = alvo(ev);
     if (!a) return;
