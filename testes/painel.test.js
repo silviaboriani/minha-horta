@@ -1522,6 +1522,46 @@
     return Object.values(r).every(Boolean) || JSON.stringify(r);
   });
 
+  await teste('Plano do ano (revisão da v25): quantidade digitada + clique noutro botão ou caixa vale as duas coisas; planta já anotada no Diário ganha chave nova; variedade vai junto e não sobra', async () => {
+    const pausa = () => new Promise(q => setTimeout(q, 30));
+    estado = migrar(criarExemploHorta()); estado.diario = []; fecharPlano(); trocarModo('mapa'); vistaCal = 'ano'; aplicarVisibilidadeModo(); mudou();
+    const z = zonasPlantaveis().find(q => q.tipo === 'canteiro' && q.plantas.length >= 3), [a, b, c] = z.plantas, r = {};
+    const caixa = e => document.querySelector(`#areaAno [data-qtd-ano="${z.id}|${encodeURIComponent(e)}"]`);
+    const digitar = (e, n, alvo) => {   // como o navegador faz: apertar → sai da caixa (change) → soltar (click)
+      const q = caixa(e); q.focus(); q.value = n;
+      alvo.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); q.dispatchEvent(new Event('change', { bubbles: true }));
+      r.noLugar = (r.noLugar ?? true) && alvo.isConnected; if (alvo.matches('input')) alvo.focus(); alvo.click();
+    };
+    digitar(a, 17, caixa(b)); await pausa();
+    r.caixa = z.qtd[a] === 17 && document.activeElement === caixa(b);
+    const tirar = document.querySelector(`#areaAno [data-ano-tirar="${z.id}|${encodeURIComponent(c)}"]`);
+    digitar(a, 18, tirar); await pausa();
+    r.botao = z.qtd[a] === 18 && !z.plantas.includes(c);
+    // chave nova quando o Diário já fala da antiga
+    const id = todasPlantas().find(p => !z.plantas.includes(p.id) && !p.perene).id;
+    estado.diario.push(novoRegistro({ tipo: 'plantio', zona: z.id, planta: id, entrada: id }));
+    plantarNoPlano(z.id, id, 3); r.chave = z.plantas.at(-1) === `${id}#2`;
+    // variedade: vai para o outro canteiro e não sobra
+    const d = zonasPlantaveis().find(q => q.tipo === 'canteiro' && q !== z);
+    z.variedade = { [a]: 'Cereja Preto', [b]: 'Outra' }; moverPlantio(z.id, a, d.id); tirarPlanta(z.id, b);
+    r.variedade = d.variedade?.[d.plantas.at(-1)] === 'Cereja Preto' && !z.variedade[a] && !z.variedade[b];
+    abrirNaHorta(z.id); r.mapa = vistaCal === 'mes';
+    zonaAtiva = null; vistaCal = 'mes'; aplicarVisibilidadeModo(); mudou();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
+  teste('Aceitar todas sem "Manter": só troca os canteiros que receberam sugestão (revisão da v25)', () => {
+    estado = migrar(criarExemploHorta()); invalidarSol(); delete estado.sugestao; vistaCal = 'mes'; trocarModo('mapa'); mudou();
+    const manter = opcoesPlano.manter; abrirSugestaoPlano('horta'); opcoesPlano.manter = false; regerarPlano();
+    const cheio = propostaPlano.zonas.filter(q => q.zona.plantas.length), vazio = cheio[0], outro = cheio.find(q => q !== vazio && q.novas.some(x => x.qtd > 0));
+    if (!vazio || !outro) { opcoesPlano.manter = manter; fecharPlano(); return 'exemplo sem dois canteiros para comparar'; }
+    vazio.novas = []; const antes = vazio.zona.plantas.join(), n = outro.novas.filter(x => x.qtd > 0).length;
+    aplicarPlano();
+    const r = { fica: vazio.zona.plantas.join() === antes, troca: outro.zona.plantas.length === n };
+    opcoesPlano.manter = manter; vistaCal = 'mes'; aplicarVisibilidadeModo(); mudou();
+    return Object.values(r).every(Boolean) || JSON.stringify(r);
+  });
+
   await teste('nenhum texto abaixo de 12 (telas e janelas)', async () => {
     estado = migrar(criarExemploHorta()); estado.diario = [];
     const pausa = () => new Promise(q => setTimeout(q, 60)), hoje = new Date().getMonth() + 1;

@@ -64,7 +64,7 @@ function renderLimpar() {
 // Tira um plantio do canteiro (o desenho fica)
 function tirarPlantio(z, entrada) {
   z.plantas = (z.plantas || []).filter(t => t !== entrada);
-  for (const k of ['qtd', 'plantio', 'pos', 'origem', 'comeco', 'compra', 'viaEstufa']) if (z[k]) delete z[k][entrada];
+  for (const k of CAMPOS_DA_ENTRADA) if (z[k]) delete z[k][entrada];
 }
 
 function executarLimpar() {

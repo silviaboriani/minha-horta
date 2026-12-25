@@ -795,13 +795,7 @@ function renderPlantio(z) {
 }
 
 // ---------- Ações do plano (no cartão do canteiro e no Plano do ano) ----------
-const CAMPOS_DA_ENTRADA = ['qtd', 'plantio', 'pos', 'origem', 'comeco', 'compra', 'viaEstufa'];
-// Nome livre para mais um plantio da planta no canteiro (alface, alface#2…)
-function entradaLivre(z, id) {
-  let e = id, n = 2;
-  while ((z.plantas || []).includes(e)) e = `${id}#${n++}`;
-  return e;
-}
+const CAMPOS_DA_ENTRADA = ['qtd', 'plantio', 'pos', 'origem', 'comeco', 'compra', 'viaEstufa', 'variedade'];
 function tirarPlanta(zonaId, entrada) {
   const z = zonaPorId(zonaId);
   if (!z || !(z.plantas || []).includes(entrada)) return;
@@ -819,7 +813,7 @@ function trocarPlanta(zonaId, entrada, novoId) {
   registrar();
   const mes = (analiseHorta().entradasPorZona[z.id] || []).find(q => q.entrada === entrada)?.inicio || z.plantio?.[entrada], antes = nomePlanta(entrada);   // o mês que aparece na grade
   for (const k of CAMPOS_DA_ENTRADA) if (z[k]) delete z[k][entrada];
-  const nova = entradaLivre({ plantas: z.plantas.filter(t => t !== entrada) }, novoId);
+  const nova = chaveLivre({ id: z.id, plantas: z.plantas.filter(t => t !== entrada) }, novoId);
   z.plantas = z.plantas.map(t => t === entrada ? nova : t);
   z.plantio = { ...(z.plantio || {}), [nova]: mes || inicioPadrao(p, mesSol + 1) };
   mudou();
@@ -830,7 +824,7 @@ function plantarNoPlano(zonaId, id, mes) {
   const z = zonaPorId(zonaId), p = plantaPorId(id);
   if (!z || !p) return;
   registrar();
-  const entrada = entradaLivre(z, id);
+  const entrada = chaveLivre(z, id);
   z.plantas = [...(z.plantas || []), entrada];
   for (const k of CAMPOS_DA_ENTRADA) if (z[k]) delete z[k][entrada];
   z.plantio = { ...(z.plantio || {}), [entrada]: mes };
@@ -843,7 +837,7 @@ function adicionarPlanta(entrada, mes = null) {
   if (!z || (z.plantas || []).includes(entrada)) return;
   registrar();
   z.plantas = [...(z.plantas || []), entrada];
-  for (const k of ['comeco', 'compra', 'viaEstufa', 'origem', 'pos', 'qtd']) if (z[k]) delete z[k][entrada];   // restos de uma planta antiga com o mesmo nome
+  for (const k of ['comeco', 'compra', 'viaEstufa', 'origem', 'pos', 'qtd', 'variedade']) if (z[k]) delete z[k][entrada];   // restos de uma planta antiga com o mesmo nome
   const id = idDaEntrada(entrada);
   // Mês de plantio: o escolhido (ex.: para colher em tal mês), o mês planejado, ou o próximo mês bom para ela
   if (id) z.plantio[entrada] = mes || inicioPadrao(plantaPorId(id), mesSol + 1);

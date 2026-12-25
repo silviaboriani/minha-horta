@@ -699,9 +699,9 @@ function aceitarSugestao(chave) {
 }
 // Põe um plantio sugerido no canteiro (o mesmo para ✓ e para "Aceitar todas")
 function porNoCanteiro(z, x) {
-  let chave = x.id, k = 2;
-  while (z.plantas.includes(chave)) chave = `${x.id}#${k++}`;
+  const chave = chaveLivre(z, x.id);
   z.plantas.push(chave);
+  if (z.variedade) delete z.variedade[chave];
   z.plantio = { ...(z.plantio || {}), [chave]: x.inicio };
   z.qtd = { ...(z.qtd || {}), [chave]: x.qtd };
   z.origem = { ...(z.origem || {}), [chave]: 'plano' };
@@ -710,6 +710,8 @@ function porNoCanteiro(z, x) {
   if (x.como === 'estufa' && !comecaNaBandeja(x.p)) z.viaEstufa = { ...(z.viaEstufa || {}), [chave]: true }; else if (z.viaEstufa) delete z.viaEstufa[chave];   // escolhida no menuzinho
 }
 
+// Sem "Manter o que já está", as sugestões substituem o canteiro; sem nenhuma sugestão para ele, fica como está (pura)
+const trocaTudo = r => !opcoesPlano.manter && !!r && r.novas.some(x => x.qtd > 0);
 function aplicarPlano() {
   const pr = propostaPlano;
   registrar();
@@ -717,7 +719,7 @@ function aplicarPlano() {
   for (const r of pr.zonas) {
     if (!r.aplicar) continue;
     const z = r.zona;
-    if (!opcoesPlano.manter) { z.plantas = []; z.qtd = {}; z.plantio = {}; z.pos = {}; z.origem = {}; z.comeco = {}; z.compra = {}; }
+    if (trocaTudo(r)) { z.plantas = []; for (const k of CAMPOS_DA_ENTRADA) z[k] = {}; }
     for (const x of r.novas) {
       if (!(x.qtd > 0)) continue;   // a pessoa zerou: não planta
       porNoCanteiro(z, x);
@@ -801,23 +803,8 @@ function cliqueSugestao(ev) {
 
 function montarSugerir() {
   const area = $('areaAno');
-  // Digitou uma quantidade e clicou (ou tocou) noutro botão: a caixa perde o foco ("change") no meio do clique.
-  // Redesenhar ali trocaria o botão por outro e o clique se perderia. Então:
-  //  - o número é guardado a cada tecla (input), sem redesenhar;
-  //  - se o "change" vem no meio de um clique/toque, redesenha só depois que o clique chega.
-  let clicando = false, pendente = null;
-  area.addEventListener('pointerdown', ev => { if (!ev.target.matches?.('.qtd-plano')) clicando = true; }, true);
-  document.addEventListener('pointercancel', () => { clicando = false; }, true);   // o toque virou rolagem
-  const redesenharJa = () => { clearTimeout(pendente); pendente = null; if (propostaPlano) renderSugestoes(); };
-  document.addEventListener('click', () => {
-    clicando = false;
-    if (pendente) setTimeout(redesenharJa, 0);   // depois que o clique fez o que tinha de fazer
-  }, true);
-  const redesenharQtd = () => {
-    if (!clicando) { redesenharJa(); return; }   // saiu da caixa pelo teclado
-    clearTimeout(pendente);
-    pendente = setTimeout(redesenharJa, 1500);   // se o clique não vier
-  };
+  // o número é guardado a cada tecla (input), sem redesenhar; a tela muda depois do clique
+  const redesenharQtd = () => depoisDoClique(() => { if (propostaPlano) renderSugestoes(); });
   const guardarQtd = caixa => {
     const [zi, j] = caixa.dataset.qtdPlano.split(':').map(Number);
     const x = propostaPlano?.zonas[zi]?.novas[j];

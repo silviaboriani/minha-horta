@@ -241,6 +241,7 @@ function trocarDeProjeto(novo) {
   historico = []; futuro = [];
   zonaAtiva = null; objetoAtivo = null; posicionando = null;
   editandoDesenho = false;
+  propostaPlano = null; fecharMenuComo(); vistaCal = 'mes';   // as sugestões eram da outra horta
   try { localStorage.removeItem(CHAVE_CLIMA); } catch (_) { /* nada */ }
   previsao = null;
   trocarModo('mapa');

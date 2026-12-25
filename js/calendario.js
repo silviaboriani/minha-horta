@@ -272,7 +272,7 @@ function tabelaAno(zonas, jeito = 'leitura') {
       corpo += `<tr class="zona-linha"${jeito === 'leitura' ? '' : ` data-zona-sel="${z.id}"`}><th><span class="amostra" style="background:${escapar(z.cor)}"></span>${escapar(z.nome)}${jeito === 'editavel' ? `<button class="mais-pl" data-ano-add="${z.id}" title="Pôr mais uma planta neste canteiro (em ${MESES[mesSol].toLowerCase()})">+ planta</button><button class="mais-pl" data-sugerir-plano="zona" data-zona="${z.id}" title="Sugerir o que plantar neste canteiro"><i class="ico-sug" aria-hidden="true"></i> sugerir</button>` : ''}</th>${ordem.map(i => {
         const m = i + 1;
         const nAtivas = ents.filter(e => e.ativos.has(m)).length;
-        const comSug = jeito === 'editavel' && propostaPlano?.ids.includes(z.id), troca = comSug && !opcoesPlano.manter;   // sem "Manter": as sugestões substituem o que está
+        const comSug = jeito === 'editavel' && propostaPlano?.ids.includes(z.id), troca = comSug && trocaTudo(propostaPlano.zonas.find(r => r.zona.id === z.id));   // sem "Manter": as sugestões substituem o que está
         const uso = (troca ? 0 : info?.usoMes[m] || 0) + (comSug ? usoSugerido(z.id, m) : 0);   // com as sugestões, o % já as conta
         const pct = info && info.area ? Math.round(uso / info.area * 100) : 0;
         const txt = pct ? `${pct}%` : nAtivas ? '' : '·';
@@ -456,7 +456,36 @@ function renderAnoZona(z) {
 //  Eventos
 // ---------------------------------------------------------------------
 
+// Digitou uma quantidade no Plano do ano e clicou noutro lugar: a caixa perde o foco ("change") no meio do clique.
+// Redesenhar ali trocaria o botão por outro e o clique se perderia: a mudança espera o clique chegar
+// (num seletor, espera a pessoa terminar de escolher).
+let alvoDoClique = null, aoSoltar = null, esperaSoltar = null;
+function depoisDoClique(fn) {
+  if (!alvoDoClique) { fn(); return; }   // saiu da caixa pelo teclado
+  const antes = aoSoltar;
+  aoSoltar = antes ? () => { antes(); fn(); } : fn;   // duas mudanças antes de um clique chegar: as duas esperam
+  clearTimeout(esperaSoltar);
+  if (!alvoDoClique.matches('select')) esperaSoltar = setTimeout(soltarPendente, 1500);   // se o clique não vier
+}
+function soltarPendente() {
+  clearTimeout(esperaSoltar);
+  const fn = aoSoltar; aoSoltar = null;
+  if (!fn) return;
+  const { qtdAno, qtdPlano } = document.activeElement?.dataset || {};   // clicou noutra caixa: continua nela depois de redesenhar
+  fn();
+  const caixa = [...$('areaAno').querySelectorAll('.qtd-plano')].find(c => (qtdAno && c.dataset.qtdAno === qtdAno) || (qtdPlano && c.dataset.qtdPlano === qtdPlano));
+  if (caixa && caixa !== document.activeElement) { caixa.focus({ preventScroll: true }); caixa.select(); }
+}
+function montarEsperaDoClique(area) {
+  const chegou = () => { alvoDoClique = null; if (aoSoltar) setTimeout(soltarPendente, 0); };   // depois que o clique fez o que tinha de fazer
+  area.addEventListener('pointerdown', ev => { alvoDoClique = ev.target; }, true);
+  document.addEventListener('pointercancel', () => { alvoDoClique = null; }, true);   // o toque virou rolagem
+  document.addEventListener('click', () => { if (!alvoDoClique?.matches('select')) chegou(); }, true);
+  area.addEventListener('focusout', ev => { if (ev.target === alvoDoClique && ev.target.matches('select')) chegou(); }, true);
+}
+
 function montarCalendario() {
+  montarEsperaDoClique($('areaAno'));
   $('legendaMapa').innerHTML = [['semente', 'Semear no canteiro'], ['broto', 'Plantar a muda'], ['folha', 'Crescendo'], ['cesta', 'Colher'], ['flor', 'Florindo']]
     .map(([k, nome]) => `<li>${simbolo(k)} ${nome}</li>`).join('');
   $('btnVerSol').onclick = () => {
@@ -483,7 +512,10 @@ function montarCalendario() {
     const s = ev.target.closest('[data-plantio-cal]');
     if (s) definirPlantio(Number(s.dataset.zona), s.dataset.plantioCal, s.value);
     const q = ev.target.closest('[data-qtd-ano]');
-    if (q) { const [zid, ent] = q.dataset.qtdAno.split('|'); definirQuantidade(decodeURIComponent(ent), q.value, Number(zid)); }
+    if (q) {
+      const [zid, e] = q.dataset.qtdAno.split('|'), ent = decodeURIComponent(e);
+      depoisDoClique(() => { if (zonaPorId(Number(zid))?.plantas?.includes(ent)) definirQuantidade(ent, q.value, Number(zid)); });   // o clique pode ter tirado a planta
+    }
   };
   // lembra quais grupos a pessoa abriu ou fechou (o painel é redesenhado o tempo todo)
   $('painelCal').addEventListener('toggle', ev => {

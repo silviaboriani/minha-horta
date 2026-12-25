@@ -286,6 +286,7 @@ async function marcarPasso(zonaId, entrada, passoId) {
 }
 
 function abrirNaHorta(zonaId) {
+  vistaCal = 'mes';   // é o mapa que mostra o canteiro
   trocarModo('mapa');
   if (editandoDesenho) alternarDesenho(false);
   limparSelecaoExtra(); zonaAtiva = zonaId; objetoAtivo = null;
@@ -498,7 +499,7 @@ function moverPlantio(zonaId, entrada, destinoId) {
   registrar();
   const id = idDaEntrada(entrada), chave = chaveLivre(d, id);
   d.plantas = [...(d.plantas || []), chave];
-  for (const campo of ['plantio', 'qtd', 'origem', 'comeco', 'compra', 'viaEstufa', 'pos']) {
+  for (const campo of CAMPOS_DA_ENTRADA) {
     if (d[campo]) delete d[campo][chave];   // restos antigos
     if (campo !== 'pos' && z[campo] && entrada in z[campo]) d[campo] = { ...(d[campo] || {}), [chave]: z[campo][entrada] };
   }
@@ -508,7 +509,7 @@ function moverPlantio(zonaId, entrada, destinoId) {
     for (const q of r.destinos || []) if (q.zona === z.id && q.entrada === entrada) { q.zona = d.id; q.entrada = chave; }
   }
   z.plantas = z.plantas.filter(t => t !== entrada);
-  for (const campo of ['plantio', 'qtd', 'origem', 'comeco', 'compra', 'viaEstufa', 'pos']) if (z[campo]) delete z[campo][entrada];   // a posição marcada não vale no outro canteiro
+  for (const campo of CAMPOS_DA_ENTRADA) if (z[campo]) delete z[campo][entrada];   // a posição marcada não vale no outro canteiro
   mudou();
   avisarOk(`${plantaPorId(id)?.nome || id} vai para ${d.nome}.`);
 }
