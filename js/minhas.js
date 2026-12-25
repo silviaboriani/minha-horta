@@ -1068,6 +1068,14 @@ function montarMinhas() {
     if (b) { const w = b.closest('.pl-linha').querySelector('.pl-escolha'); w.hidden = !w.hidden; }
   });
 }
+// A imagem que segue o mouse: uma cópia só do cartão, fora da tela (o cartão de verdade desenha a prateleira de ponta a ponta)
+function copiaParaArrastar(el) {
+  const caixa = document.createElement('div'), copia = el.cloneNode(true);
+  caixa.className = `foto-arrastar ${el.closest('.es-chao') ? 'es-chao' : ''}`;
+  copia.style.width = el.offsetWidth + 'px'; copia.style.boxSizing = 'border-box';
+  caixa.append(copia); document.body.append(caixa);
+  return caixa;
+}
 function montarEventosMinhas(lugar) {
   lugar.addEventListener('click', ev => {
     const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-es-ordem], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-variedade], [data-es-var-pacote], [data-es-semear-plano], [data-es-levar-todos], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-tirar-prancheta], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
@@ -1130,9 +1138,10 @@ function montarEventosMinhas(lugar) {
     if (!el) return;
     arrastando = el.dataset.arrastar;
     ev.dataTransfer.setData('text/plain', arrastando); ev.dataTransfer.effectAllowed = 'move';
-    // o navegador fotografa o cartão agora: sem a prateleira (desenhada pelo próprio cartão, de ponta a ponta)
-    el.classList.add('foto-arrastar');
-    setTimeout(() => { el.classList.remove('foto-arrastar'); if (arrastando) el.classList.add('arrastando'); });
+    const foto = copiaParaArrastar(el), b = el.getBoundingClientRect();
+    ev.dataTransfer.setDragImage(foto.firstChild, ev.clientX - b.left, ev.clientY - b.top);
+    setTimeout(() => foto.remove());   // o navegador já copiou
+    el.classList.add('arrastando');
   });
   lugar.addEventListener('dragover', ev => {
     const a = alvo(ev);

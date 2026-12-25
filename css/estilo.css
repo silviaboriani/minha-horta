@@ -1712,7 +1712,7 @@ h3.grupo span { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-
 .estufa button.principal:hover { background: var(--verde-borda); }
 body .totais .rotulo { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--t-corpo); font-style: normal; font-weight: 400 !important; color: var(--suave); }   /* no Diário é texto, não subtítulo */
 /* Estufa: pacotinhos de sementes no chão (cor do tipo de planta) */
-.estufa, #painelMinhas { --cat-folhas: #edf3e1; --cat-folhas-b: #b9cc98; --cat-frutos: #fbe9ec; --cat-frutos-b: #e6b3bd;
+.estufa, .foto-arrastar, #painelMinhas { --cat-folhas: #edf3e1; --cat-folhas-b: #b9cc98; --cat-frutos: #fbe9ec; --cat-frutos-b: #e6b3bd;
   --cat-ervas: #e5f1ea; --cat-ervas-b: #a5c9b3; --cat-tuberculos: #f6e7da; --cat-tuberculos-b: #d9b08f;
   --cat-outras: #f8eed6; --cat-outras-b: #dfc489; --cat-flores: #f2eaf6; --cat-flores-b: #c9b1d9; }
 .es-chao .es-prateleira.vazia { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; padding-top: 8px; }
@@ -1767,8 +1767,8 @@ body .es-pac-nome { font-weight: 700 !important; }
 :is(.es-muda, .es-pacote) .es-variedade:hover { text-decoration: underline; }
 /* Estufa: arrastar cartões */
 .estufa [data-arrastar] { cursor: grab; }
-.estufa [data-arrastar].arrastando { opacity: .45; }
-.estufa [data-arrastar].foto-arrastar::before, .estufa [data-arrastar].foto-arrastar::after { display: none !important; }
+.estufa [data-arrastar].arrastando > * { opacity: .35; }   /* só o conteúdo: no cartão inteiro, o fundo da prateleira cobriria os vizinhos */
+body > .foto-arrastar { position: fixed; top: 0; left: -2000px; margin: 0; padding: 0; border: 0; background: none; }
 .estufa [data-arrastar].soltar-antes { box-shadow: -5px 0 0 -1px var(--verde-medio); }
 .estufa [data-arrastar].soltar-depois { box-shadow: 5px 0 0 -1px var(--verde-medio); }
 .es-muda .es-plaquinha { background: var(--pac, #fbf3df); border-color: var(--pac-b, #d9c2a8); }

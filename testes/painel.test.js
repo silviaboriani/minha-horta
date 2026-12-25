@@ -1236,9 +1236,10 @@
     const perto = maisPerto(cx, 90, 5) === 1 && maisPerto(cx, 90, 25) === 2 && maisPerto(cx, 5, 5) === 0 && maisPerto([], 1, 1) === -1;
     const ids = () => bs().map(el => el.dataset.arrastar), ordem0 = ids(), ult = bs().at(-1).getBoundingClientRect(), prat = bs()[0].parentElement, dt = new DataTransfer();
     const ev = (el, tipo) => el.dispatchEvent(new DragEvent(tipo, { bubbles: true, cancelable: true, dataTransfer: dt, clientX: ult.right + 6, clientY: ult.top + 30 }));
-    const fundo = q => getComputedStyle(bs()[0], q).display, antesFoto = fundo('::after');
+    let img = null; dt.setDragImage = el => { img = el; };
     ev(bs()[0], 'dragstart');
-    const foto = antesFoto !== 'none' && fundo('::after') === 'none' && fundo('::before') === 'none';   // a prateleira não vai junto na imagem
+    const foto = !!img && img !== bs()[0] && img.isConnected && img.offsetHeight > 100 && ['::before', '::after'].every(q => getComputedStyle(img, q).content === 'none')   // a imagem: só a bandeja, sem a prateleira
+      && getComputedStyle(bs()[0]).opacity === '1';   // clareia só o conteúdo dela: as vizinhas não mudam
     ev(prat, 'dragover');
     const linha = bs().at(-1).classList.contains('soltar-depois');
     ev($('areaMinhas'), 'dragover'); const semLinha = !document.querySelector('.soltar-depois, .soltar-antes');
