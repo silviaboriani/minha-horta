@@ -458,7 +458,8 @@ function mostrarMes(x, i) {
 // e o mês de ir ao canteiro (➜). Só as que vão ser plantadas (quantidade > 0, canteiro marcado).
 // Tabela de bandejas (a mesma na sugestão e na aba Estufa). itens: [{ x: { id, p, semear, inicio }, qtd, zona }]
 // Uma bandeja = a mesma planta semeada e transplantada nos mesmos meses (junta os canteiros). As bandejas da mesma
-// planta ficam juntas: a 1ª linha com o nome, as outras logo abaixo, sem repetir o nome.
+// planta ficam juntas: a 1ª linha com o nome, as outras logo abaixo, sem repetir o nome. porTempo: uma embaixo da
+// outra pelo mês de semear, todas com o nome.
 function bandejasDe(itens, ordem) {
   const pos = m => ordem.indexOf(m - 1);
   const l = [...itens].sort((a, b) => pos(a.x.semear) - pos(b.x.semear) || a.x.p.nome.localeCompare(b.x.p.nome, 'pt'));
@@ -470,12 +471,13 @@ function bandejasDe(itens, ordem) {
   }
   return [...bandejas.values()];
 }
-function tabelaBandejas(itens, ordem, cab) {
+function tabelaBandejas(itens, ordem, cab, porTempo = false) {
   const bandejas = bandejasDe(itens, ordem), l = itens;
   const linhas = new Map();
   for (const b of bandejas) {
-    if (!linhas.has(b.x.id)) linhas.set(b.x.id, []);
-    linhas.get(b.x.id).push(b);
+    const k = porTempo ? b : b.x.id;   // bandejasDe já vem por mês de semear
+    if (!linhas.has(k)) linhas.set(k, []);
+    linhas.get(k).push(b);
   }
   const naBandeja = (x, m) => (m - x.semear + 12) % 12 < (x.inicio - x.semear + 12) % 12;
   const linha = (b, primeira) => {

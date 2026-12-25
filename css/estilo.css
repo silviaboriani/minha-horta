@@ -1559,6 +1559,8 @@ body .es-placa { font-weight: 700 !important; }
 .es-vao { margin: 10px 2px 0; font-size: var(--t-nota); color: var(--verde-escuro); }
 .es-plano { margin-top: 16px; border: 1.5px solid var(--verde-medio); background: var(--verde-fundo); border-radius: 12px; padding: 10px 12px; }
 .es-plano-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
+.es-plano-topo .nota { margin: 0; }
+.es-plano-topo .seg { margin: 0 0 0 auto; }
 .es-plano .gantt { background: var(--folha); border-radius: 8px; }
 .es-vazia { grid-column: 1 / -1; text-align: center; color: var(--terracota-escuro); margin: 18px 0; }
 .es-bandeja { background: var(--folha); border: 1px solid var(--terracota-medio); border-radius: 12px; padding: 10px 12px; font-size: var(--t-nota); display: flex; flex-direction: column; }

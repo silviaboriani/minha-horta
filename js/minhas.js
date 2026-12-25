@@ -15,6 +15,7 @@
 // =====================================================================
 
 let vistaMinhas = (() => { try { return localStorage.getItem('horta.vistaMinhas') === 'planta' ? 'planta' : 'canteiro'; } catch { return 'canteiro'; } })();
+let ordemPlanoEstufa = (() => { try { return localStorage.getItem('horta.ordemPlanoEstufa') === 'tempo' ? 'tempo' : 'planta'; } catch { return 'planta'; } })();   // Estufa › Ano
 let filtroSementes = null;         // painel da Estufa: 'sugestao' | 'tenho' | 'favoritos' | 'todos' (null: decide ao abrir)
 let buscaSementes = '';
 let plantaMinhas = null;           // planta escolhida, mostrada no painel da direita ("zonaId|entrada")
@@ -894,8 +895,9 @@ function htmlAnoEstufa() {
   const plano = planoDaEstufa(zonasPlantaveis().sort(ordemNome), an.entradasPorZona, (e, z) => pesDaEntrada(an, z, e));
   const cab = `<tr><th></th>${ordem.map(i => `<th class="${ordem[0] !== 0 && i === 0 ? 'virada' : ''}">${MESES_CURTOS[i]}</th>`).join('')}</tr>`;
   return `<div class="es-plano bloco-estufa">
-    <div class="es-plano-topo"><b>📅 Plano da estufa</b><span class="nota">o ano todo, a partir de agora — 🌰 semear (células) · ➜ vai ao canteiro</span></div>
-    ${plano.length ? tabelaBandejas(plano.map(x => ({ x: { id: x.p.id, p: x.p, semear: x.semear, inicio: x.inicio }, qtd: x.pes, zona: x.z.nome })), ordem, cab).html
+    <div class="es-plano-topo"><b>📅 Plano da estufa</b><span class="nota">o ano todo, a partir de agora — 🌰 semear (células) · ➜ vai ao canteiro</span>
+      ${plano.length ? `<div class="seg mp-vista"><button class="${ordemPlanoEstufa === 'planta' ? 'ativa' : ''}" data-es-ordem="planta" title="As bandejas da mesma planta juntas">Por planta</button><button class="${ordemPlanoEstufa === 'tempo' ? 'ativa' : ''}" data-es-ordem="tempo" title="Na ordem de semear, a partir de agora">Por tempo</button></div>` : ''}</div>
+    ${plano.length ? tabelaBandejas(plano.map(x => ({ x: { id: x.p.id, p: x.p, semear: x.semear, inicio: x.inicio }, qtd: x.pes, zona: x.z.nome })), ordem, cab, ordemPlanoEstufa === 'tempo').html
       : '<p class="nota">Nenhuma planta dos canteiros começa na estufa. Use <b><i class="ico-sug" aria-hidden="true"></i> Sugerir plano</b> (no painel da direita) ou, num canteiro, escolha começar com 🌱 muda.</p>'}
   </div>`;
 }
@@ -1068,7 +1070,7 @@ function montarMinhas() {
 }
 function montarEventosMinhas(lugar) {
   lugar.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-variedade], [data-es-var-pacote], [data-es-semear-plano], [data-es-levar-todos], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-tirar-prancheta], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
+    const b = ev.target.closest('[data-mp-abrir], [data-mp-comeco], [data-mp-vista], [data-es-ordem], [data-mp-horta], [data-mp-estufa], [data-es-semear], [data-es-tenho], [data-es-filtro], [data-es-levar], [data-es-tirar], [data-es-variedade], [data-es-var-pacote], [data-es-semear-plano], [data-es-levar-todos], [data-es-planejar-planta], [data-es-tirar-planejada], [data-es-tirar-prancheta], [data-es-semear-planejada], [data-mes-cal], [data-mes-passo], [data-vista], [data-ver-planta]');
     if (!b) return;
     const d = b.dataset;
     if (d.verPlanta) { verNoCatalogo(d.verPlanta); return; }
@@ -1084,6 +1086,11 @@ function montarEventosMinhas(lugar) {
     } else if (d.mpVista) {
       vistaMinhas = d.mpVista;
       try { localStorage.setItem('horta.vistaMinhas', vistaMinhas); } catch { /* só nesta sessão */ }
+      renderMinhas();
+    }
+    else if (d.esOrdem) {
+      ordemPlanoEstufa = d.esOrdem;
+      try { localStorage.setItem('horta.ordemPlanoEstufa', ordemPlanoEstufa); } catch { /* só nesta sessão */ }
       renderMinhas();
     }
     else if (d.mpEstufa !== undefined) abrirEstufa();

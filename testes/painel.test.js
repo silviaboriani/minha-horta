@@ -1186,6 +1186,21 @@
     return (duas && escapado && escreveu && noDiario && junto) || JSON.stringify({ duas, escapado, escreveu, noDiario, junto });
   });
 
+  teste('Estufa › Ano: Por planta (juntas, nome uma vez) ou Por tempo (na ordem de semear, nome em todas) (teste de uso 25/12)', () => {
+    estado = migrar(criarExemploHorta()); estado.diario = [];
+    const hoje = new Date().getMonth() + 1, ps = todasPlantas().filter(p => comecaNaBandeja(p) && !p.perene).slice(0, 2), zs = zonasPlantaveis().filter(z => z.tipo === 'canteiro').slice(0, 2);
+    zonasPlantaveis().forEach(z => { z.plantas = []; z.qtd = {}; z.plantio = {}; z.comeco = {}; });
+    const por = (z, p, meses) => { z.plantas.push(p.id); z.qtd[p.id] = 4; z.plantio[p.id] = mesMais(hoje, meses); z.comeco[p.id] = 'muda'; };
+    por(zs[0], ps[0], 3); por(zs[0], ps[1], 5); por(zs[1], ps[0], 8);   // a 1ª planta antes e depois da 2ª
+    const antes = ordemPlanoEstufa; vistaCal = 'ano'; mudou(); trocarModo('estufa');
+    const ver = o => { document.querySelector(`[data-es-ordem="${o}"]`).click(); return [...document.querySelectorAll('.es-plano tr.nova')].map(tr => ({ nome: tr.querySelector('.nome-pl').title, mes: [...tr.children].findIndex(td => td.querySelector('.cel-es')) })); };
+    const A = ps[0].nome, B = ps[1].nome, nomes = l => l.map(x => x.nome).join();
+    const planta = ver('planta'), tempo = ver('tempo'), ativa = document.querySelector('.es-plano .seg .ativa')?.dataset.esOrdem === 'tempo';
+    ordemPlanoEstufa = antes; vistaCal = 'mes'; trocarModo('mapa');
+    const r = { planta: nomes(planta) === [A, '', B].join(), tempo: nomes(tempo) === [A, B, A].join(), emOrdem: tempo.every((x, i) => !i || x.mes >= tempo[i - 1].mes), ativa };
+    return Object.values(r).every(Boolean) || JSON.stringify({ ...r, planta, tempo });
+  });
+
   teste('Estufa: arrastar muda a ordem das bandejas (bancada) e dos pacotinhos (chão); só dentro do mesmo lugar; Ctrl+Z volta', () => {
     const pura = naOrdem(['a', 'b', 'c'], x => x, ['c', 'a']).join() === 'c,a,b'
       && moverNaOrdem(['a', 'b', 'c'], 'c', 'a').join() === 'c,a,b' && moverNaOrdem(['a', 'b', 'c'], 'a', 'c', true).join() === 'b,c,a'
