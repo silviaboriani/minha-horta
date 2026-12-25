@@ -489,7 +489,7 @@ function tabelaBandejas(itens, ordem, cab) {
     }).join('');
     const nome = primeira ? `<span class="nome-pl" title="${escapar(x.p.nome)}">${escapar(x.p.emoji)} ${escapar(x.p.nome)}</span>` : '<span class="nome-pl"></span>';
     return `<tr class="nova ${primeira ? '' : 'mesma-planta'}"><th><div class="linha-pl">${nome}
-      <span class="quando" title="vai para ${escapar(zonas.join(', '))}">➜ ${escapar(zonas[0])}${zonas.length > 1 ? ` +${zonas.length - 1}` : ''}</span></div></th>${tds}</tr>`;
+      <span class="quando" title="vai para ${escapar(zonas.join(', '))}"><span>➜ ${escapar(zonas[0])}</span>${zonas.length > 1 ? `<b>+${zonas.length - 1}</b>` : ''}</span></div></th>${tds}</tr>`;
   };
   return { n: bandejas.length, html: l.length ? `<table class="gantt compacta preview">${cab}${[...linhas.values()].map(bs => bs.map((b, k) => linha(b, k === 0)).join('')).join('')}</table>` : '' };
 }

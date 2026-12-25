@@ -843,9 +843,10 @@
     const naoAbre = !document.querySelector('.es-chao [data-es-qtd], .es-chao [data-es-mover]');
     document.querySelector('#faixaMeses [data-vista="ano"]').click();
     const linhas = document.querySelectorAll('.es-plano tr.nova').length;
+    const cortados = [...document.querySelectorAll('.es-plano .quando, .es-plano .quando > span')].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.textContent);   // nomes dos canteiros inteiros
     const an2 = analiseHorta(), bandejas = new Set(planoDaEstufa(zonasPlantaveis(), an2.entradasPorZona).map(x => x.p.id + '|' + x.semear + '|' + x.inicio)).size;
     vistaCal = 'mes'; mesSol = new Date().getMonth(); trocarModo('mapa');
-    return (faixa && fechada && naoAbre && cartoes === noMes && linhas === bandejas) || JSON.stringify({ faixa, fechada, naoAbre, cartoes, noMes, linhas, bandejas });
+    return (faixa && fechada && naoAbre && cartoes === noMes && linhas === bandejas && !cortados.length) || JSON.stringify({ cortados, faixa, fechada, naoAbre, cartoes, noMes, linhas, bandejas });
   });
 
   await teste('Estufa, duas prateleiras: 🌰 Semear passa a bandeja vazia para "Na estufa", ligada ao canteiro; Semear as N; tirar devolve; mudar o canteiro leva o diário junto', async () => {

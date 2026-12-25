@@ -723,9 +723,10 @@ body.editando .editar-desenho { background: var(--laranja); border-color: var(--
 .bloco-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; font-size: var(--t-nota); }
 .bloco-topo .check { margin: 0 !important; }
 .bloco-topo .nota { margin: 0; }
-.gantt.preview tr:first-child th:first-child { width: 340px; }   /* nome + ×, ⊘, ↻, quantidade e mês */
+.gantt.preview tr:first-child th:first-child { width: 380px; }   /* planta + canteiro; igual ao Plano do ano */
 .gantt.preview .nome-pl { max-width: 120px; }
-.gantt.preview .quando { font-size: var(--t-mini); color: var(--terra); margin-left: 4px; width: 32px; text-align: left; }   /* largura fixa: os quadradinhos ficam alinhados */
+.gantt.preview .quando { display: flex; gap: 4px; font-size: var(--t-mini); color: var(--terra); margin-left: 4px; width: 170px; }   /* ➜ canteiro: largura fixa, tudo alinhado */
+.gantt.preview .quando > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* nome muito comprido: … (o +2 fica sempre à vista) */
 .gantt.preview tr.atual th { color: var(--suave); }
 .gantt.preview tr.atual td { opacity: .55; }
 .gantt.preview tr.nova th { cursor: help; }
