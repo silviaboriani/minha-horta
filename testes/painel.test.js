@@ -1236,13 +1236,16 @@
     const perto = maisPerto(cx, 90, 5) === 1 && maisPerto(cx, 90, 25) === 2 && maisPerto(cx, 5, 5) === 0 && maisPerto([], 1, 1) === -1;
     const ids = () => bs().map(el => el.dataset.arrastar), ordem0 = ids(), ult = bs().at(-1).getBoundingClientRect(), prat = bs()[0].parentElement, dt = new DataTransfer();
     const ev = (el, tipo) => el.dispatchEvent(new DragEvent(tipo, { bubbles: true, cancelable: true, dataTransfer: dt, clientX: ult.right + 6, clientY: ult.top + 30 }));
-    ev(bs()[0], 'dragstart'); ev(prat, 'dragover');
+    const fundo = q => getComputedStyle(bs()[0], q).display, antesFoto = fundo('::after');
+    ev(bs()[0], 'dragstart');
+    const foto = antesFoto !== 'none' && fundo('::after') === 'none' && fundo('::before') === 'none';   // a prateleira não vai junto na imagem
+    ev(prat, 'dragover');
     const linha = bs().at(-1).classList.contains('soltar-depois');
     ev($('areaMinhas'), 'dragover'); const semLinha = !document.querySelector('.soltar-depois, .soltar-antes');
     ev(prat, 'drop');
     const noFim = ids().join() === [...ordem0.slice(1), ordem0[0]].join();
     trocarModo('mapa');
-    return (pura && moveu && chaoMoveu && separado && desfez && perto && linha && semLinha && noFim) || JSON.stringify({ perto, linha, semLinha, noFim, pura, antes, b: bancada(), c: chao(), moveu, chaoMoveu, separado, desfez });
+    return (pura && moveu && chaoMoveu && separado && desfez && perto && linha && semLinha && noFim && foto) || JSON.stringify({ foto, perto, linha, semLinha, noFim, pura, antes, b: bancada(), c: chao(), moveu, chaoMoveu, separado, desfez });
   });
 
   await teste('Estufa: 🧹 Limpar planejados tira os meus; os do ✨ Sugerir só marcando (saem dos canteiros); outros meses ficam', async () => {

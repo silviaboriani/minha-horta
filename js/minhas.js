@@ -1130,7 +1130,9 @@ function montarEventosMinhas(lugar) {
     if (!el) return;
     arrastando = el.dataset.arrastar;
     ev.dataTransfer.setData('text/plain', arrastando); ev.dataTransfer.effectAllowed = 'move';
-    el.classList.add('arrastando');
+    // o navegador fotografa o cartão agora: sem a prateleira (desenhada pelo próprio cartão, de ponta a ponta)
+    el.classList.add('foto-arrastar');
+    setTimeout(() => { el.classList.remove('foto-arrastar'); if (arrastando) el.classList.add('arrastando'); });
   });
   lugar.addEventListener('dragover', ev => {
     const a = alvo(ev);

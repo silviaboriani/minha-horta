@@ -1768,6 +1768,7 @@ body .es-pac-nome { font-weight: 700 !important; }
 /* Estufa: arrastar cartões */
 .estufa [data-arrastar] { cursor: grab; }
 .estufa [data-arrastar].arrastando { opacity: .45; }
+.estufa [data-arrastar].foto-arrastar::before, .estufa [data-arrastar].foto-arrastar::after { display: none !important; }
 .estufa [data-arrastar].soltar-antes { box-shadow: -5px 0 0 -1px var(--verde-medio); }
 .estufa [data-arrastar].soltar-depois { box-shadow: 5px 0 0 -1px var(--verde-medio); }
 .es-muda .es-plaquinha { background: var(--pac, #fbf3df); border-color: var(--pac-b, #d9c2a8); }
